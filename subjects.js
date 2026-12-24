@@ -5,7 +5,7 @@ function addCases(list){
     const [t1,t2]=[s.t1,s.t2],dx=s.dx.split('/');
     const plain=[s.say,...s.ask.map(a=>a[1]),s.rep].join('|');
     const c={track:s.t,tier:s.l,who:s.who,p:s.p,main:s.main,say:s.say,v:s.v,ask:s.ask,history:s.hist,exam:s.ex,tests:[[t1[0],t1[1]],[t2[0],t2[1]]],
-      key:s.key,dx,tx:s.tx,advice:s.adv,why:s.why,drug:s.drug||null,brief:s.b.split('|'),comment:s.cm.split('|'),reply:s.rep,note:s.note||'结合病程、查体和检查一起判断。',
+      key:s.key,dx,tx:s.tx,advice:s.adv,why:s.why,drug:s.drug||null,brief:s.b.split('|'),comment:s.cm.split('|'),reply:s.rep,note:s.note||s.ex[1],
       resp:s.resp||16,job:s.job,mood:s.mood||'',rows:s.rows.split(';'),reports:[t1[2].split(';'),t2[2].split(';')],alias:s.alias,voices:{plain,...(s.alt?{alt:s.alt}:{})},
       vague:s.vague,labs:s.labs,more:s.more,groups:s.groups,need:s.need,spec:s.spec,psy:s.psy,child:s.child,quick:s.quick,must:s.must};
     extraCases.push(c);cases.push(c);

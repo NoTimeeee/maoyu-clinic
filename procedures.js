@@ -6,6 +6,9 @@ const labKits=[
  [/心电图/,['擦净皮肤','贴胸前导联','接肢体导联','静卧走纸']],
  [/抗原|拭子/,['核对姓名','采集拭子','滴入试剂','等待读线']],
  [/卧立位/,['平卧五分钟','卧位测量','扶患者起立','站立复测']],
+ [/视力/,['站好距离','遮住一只眼','逐行辨认','换另一只眼']],
+ [/荧光素/,['核对过敏史','滴入染色剂','蓝光下观察','冲洗干净']],
+ [/音叉/,['敲响音叉','放在耳旁','贴住耳后','放在额头中央']],
  [/峰流速/,['示范吹气','吹第一次','吸入舒张剂','等待后复测']],
  [/指尖|随机血糖/,['消毒指腹','采血','弃去首滴','试纸读数']],
  [/X 线/,['核对姓名和孕情','取下金属物品','摆好体位','曝光出片']],
@@ -18,7 +21,7 @@ const labKits=[
 ];
 const pumpGoal=4;
 // 每一项在游戏里花多少分钟。抽血要等结果，同一管血加做别的项目只多几分钟。
-const labTime=[[/心电图/,8],[/抗原|拭子/,15],[/卧立位/,12],[/峰流速/,20],[/指尖|随机血糖/,3],[/X 线/,25],[/超声/,20],[/皮屑|分泌物|便常规/,15],[/尿/,10],[/./,20]];
+const labTime=[[/视力|荧光素|音叉/,5],[/心电图/,8],[/抗原|拭子/,15],[/卧立位/,12],[/峰流速/,20],[/指尖|随机血糖/,3],[/X 线/,25],[/超声/,20],[/皮屑|分泌物|便常规/,15],[/尿/,10],[/./,20]];
 const isBlood=k=>(k===6||k===7||k>=100&&k<200)&&!paperwork.test(testName(k))&&labTime.find(([t])=>t.test(testName(k)))[1]===20&&!/峰流速|超声/.test(testName(k));
 function minutesOf(k){
   if(isAsk(k))return 2;
@@ -84,7 +87,7 @@ const callSteps=['报清地址','说明病情','安排陪护'];
 function ambulance(step=0){
   const c=current(),v=state.visit;
   const lines=['“这里是猫鱼镇老街，猫鱼诊所，门口有绿十字招牌。”',`“${patient()[2]} 岁${patient()[1]}${c.child?'孩':'性'}，${c.main}。${has(4)?`血压 ${c.v[2]}，血氧 ${c.v[3]}%。`:'生命体征还没测。'}”`,'家属带好药盒和病历，周岚在门口接车。'];
-  panel(icon('siren')+'呼叫 120',`${step?'':'<p>遇到胸痛、意识改变、呼吸困难、一侧无力等情况，不用等检查和诊断，直接呼叫。病情不急时呼叫会占用急救车。</p>'}
+  panel(icon('siren')+'呼叫 120',`${step?'':'<p>遇到胸痛、意识改变、呼吸困难、一侧无力等情况，直接呼叫。</p>'}
   <div class="device bench call">${callSteps.map((t,i)=>`<button class="pad ${i<step?'done':''}" data-do="dial:${i}" ${i===step?'':'disabled'}>${i<step?'✓ ':''}${t}</button>`).join('')}</div>
   ${step?`<div class="call-log">${lines.slice(0,step).map(l=>`<p>${l}</p>`).join('')}</div>`:''}
   ${v.locked?`<p>会一并交接你的诊断：<b>${v.label}</b></p>`:''}`,'procedure ambulance-panel',btn('close','先不叫','text-btn')+(step===3?btn('sendCar','救护车已出发 · 完成转诊','primary'):''));
@@ -138,6 +141,8 @@ function procedureRoute(op,id){
     case 'scaleDone':submitScale(id);break;
     case 'spec':state.visit.spec=state.visit.spec===n?undefined:n;save();dxForm();break;
     case 'dsm':if(id!==undefined){dsmTab=n;dsmPick=0;}else if(!dialog.classList.contains('book-modal'))bookFrom='';showDsm();break;
+    case 'dsmLab':bookFrom='labs';dsmTab=1;dsmPick=0;showDsm();break;
+    case 'dsmTick':tickDsm(n);break;
     case 'dsmItem':dsmPick=n;showDsm();break;
     case 'dsmOf':{const [a,b]=dsmFind(id);dsmTab=a;dsmPick=b;bookFrom='diagnose';showDsm();break;}
     case 'screenRead':

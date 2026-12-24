@@ -122,7 +122,7 @@ main{position:absolute;inset:var(--hud) 0 0}
 dialog{border:.24rem solid var(--ink);border-radius:.73rem;box-shadow:.26rem .4rem #12192bd1, inset 0 0 0 .2rem #d6b582;background:var(--paper);width:40rem;padding:0;max-height:90dvh;max-width:93vw;overflow:hidden;color:var(--text);font-size:1.02rem}
 dialog[open]{display:flex;flex-direction:column;animation:arrive .13s ease-out}
 dialog::backdrop{background:#11182f93}
-@keyframes arrive{from{transform:translateY(.65rem);opacity:.75}}
+@keyframes arrive{from{transform:translateY(.65rem)}}
 .panel-top,.foot,.summary,.queue-row,.receipt,.related,.settings-row,.past{display:flex;justify-content:space-between;align-items:center;gap:.82rem}
 .panel-top{background:var(--navy);color:#fff4d2;flex-shrink:0;padding:.83rem 1.45rem;border-bottom:.18rem solid #182032;box-shadow:inset 0 .14rem #56657d}
 h2{font-size:1.28rem;display:flex;align-items:center;gap:.67rem;letter-spacing:.06em}
@@ -735,7 +735,7 @@ dialog.diagnosis .inner{display:block}
 
 /* Full-screen stage */
 #stage{position:relative;height:100vh;height:100dvh;min-height:560px;overflow:hidden;background:#10182b;isolation:isolate;color:#fff4d6}
-.set{position:absolute;left:50%;top:50%;width:max(100vw,177.7vh);aspect-ratio:1672/941;transform:translate(-50%,-50%);transition:transform .75s cubic-bezier(.5,0,.2,1);will-change:transform}
+.set{position:absolute;left:50%;top:50%;width:max(100vw,177.7vh);aspect-ratio:1672/941;transform:translate(-50%,-50%)}
 #stage .room{position:absolute;inset:0;width:100%;height:100%;z-index:0;background-size:100% 100%}
 #stage .room svg{position:absolute;inset:0;width:100%;height:100%;top:0;left:0;transform:none;aspect-ratio:auto}
 #stage .dialogue{color:#fff6df}
@@ -780,15 +780,8 @@ dialog.diagnosis .inner{display:block}
 .spot3{left:35%;top:80%;width:21%;height:14%}.spot3 span{top:-1.6rem}
 .spot3 img{position:absolute;left:4%;top:4%;width:90%;display:block}
 .desk-hint{position:absolute;z-index:3;left:3vw;bottom:1.6rem;margin:0;font-size:1.4rem;background:#22304b;border:.2rem solid #151b30;box-shadow:inset 0 0 0 .12rem #8b9bae;padding:.7rem 1.1rem}
-.after-hours .set::after{content:"";position:absolute;inset:0;background:#0d1220;opacity:0;transition:opacity .4s;pointer-events:none}
-.after-hours[data-tab] .set::after{opacity:.3}
-.after-hours[data-tab="0"] .set{transform:translate(-73%,-32%) scale(1.75)}
-.after-hours[data-tab="1"] .set{transform:translate(-116%,-88%) scale(1.75)}
-.after-hours[data-tab="2"] .set{transform:translate(-112%,-34%) scale(1.75)}
-.after-hours[data-tab="3"] .set{transform:translate(-60%,-90%) scale(1.75)}
-.page{position:absolute;z-index:3;right:4vw;top:5.4rem;bottom:2.2rem;width:min(56rem,62vw);display:flex;flex-direction:column;background:var(--paper);color:var(--text);border:.24rem solid var(--ink);box-shadow:.5rem .6rem #0b112299;animation:pageIn .4s .18s steps(6) both}
-.page.same{animation:none}
-@keyframes pageIn{from{opacity:0;transform:translateY(3rem)}}
+/* 打开和关闭页面时背景不动、不变亮度，否则夜里会闪。 */
+.page{position:absolute;z-index:3;right:4vw;top:5.4rem;bottom:2.2rem;width:min(56rem,62vw);display:flex;flex-direction:column;background:var(--paper);color:var(--text);border:.24rem solid var(--ink);box-shadow:.5rem .6rem #0b112299}
 .page>nav{position:absolute;right:100%;top:1.6rem;display:grid;gap:.55rem}
 .page>nav button{display:flex;align-items:center;gap:.5rem;background:#dcc08a;color:#3b2e2a;padding:.62rem .8rem;border:.2rem solid var(--ink);border-right:0;font-size:1.4rem;margin-left:auto;white-space:nowrap}
 .page>nav .current{background:var(--paper);padding-right:1.3rem}
@@ -932,7 +925,7 @@ dialog.diagnosis .inner{display:block}
   .shelf-grid{grid-template-columns:1fr}
   .desk-bar{flex-wrap:wrap;gap:.5rem 1rem}
   .desk-bar .text-btn{font-size:1.2rem}
-  .after-hours:not([data-tab]) .set{transform:translate(-63%,-50%)}
+  .after-hours .set{transform:translate(-63%,-50%)}
   /* A narrow screen cannot show the whole room, so its objects are listed on the desk. */
   .spot-frame{inset:auto 5vw 6.4rem;width:auto;aspect-ratio:auto;transform:none;display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
   .spot-frame .spot{position:static;width:auto;height:auto;border:0}
@@ -1160,10 +1153,14 @@ button.chip.drug:hover{background:#d9f0df}
 .room.winter.deep{background-image:url('assets/seasons/winter-night.webp?v=a53bd34f18')}
 
 /* 检查单、量表、问诊分类、考试、精神诊断 */
-.labs{width:52rem}
+.term{color:var(--term,#1b5e9e);font-weight:600}
+.caution .term,.exam-mark .term{color:var(--term,#174f86)}
+.labs{width:52rem;height:min(36rem,90dvh)}
+.labs .inner{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.dsm-book,.range-book{height:min(46rem,90dvh)}
+.dsm-book .inner,.range-book .inner{flex:1;min-height:0}
 .labs .range-tabs{margin-bottom:.6rem}
-.lab-tip{margin:.3rem 0 .7rem;color:#6d5a3c}
-.lab-list{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;min-height:17rem;align-content:start}
+.lab-list{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;flex:1;min-height:0;overflow:auto;align-content:start;scrollbar-width:thin;scrollbar-color:#b2a17b transparent}
 .lab-row{display:flex;align-items:center;justify-content:space-between;gap:.6rem;text-align:left;background:#fffaf0;border:1px solid #d8c9a6;padding:.72rem .85rem;min-height:3.1rem}
 .lab-row:hover{background:#ffeec0;border-color:#a9742a}
 .lab-row small{white-space:nowrap;color:#8a5a2c}
@@ -1177,14 +1174,24 @@ button.chip.drug:hover{background:#d9f0df}
 .sheet{width:100%;border-collapse:collapse;font-size:.95rem}
 .sheet td{border-bottom:1px solid #e0cfa8;padding:.36rem .3rem;text-align:center;color:#a08d6c}
 .sheet td:first-child{text-align:left;color:var(--text);width:38%}
+.sheet th{padding:.3rem .2rem;font-size:.82rem;font-weight:normal;color:#6d5a3c;vertical-align:bottom;background:var(--paper);position:sticky;top:-1.3rem}
+.sheet .dark{background:#e2d2ae}
+.sheet-list{margin:0;padding-left:1.4rem}.sheet-list>li{border-bottom:1px solid #e0cfa8;padding:.5rem 0}.sheet-list p{margin:0 0 .35rem}
+.sheet-list ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:.25rem .5rem}
+.sheet-list ul li{padding:.28rem .5rem;color:#7d6a49;font-size:.92rem;line-height:1.45}.sheet-list ul b{margin-left:.5rem;font-weight:normal}
+.sheet-list .on{background:#ffe29a;color:#5a3214;font-weight:bold}
+.sheet-source{display:block;margin-top:.8rem;color:#71644e;line-height:1.5}
+.dsm-check>div,.dsm-check button{display:flex;gap:.6rem;align-items:flex-start;width:100%;text-align:left;padding:.42rem .5rem;border-bottom:1px solid #eadbb6;line-height:1.55}
+.dsm-check button:hover{background:#f6e7bf}
+.dsm-check i{flex:none;width:1.15rem;height:1.15rem;margin-top:.18rem;border:2px solid #a9742a;background:#fffdf4;font:bold 1rem/1 Arial;text-align:center;color:#fff}
+.dsm-check [aria-pressed=true]{background:#e3efdc}.dsm-check [aria-pressed=true] i{background:#2c7968;border-color:#2c7968}.dsm-check [aria-pressed=true] i::before{content:"✓"}
+#dsmCount{margin-left:.8rem;color:#1f6352;font-size:.92rem}
 .sheet small{display:block;font-size:.76rem;line-height:1.2}
 .sheet .on{background:#ffe29a;color:#5a3214;font-weight:bold}
 .tally{margin-top:.9rem;padding:.9rem 1rem;background:#f5e8c8;display:grid;grid-template-columns:9rem 1fr;gap:.7rem 1.2rem}
 .tally input[type=number]{display:block;width:7.5rem;font:bold 1.5rem Consolas,monospace;padding:.35rem .5rem;border:2px solid #b2966a;background:#fffdf4;margin-top:.3rem}
 .tally fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.2rem 1.1rem;align-content:start}
 .tally fieldset label{padding:.28rem 0}
-.tally .note{grid-column:1/-1}
-.tally textarea{display:block;width:100%;box-sizing:border-box;margin-top:.3rem;padding:.5rem;font:inherit;border:2px solid #b2966a;background:#fffdf4;resize:vertical}
 #scaleMsg{grid-column:1/-1;margin:0;color:#a2331f;font-weight:bold;min-height:1.3em}
 .verdict-sheet{margin-top:.9rem;padding:.8rem 1rem;background:#e3efdc}.verdict-sheet p{margin:.3rem 0}
 .spec-pick{margin:.2rem 0 1rem}.spec-pick small{margin-left:.6rem;color:#6d5a3c}
@@ -1209,11 +1216,12 @@ button.chip.drug:hover{background:#d9f0df}
 @keyframes waiting{from{transform:scaleX(0)}}
 @media(max-width:760px),(max-aspect-ratio:9/10){
  .lab-list,.exam-pick{grid-template-columns:1fr}
- .lab-list{min-height:0}
+ .labs{width:93vw;height:78dvh}.labs .range-tabs button{padding:.38rem .5rem}
  .tally{grid-template-columns:1fr;padding:.7rem}
- .tally input[type=number],.tally textarea{font-size:16px}
+ .tally input[type=number]{font-size:16px}
  .sheet{font-size:.88rem}.sheet td{padding:.3rem .1rem}.sheet td:first-child{width:36%}.sheet small{font-size:.68rem}
  .exam-case dl{grid-template-columns:1fr}.exam-case dd{margin-bottom:.35rem}
+ .sheet-list ul{grid-template-columns:1fr}
  .dsm{grid-template-columns:1fr;overflow:visible}.dsm>nav{display:flex;flex-wrap:wrap}.dsm article{overflow:visible}
 }
 .panel-top .exit{white-space:nowrap;flex:none}
@@ -1399,6 +1407,7 @@ const references = [
  ['普通感冒 · CDC','https://www.cdc.gov/common-cold/treatment/index.html'],
  ['过敏性鼻炎 · NHS','https://www.nhs.uk/conditions/allergic-rhinitis/'],
  ['心脏急症 · NHS','https://www.nhs.uk/conditions/heart-attack/'],
+ ['紧张性头痛 · NHS','https://www.nhs.uk/conditions/tension-headaches/'],['口腔溃疡 · NHS','https://www.nhs.uk/conditions/mouth-ulcers/'],['结膜炎 · NHS','https://www.nhs.uk/conditions/conjunctivitis/'],['麦粒肿 · NHS','https://www.nhs.uk/conditions/stye/'],['便秘 · NHS','https://www.nhs.uk/conditions/constipation/'],['流感 · NHS','https://www.nhs.uk/conditions/flu/treatment/'],['耳垢堵塞 · NHS','https://www.nhs.uk/conditions/earwax-build-up/'],
  ['烧心与反流 · NHS','https://www.nhs.uk/conditions/heartburn-and-acid-reflux/'],
  ['成人血细胞分析参考区间 WS/T 405—2012','https://www.chinesestandard.net/PDF/English.aspx/WST405-2012'],
  ['尿素与肌酐参考区间 WS/T 404.5—2015','https://www.caivd-org.cn/webfile/file/20230702/20230702130943154315.pdf'],
@@ -1814,7 +1823,7 @@ const extraCases=[
 const firstExtra=cases.length;
 cases.push(...extraCases);
 // 原有 16 例的难度与要点（重点标记笔用）。
-const caseTiers={7:2,9:3,10:2,11:1,14:2,6:2};
+const caseTiers={8:2,7:2,9:3,10:2,11:1,14:2,6:2};
 const oldBriefs=[
  ['咽干起病，后流清涕，室友先感冒','无胸痛气短','未用药，无过敏','无过敏、无长期用药','低热 37.6 ℃','咽轻度充血，双肺清','血象正常','流感、新冠抗原阴性'],
  ['改交稿时间后起病，白天困、长午睡','晚间咖啡因、手机、偶尔饮酒','无亢奋，无自伤想法','无长期用药','体征平稳','疲惫，思维清晰','午睡约 2 小时，晚间摄入咖啡因','甲功正常'],
@@ -1863,7 +1872,7 @@ function addCases(list){
     const [t1,t2]=[s.t1,s.t2],dx=s.dx.split('/');
     const plain=[s.say,...s.ask.map(a=>a[1]),s.rep].join('|');
     const c={track:s.t,tier:s.l,who:s.who,p:s.p,main:s.main,say:s.say,v:s.v,ask:s.ask,history:s.hist,exam:s.ex,tests:[[t1[0],t1[1]],[t2[0],t2[1]]],
-      key:s.key,dx,tx:s.tx,advice:s.adv,why:s.why,drug:s.drug||null,brief:s.b.split('|'),comment:s.cm.split('|'),reply:s.rep,note:s.note||'结合病程、查体和检查一起判断。',
+      key:s.key,dx,tx:s.tx,advice:s.adv,why:s.why,drug:s.drug||null,brief:s.b.split('|'),comment:s.cm.split('|'),reply:s.rep,note:s.note||s.ex[1],
       resp:s.resp||16,job:s.job,mood:s.mood||'',rows:s.rows.split(';'),reports:[t1[2].split(';'),t2[2].split(';')],alias:s.alias,voices:{plain,...(s.alt?{alt:s.alt}:{})},
       vague:s.vague,labs:s.labs,more:s.more,groups:s.groups,need:s.need,spec:s.spec,psy:s.psy,child:s.child,quick:s.quick,must:s.must};
     extraCases.push(c);cases.push(c);
@@ -2062,7 +2071,7 @@ const moreTalk={
   ['功能','担心最耽误什么？','一张图反复查十几遍，常常拖到半夜才敢交。','反复核对，工作拖延',1],
   ['躯体与物质','一天喝多少咖啡？有没有怕热、手抖、变瘦？','早上一杯咖啡。不怕热，体重也没变。','咖啡 1 杯，无甲亢表现',1],
   ['既往与家族','家里人有类似情况吗？','我妈也爱操心，没看过医生。','母亲易焦虑，未就诊']]},
- 7:{groups:['症状','安全','躯体与物质'],psy:{mania:[1,1,1,1,1,1,1]},more:[
+ 7:{groups:['症状','安全','躯体与物质'],psy:{bprs:[1,2,1,4,1,3,2,6,1,4,2,1,1,3,3,1,6,1]},more:[
   ['病程','家里人说说，是哪一天开始变的？以前有过吗？','爱人在旁边说：“九天前一夜没睡，第二天就像换了个人。前年也有过一回，没这么厉害，五六天就过去了。”','9 天，既往有短暂类似发作',1],
   ['症状','脑子里的想法多吗？别人跟得上你说话吗？','多！我一分钟能想出十个点子，你们都太慢了，太慢了！','思维奔逸，言语急促'],
   ['功能','这几天工作和钱怎么处理的？','班？不用上了！我昨天把主任骂了。存款我都投进去了，下个月就翻十倍！','停工，挥霍积蓄',1],
@@ -2077,7 +2086,7 @@ const moreTalk={
   ['病程','脾气和心慌，哪个先来的？','先是心慌手抖，一两个礼拜以后才坐不住、发火。','躯体症状先于情绪症状',1],
   ['功能','睡眠和上班受影响吗？','躺下也心跳得咚咚响。打字手抖，老按错键。','心悸影响睡眠，手抖影响工作'],
   ['既往与家族','以前看过心理或精神科吗？','没有，我以前是出了名的慢性子。','无精神病史，性情改变为新发',1]]},
- 24:{groups:['症状','既往与家族','安全'],need:[1,2],spec:0,psy:{phq9:18,gad7:7,mania:[1,1,1,1,0,1,1]},more:[
+ 24:{groups:['症状','既往与家族','安全'],need:[1,2],spec:0,psy:{phq9:18,gad7:7},more:[
   ['病程','这辈子情绪低落过几回？','大学时候也有过一次，两个多月，没去看。加上这回，两次了。','2 次抑郁期',1],
   ['症状','前年兴奋的那几天，别人看得出来吗？影响上班吗？','同事都说我打了鸡血，那个月我还是销冠。没住院，也没闹出事。','他人可察觉，无明显功能损害，未住院',1],
   ['躯体与物质','那阵子有没有用过什么药，或者喝很多酒？','没有，酒也没怎么喝。就是自己来的，自己走的。','兴奋期与物质无关',1],
@@ -2099,7 +2108,7 @@ addCases([
   hist:'无长期用药，无药物过敏，无癫痫和风湿热病史。',ex:['精神状态与双手检查','双手干裂发红。思维连贯，承认念头不合理，无精神病性症状。'],rows:'双手|干裂、发红;思维|连贯，能自我质疑;感知|未见幻觉',
   t1:['甲状腺功能','在参考范围内。','甲状腺功能 · 血清;TSH|1.8 mIU/L|0.75–5.60'],t2:['血常规','未见明显异常。','血常规 · 静脉全血;白细胞|6.0 ×10⁹/L|3.5–9.5'],
   key:[0,1,2],dx:'强迫症/广泛性焦虑障碍/妄想障碍/湿疹',tx:['review','sertraline','fluoxetine'],adv:'首选暴露与反应预防，SSRI 起效慢，约好随访，家人不必配合仪式',why:'闯入性的念头带来焦虑，用反复清洗和检查去缓解，每天超过 1 小时并影响工作，本人也知道过分，符合强迫症。治疗是暴露与反应预防，可联合 SSRI。',drug:'sertraline',
-  b:'闯入性污染念头，难以压制|仪式后短暂缓解又重来|每天 3–4 小时，迟到|无长期用药|体征平稳|双手皲裂，承认念头不合理|甲功正常|血象正常',cm:'原来这有名字，还有办法治。|让我“别想就行了”，我要是能不想就好了。',rep:'我是不是疯了？',job:'药剂员/实验员/会计',mood:'uneasy',alias:'OCD|强迫|强迫障碍',vague:['手裂了','手一直裂，抹什么都不管用。洗手？嗯……洗得是有点多。'],spec:0,psy:{ocd:18,gad7:9,phq9:7}},
+  b:'闯入性污染念头，难以压制|仪式后短暂缓解又重来|每天 3–4 小时，迟到|无长期用药|体征平稳|双手皲裂，承认念头不合理|甲功正常|血象正常',cm:'原来这有名字，还有办法治。|让我“别想就行了”，我要是能不想就好了。',rep:'我是不是疯了？',job:'药剂员/实验员/会计',mood:'uneasy',alias:'OCD|强迫|强迫障碍',vague:['手裂了','手一直裂，抹什么都不管用。洗手？嗯……洗得是有点多。'],spec:0,psy:{gad7:9,phq9:7}},
  {t:2,l:2,who:['郝卫东','男',41,'长途司机'],p:6,main:'噩梦、易惊 4 个月',say:'媳妇说我夜里喊。我没什么事，就是睡不踏实。她让我来开点安眠药。',
   v:['36.6',88,'132/84',98],ask:[['噩梦是关于什么的？','……七月份高速上那场事故。前面那辆车着了，我把人往外拉，没拉出来。梦里老听见他喊。'],['有没有什么是您现在躲着不碰的？','那段高速我不走了，绕四十公里。电视上有车祸我就关。'],['白天怎么样？','有人按喇叭我就一哆嗦，后背全是汗。老盯着后视镜。']],groups:['症状','症状','症状'],need:[25],
   more:[['病程','事故以后马上就这样吗？这四个月是好些还是重些？','头两个礼拜像做梦一样。后来以为能过去，结果一直没断，最近更勤了。','事故后起病，持续 4 个月未缓解',1],['症状','对自己、对别人的看法变了吗？','总想，我要是早跑两步……跟家里人坐一块儿，像隔着层玻璃。孩子叫我，我也高兴不起来。','自责、疏离、难以感到快乐',1],['功能','还在出车吗？','接的活儿少了一半。夜车不敢跑，怕自己走神。','出车减少一半',1],['躯体与物质','睡不着的时候喝酒吗？事故里头碰着没有？','偶尔喝二两，不喝也这样。头没碰着，当时拍过片子。','少量饮酒，无颅脑外伤',1],['既往与家族','以前有过这种情况吗？家里人呢？','没有，我以前倒头就睡。家里没人得过精神病。','无既往史'],['安全','有没有想过，还不如当时走的是我？有没有伤害自己的打算？','想过那么一句，没有要去做什么。我还有孩子呢。难受的时候我会跟媳妇说。','有自责想法，无自杀计划，有支持',1]],
@@ -2120,7 +2129,7 @@ addCases([
   hist:'无长期用药，无心脏病史。童年未评估过注意力问题。',ex:['精神状态检查','坐姿频繁变换，回答跑题但能拉回，情绪平稳，无精神病性症状。'],rows:'注意力|易转移;活动|小动作多;情绪|平稳',
   t1:['甲状腺功能','在参考范围内。','甲状腺功能 · 血清;TSH|2.3 mIU/L|0.75–5.60'],t2:['静息心电图','窦性心律，无明显异常。','静息十二导联;心率|74 次/分;节律|窦性'],
   key:[0,1,2],dx:'注意缺陷多动障碍/广泛性焦虑障碍/双相Ⅱ型障碍（抑郁发作）/单纯睡眠不足',tx:['review'],adv:'带上小学成绩单转专科评估，先用清单、闹钟和分段工作，不自行服用兴奋剂',why:'12 岁前就有、贯穿至今，工作和生活多个场合都受影响，没有心境发作和睡眠不足，指向注意缺陷多动障碍。兴奋剂要由专科评估后启动。',drug:'methylphenidate',
-  b:'童年起病，有成绩单佐证|工作、家务、关系多场合受影响|感兴趣时可专注|无心脏病，童年未评估|体征平稳|注意易转移，小动作多|甲功正常|心电图正常',cm:'我妈翻出了成绩单，专科医生说很有用。|我跟朋友要了两片聪明药，心跳得吓人。',rep:'这不是小孩才有的病吗？',job:'策划/编剧/程序员',mood:'restless',alias:'ADHD|多动症|注意力缺陷|成人多动症',vague:['工作老出错','我是不是笨？也没哪儿疼，就是什么都干不好。'],spec:0,psy:{adhd:[1,1,1,0,1,1,1,1,1],gad7:7,phq9:6}},
+  b:'童年起病，有成绩单佐证|工作、家务、关系多场合受影响|感兴趣时可专注|无心脏病，童年未评估|体征平稳|注意易转移，小动作多|甲功正常|心电图正常',cm:'我妈翻出了成绩单，专科医生说很有用。|我跟朋友要了两片聪明药，心跳得吓人。',rep:'这不是小孩才有的病吗？',job:'策划/编剧/程序员',mood:'restless',alias:'ADHD|多动症|注意力缺陷|成人多动症',vague:['工作老出错','我是不是笨？也没哪儿疼，就是什么都干不好。'],spec:0,psy:{asrs:[3,4,3,4,3,2],gad7:7,phq9:6}},
  {t:2,l:3,who:['余芳菲','女',38,'小学老师'],p:8,main:'闷闷不乐、没精神好几年',say:'我来开点补气血的。人总没精神，做什么都提不起劲。可能性格就这样吧，三年多了。',
   v:['36.4',70,'108/70',99],ask:[['这三年里，有没有连续两个月觉得挺好的？','没有。好的时候也就一两个礼拜，多数日子都灰蒙蒙的。'],['睡觉、吃饭和精力呢？','睡得浅，老觉得累，胃口一般。对自己没什么信心。'],['有没有哪一段特别重？','没有特别重的，就是一直不好不坏。班上着，家也顾着，就是没意思。']],groups:['病程','症状','病程'],need:[24],
   more:[['症状','还有能让你高兴的事吗？','学生给我写卡片，那会儿是高兴的。回到家又没劲了。','愉快感减弱但未消失',1],['功能','生活上放弃了什么？','以前周末画画，三年没打开过颜料盒了。','放弃爱好'],['躯体与物质','查过贫血、甲状腺吗？喝酒吗？','去年体检都查了，没事。不喝酒。','躯体检查正常，不饮酒',1],['既往与家族','有没有过一阵子特别兴奋、话多、不用睡？','从来没有。我妈也一直是这种性子。','无轻躁狂史，母亲类似',1],['安全','有没有觉得活着没意思，或者想过伤害自己？','会觉得日子没意思，但没有想过去死。我还得送孩子上学呢。','无自杀想法，有牵挂',1]],
@@ -2134,28 +2143,28 @@ addCases([
   hist:'产后 9 周，顺产，母乳喂养。既往一次抑郁期，经咨询缓解。无长期用药，无药物过敏。',ex:['精神状态检查','流泪，自责明显，语速慢，定向准确，无幻觉妄想。'],rows:'情绪|低落，自责;语速|慢;感知与思维|无幻觉妄想',
   t1:['甲状腺功能','在参考范围内。','甲状腺功能 · 血清;TSH|2.5 mIU/L|0.75–5.60'],t2:['血常规','轻度偏低，未达贫血。','血常规 · 静脉全血;血红蛋白|116 g/L|115–150'],
   key:[0,1,2,3,6],dx:'重性抑郁障碍/产后情绪低落/双相Ⅱ型障碍（抑郁发作）/甲状腺功能亢进',tx:['review','sertraline'],adv:'征得同意让丈夫一起参与，安排夜间轮替，一周内复诊，出现伤害念头、幻听或极度混乱立即急诊',why:'产后短暂低落一般两周内好转。她已经五周，兴趣减退、睡不着、自责并影响照护，符合重性抑郁障碍，围产期起病。要直接问自伤和伤婴想法、精神病性症状和躁狂史。哺乳期用药需一起权衡，舍曲林是常用选择。',drug:'sertraline',
-  b:'产后 4 周起病，持续 5 周并加重|孩子睡时也睡不着，食欲下降|空虚、自责|哺乳中，既往一次抑郁|体征平稳|流泪、自责，无精神病性症状|甲功正常|血红蛋白 116',cm:'他昨晚带孩子睡，我睡了六个小时。|都说当妈都这样，我就没再说了。',rep:'他们会不会觉得我不配当妈妈？',job:'产后 9 周/产后 10 周',mood:'low',alias:'产后抑郁|围产期抑郁|PPD',vague:['睡不好','宝宝挺好的。我就是……睡不太好，能吃点什么吗？'],spec:4,psy:{phq9:18,gad7:12},must:true},
+  b:'产后 4 周起病，持续 5 周并加重|孩子睡时也睡不着，食欲下降|空虚、自责|哺乳中，既往一次抑郁|体征平稳|流泪、自责，无精神病性症状|甲功正常|血红蛋白 116',cm:'他昨晚带孩子睡，我睡了六个小时。|都说当妈都这样，我就没再说了。',rep:'他们会不会觉得我不配当妈妈？',job:'产后 9 周/产后 10 周',mood:'low',alias:'产后抑郁|围产期抑郁|PPD',vague:['睡不好','宝宝挺好的。我就是……睡不太好，能吃点什么吗？'],spec:4,psy:{phq9:18,gad7:12,epds:[1,2,3,3,1,3,3,2,2,0]},must:true},
  {t:3,l:3,who:['莫子轩','男',22,'大三学生'],p:3,main:'休学在家，说有人监视 3 个月',say:'妈妈在旁边说：“他三个月没去上课了，把手机拆了，窗帘也不让拉开。”……你们这里，有没有装东西？',
   v:['36.6',84,'122/78',99],ask:[['能说说是谁在监视你吗？','他们把我的事发到网上了，路上的人看我的眼神都不对。灯闪一下，就是在给信号。'],['有没有一个人的时候听见有人说话？','有。两个人，一男一女，在议论我。你听不见，他们只让我听见。'],['从什么时候开始的？之前怎么样？','妈妈说：“以前成绩挺好的。大概三个月前开始不对劲，一直没断过。”']],groups:['症状','症状','病程'],need:[24,25],
   more:[['病程','变化之前，有没有慢慢不爱说话、不讲卫生的时候？','妈妈说：“就是放暑假以后。五月份他还参加比赛拿了奖，人好好的。”','前驱期不明显，总病程约 3 个月',1],['功能','现在一天怎么过？','妈妈说：“洗澡要催好几天，饭端到门口才吃，跟同学全断了。”','自理下降，社交中断',1],['症状','这段时间有没有特别高兴、精力旺盛，或者特别低落？','没有高兴，也没有难过。我只是要小心。','无突出心境发作',1],['躯体与物质','用过大麻、兴奋剂或者别的东西吗？有没有头部受伤、抽搐、发烧？','没有。妈妈也说没有，尿检单子她带来了。','无物质使用、癫痫和发热',1],['安全','那些声音有没有让你去做什么？有没有想伤害自己？','没有命令我。我也不想死。','无命令性幻听，无自伤想法',1],['安全','有没有想过对付他们，或者随身带了什么防身？','没有，我躲着就行了。','无攻击计划，无武器',1]],
   hist:'既往体健，无长期用药。舅舅年轻时因精神疾病住院。母亲同住，可全程陪护。',ex:['精神状态检查','警惕，时常侧耳倾听，回答有时偏离，情感平淡，定向准确，否认自己有病。'],rows:'感知|言语性幻听;思维|被监视、关系妄想;情感|平淡;定向力|准确;自知力|缺乏',
   t1:['尿液药物筛查','常见项目均为阴性。','尿液药物筛查;苯丙胺类|阴性|阴性;大麻|阴性|阴性;阿片类|阴性|阴性'],t2:['甲状腺功能','在参考范围内。','甲状腺功能 · 血清;TSH|2.1 mIU/L|0.75–5.60'],
   key:[0,1,2,3,6],dx:'精神分裂症样障碍/精神分裂症/短暂精神病性障碍/双相Ⅰ型障碍（躁狂发作）',tx:['review'],adv:'当天联系精神专科，家人陪同前往，不争辩也不附和，出现命令性幻听或危险行为立即急诊',why:'妄想和持续幻听超过 1 个月，加上功能明显下降，没有心境发作、物质和躯体原因。总病程约 3 个月，不足 6 个月，按 DSM-5-TR 属于精神分裂症样障碍，满 6 个月才考虑精神分裂症。首发患者越早到专科越好，抗精神病药由专科启动。',drug:'risperidone',
-  b:'被监视、关系妄想|言语性幻听，两人议论|约 3 个月，持续无缓解|舅舅有精神疾病住院史|体征平稳|幻听、妄想，定向准确|药物筛查阴性|甲功正常',cm:'妈妈留言　今天下午就去了专科，他肯跟医生说话了。|妈妈留言　说是压力大，让他休息，他昨晚又没睡。',rep:'他们说的话，你真的没听见？',job:'大三学生/研究生/实习生',mood:'uneasy',alias:'精神分裂样障碍|分裂样精神病|首发精神病|精神病性障碍',vague:['不愿出门','妈妈在旁边说：“他就是不肯上学，天天关在屋里。”……我没病。'],spec:0,psy:{psychosis:13,phq9:7,gad7:9}},
+  b:'被监视、关系妄想|言语性幻听，两人议论|约 3 个月，持续无缓解|舅舅有精神疾病住院史|体征平稳|幻听、妄想，定向准确|药物筛查阴性|甲功正常',cm:'妈妈留言　今天下午就去了专科，他肯跟医生说话了。|妈妈留言　说是压力大，让他休息，他昨晚又没睡。',rep:'他们说的话，你真的没听见？',job:'大三学生/研究生/实习生',mood:'uneasy',alias:'精神分裂样障碍|分裂样精神病|首发精神病|精神病性障碍',vague:['不愿出门','妈妈在旁边说：“他就是不肯上学，天天关在屋里。”……我没病。'],spec:0,psy:{bprs:[1,4,4,3,1,3,1,1,2,3,6,6,2,3,6,4,1,1],phq9:7,gad7:9}},
  {t:3,l:3,who:['秦卫国','男',49,'装修队长'],p:4,main:'睡不好、手抖，早上最明显',say:'最近睡不好，早上手抖得拿不住螺丝刀。体检说肝有点问题。您给我开点安神的吧。',
   v:['36.8',98,'148/92',98],ask:[['手抖什么时候最厉害？怎么能好些？','早上起来最抖，出汗，恶心。……喝两口就好了。'],['现在一天喝多少？多久了？','白酒，一斤上下。这样喝有七八年了，以前三两就晕，现在没感觉。'],['试过少喝或者停吗？','试过好几回。上个月停了一天，抖得厉害，心慌，夜里一身汗，又喝上了。没有抽过，也没看见过怪东西。']],groups:['躯体与物质','病程','躯体与物质'],need:[24],
   more:[['症状','不喝的时候，会不会老想着酒？','下午四点一过，脑子里就这一件事。','有渴求',1],['功能','家里和工作受影响吗？','接了两个活儿没干完，人家不找我了。我爱人带着孩子回娘家了，我也没戒掉。','工作、家庭受损后仍饮酒',1],['功能','喝了酒开车或者上高处吗？','……上过脚手架。车不敢开了。','酒后高处作业',1],['既往与家族','家里有人喝酒厉害吗？以前情绪怎么样？','我爸就是喝没的。我以前没什么情绪毛病，这两年心里闷。','父亲有酒精问题，情绪低落继发于饮酒后',1],['安全','心里闷的时候，有没有想过不想活？家里现在还有谁？','闷是闷，没往那儿想。我弟弟住隔壁，他能陪我。','无自杀想法，弟弟可陪同',1]],
   hist:'去年体检转氨酶升高、脂肪肝。无癫痫史。无长期用药。',ex:['躯体与精神状态检查','双手平举细颤，手心出汗，言语清楚，定向准确，无幻觉。'],rows:'双手|细颤;皮肤|手心出汗;定向力|准确;感知|无幻觉',
   t1:['肝功能','谷草转氨酶、谷氨酰转肽酶升高。','生化 · 血清;谷丙转氨酶|68 U/L ↑|9–50;谷草转氨酶|142 U/L ↑|15–40;谷氨酰转肽酶|286 U/L ↑|10–60'],t2:['指尖血糖','5.1 mmol/L。','床旁检测 · 毛细血管血;随机血糖|5.1 mmol/L'],
   key:[0,1,2,6],dx:'酒精使用障碍/良性生理性震颤/甲状腺功能亢进/广泛性焦虑障碍',tx:['review'],adv:'不要自己突然停酒，今天由家人陪同到有戒酒经验的专科，抽搐、意识混乱或幻觉立即呼叫 120',why:'耐受、戒断、渴求、多次戒酒失败，工作家庭受损仍继续喝，至少 6 项，属于重度酒精使用障碍。早晨手抖、喝了就好，是戒断的线索。长期大量饮酒突然停可能抽搐甚至危及生命，要在医疗监督下戒。酒精和镇静药同用有呼吸抑制风险。',drug:'diazepam',
-  b:'晨起手抖出汗，饮酒后缓解|白酒约 1 斤/日，7–8 年，耐受|停酒 1 天出现戒断，无抽搐幻觉|转氨酶升高、脂肪肝，无癫痫|心率 98，血压 148/92|双手细颤，定向准确|GGT 286，AST 高于 ALT|血糖正常',cm:'弟弟陪我去了，医生让我住几天，慢慢停。|我听说要戒就一下子断，昨天夜里抽了。',rep:'我自己在家慢慢戒，不行吗？',job:'装修队长/包工头/业务员',mood:'tremble',alias:'酒精依赖|酒瘾|酗酒|AUD|慢性酒精中毒',vague:['睡不好、手抖','没睡好，手有点抖，岁数到了吧。'],spec:2,psy:{audit:12,aud:[1,1,0,1,1,1,1,1,1,1,1],phq9:9,gad7:9}},
+  b:'晨起手抖出汗，饮酒后缓解|白酒约 1 斤/日，7–8 年，耐受|停酒 1 天出现戒断，无抽搐幻觉|转氨酶升高、脂肪肝，无癫痫|心率 98，血压 148/92|双手细颤，定向准确|GGT 286，AST 高于 ALT|血糖正常',cm:'弟弟陪我去了，医生让我住几天，慢慢停。|我听说要戒就一下子断，昨天夜里抽了。',rep:'我自己在家慢慢戒，不行吗？',job:'装修队长/包工头/业务员',mood:'tremble',alias:'酒精依赖|酒瘾|酗酒|AUD|慢性酒精中毒',vague:['睡不好、手抖','没睡好，手有点抖，岁数到了吧。'],spec:2,psy:{audit:[4,4,4,4,3,4,3,1,0,4],phq9:9,gad7:9}},
  {t:3,l:3,who:['苗可欣','女',24,'舞蹈老师'],p:0,main:'心慌、乏力，牙齿发酸',say:'最近上课老没劲，心咚咚跳。同学说我瘦下来挺好看的……我就想开点补钾的，网上说没力气要补钾。',
   v:['36.3',58,'98/62',99],ask:[['为什么会想到缺钾？','我……查过。有时候吃多了，会想办法弄出来。'],['吃多的时候是什么样？','晚上一个人，能一口气吃三四个人的量，停不下来，吃完特别恨自己。'],['多久一次？这样多久了？','一周三四回吧。快一年了。']],groups:['症状','症状','病程'],need:[24],
   more:[['症状','体重和身材对你有多重要？','早上称一次，晚上称一次。重一斤，我一天都不想见人。','自我评价过度受体重影响',1],['躯体与物质','有没有用泻药、减肥药、利尿药？月经规律吗？','吃过泻药，这两个月没吃了。月经还来，就是不太准。体重倒没怎么变，一米六五，五十四公斤。','既往用泻药，BMI 约 19.8',1],['功能','影响上班和跟人相处吗？','不敢跟人一起吃饭。上课跳两段就头晕。','回避聚餐，体力下降'],['既往与家族','有过特别低落或者特别兴奋的时期吗？','吃完那会儿低落，平时还行。没有兴奋过。','情绪与暴食相关，无躁狂史',1],['安全','恨自己的时候，有没有想伤害自己？','没有。我就是怕别人知道。您能别告诉我妈妈吗？','无自伤想法，羞耻感明显',1]],
   hist:'无长期用药，无药物过敏。一年前体检电解质正常。',ex:['口腔、双手与心脏检查','上门牙内侧釉质磨损，双侧腮腺稍大，右手指关节背侧有茧，心律齐。'],rows:'牙齿|上门牙内侧釉质磨损;腮腺|双侧稍大;右手背|指关节处茧;心律|齐',
   t1:['血清电解质','血钾偏低。','电解质 · 血清;钾|3.1 mmol/L ↓|3.5–5.3;钠|138 mmol/L|137–147;氯|92 mmol/L ↓|99–110'],t2:['静息心电图','窦性心动过缓，T 波低平。','静息十二导联;心率|56 次/分;节律|窦性;ST-T|T 波低平'],
   key:[0,1,2,5,6,7],dx:'神经性贪食/神经性厌食/重性抑郁障碍/甲状腺功能亢进',tx:['review'],adv:'当天到医院复查并纠正低钾，之后转进食障碍门诊，晕厥、胸闷立即急诊',why:'反复失控的暴食和清除行为，每周一次以上、超过 3 个月，自我评价被体重左右，体重在正常范围，符合神经性贪食。血钾低并伴心电图改变，要先处理躯体风险。不评价外貌，替她守住隐私。',drug:'fluoxetine',
-  b:'暴食后有清除行为|单次大量进食，失控、自责|每周 3–4 次，近 1 年|一年前电解质正常|心率 58，血压 98/62|牙釉质磨损、腮腺大、指背茧|血钾 3.1，氯低|心动过缓，T 波低平',cm:'医生没有骂我，还给我约了下次。|开了瓶钾片就回来了，晚上又没忍住。',rep:'你不会觉得我恶心吧？',job:'舞蹈老师/模特/学生',mood:'tired',alias:'贪食症|暴食症|神经性贪食症|bulimia',vague:['没力气','就是没劲，可能贫血吧，开点补的。'],spec:0,psy:{eating:[1,1,1,1,1,1],phq9:10,gad7:10}}
+  b:'暴食后有清除行为|单次大量进食，失控、自责|每周 3–4 次，近 1 年|一年前电解质正常|心率 58，血压 98/62|牙釉质磨损、腮腺大、指背茧|血钾 3.1，氯低|心动过缓，T 波低平',cm:'医生没有骂我，还给我约了下次。|开了瓶钾片就回来了，晚上又没忍住。',rep:'你不会觉得我恶心吧？',job:'舞蹈老师/模特/学生',mood:'tired',alias:'贪食症|暴食症|神经性贪食症|bulimia',vague:['没力气','就是没劲，可能贫血吧，开点补的。'],spec:0,psy:{phq9:10,gad7:10}}
 ]);
 extraDx.push(
  [10,'强迫症',2,1,'反复闯入的念头带来焦虑，用重复行为或心里默念去抵消，每天超过 1 小时或明显影响生活。','暴露与反应预防，可联合 SSRI，起效较慢，剂量由专科调整。'],
@@ -2195,75 +2204,105 @@ for(const [id,x] of Object.entries(moreTalk)){const c=cases[id];Object.assign(c,
 // 补充问诊的编号从 20 开始。标了关键的自动计入线索。
 cases.forEach(c=>{if(c.more)c.key=[...c.key,...c.more.flatMap((m,i)=>m[4]?[20+i]:[])];});
 
-/* 心理测量 */
-const freq4=['没有','有几天','超过一半天数','几乎每天'],five=['没有','轻微','中等','较重','极重'],yesno=['否','是'];
-// bands：[下限, 上限, 判断]。items 是条目摘要。
+/* 心理测量：题目、选项、计分和分界照公开发布的原版，不改写。 */
+const freq4=['完全没有','几天','一半以上天数','几乎每天'];
+const often5=['从未有过','每月不到 1 次','每月 1 次','每周 1 次','每天 1 次或几乎每天 1 次'],injury=['没有过','是的，但近 1 年没有','是的，近 1 年有过'];
+const each=(text,opts,vals)=>({text,opts:opts.split('/'),vals});
+const up=[0,1,2,3],down=[3,2,1,0],five=[0,1,2,3,4];
+// items 是题目。opts、vals 写在量表上表示各题相同，写在题目里表示这一题单独的选项和分值。
+// bands：[下限, 上限, 含义]。shade：原表深色格从第几个选项开始。
 const psyScales={
- phq9:{name:'PHQ-9',tag:'抑郁症状',when:'近两周',opts:freq4,items:'做事提不起兴趣/情绪低落、没有希望/睡不好或睡太多/疲倦没精力/胃口差或吃太多/觉得自己失败、拖累家人/难以集中注意力/动作说话变慢，或坐立不安/想到死或伤害自己',bands:[[0,4,'极少'],[5,9,'轻度'],[10,14,'中度'],[15,19,'中重度'],[20,27,'重度']],note:'第 9 项不为 0，要立即当面追问想法、计划和手段。为 0 也不能代替直接询问。'},
- gad7:{name:'GAD-7',tag:'焦虑症状',when:'近两周',opts:freq4,items:'紧张、着急/停不下来地担心/对各种事担心过多/很难放松/坐不住/容易烦、发火/害怕有可怕的事发生',bands:[[0,4,'极少'],[5,9,'轻度'],[10,14,'中度'],[15,21,'重度']],note:'甲亢、咖啡因和药物也会让分数升高。'},
- pcl5:{name:'PCL-5',tag:'创伤后症状',when:'近一个月',opts:['完全没有','有一点','中等','相当重','极重'],items:'反复想起那件事/反复做相关的噩梦/像又经历了一遍/被提醒时很难受/被提醒时身体有反应/躲开相关的想法和感受/躲开相关的人和地方/想不起重要片段/对自己或世界想得很坏/怪自己或怪别人/持续的恐惧、愤怒或内疚/对活动失去兴趣/跟人疏远/难以感到快乐/易怒、发脾气/冒险或伤害自己的行为/过度警觉/容易受惊/难以集中注意力/入睡或睡稳困难',bands:[[0,30,'未到常用界值'],[31,80,'达到常用界值，提示可能的创伤后应激障碍']],note:'先确认有符合标准的创伤经历。常用界值 31–33 分，确诊靠访谈。'},
- audit:{name:'AUDIT-C',tag:'饮酒筛查',when:'近一年',opts:['0','1','2','3','4'],choices:[['从不','每月 1 次内','每月 2–4 次','每周 2–3 次','每周 4 次起'],['1–2 份','3–4 份','5–6 份','7–9 份','10 份起'],['从不','不到每月','每月','每周','几乎每天']],items:'多久喝一次酒/喝酒的那天通常喝多少/多久有一次大量饮酒',bands:[[0,2,'低风险'],[3,3,'女性达到阳性界值'],[4,12,'阳性，需要完整评估']],note:'男性 4 分、女性 3 分起为阳性。阳性不等于酒精使用障碍，接着问失控、耐受和戒断。'},
- aud:{name:'酒精使用问题核对',tag:'自编 · 对照 DSM 要点',when:'近 12 个月',opts:yesno,items:'喝得比打算的多或久/想减量却做不到/在喝酒和醒酒上花很多时间/渴求/耽误工作、学业或家务/人际出问题仍继续喝/放弃重要活动/在危险场合喝/知道伤身体仍继续喝/酒量越来越大/停酒后手抖、出汗、心慌',bands:[[0,1,'未达到'],[2,3,'轻度'],[4,5,'中度'],[6,11,'重度']],note:'每个“是”记 1 分。有戒断史的人不能自行突然停酒。'},
- mania:{name:'躁狂症状核对',tag:'自编 · 对照 DSM 要点',when:'情绪高涨或易激惹的那段时间',opts:yesno,items:'自我评价膨胀/睡得少也不困/话比平时多/想法一个接一个/容易分心/目标多、坐不住/挥霍、冒险等冲动行为',bands:[[0,2,'项目不足'],[3,7,'达到 3 项，需继续评估躁狂或轻躁狂']],note:'心境只是易激惹时需要 4 项。还要问持续时间：轻躁狂至少 4 天，躁狂至少 7 天或需要住院。'},
- ocd:{name:'强迫症状负担',tag:'自编 · 无诊断界值',when:'近一周',opts:five,items:'念头占用的时间/念头带来的痛苦/抵抗念头的困难/重复行为占用的时间/不做时的焦虑/对工作和生活的影响',bands:[[0,6,'负担较轻'],[7,14,'负担中等'],[15,24,'负担较重']],note:'自编记录表，只用来前后比较，不能用来诊断。'},
- psychosis:{name:'精神病性症状记录',tag:'自编 · 由医生评定',when:'近一周',opts:five,items:'幻觉/妄想/言语紊乱/行为紊乱或紧张症/情感平淡、意志减退',bands:[[0,3,'不明显'],[4,9,'中等'],[10,20,'明显']],note:'自编记录表。一定要再问持续时间、心境、物质和安全。'},
- adhd:{name:'注意缺陷表现核对',tag:'自编 · 对照 DSM 要点',when:'近 6 个月',opts:yesno,items:'粗心出错/难以保持专注/别人说话听不进去/做事有头无尾/安排不好任务/逃避费脑子的事/丢东西/容易被带跑/忘事',bands:[[0,4,'未达到成人项目数'],[5,9,'达到成人 5 项，继续核对童年史和场合']],note:'成人需要至少 5 项，并且 12 岁前就有，在两个以上场合出现。'},
- eating:{name:'进食行为核对',tag:'自编 · 无诊断界值',when:'近 3 个月',opts:yesno,items:'一次吃下明显过多的食物/当时停不下来/事后设法抵消/每周至少一次/自我评价主要看体重身材/因此回避和别人一起吃饭',bands:[[0,2,'线索不足'],[3,6,'需要进一步评估进食障碍']],note:'自编核对表。阳性时查电解质和心电图，谈话时不评价外貌。'},
- insomnia:{name:'失眠负担',tag:'自编 · 无诊断界值',when:'近两周',opts:five,items:'入睡困难/夜里醒来/早醒/对睡眠不满意/白天受影响/为睡眠担心',bands:[[0,6,'较轻'],[7,14,'中等'],[15,24,'较重']],note:'自编记录表。DSM-5-TR 的失眠障碍要求每周至少 3 晚、持续至少 3 个月。'}
+ phq9:{name:'PHQ-9',tag:'病人健康状况问卷-9',about:'最近两周的情绪和睡眠',lead:'在过去两个星期，有多少时候您受到以下任何问题所困扰？',opts:freq4,vals:up,
+  items:['做事时提不起劲或没有乐趣','感到心情低落、沮丧或绝望','入睡困难、睡不安稳或睡眠过多','感觉疲倦或没有活力','食欲不振或吃太多','觉得自己很糟、失败，或让自己或家人失望','对事物专注有困难，例如阅读报纸或看电视','动作或说话速度缓慢，或烦躁或坐立不安','有不如死掉或用某种方式伤害自己的念头'],
+  bands:[[0,4,'没有或轻微'],[5,9,'轻度'],[10,14,'中度'],[15,19,'中重度'],[20,27,'重度']],risk:8,source:'PHQ-9 由 Robert L. Spitzer、Janet B.W. Williams、Kurt Kroenke 等编制。复制、翻译、展示或分发无需许可。'},
+ gad7:{name:'GAD-7',tag:'广泛性焦虑症量表',about:'最近两周的紧张和担心',lead:'在过去两个星期，有多少时候您受到以下问题所困扰？',opts:freq4,vals:up,
+  items:['感到紧张、不安或烦躁','无法停止或者控制忧虑','过分忧虑不同的事情','难以放松','心绪不宁以至坐立不安','容易心烦或易怒','感到害怕，就像要发生可怕的事情'],
+  bands:[[0,4,'没有或轻微'],[5,9,'轻微'],[10,14,'中度'],[15,21,'重度']],source:'GAD-7 由 Robert L. Spitzer、Kurt Kroenke、Janet B.W. Williams、Bernd Löwe 编制。复制、翻译、展示或分发无需许可。'},
+ pcl5:{name:'PCL-5',tag:'创伤后应激障碍检查表',about:'最近一个月，那件事带来的影响',lead:'下表列出了人们在面对压力很大的经历时有时会出现的问题。请仔细阅读每个问题，然后在右边圈出一个数字，表示你在过去一个月内受到该问题困扰的程度。',opts:['完全没有','有一点','中等程度','相当大的程度','很大程度'],vals:five,
+  items:['对有压力的经历出现反复、令人不安和不愉快的记忆？','反复在梦中出现对有压力经历令人不安的情景？','突然感到或表现得似乎有压力的经历实际上又再次发生（好像你实际上又回到了当时的场景，并重新经历这些事）？','当某些事情使你回想起有压力的经历时，会感到非常沮丧？','当某些事情使你回想起有压力的经历时会出现强烈的身体反应（例如，心跳加快、呼吸困难、流汗）？','避免与有压力经历有关的记忆、想法或感受？','避免外部提醒有压力经历的事情（例如，人、地点、对话、活动、物体或情景）？','难以记住有压力经历的重要部分？','对自己、他人或世界抱有强烈的负面看法（例如，有以下想法：我很坏，我犯了严重的错误，没有人可以信任，世界完全是危险的）？','因为有压力的经历或经历过后发生的事情责备自己或他人？','有强烈的负面情绪，例如恐惧、恐怖、愤怒、内疚或羞耻感？','对以前喜欢参加的活动失去兴趣？','感到与他人疏远或断绝联系？','无法体验积极的情绪（例如，无法有幸福感或对亲近的人有爱的感受）？','易怒的行为、愤怒爆发或有攻击性的行为？','承担过多的风险或做可能对自己造成伤害的事情？','处于“超级警觉”状态或警惕状态或有戒备心？','感觉焦虑不安或容易受惊？','难以集中注意力？','难以入睡或有睡眠问题？'],
+  bands:[[0,30,'低于分界值'],[31,80,'达到分界值，可能为创伤后应激障碍']],source:'PCL-5（Weathers 等，2013），美国退伍军人事务部国家 PTSD 中心，公有领域。简体中文版来自 EPINET。'},
+ audit:{name:'AUDIT',tag:'饮酒障碍筛查量表',about:'最近一年喝酒的情况',lead:'1 标准杯＝10 克纯酒精。1 瓶 750 毫升葡萄酒＝9 标准杯，1 瓶啤酒＝2 标准杯。',
+  items:[each('近一年来您多长时间喝一次酒？','从未喝过/每月 1 次或不到 1 次/每月 2–4 次/每周 2–3 次/每周 4 次或更多',five),
+   each('近一年来一般情况下您一天喝多少酒？','半瓶啤酒到 1 瓶啤酒；38 度 1 两到 1 两半；52 度白酒 5 钱到 1 两/1 瓶半到 2 瓶啤酒；38 度 2 两到 2 两半；52 度白酒 1 两半到 2 两/2 瓶半到 3 瓶啤酒；38 度 3 两半到 4 两；52 度白酒 2 两半到 3 两/3 瓶半到 4 瓶半啤酒；38 度 4 两半到 6 两；52 度白酒 3 两半到 4 两半/5 瓶啤酒或更多；38 度 7 两或更多；52 度白酒半斤或更多',five),
+   ...['近一年来您一次喝酒达到或超过 3 瓶啤酒或 3 两 52 度白酒的情况多长时间出现一次？','近一年来您发现自己一喝酒就停不下来的情况多长时间出现一次？','近一年来您发觉因为喝酒而耽误事的情况多长时间出现一次？','近一年内您在大量饮酒后早晨第一件事是需要再喝酒才能提起精神来的情况多长时间出现一次？','近一年来您酒后感到自责或后悔的情况多长时间出现一次？','近一年来您由于饮酒以致于想不起前一天所经历的事情的情况多长时间出现一次？'].map(t=>each(t,often5.join('/'),five)),
+   ...['您曾因为喝酒弄伤过自己或别人吗？','您的亲戚朋友、医生或别的保健人员曾经担心您的喝酒情况或者劝您要少喝一些吗？'].map(t=>each(t,injury.join('/'),[0,2,4]))],
+  bands:[[0,7,'Ⅰ 区　饮酒教育'],[8,15,'Ⅱ 区　简单建议'],[16,19,'Ⅲ 区　简短咨询并持续监测'],[20,40,'Ⅳ 区　转专科评估']],source:'AUDIT，世界卫生组织编制，可自由复制和翻译，不得用于销售。简体中文版来自 auditscreen.org。'},
+ epds:{name:'EPDS',tag:'爱丁堡产后抑郁量表',about:'最近七天的心情',lead:'因为你最近生了小孩，我们希望了解你现在感觉如何。请针对每个问题，选择跟你在过去 7 天里的感觉最接近的答案，而不仅仅是你今天感觉如何。',
+  items:[each('我会笑并看到事情有趣的一面','跟以前一样多/现在没那么多了/现在肯定没那么多了/根本没有',up),each('我盼望着能享受事物','跟我以前一样多/比以前少多了/肯定比以前少了/几乎没有',up),each('当事情不顺利时，我没必要地责备自己','是，大多数时候/是，有时候/不经常/不，从不',down),each('我没有什么原因就焦虑或担心','不，根本不/几乎没有/是，有时候/是，很经常',up),each('没什么理由我就觉得害怕或恐慌','是，很多时候/是，有时候/不，不多时候/不，从不',down),each('事情超出我的控制','是，大多数时候我根本无法应对/是，有时候我不像平时应对得那么好/不，大多数时候我应对得挺好/不，我和以前一样应对得好',down),each('我非常不开心以至于睡眠困难','是，大多数时候/是，有时候/不是很经常/不，根本不',down),each('我觉得伤心或悲惨','是，大多数时候/是，很经常/不是很经常/不，根本不',down),each('我非常不开心以至于我一直哭','是，大多数时候/是，很经常/仅仅偶尔/不，从不',down),each('我曾经有过伤害自己的想法','是，很经常/有时候/几乎没有/从不',down)],
+  bands:[[0,9,'抑郁可能性较低'],[10,12,'可能抑郁，需要复评'],[13,30,'很可能抑郁，需要进一步评估']],risk:9,source:'© 1987 The Royal College of Psychiatrists. Cox, J.L., Holden, J.M., & Sagovsky, R. (1987). Detection of postnatal depression: Development of the 10-item Edinburgh Postnatal Depression Scale. British Journal of Psychiatry, 150, 782–786.'},
+ asrs:{name:'ASRS v1.1',tag:'成人 ADHD 自填量表筛检表',about:'最近六个月做事和专心的情况',lead:'请勾选能够最佳说明您在过去 6 个月内的感受和行为的选框，并在下一次约谈时将填完的问卷交给您的专业保健医生，以便探讨结果。',opts:['从不','很少','有时','经常','很经常'],vals:five,shade:[2,2,2,3,3,3],
+  items:['在完成其中最艰难的部分之后，您在处理某一项目的最后细节时是否常常有困难？','您在完成具有组织性质的任务时，是否时常有困难把事情整理安排好？','您是否时常有困难记住约会或应做的事？','如果一件事需要多动脑筋，您是否常常躲避或推延开始做它？','如果您不得不长时间坐下，您是否常常蠕动不安或者手脚动个不停？','您是否时常感到过度活跃，强迫自己做事，就像上了发条的机器？'],
+  bands:[[0,9,'低阴性'],[10,13,'高阴性'],[14,17,'低阳性'],[18,24,'高阳性']],source:'ASRS-V1.1 筛检表 © 2003 年世界卫生组织（WHO），版权所有。'},
+ bprs:{name:'BPRS',tag:'简明精神病评定量表',about:'最近一周的想法、感受和见闻',doctor:true,lead:'由医生根据最近一周的面谈和观察评定。',opts:['无症状','可疑或很轻','轻度','中度','偏重','重度','极重'],vals:[1,2,3,4,5,6,7],
+  items:['关心身体健康','焦虑','情感交流障碍','概念紊乱','罪恶观念','紧张','装相和作态','夸大','心境抑郁','敌对性','猜疑','幻觉','动作迟缓','不合作','不寻常思维内容','情感平淡','兴奋','定向障碍'],
+  bands:[[18,35,'未超过临床分界'],[36,126,'超过临床分界']],source:'BPRS（Overall & Gorham, 1962），18 项版。'}
 };
+for(const s of Object.values(psyScales))s.items=s.items.map(x=>x.text?x:{text:x,opts:s.opts,vals:s.vals});
 const scaleIds=Object.keys(psyScales),scaleKey=id=>200+scaleIds.indexOf(id);
-for(const s of Object.values(psyScales))s.items=s.items.split('/');
-const psyBase={phq9:2,gad7:2,pcl5:4,audit:1,ocd:1,psychosis:0,insomnia:4};
+const scaleSpan=id=>psyScales[id].items.reduce(([a,b],x)=>[a+Math.min(...x.vals),b+Math.max(...x.vals)],[0,0]);
+const psyBase={phq9:2,gad7:2,pcl5:4,audit:1,epds:4,asrs:5,bprs:20};
 const fixedSheets={3:['phq9',[3,3,3,2,2,2,1,1,0]],5:['gad7',[3,3,3,2,1,2,1]],24:['phq9',[3,3,3,2,2,2,2,1,0]]};
+// 产后量表只给孕期和产后的患者。
+const scaleFits=id=>id!=='epds'||!!current().psy?.epds||/产后|怀孕|孕 ?\d/.test(patient()[3]+current().main);
 // 答卷在第一次打开时生成并存进本次接诊，总分在同一档内略有浮动。
 function sheetFor(id){
   const v=state.visit,s=psyScales[id];v.sheets??={};
   if(v.sheets[id])return v.sheets[id];
-  const c=current(),max=s.opts.length-1,n=s.items.length,fixed=fixedSheets[caseId()]&&[fixedSheets[caseId()][0],c.sheet||fixedSheets[caseId()][1]];
+  const c=current(),fixed=fixedSheets[caseId()]&&[fixedSheets[caseId()][0],c.sheet||fixedSheets[caseId()][1]];
   let scores;
   if(fixed?.[0]===id)scores=fixed[1].slice();
   else if(Array.isArray(c.psy?.[id]))scores=c.psy[id].slice();
-  else if(max===1)scores=Array(n).fill(0);
   else{
-    let total=c.psy?.[id]??(id==='insomnia'&&/睡/.test(c.main)?15:psyBase[id]);
+    let total=c.psy?.[id]??psyBase[id];
     const band=s.bands.find(([a,b])=>total>=a&&total<=b),wobble=total+Math.floor(Math.random()*3)-1;
     if(wobble>=band[0]&&wobble<=band[1])total=wobble;
-    const open=n-(id==='phq9'?1:0),base=Math.floor(total/open);
-    scores=Array(n).fill(0);for(let i=0;i<open;i++)scores[i]=Math.min(max,base);
+    scores=s.items.map(x=>Math.min(...x.vals));
+    // 自伤那一题只由病例写明。饮酒量表里不怎么喝酒的人，只有前几题有分。
+    const open=s.items.map((x,i)=>i).filter(i=>i!==s.risk&&(id!=='audit'||i<(total<3?1:3)));
     let left=total-scores.reduce((a,b)=>a+b,0);
-    const order=shuffle([...Array(open).keys()]).sort((a,b)=>id==='audit'?a-b:id==='phq9'&&total>=10?(a>1)-(b>1):0);
-    for(let g=0;left>0&&g<200;g++){const i=order[g%open];if(scores[i]<max){scores[i]++;left--;}}
+    for(let g=0;left>0&&g<900;g++){
+      const low=Math.min(...open.map(i=>scores[i])),pool=open.filter(i=>scores[i]<=low+1),i=pickOne(pool);
+      const next=Math.min(...psyScales[id].items[i].vals.filter(n=>n>scores[i]));
+      if(next-scores[i]<=left){left-=next-scores[i];scores[i]=next;}
+    }
   }
-  return v.sheets[id]={scores,total:null,band:'',note:'',tries:0};
+  return v.sheets[id]={scores,total:null,band:'',tries:0};
 }
 const sheetTotal=r=>r.scores.reduce((a,b)=>a+b,0);
 const bandOf=(id,total)=>psyScales[id].bands.findIndex(([a,b])=>total>=a&&total<=b);
 function sheetText(id){
   const r=state.visit.sheets?.[id];if(!r||r.total==null)return '';
-  return `${r.total} 分，${psyScales[id].bands[r.band][2]}。你的判断：${r.note||'未填写'}`;
+  return `${r.total} 分，${psyScales[id].bands[r.band][2]}`;
 }
-const esc=s=>String(s).replace(/[&<>"']/g,ch=>'&#'+ch.charCodeAt(0)+';');
+function sheetTable(id,r){
+  const s=psyScales[id],cell=(x,i,j)=>r.scores[i]===x.vals[j];
+  if(s.opts)return `<table class="sheet"><thead><tr><th></th>${s.opts.map((o,j)=>`<th>${o}<small>${s.vals[j]}</small></th>`).join('')}</tr></thead>
+   <tbody>${s.items.map((x,i)=>`<tr><td>${i+1}. ${x.text}</td>${x.vals.map((n,j)=>`<td class="${cell(x,i,j)?'on':''} ${s.shade&&j>=s.shade[i]?'dark':''}" aria-label="${x.opts[j]}${cell(x,i,j)?'，已选':''}">${cell(x,i,j)?'●':'○'}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  return `<ol class="sheet-list">${s.items.map((x,i)=>`<li><p>${x.text}</p><ul>${x.opts.map((o,j)=>`<li class="${cell(x,i,j)?'on':''}">${cell(x,i,j)?'●':'○'} ${o}<b>${x.vals[j]}</b></li>`).join('')}</ul></li>`).join('')}</ol>`;
+}
 function showScale(id,msg=''){
-  const s=psyScales[id],r=sheetFor(id),done=r.total!=null,max=s.opts.length-1;
-  if(!r.ok&&!done)return panel(icon('folder')+s.name+' · '+s.tag,`<h3>先征得同意</h3><blockquote>“接下来有 ${s.items.length} 个问题，想了解${s.when}的情况。没有对错，不想回答的可以跳过，也可以随时停下。内容只用来安排治疗，除非有人的安全受到威胁。您愿意吗？”</blockquote><p>${s.when==='近两周'||s.when==='近一个月'?'患者自己填，你来核对。不要诱导，也不要代答。':'你一项一项问，按回答记录。'}</p>`,'procedure psych',btn('labs','先不做','text-btn')+btn('scaleStart:'+id,'患者点头 · 查看答卷','primary'),'labs');
-  panel(icon('folder')+s.name+' · '+s.tag,`<div class="town-strip">${patient()[0]}　${s.when}<b>${s.items.length} 项</b></div>
-  <p class="scale-key">${s.choices?'从左到右依次记 0、1、2、3、4 分':max===1?'每个“是”记 1 分':s.opts.map((o,i)=>o===String(i)?i:`${o} ${i} 分`).join('　')}</p>
-  <table class="sheet"><tbody>${s.items.map((t,i)=>`<tr><td>${i+1}. ${t}</td>${s.opts.map((o,j)=>`<td class="${r.scores[i]===j?'on':''}">${r.scores[i]===j?'●':'○'}<small>${s.choices?.[i][j]??o}</small></td>`).join('')}</tr>`).join('')}</tbody></table>
-  ${done?`<div class="verdict-sheet"><b>${s.name}　${r.total} / ${s.items.length*max}　${s.bands[r.band][2]}</b><p>你的判断：${esc(r.note)||'未填写'}</p><p>${s.note}</p></div>`:
-  `<div class="tally"><label>总分<input id="scaleTotal" type="number" inputmode="numeric" min="0" max="${s.items.length*max}" value="${r.typed??''}"></label>
-   <fieldset><legend>对应范围</legend>${s.bands.map(([a,b,t],i)=>`<label><input type="radio" name="band" value="${i}" ${r.pick===i?'checked':''}> ${a===b?a:a+'–'+b}　${t}</label>`).join('')}</fieldset>
-   <label class="note">你的判断<textarea id="scaleNote" maxlength="200" rows="2" placeholder="写一句：这个分数说明什么，还要核实什么">${esc(r.note)}</textarea></label><p id="scaleMsg" role="alert">${msg}</p></div>`}
-  <small>条目为中文摘要，答卷为虚构。分数只反映症状多少，不能单独用来诊断。</small>`,'procedure psych',done?btn('labs','返回检查单','primary'):btn('labs','稍后再填','text-btn')+btn('scaleDone:'+id,'核对并归档','primary'),'labs');
+  labTab=3;
+  const s=psyScales[id],r=sheetFor(id),done=r.total!=null,[min,max]=scaleSpan(id),head=icon('folder')+s.name+'　'+s.tag;
+  if(!r.ok&&!done)return panel(head,`<blockquote>“接下来有 ${s.items.length} 个问题，想了解${s.about}。没有对错，不想回答的可以跳过，也可以随时停下。除非有人的安全受到威胁，内容只用来安排治疗。您愿意吗？”</blockquote>`,'procedure psych',btn('scaleStart:'+id,'开始','primary'),'labs');
+  panel(head,`<div class="town-strip">${patient()[0]}<b>${s.items.length} 项</b></div>
+  <p class="scale-key">${s.lead}</p>${sheetTable(id,r)}
+  ${done?`<div class="verdict-sheet"><b>${s.name}　${r.total} 分　${s.bands[r.band][2]}</b>${s.risk!=null&&r.scores[s.risk]?`<p>第 ${s.risk+1} 项不为 0，立即当面追问想法、计划和身边的陪伴。</p>`:''}</div>`:
+  `<div class="tally"><label>总分<input id="scaleTotal" type="number" inputmode="numeric" min="${min}" max="${max}" value="${r.typed??''}"></label>
+   <fieldset><legend>对应范围</legend>${s.bands.map(([a,b,t],i)=>`<label><input type="radio" name="band" value="${i}" ${r.pick===i?'checked':''}> ${a}–${b}　${t}</label>`).join('')}</fieldset><p id="scaleMsg" role="alert">${msg}</p></div>`}
+  <small class="sheet-source">${s.source}</small>`,'procedure psych',done?btn('labs','返回','primary'):btn('scaleDone:'+id,'归档','primary'),'labs');
+  if(done)return;
+  // 边填边记，返回再打开还在。
+  $('scaleTotal').oninput=e=>{r.typed=e.target.value;save();};
+  dialog.querySelectorAll('[name=band]').forEach(x=>x.onchange=()=>{r.pick=+x.value;save();});
 }
 function submitScale(id){
-  const r=sheetFor(id),raw=$('scaleTotal').value,pick=dialog.querySelector('[name=band]:checked');
-  r.note=$('scaleNote').value.trim();r.typed=raw;r.pick=pick?+pick.value:undefined;
-  if(raw===''||!pick)return showScale(id,'先把总分填上，再选一个范围。');
-  if(!r.note)return showScale(id,'再写一句你自己的判断。');
+  const r=sheetFor(id);
+  if(r.total!=null)return;
+  if(!r.typed||r.pick==null)return showScale(id,'请填写总分并选择范围。');
   r.tries++;
   const total=sheetTotal(r);
-  if(+raw!==total){save();return showScale(id,'总分对不上，从第 1 项开始再加一遍。');}
-  if(r.pick!==bandOf(id,total)){save();return showScale(id,'总分加对了，范围选得不对，再看看分界。');}
+  if(+r.typed!==total){save();return showScale(id,'总分不对，请重新加一遍。');}
+  if(r.pick!==bandOf(id,total)){save();return showScale(id,'总分正确，范围选错了。');}
   r.total=total;r.band=r.pick;
   const k=scaleKey(id);
   // 病例自带的量表记在原来的检查编号上，其余的另记。
@@ -2271,6 +2310,17 @@ function submitScale(id){
   if(!has(at)){state.now+=minutesOf(at);state.visit.seen.push(at);}
   (state.visit.stamps??={})[at]=state.now;
   render();showScale(id);
+}
+// 旧存档里已撤下的量表：编号和答卷一起清掉，留下的三份照旧。
+function migrateScales(s){
+  if(s.scaleSet===2)return;
+  s.scaleSet=2;
+  for(const v of [s.visit,...(s.history||[]).map(h=>h.v)]){
+    if(!v)continue;
+    if(v.seen)v.seen=v.seen.filter(k=>k<203);
+    for(const k of Object.keys(v.stamps||{}))if(+k>=203)delete v.stamps[k];
+    for(const k of Object.keys(v.sheets||{}))if(!['phq9','gad7','pcl5'].includes(k))delete v.sheets[k];
+  }
 }
 
 /* 诊断手册。每条：[名称, 英文, 核心表现, 病程, 需要排除, 类型与标注, 治疗方向] */
@@ -2315,6 +2365,36 @@ const dsmGuide=[
   ['谵妄','Delirium','注意力和意识在数小时到数天内变化，时好时坏，伴定向、记忆或感知问题。','急性起病，常在夜间加重。','感染、药物、电解质、缺氧、戒断。','活动过多型、过少型、混合型。','按急症查病因。老人突然糊涂，先想到它。'],
   ['重度神经认知障碍','Major neurocognitive disorder','记忆、语言、执行等一个或多个领域比以前明显下降，影响独立生活。','通常逐渐进展，视病因而定。','谵妄、抑郁、甲减、维生素 B12 缺乏。','按病因标注，如阿尔茨海默病、血管性。','查可逆原因，评估安全与照护。']]]
 ];
+// 逐条核对的要点：[达标要求, 条目…]。病程和排除另占一条。
+const dsmPoints={
+ 注意缺陷多动障碍:['注意缺陷和多动冲动两组，任一组达到 5 项（儿童 6 项）','注意：粗心，细节出错','注意：难以保持专注','注意：别人说话时像没在听','注意：做事有头无尾','注意：安排不好任务和时间','注意：逃避费脑子的事','注意：丢三落四','注意：容易被带跑','注意：日常事情转头就忘','多动：手脚小动作多','多动：该坐时坐不住','多动：乱跑，或心里静不下来','多动：难以安静地玩和休息','多动：像上了发条','多动：话多','冲动：抢着回答','冲动：难以排队等待','冲动：打断或插入别人'],
+ 精神分裂症:['至少 2 项，其中至少 1 项是前三项','妄想','幻觉','言语紊乱','行为明显紊乱或紧张症','情感平淡、意志减退','工作、人际或自理明显下降'],
+ 精神分裂症样障碍:['前五项至少 2 项，其中至少 1 项是前三项','妄想','幻觉','言语紊乱','行为明显紊乱或紧张症','情感平淡、意志减退'],
+ 短暂精神病性障碍:['至少 1 项，且包含前三项之一','妄想','幻觉','言语紊乱','行为明显紊乱或紧张症'],
+ 妄想障碍:['全部符合','一个或多个妄想','从未满足精神分裂症的症状要求','除妄想的影响外，功能没有明显受损','如有心境发作，时间比妄想短'],
+ 分裂情感性障碍:['全部符合','精神分裂症的活动期症状','同一病程里有抑郁或躁狂发作','心境发作占了大部分病程'],
+ '双相Ⅰ型障碍':['第 1 项必备，其余至少 3 项（只有易激惹时 4 项）','情绪持续高涨或易激惹，同时精力增加','自我评价膨胀','睡得少也不困','话多，停不下来','想法一个接一个','容易分心','目标活动增多或坐立不安','挥霍、冒险等高风险行为','功能明显受损、需要住院或伴精神病性症状'],
+ '双相Ⅱ型障碍':['前三项全部符合','有过轻躁狂发作：情绪高涨或易激惹，精力增加，伴至少 3 项表现','有过重性抑郁发作','从未有过躁狂发作','轻躁狂期别人看得出变化','轻躁狂期没有明显功能损害，不需住院'],
+ 环性心境障碍:['全部符合','多次出现轻躁狂症状，达不到发作标准','多次出现抑郁症状，达不到发作标准','引起痛苦或影响功能'],
+ 重性抑郁障碍:['至少 5 项，其中必须有第 1 或第 2 项','几乎每天情绪低落','对几乎所有活动失去兴趣或乐趣','食欲或体重明显改变','失眠或睡得过多','动作言语变慢或坐立不安，别人看得出','疲乏、没有精力','觉得自己没有价值，过分自责','难以集中注意力，犹豫不决','反复想到死亡，或有自杀想法、计划、行为','引起明显痛苦或功能受损'],
+ 持续性抑郁障碍:['第 1 项必备，第 2 至 7 项至少 2 项','多数日子的大部分时间情绪低落','食欲差或吃得过多','失眠或睡得过多','精力差、容易累','自信心低','难以集中注意力或做决定','感到无望','引起痛苦或影响功能'],
+ 经前期烦躁障碍:['合计至少 5 项，前四项至少 1 项','情绪波动大','易怒或人际冲突增多','情绪低落、无望、自责','紧张、焦虑','兴趣下降','难以集中注意力','乏力','食欲改变或特别想吃某样东西','睡得过多或失眠','感到失控','乳房胀痛、腹胀等躯体不适'],
+ 广泛性焦虑障碍:['前两项必备，第 3 至 8 项至少 3 项','对多件事过度焦虑和担心','难以控制担心','坐立不安或紧绷','容易疲劳','注意力难集中，脑子空白','易怒','肌肉紧张','睡眠不好','引起明显痛苦或功能受损'],
+ 惊恐障碍:['发作时前 13 项至少 4 项，且最后两项符合','心悸、心跳加快','出汗','发抖','气短或憋闷','哽咽感','胸痛或胸口不适','恶心或腹部不适','头晕、站不稳','发冷或发热','麻木或针刺感','感到不真实，或像脱离了自己','怕失控或发疯','怕自己要死了','反复发作，没有预兆','持续担心再发，或为此改变行为'],
+ 社交焦虑障碍:['全部符合','害怕可能被人审视的社交场合','怕自己的表现或紧张被人看出来，招来否定','这些场合几乎总会引起焦虑','回避，或带着强烈焦虑硬撑','害怕超出实际威胁','引起明显痛苦或功能受损'],
+ 场所恐怖症:['前五项至少 2 项，后四项全部符合','怕乘公共交通','怕开阔处','怕封闭处','怕排队或人群','怕独自离家','担心出事时跑不掉或没人帮','这些场合几乎总会引起害怕','回避、需要人陪或硬撑','害怕超出实际危险'],
+ 强迫症:['第 1 或第 2 项，并符合第 3 项','强迫观念：反复闯入、不想要的念头，设法压下或抵消','强迫行为：反复的动作或默念，为了减轻焦虑或防止坏事','每天超过 1 小时，或造成明显痛苦、功能受损'],
+ 创伤后应激障碍:['第 1 项必备；闯入 1 项，回避 1 项，认知情绪 2 项，警觉 2 项','经历、目睹或得知亲近者遭遇死亡、重伤或性暴力威胁','闯入：反复的痛苦回忆','闯入：相关噩梦','闯入：像又回到当时','闯入：被提醒时心里很难受','闯入：被提醒时身体有反应','回避：躲开相关的记忆和感受','回避：躲开相关的人、地点、物件','认知情绪：想不起重要片段','认知情绪：对自己、他人或世界看法很坏','认知情绪：不合理地责怪自己或他人','认知情绪：持续恐惧、愤怒、内疚或羞耻','认知情绪：兴趣明显减退','认知情绪：与人疏远','认知情绪：难以感到快乐','警觉：易怒、发脾气','警觉：冒险或伤害自己的行为','警觉：过度警觉','警觉：容易受惊','警觉：难以集中注意力','警觉：睡不好','引起明显痛苦或功能受损'],
+ 急性应激障碍:['第 1 项必备，其余 14 项至少 9 项','经历或目睹死亡、重伤或性暴力威胁','反复的痛苦回忆','相关噩梦','像又回到当时','被提醒时强烈不适','难以感到快乐','感到不真实，或像在旁观自己','想不起重要片段','躲开相关的记忆和感受','躲开相关的人、地点、物件','睡不好','易怒、发脾气','过度警觉','难以集中注意力','容易受惊'],
+ 适应障碍:['全部符合','有明确的压力事件','痛苦超出一般反应，或影响功能','达不到其他精神障碍的标准','不是正常的丧亲反应'],
+ 延长哀伤障碍:['第 1 项必备，第 2 至 9 项至少 3 项','强烈思念逝者，或总想着逝者','觉得自己的一部分也死了','难以相信人已经走了','躲开提醒逝者已故的事物','强烈的悲伤、愤怒或自责','难以重新投入生活','情感麻木','觉得生活没有意义','强烈的孤独感','反应超出文化习俗'],
+ 神经性贪食:['全部符合','反复暴食：一段时间内吃下明显过多的食物，并感到停不下来','反复用不当办法防止体重增加','自我评价过度受体重和身材影响','不只发生在神经性厌食期间'],
+ 神经性厌食:['全部符合','限制进食，体重明显偏低','强烈害怕增重，或持续阻碍体重增加','看待自己体形有偏差，或不承认低体重的危险'],
+ 失眠障碍:['第 1 至 3 项至少 1 项，后两项符合','入睡困难','夜里反复醒来或再难入睡','早醒后睡不着','有足够的睡觉机会','引起痛苦或影响白天功能'],
+ 酒精使用障碍:['至少 2 项；2–3 项轻度，4–5 项中度，6 项及以上重度','喝得比打算的多或久','想减量却做不到','在找酒、喝酒和醒酒上花很多时间','渴求喝酒','耽误工作、学业或家务','人际出问题仍继续喝','放弃重要活动','在危险场合反复喝','知道伤身体或心理仍继续喝','耐受：需要喝更多，或同样的量不管用','戒断：停酒后手抖、出汗、心慌，或靠喝酒缓解'],
+ 谵妄:['全部符合','注意力和对周围的觉察下降','与平时相比是新变化，一天里时好时坏','另有记忆、定向、语言或感知问题','有躯体疾病、物质或药物的证据'],
+ 重度神经认知障碍:['全部符合','记忆、语言、执行等至少一方面比以前明显下降','知情人或测验能证实','日常事务需要别人帮忙']
+};
 let dsmTab=0,dsmPick=0;
 // 从诊断目录跳到对应条目。
 function dsmFind(name){
@@ -2322,41 +2402,138 @@ function dsmFind(name){
   for(let i=1;i<dsmGuide.length;i++){const j=dsmGuide[i][2].findIndex(r=>r[0]===key);if(j>=0)return [i,j];}
   return null;
 }
-function showDsm(){
-  const [,,rows]=dsmGuide[dsmTab],[name,en,core,course,out,types,care]=rows[dsmPick]||rows[0],method=dsmTab===0;
-  const labels=method?['怎么问','追问什么','还要排查','记录要点','下一步']:['核心表现','病程','需要排除','类型与标注','治疗方向'];
-  panel(icon('book')+'手册',`${bookTabs(2)}<nav class="range-tabs" aria-label="诊断分类">${dsmGuide.map(([n],i)=>`<button type="button" data-do="dsm:${i}" aria-pressed="${i===dsmTab}">${n}</button>`).join('')}</nav>
-   <div class="dsm"><nav aria-label="条目">${rows.map(([n],i)=>`<button type="button" data-do="dsmItem:${i}" aria-pressed="${i===dsmPick}">${n}</button>`).join('')}</nav>
-   <article><h3>${name}</h3><small lang="en">${en}</small>${[core,course,out,types,care].map((t,i)=>t?`<section><b>${labels[i]}</b><p>${t}</p></section>`:'').join('')}</article></div>`,'book-modal dsm-book','<small>按 DSM-5-TR 的分类自行概括，不是原文，仅供游戏学习。</small>',bookFrom||'close');
+function dsmLines(row){
+  const [need,...items]=dsmPoints[row[0]];
+  return {need,items:[...items,'病程：'+row[3],'已排除：'+row[4]]};
 }
+const dsmTicks=name=>state.phase==='visit'?(state.visit.dsm??={})[name]??=[]:null;
+const dsmCount=(name,total)=>`已确认 ${state.visit.dsm?.[name]?.length||0} / ${total}`;
+function tickDsm(i,el){
+  const row=dsmGuide[dsmTab][2][dsmPick],list=dsmTicks(row[0]);if(!list)return;
+  const at=list.indexOf(i);at<0?list.push(i):list.splice(at,1);save();
+  const b=dialog.querySelector(`[data-do="dsmTick:${i}"]`);b.setAttribute('aria-pressed',at<0);
+  $('dsmCount').textContent=dsmCount(row[0],dsmLines(row).items.length);
+}
+function showDsm(){
+  const row=dsmGuide[dsmTab][2][dsmPick]||dsmGuide[dsmTab][2][0],[name,en,core,course,out,types,care]=row,method=dsmTab===0;
+  const text=(label,t)=>t?`<section><b>${label}</b><p>${t}</p></section>`:'';
+  let body;
+  if(method)body=['怎么问','追问什么','还要排查','记录要点','下一步'].map((l,i)=>text(l,row[i+2])).join('');
+  else{
+    const {need,items}=dsmLines(row),on=dsmTicks(name);
+    body=`<section class="dsm-check"><b>诊断要点</b><span id="dsmCount">${on?dsmCount(name,items.length):''}</span><p>${need}</p>${items.map((t,i)=>on?`<button type="button" data-do="dsmTick:${i}" aria-pressed="${on.includes(i)}"><i></i><span>${t}</span></button>`:`<div><span>${t}</span></div>`).join('')}</section>${text('类型与标注',types)}${text('治疗方向',care)}`;
+  }
+  panel(icon('book')+'手册',`${bookTabs(2)}<nav class="range-tabs" aria-label="诊断分类">${dsmGuide.map(([n],i)=>`<button type="button" data-do="dsm:${i}" aria-pressed="${i===dsmTab}">${n}</button>`).join('')}</nav>
+   <div class="dsm"><nav aria-label="条目">${dsmGuide[dsmTab][2].map(([n],i)=>`<button type="button" data-do="dsmItem:${i}" aria-pressed="${i===dsmPick}">${n}</button>`).join('')}</nav>
+   <article><h3>${name}</h3><small lang="en">${en}</small>${body}</article></div>`,'book-modal dsm-book','<small>来源：DSM-5</small>',bookFrom||'close');
+}
+
+</script>
+<script>
+// 全科门诊最常见的几种病，开局就会遇到。写法同 subjects.js。
+extraDx.push(
+ [4,'紧张性头痛',0,1,'两侧压迫或紧箍样头痛，轻到中度，走路上楼不加重，没有呕吐。','规律睡眠和进餐，短期用对乙酰氨基酚，止痛药每周不宜多用。'],
+ [4,'偏头痛',0,1,'反复搏动性头痛，多在一侧，活动后加重，伴恶心或怕光怕声。','发作早期用止痛药，记录诱因，频繁发作评估预防用药。'],
+ [0,'口腔溃疡',0,1,'唇颊舌黏膜圆形浅溃疡，黄白底、红边，疼痛，一到两周自愈。','避开辛辣和硬食，局部止痛或激素制剂。超过 3 周不愈要查。'],
+ [0,'单纯疱疹',0,1,'口唇边缘成簇小水疱，先灼痛后结痂，常在同一处复发。','保持清洁，早期可评估抗病毒药，避免接触他人黏膜。'],
+ [0,'口腔念珠菌病',0,1,'黏膜白色斑膜，擦去后发红，多见于用抗生素、激素或免疫力低的人。','局部抗真菌治疗，查明诱因。'],
+ [0,'细菌性结膜炎',0,1,'眼红、脓性分泌物，晨起睫毛粘住，视力不受影响。','清洁眼睑，多可自愈，较重时用抗菌滴眼液。眼痛或视力下降急诊。'],
+ [0,'过敏性结膜炎',0,1,'双眼明显发痒、流泪，分泌物清稀，常伴鼻炎。','减少过敏原接触，冷敷，用抗过敏滴眼液。'],
+ [0,'急性闭角型青光眼',0,1,'突发剧烈眼痛、头痛、视力下降，看灯有虹圈，瞳孔散大。','眼科急症，立即转诊降眼压。'],
+ [0,'麦粒肿',0,1,'眼睑边缘红肿、疼痛的小硬结，可见黄色脓头。','热敷，每天 2 到 4 次，不挤压。红肿扩散或影响视力尽快转诊。'],
+ [0,'霰粒肿',0,1,'眼睑内无痛的圆形硬结，慢慢长大，皮肤不红。','热敷，长期不消转眼科。'],
+ [0,'眼眶蜂窝织炎',0,1,'眼睑红肿伴发热、眼球突出、转眼疼痛或视力下降。','立即急诊，静脉抗菌治疗。'],
+ [0,'耵聍栓塞',0,1,'耳闷、听力下降，常在洗澡进水后加重，耳镜见褐色耵聍。','滴油软化，必要时由医护取出，不用棉签掏。'],
+ [0,'突发性耳聋',0,1,'72 小时内突然听力下降，多为一侧，可伴耳鸣眩晕，耳道正常。','尽快转耳鼻喉科，越早治疗越好。'],
+ [2,'功能性便秘',0,1,'排便减少、干硬费力，没有便血、消瘦和贫血。','逐步增加膳食纤维和饮水，规律如厕，必要时短期用缓泻药。'],
+ [2,'肠梗阻',0,1,'阵发腹痛、呕吐、腹胀，停止排气排便。','禁食，立即急诊。']
+);
+addCases([
+ {t:0,l:1,who:['沈一鸣','男',28,'文案'],p:11,main:'头痛 4 天，下午更重',say:'头像戴了个紧箍，两边都勒着，一到下午就来。是不是脑子里长东西了？',
+  alt:'我这头让人套了个箍，下午准时收紧，比打卡还准。|两边太阳穴到后脑勺，闷闷地勒着，不跳。走路爬楼都没事。|没吐，也不怕光。没有突然炸开那种疼，手脚都有劲。|赶方案，一天坐十个小时，睡五个来钟头。止痛药就吃过一回，管用。|那我脑子没长东西？',
+  v:['36.5',74,'118/76',99],ask:[['疼起来是什么样的？在哪个位置？','两边太阳穴到后脑勺，闷闷地勒着，不是一跳一跳的。走路上楼不会更疼。'],['有没有恶心、怕光，或者突然剧痛、手脚没劲？','都没有。看东西清楚，说话也正常，没发烧，没碰过头。'],['最近作息怎么样？吃过止痛药吗？','天天赶方案，一坐十个小时，睡五个多钟头。前天吃过一次止痛药，管用。']],
+  hist:'平素健康，无高血压，无长期用药，无药物过敏。',ex:['神经系统与头颈检查','神志清楚，四肢肌力对称，颈软。双侧颞肌和颈后肌肉压痛。'],rows:'神志与言语|清楚;四肢肌力|对称，正常;颈部|柔软，无抵抗;颞肌与颈后肌|双侧压痛',
+  t1:['头痛日记','4 天都在下午两点后出现，每次 2 到 3 小时，睡足的那天没有疼。','头痛日记 · 近 4 天;发作时间|14:00 以后;每次持续|2–3 小时;止痛药|1 次'],t2:['血常规','未见明显异常。','血常规 · 静脉全血;白细胞|6.1 ×10⁹/L|3.5–9.5;血红蛋白|149 g/L|130–175'],
+  key:[0,1,2,5],dx:'紧张性头痛/偏头痛/颈椎病/高血压急症',tx:['paracetamol-for-adults','ibuprofen-for-adults','care'],adv:'睡够觉，每小时起来活动，突然剧痛、发热伴颈硬、说话不清或手脚无力立即就医',why:'双侧紧箍样、轻到中度，活动不加重，没有恶心怕光，神经系统检查正常，符合紧张性头痛。没有警报信号，不需要做头颅影像。止痛药短期用，吃得太勤反而会引起头痛。',drug:'paracetamol-for-adults',
+  b:'双侧紧箍样，活动不加重|无恶心怕光，无神经系统症状|久坐、睡眠不足，止痛药有效|无高血压，无长期用药|血压正常|肌力对称，颈软，颞肌压痛|午后发作，睡足不疼|血象正常',cm:'昨晚睡了八个钟头，箍松了。|我还是怕，又约了个脑部片子。',rep:'那不用拍个片子？',job:'文案/程序员/会计',mood:'tired',alias:'紧张型头痛|肌紧张性头痛|神经性头痛|TTH',vague:['头不舒服','这几天头老不舒服，也说不上来哪儿疼。']},
+ {t:0,l:1,who:['杜小雨','女',25,'店员'],p:0,main:'舌边和嘴唇内侧疼 3 天',say:'嘴里破了两个洞，喝口热汤眼泪都出来了。吃维生素管用吗？',
+  alt:'火锅刚下肚，嘴里就开了两个天窗。|三天了，舌头边一个，下嘴唇里头一个，绿豆大小。|没发烧，手上脚上没长东西，别处也没破。|一年总有三四回，一熬夜就来，七八天自己就好。没吃药。|那火锅还能吃吗？',
+  v:['36.5',76,'108/68',99],ask:[['长了几个，多久了？','两个，舌头边上一个，下嘴唇里面一个，都像绿豆那么大，三天了。'],['有没有发烧，手脚或者别的地方长东西？','没有发烧，手脚都干净，眼睛和下面也没有破。'],['以前有过吗？多久能好？','一年三四回，熬夜和考试前最爱长，七八天就好了。']],
+  hist:'平素健康，无长期用药，无药物过敏。',ex:['口腔检查','舌侧缘、下唇内侧各一处圆形浅溃疡，约 3 毫米，黄白底、边缘红。牙龈正常，颌下淋巴结不大。'],rows:'溃疡|2 处，约 3 毫米，圆形，黄白底、红边;基底|柔软，不硬;其余黏膜|无白膜、无水疱;颌下淋巴结|不大',
+  t1:['血常规','未见明显异常。','血常规 · 静脉全血;白细胞|5.8 ×10⁹/L|3.5–9.5;血红蛋白|126 g/L|115–150'],t2:['空腹血糖','在参考范围内。','生化 · 静脉血;空腹血糖|4.9 mmol/L|3.9–6.1'],
+  key:[0,1,2,5],dx:'口腔溃疡/单纯疱疹/口腔念珠菌病/手足口病',tx:['care'],adv:'换软毛牙刷，避开辛辣和烫的食物，超过 3 周不好、越长越大或反复发热来复诊',why:'唇舌黏膜小而浅的圆形溃疡，黄白底、红边，没有水疱、白膜和皮疹，过去每次一周左右自愈，是复发性口腔溃疡。不需要抗生素，可以用局部止痛或激素制剂。超过 3 周不愈的溃疡要排查其他疾病。',
+  b:'两处小溃疡，3 天|无发热，无皮疹，其他部位无破溃|每年 3–4 次，熬夜诱发，约一周自愈|无长期用药|体征平稳|圆形浅溃疡，基底软，无白膜|血象正常|血糖正常',cm:'换了软牙刷，喝粥不疼了。|朋友让我往上撒盐，疼得我直跳。',rep:'不用吃消炎药吗？',job:'店员/备考生/客服',mood:'pain',alias:'复发性口腔溃疡|复发性阿弗他溃疡|阿弗他溃疡|口疮|口腔黏膜溃疡',vague:['吃东西疼','吃东西疼，你看看是不是上火。']},
+ {t:0,l:1,who:['丁晓舟','女',35,'幼教老师'],p:10,main:'右眼发红、有眼屎 2 天',say:'早上起来右眼睁不开，全让眼屎糊住了。班上已经有两个孩子红眼了。',
+  alt:'今早我是掰着眼皮醒的，糊得跟浆糊似的。|前天右眼先红，今天左眼也有点了，眼屎是黄的，黏黏的。|就是磨，像进了沙子，不怎么痒。看东西清楚，不怕光。|不戴隐形。班上两个孩子也这样，我给他们擦过脸。|那我明天能去上班吗？',
+  v:['36.6',74,'112/72',99],ask:[['从哪只眼开始的？分泌物什么样？','前天右眼先红，今天左眼也有点。眼屎是黄的，很黏，早上最多。'],['疼不疼？看东西清楚吗？怕不怕光？','有点磨，像进了沙子。擦干净以后看得清楚，不疼，也不怕光。'],['戴隐形眼镜吗？身边有人这样吗？','不戴隐形。班上两个孩子红眼，我给他们擦过脸。']],
+  hist:'平素健康，无眼部手术史，无长期用药，无药物过敏。',ex:['眼部检查','右眼结膜充血，睑缘有黄色黏稠分泌物，左眼轻度充血。角膜透明，瞳孔等大，对光反应灵敏。'],rows:'结膜|右眼充血明显，左眼轻度;分泌物|黄色、黏稠;角膜|透明;瞳孔|等大，对光灵敏',
+  t1:['视力检查','双眼视力正常。','视力表;右眼|5.0;左眼|5.0'],t2:['角膜荧光素染色','未见着色。','荧光素染色;右眼角膜|未见着色|无着色;左眼角膜|未见着色|无着色'],
+  key:[0,1,2,5],dx:'细菌性结膜炎/过敏性结膜炎/急性闭角型青光眼/麦粒肿',tx:['care'],adv:'用凉开水擦净眼睑，两只眼分开擦，勤洗手，毛巾单用，眼痛、怕光或视力下降立即就医',why:'黄色黏稠分泌物、晨起睫毛粘住，先一眼后两眼，有接触史，视力和角膜正常，支持细菌性结膜炎。多数一到两周自愈，先做好清洁和隔离，较重或不见好再用抗菌滴眼液。',
+  b:'右眼起病，黄黏分泌物，晨起粘住|无眼痛、怕光，视力清楚|不戴隐形，班上有孩子红眼|无眼部病史|体征平稳|结膜充血，角膜透明，瞳孔正常|双眼视力正常|角膜无着色',cm:'毛巾分开用了，今天早上能睁开眼了。|我用了同事剩的眼药水，还是黏。',rep:'那我要不要请假？',job:'幼教老师/保育员/小学老师',mood:'restless',alias:'急性细菌性结膜炎|急性结膜炎|结膜炎|红眼病',vague:['眼睛不舒服','眼睛里老像有沙子，是不是熬夜熬的？']},
+ {t:0,l:1,who:['韩朔','男',23,'研究生'],p:3,main:'左眼皮肿痛 2 天',say:'左眼皮鼓了个包，一眨眼就疼。我妈在电话里让我拿针挑了。',
+  alt:'我眼皮上长了颗痘，位置选得挺会挑。|前天开始的，先痒后疼，今天冒了个黄尖。|看东西没问题，转眼睛不疼，没发烧。|老拿手揉眼睛，做实验手也不怎么干净。没挤过。|那我告诉我妈，针先收起来。',
+  v:['36.6',72,'118/74',99],ask:[['什么时候长的？有没有变化？','前天开始有点痒，后来又红又疼，今天冒了个小黄头。'],['看东西受影响吗？转动眼睛疼不疼？发烧吗？','看得清楚，转眼睛不疼，也没发烧。'],['自己挤过吗？以前长过吗？','没挤，手倒是老揉。去年长过一回，热敷几天就好了。']],
+  hist:'平素健康，无糖尿病，无长期用药，无药物过敏。',ex:['眼睑与眼球检查','左上睑缘约 4 毫米红肿硬结，压痛，顶端见黄色脓点。结膜不红，眼球转动自如。'],rows:'上睑缘|红肿硬结约 4 毫米，压痛;顶端|黄色脓点;眼球运动|自如，无疼痛;眼球|无突出',
+  t1:['视力检查','双眼矫正视力正常。','视力表 · 戴镜;右眼|5.0;左眼|5.0'],t2:['空腹血糖','在参考范围内。','生化 · 静脉血;空腹血糖|5.0 mmol/L|3.9–6.1'],
+  key:[0,1,2,5],dx:'麦粒肿/霰粒肿/眼眶蜂窝织炎/细菌性结膜炎',tx:['care','paracetamol-for-adults','ibuprofen-for-adults'],adv:'温热毛巾敷 5 到 10 分钟，每天 2 到 4 次，不挤不挑，红肿扩散、发热或看不清立即就医',why:'睑缘急性红肿、压痛并有脓头，视力和眼球活动正常，是麦粒肿。多数热敷后自行排脓消退。挤压或针挑可能让感染扩散。霰粒肿一般不痛，眼眶蜂窝织炎会有发热和眼球活动疼痛。',
+  b:'2 天，先痒后痛，出现脓头|视力正常，转眼不痛，无发热|常揉眼，未挤压，去年有过|无糖尿病|体征平稳|睑缘压痛硬结，有脓点，眼球活动自如|视力正常|血糖正常',cm:'敷了三天，自己破了，舒服多了。|我妈来了，没拦住，挑完肿了一圈。',rep:'真不能挑？',job:'研究生/大三学生/实习生',mood:'pain',alias:'睑腺炎|针眼|外麦粒肿',vague:['眼睛难受','左眼不得劲，可能电脑看多了。']},
+ {t:0,l:1,who:['蒋丽华','女',38,'出纳'],p:8,main:'大便干、排不出来 1 个月',say:'这话说起来怪不好意思的……我三四天才上一回，蹲半天，腿都麻了。',
+  alt:'大夫您小点声。我这三四天才去一回，跟生孩子似的。|调到新岗位以后，一个来月了，干得一粒一粒的。|没有血，肚子就是有点胀，排了就好。体重没变。|中午就啃个面包，水也顾不上喝，有想去的时候憋着憋着就没了。没吃药。|那我先从喝水开始。',
+  v:['36.5',74,'116/74',99],ask:[['多久一次？从什么时候开始的？','三四天一次，又干又硬。换到新窗口以后开始的，一个来月了。'],['有没有便血、消瘦，或者肚子疼得厉害、呕吐？','没有血，体重没变。肚子有点胀，排完就好，也能排气。'],['平时吃什么，喝多少水？在吃什么药吗？','中午一个面包，菜吃得少，怕离开窗口就不敢喝水。没吃药。']],
+  hist:'平素健康，无腹部手术史，无长期用药。家族无肠癌病史。',ex:['腹部检查','腹软，左下腹可触及条索状粪块，无压痛和反跳痛，肠鸣音正常。'],rows:'腹部|软，无压痛;左下腹|可触及粪块;反跳痛|无;肠鸣音|正常',
+  t1:['血常规','未见贫血。','血常规 · 静脉全血;血红蛋白|131 g/L|115–150'],t2:['甲状腺功能','在参考范围内。','甲状腺功能 · 血清;TSH|2.4 mIU/L|0.75–5.60;FT4|15 pmol/L|12–22'],
+  key:[0,1,2,5],dx:'功能性便秘/肠梗阻/甲状腺功能亢进/急性胃肠炎',tx:['care'],adv:'每天加一份蔬菜和水果，多喝水，早饭后固定去厕所，便血、消瘦或停止排气及时就医',why:'换岗后饮食纤维和饮水减少，又常憋便，大便干硬费力，没有便血、消瘦、贫血和梗阻表现，符合功能性便秘。先调整饮食和排便习惯，不够时短期加用聚乙二醇等缓泻药。',
+  b:'3–4 天一次，干硬，1 个月|无便血、消瘦，能排气|纤维和饮水少，常憋便，未用药|无手术史，无肠癌家族史|体征平稳|左下腹粪块，无压痛|无贫血|甲功正常',cm:'每天早饭后坐十分钟，这周去了五回。|买了减肥茶喝，肚子绞着疼。',rep:'那种排毒茶能喝吗？',job:'出纳/客服/会计',mood:'uneasy',alias:'便秘|习惯性便秘|慢性便秘',vague:['肚子胀','就是肚子胀，吃不下，别的……没什么。']},
+ {t:0,l:1,who:['罗海','男',36,'健身房前台'],p:6,main:'突然高热、浑身酸痛 1 天',say:'昨天下午还好好的，晚上一下就烧起来了，骨头缝都疼。我还以为搬器材累着了。',
+  alt:'昨天还能搬哑铃，今天被子都掀不动。|昨天傍晚突然就冷，一量三十九度，浑身酸，头也疼。|干咳，嗓子有点干。不喘，胸口不疼，喝得进水。|同事前天请的假，说是流感。我没吃药，今年也没打疫苗。|行，我回去躺着，谁也不见。',
+  v:['39.1',104,'122/76',98],ask:[['怎么起病的？哪里最难受？','昨天傍晚突然发冷，一量三十九度。浑身酸，头疼，起床都费劲。'],['咳嗽、胸闷、喘不上气吗？能喝水吗？','有点干咳，不喘，胸口不疼，水喝得进去。'],['身边有人生病吗？平时有什么病，吃过药没有？','一个同事前天查出流感。我没什么病，今天还没吃药，疫苗没打。']],
+  hist:'平素健康，无哮喘和慢性病，无长期用药，无药物过敏。',ex:['咽部与肺部检查','咽部充血，扁桃体不大，无渗出。双肺呼吸音清，未闻及啰音。'],rows:'咽部|充血;扁桃体|不大，无渗出;左肺|清;右肺|清;啰音|无;呼吸|平稳',
+  t1:['流感与新冠抗原','甲型流感阳性。','抗原检测 · 鼻拭子;甲型流感|阳性 ↑|阴性;乙型流感|阴性|阴性;新冠病毒|阴性|阴性'],t2:['血常规','白细胞在参考范围内，淋巴细胞比例偏低。','血常规 · 静脉全血;白细胞|4.6 ×10⁹/L|3.5–9.5;淋巴细胞|17 % ↓|20–50'],
+  key:[0,1,2,5,6],dx:'流行性感冒/普通感冒/肺炎/急性细菌性扁桃体炎',tx:['paracetamol-for-adults','ibuprofen-for-adults','care'],adv:'休息补水，戴口罩少接触人，气促、胸痛、意识模糊或高热超过 3 天立即就医',why:'突发高热、全身酸痛，有接触史，抗原阳性，是流感。普通感冒起病慢、发热轻。肺部听诊和血氧正常，没有肺炎迹象。退热补液为主，抗生素无效。起病 48 小时内可以评估奥司他韦，老人、孕妇和慢性病患者更要尽早。',drug:'paracetamol-for-adults',
+  b:'突发高热，全身酸痛、头痛|干咳，无气促胸痛，能饮水|同事确诊流感，未用药，未接种|无慢性病|39.1 ℃，心率 104，血氧 98%|咽充血，双肺清|甲流阳性|淋巴细胞比例偏低',cm:'烧退了，明年疫苗我第一个去打。|我找了点头孢吃，烧一点没退。',rep:'这个不用打吊瓶？',job:'健身房前台/仓库管理员/快递员',mood:'pain',alias:'流感|甲流|甲型流感|流行性感冒|influenza',vague:['浑身没劲','浑身没劲，骨头疼，是不是累的？']},
+ {t:0,l:1,who:['陶建新','男',49,'木工'],p:4,main:'右耳发闷、听不清 3 天',say:'洗完澡右耳就跟堵了团棉花似的，三天了。我拿棉签掏，越掏越背。',
+  alt:'右耳塞住了，自己说话嗡嗡的。|洗澡进了水以后就这样，掏了几回更闷了。|不疼，不流水，头不晕。就是闷。|干活有木屑，天天拿棉签掏。没戳破过，没做过手术。|行，棉签我扔了。',
+  v:['36.5',74,'128/80',98],ask:[['怎么开始的？是慢慢背还是一下听不见？','洗澡进了水，当时就闷了。拿棉签掏了几回，更闷。'],['疼不疼？流水吗？头晕、耳鸣吗？','不疼，也不流水，头不晕，就是听自己说话嗡嗡的。'],['耳朵以前有过毛病吗？鼓膜破过没有？','没有，没做过手术。干活有木屑，我天天掏。']],
+  hist:'平素健康，无中耳炎和鼓膜穿孔史，无长期用药。',ex:['耳镜检查','右外耳道被深褐色耵聍堵满，看不见鼓膜。左耳鼓膜完整。牵拉耳郭不痛。'],rows:'右外耳道|深褐色耵聍堵满;左侧鼓膜|完整;牵拉耳郭|不痛;分泌物|无',
+  t1:['音叉检查','右耳骨导优于气导，声音偏向右侧，符合传导性听力下降。','音叉 · 512 Hz;右耳气导与骨导|骨导更长;左耳气导与骨导|气导更长;额中央声音偏向|右侧'],t2:['血常规','未见明显异常。','血常规 · 静脉全血;白细胞|6.0 ×10⁹/L|3.5–9.5'],
+  key:[0,1,2,5,6],dx:'耵聍栓塞/突发性耳聋/外耳道炎/急性中耳炎',tx:['care'],adv:'滴几天橄榄油软化后回来取，不再用棉签，耳痛、流脓或突然听不见及时就医',why:'进水后耵聍膨胀堵住耳道，耳闷、听力下降，不痛不流脓，耳镜看到耵聍，音叉提示传导性听力下降，是耵聍栓塞。先滴油软化，再由医护取出。耳道干净却突然听不见，要警惕突发性耳聋，尽快转诊。',
+  b:'进水后耳闷，掏后加重|无耳痛、流脓、眩晕|每天用棉签，无鼓膜穿孔|无中耳炎史|体征平稳|耵聍堵满右耳道，牵耳不痛|传导性听力下降|血象正常',cm:'取出来那一下，外头的鸟叫都听见了。|回去又掏了一回，这下疼了。',rep:'那平时耳朵不用掏？',job:'木工/装修工/维修工',mood:'uneasy',alias:'耳垢栓塞|耳屎堵塞|外耳道耵聍栓塞|耵聍',vague:['耳朵不对劲','我这耳朵不对劲，是不是干活震的？']}
+]);
+// 这几种病的问诊提示和所在分类不同，单独写。
+const dxChecks={};
+for(const n of ['紧张性头痛','偏头痛'])dxChecks[n]='问清部位、性质、持续时间和诱因。突然剧痛、发热伴颈硬、视力改变或手脚无力要紧急评估。';
+for(const n of ['细菌性结膜炎','过敏性结膜炎','急性闭角型青光眼','麦粒肿','霰粒肿','眼眶蜂窝织炎'])dxChecks[n]='先查视力，看角膜和瞳孔，问有没有眼痛、怕光、戴隐形眼镜。视力下降或剧烈眼痛立即转诊。';
+for(const n of ['口腔溃疡','单纯疱疹','口腔念珠菌病'])dxChecks[n]='看清数量、大小、底部和边缘，问以前多久能好。超过 3 周不愈、基底发硬或伴发热皮疹要进一步检查。';
+for(const n of ['耵聍栓塞','突发性耳聋'])dxChecks[n]='用耳镜看耳道和鼓膜，用音叉分清传导性和感音性。突然听不见要当天转诊。';
+for(const n of ['功能性便秘','肠梗阻'])dxChecks[n]='问大便次数和性状、饮食、用药。便血、消瘦、剧烈腹痛或停止排气要尽快检查。';
 
 </script>
 <script>
 // Each rotation has its own entry requirements, lesson and case pool.
 const tracks=[
  {name:'全科基础',icon:'bag',ids:[0,4,8,16,17,18],pre:[],topic:'从主诉找到线索',lessons:[
- ['认识诊室','bag','开班','上午接两位患者，下午接其余的，部分日期会有人来做健康检查。','点顶部的日期看今天的候诊名单。问诊和检查都会花掉诊所里的时间，17:30 关门。看完得早，还能多看一两位没预约的。','每天的患者由已学科目混合安排。同一种病，不同的人说法也不一样。','正式接诊会自动存档。用原浏览器点「继续执业」即可接着玩。'],
- ['从患者的话里找线索','ask','问诊','先读患者的话，再对照病历里的「主诉」。','点「问诊」选一个问题。回答会出现在对话框，再点「问诊」可以接着问。','先了解起病经过，再排查危险信号。点「既往病历」核对过敏、用药和既往情况。','首班有黄色方框和箭头指出下一步。点「跳过」就能自己接诊。'],
- ['做检查，读报告','exam','检查','根据要解决的问题选择检查，每一步都要亲手做。','量血压要静坐、充气、复测，查体要逐个部位看。「辅助检查」会打开一张分类的检查单，化验、心电、影像和心理量表都在里面。','看到数值拿不准，点右上角「手册」里的「指标范围」对照。点诊疗记录可以复查报告。','买齐护理工作站、数字听诊器和快速检验台后，这些步骤会自动完成。'],
- ['从线索到初步诊断','pen','诊断','先看一遍病历里的问诊和检查记录，再点「诊断与处置」。','切换诊断目录的分类，点病名查看表现、鉴别和用药，再点「确认诊断」。也可以直接输入关键词或简称。','确认后目录会收起，点「修改」可重选。想补充线索就点「继续接诊」，草稿会保留。','试一试　“感冒”可以匹配“普通感冒”。识别成功仅表示词库收录了这个病名。'],
- ['选择处置，核对处方','pill','处置','第一例练习缓解咽痛。症状轻时也可选「非药物干预与随访」。','点「开具或续用药物」，再点「查手册并选药」。先看对乙酰氨基酚，再对比布洛芬和阿莫西林。','看完用途和注意事项，点「选用此药」。回到处置单核对病史、过敏和已用药物，再签字。','情况危急时不用等诊断，直接点病历下方红色的「呼叫 120」。急症要在 30 分钟内叫车，别等化验。'],
- ['签字后怎么看得分','folder','复盘','「签字盖章」会提交本例，提交后不能改。','诊断准不准决定声望和收入。急症及时呼叫 120，也算判断正确。','处置和关键线索影响这一科的经验值。处置不当、漏掉线索，经验就少一些。','看复盘中的遗漏线索、可选方案和随访建议，再接诊下一位。'],
- ['下班后，经营诊所','star','进修','最后一例看完是晚间结算，再点「经营诊所」。','每科都有单独的经验槽。练得越熟，来的情况越复杂。经验也是进修新科目的门槛。','读完课程要考三道例题，诊断和处置都答对才能付学费入门。没考过可以再考，不另收费。','收入可以交学费，也可以添置设备。重点标记笔能把病历里的有效信息列成要点。']]},
+ ['认识诊室','bag','开班','上午接两位患者，下午接其余的。','点顶部的日期看候诊名单。17:30 关门，问诊和检查都要花时间。','看完得早，可以加看一两位没预约的。','进度自动存在这个浏览器里。'],
+ ['从患者的话里找线索','ask','问诊','先读患者的话，再对照病历里的「主诉」。','点「问诊」选一个问题。回答会出现在对话框，再点「问诊」可以接着问。','先了解起病经过，再排查危险信号。点「既往病历」核对过敏、用药和既往情况。','点「跳过」可以关掉首班提示。'],
+ ['做检查，读报告','exam','检查','根据要解决的问题选择检查。','体征和查体在「体格检查」。化验、心电、影像和心理量表在「辅助检查」。','数值范围在「手册」的「指标范围」里。点诊疗记录可以重看报告。','护理工作站、数字听诊器和快速检验台能自动完成检查。'],
+ ['从线索到初步诊断','pen','诊断','先看一遍病历里的问诊和检查记录，再点「诊断与处置」。','从目录点病名，或输入关键词，看过说明再点「确认诊断」。','点「修改」可重选。想补充线索就点「继续接诊」。','简称也能搜到，例如“感冒”。'],
+ ['选择处置，核对处方','pill','处置','第一例练习缓解咽痛。症状轻时也可选「非药物干预与随访」。','点「开具或续用药物」，再点「查手册并选药」。先看对乙酰氨基酚，再对比布洛芬和阿莫西林。','看完用途和注意事项，点「选用此药」。回到处置单核对病史、过敏和已用药物，再签字。','急症点病历下方红色的「呼叫 120」，30 分钟内叫车。'],
+ ['签字后怎么看得分','folder','复盘','「签字盖章」后不能再改。','诊断决定声望和收入。急症及时呼叫 120 也算正确。','处置和关键线索影响这一科的经验。','看复盘中的遗漏线索、可选方案和随访建议，再接诊下一位。'],
+ ['下班后，经营诊所','star','进修','最后一例看完是晚间结算，再点「经营诊所」。','每科单独累积经验，经验够了可以进修新科目。','课后考三道题，全对才能入科，可以重考。','收入用来交学费和添置设备。']]},
  {name:'慢病与急症',icon:'heart',ids:[2,6,19,20,21],pre:[0],topic:'分清常规复诊和紧急转运',lessons:[
  ['稳定期复诊','比对家庭记录和诊室血压，了解依从性、用药和水肿等不良反应。控制良好可能正是治疗有效。'],
  ['识别胸痛警报','持续压榨样胸痛、冷汗、放射痛要高度警惕。怀疑急性冠脉综合征时立即联系急救，不为等待检查延误转运。'],
- ['先转运再完善记录','危急患者直接点「呼叫 120」，不用先写诊断，也不会要求补齐常规检查。']]},
+ ['先转运再完善记录','危急患者先点「呼叫 120」，边等车边稳住患者。']]},
  {name:'精神心理',icon:'ask',ids:[1,3,5,22,23,24],pre:[0],topic:'从睡眠、情绪到安全评估',lessons:[
  ['分辨睡不着和不需要睡','问清持续时间、白天功能、精力和冲动行为。了解咖啡因、酒精和其他物质的影响。'],
- ['直接询问安全风险','平静地追问有没有轻生或自伤的想法、打算和准备，也要问以前有没有过兴奋期。「辅助检查」的「心理测量」里有十几张量表，总分自己加，判断自己写。分数不能替代面谈，有迫切危险时立即安排紧急评估。'],
- ['病程决定诊断','同样的症状，持续三天、三个月还是两年，是不同的病。问清第一次出现的时间、发作了几次、中间有没有完全好过。手册里的「精神诊断」按 DSM-5-TR 的分类写了每种病的病程要求。'],
+ ['直接询问安全风险','平静地追问有没有轻生或自伤的想法、打算和准备，也要问以前有没有过兴奋期。有迫切危险时立即安排紧急评估。'],
+ ['病程决定诊断','同样的症状，持续三天、三个月还是两年，是不同的病。问清第一次出现的时间、发作了几次、中间有没有完全好过。各病的病程要求在手册的「精神诊断」里。'],
  ['共同决定下一步','了解患者对心理治疗与药物的偏好。药物选择前核查病史、合用药和随访条件，必要时联系专科。']]},
  {name:'精神科用药安全',icon:'pill',ids:[7,9,10,11,25,26],pre:[2],topic:'识别药物反应与危险行为',lessons:[
  ['画出用药时间线','核对新药、漏服、剂型和自行购买的药物。症状何时出现，和治疗变化有无联系？'],
  ['别漏掉躯体急症','锂盐治疗中若出现粗大震颤、走路不稳或言语含糊，应紧急评估中毒及神经系统急症。不能用旧报告排除当前风险。'],
  ['安全优先','躁狂伴危险行为应立即安排专科急诊。一般不良反应需跟踪体重、睡眠和生命体征，联系原处方医生。']]},
  {name:'连续照护',icon:'folder',ids:[12,13,14,15,27,28],pre:[1,3],topic:'一个月后，熟悉的面孔',lessons:[
- ['复诊先核对实际治疗','四位患者带着新的用药与生活记录回来。外院治疗按剧情设定，先核对实际用药，再看症状变化。'],
+ ['复诊先核对实际治疗','先核对实际用药，再看症状变化。'],
  ['疗效和代价一起问','对比基线和现在的体重、食欲、情绪及日间功能。改善和不良反应可以同时发生。'],
  ['工作安全也是结局','问清患者是否需要骑行、驾驶或操作机器。困倦可能影响安全，需讨论替代安排。']]},
  {name:'皮肤',icon:'sun',ids:[],pre:[0],topic:'看清形状、分布和时间',lessons:[
@@ -2479,10 +2656,10 @@ const rounds=[
    [5,'对照检查结果','做鼻腔及眼部检查，对照症状和接触史。'],
    [3,'用药前核对','从病历查看过敏和用药情况，稍后试用选药手册。'],
    [99,'练习查手册','先判断病名，再在处置计划里选择是否用药。']],
-  [[0,'独立接诊','这次你来判断。关注症状和活动的关系。'],
-   [1,'排查警报症状','还有哪些症状会影响处置？看看剩下的问诊选项。'],
-   [2,'了解发作规律','问清发作频率，结合进餐和休息时间判断。'],
-   [99,'独立完成处置','按需补做检查，再诊断、处置和签字。签完就能下班。']]
+  [[0,'独立接诊','先问是怎么开始的。'],
+   [1,'排查警报症状','有没有需要马上转诊的表现？'],
+   [2,'问完剩下的情况','看看还有什么没问到。'],
+   [99,'独立完成处置','按需检查，再诊断、处置和签字。']]
 ];
 function guideStep(){
   const steps=rounds[index()];
@@ -2546,7 +2723,7 @@ function guidePlan(){
     title='还可以补问或检查';tip='点「继续接诊」回到诊室，下一步建议'+label+'。已填的内容会保留。';highlight='close';
   }else if(!v.label){
     tip=v.draft.trim()?'从下方目录点选病名，或换个短关键词。确认病名后就可以选处置。':
-      ['在「呼吸与耳鼻喉」中找“普通感冒”，或直接输入“感冒”。','试试搜索“鼻炎”，结合诱因和眼部检查选择病名。','回想问诊和检查，选出最能解释主诉的诊断。'][n];
+      ['在「呼吸与五官」中找“普通感冒”，或直接输入“感冒”。','试试搜索“鼻炎”，结合诱因和眼部检查选择病名。','回想问诊和检查，选出最能解释主诉的诊断。'][n];
   }else if(coldLesson()){
     title='再想想线索';tip='对照流涕、咽痛和查体，试着在目录里找「普通感冒」，再练习选药。';
   }else if(!v.tx){
@@ -2609,7 +2786,7 @@ function report(k){
     <table><thead><tr><th>项目</th><th>结果</th>${ref?'<th>本院参考</th>':''}</tr></thead>
     <tbody>${rows.map(row=>{const [label,value,range]=row.split('|');return `<tr><td>${label}</td><td class="${value==='阳性'||/[↑↓]/.test(value)||value.includes('抬高')||value.includes('→')?'flag':''}">${value}</td>${ref?`<td>${range||'—'}</td>`:''}</tr>`;}).join('')}</tbody></table>
     <div class="impression"><b>${k===3?'既往摘要':k===5?'查体提示':'报告提示'}</b>${summary}</div>
-    <small>模拟记录　·　${ref?'参考区间限本例使用':'已归入门诊病历'}</small>
+    
     ${coaching()&&mobile()?btn(guideStep().target,'带教下一步 · '+guideStep().label+' ›','text-btn report-guide'):''}
   </div>`;
 }
@@ -2646,7 +2823,7 @@ function resultsFor(s){
 }
 // Group by name so adding a diagnosis never shifts another entry's category.
 const dxGroups=[
-  ['呼吸与耳鼻喉','exam',['普通感冒','急性咽炎','急性细菌性扁桃体炎','肺炎','过敏性鼻炎','细菌性鼻窦炎']],
+  ['呼吸与五官','exam',['普通感冒','急性咽炎','急性细菌性扁桃体炎','肺炎','过敏性鼻炎','细菌性鼻窦炎']],
   ['心血管与胸痛','heart',['高血压控制稳定','高血压急症','疑似急性冠脉综合征','心力衰竭','胸壁肌肉拉伤']],
   ['消化与代谢','lab',['胃食管反流','急性胃肠炎','单纯胃肠炎','低血糖','甲状腺功能亢进']],
   ['精神心理','ask',['重性抑郁障碍','抑郁症复发','双相Ⅰ型障碍（躁狂发作）','躁狂复发','广泛性焦虑障碍','单纯焦虑','惊恐发作','单次惊恐发作','适应障碍']],
@@ -2779,7 +2956,7 @@ const fees=[0,320,420,760,880,360,380,440,460];
 const equipment=[
  ['病案电子化','folder',480,'患者坐下前，既往病历已经调好。'],
  ['护理工作站','heart',640,'护士先分诊测量，患者进门时体征已经记在病历上。'],
- ['快速检验台','lab',760,'各项检查自动完成，不用逐步操作，等结果的时间也减半。'],
+ ['快速检验台','lab',760,'各项检查自动完成，等结果的时间减半。'],
  ['重点标记笔','pen',360,'在病历上把有效信息列成简短的要点，标出关键线索和异常体征。'],
  ['扩建候诊区','people',1200,'每日接诊增加 1 人。'],
  ['日间观察室','cross',1900,'每日再增加 1 人，诊断正确时每例增加 ¥15 护理补贴。',4],
@@ -2823,7 +3000,7 @@ const checks=['对照病程、接触史和咽肺检查。呼吸或吞咽困难�
  '问闯入的念头或创伤经历、回避、每天占用的时间和持续时间。直接询问安全。','问清总病程、心境发作、物质使用和躯体疾病。命令性幻听、戒断抽搐或迫切危险要紧急评估。','核对起病年龄、出现的场合和持续时间。进食障碍同时查电解质和心电图。'];
 function dxDescription(name){
   const i=dxGroups.findIndex(g=>g[2].includes(name)),j=dxGroups[i][2].indexOf(name);
-  return '<small>'+dxGroups[i][0]+'</small><h3>'+name+'</h3><p>'+details[i][j]+'</p><b>问诊与鉴别</b><p>'+checks[i]+'</p><b>治疗与处置</b>'+remedyChips(name)+'<p>'+therapy[i][j]+'</p>'+(known(2)&&dsmFind(name)?btn('dsmOf:'+name,'查看诊断要点与病程要求 ›','text-btn'):'');
+  return '<small>'+dxGroups[i][0]+'</small><h3>'+name+'</h3><p>'+details[i][j]+'</p><b>问诊与鉴别</b><p>'+(dxChecks[name]||checks[i])+'</p><b>治疗与处置</b>'+remedyChips(name)+'<p>'+therapy[i][j]+'</p>'+(known(2)&&dsmFind(name)?btn('dsmOf:'+name,'查看诊断要点与病程要求 ›','text-btn'):'');
 }
 const midday=()=>!state.legacy&&!state.afternoon&&today().length===2&&state.line.length>2;
 function lunch(){
@@ -2855,7 +3032,7 @@ function endDay(){
     ...(late?[line('加班费',`17:30 以后接诊 ${late} 人`,'−¥'+late*overtimePay)]:[]),
     ...(perfect?[line('全部诊断正确','今日 '+rows.length+' 例','+¥40')]:[])],
     notes:`<p>接诊 ${rows.length} 人　诊断正确 ${right} 人　声望 ${state.points}</p>${gains.length?'<div class="xp-list">'+gains.map(([i,n])=>xpBar(i,'　+'+n)).join('')+'</div>':''}${practiceSave?'':annual()}
-    ${state.converted?'<p>旧版学分已按每分 ¥130 转入余额。</p>':''}${practiceSave?tipLine('练习完成','练习收入不计入正式账户。'):coaching()?tipLine('接手第一天','全科经验到 60 以后，可以攒学费进修慢病与急症或精神心理。'):''}`,
+    ${state.converted?'<p>旧版学分已按每分 ¥130 转入余额。</p>':''}${practiceSave?tipLine('练习完成','练习收入不计入正式账户。'):coaching()?tipLine('接手第一天','全科经验到 60 以后，可以进修慢病与急症或精神心理。'):''}`,
     foot:practiceSave?btn('exitPractice','结束练习，回到首页','primary'):btn('career','经营诊所','primary')});
 }
 const closed=()=>state.phase==='summary';
@@ -2868,18 +3045,18 @@ function career(tab=null){
   if(tab===0){
     const t=dateOf(),next=dateOf(calendarDay()+1);
     body=`<div class="week">${[1,2,3,4,5].map(d=>{const f=festivalOn(next.month,d);return `<div class="${d===next.d?'tomorrow':d<next.d?'gone':''}"><b>第${cn(d)}天</b><small>${d===next.d?'明天':f?f.name:''}</small></div>`;}).join('')}<span>${cn(next.month)}月</span></div>
-    <p>明天会来 ${capacity()} 位患者。是什么病，要等人坐下来才知道。</p><div class="xp-list">${tracks.map((t,i)=>known(i)?xpBar(i):'').join('')}</div>
+    <p>明天会来 ${capacity()} 位患者。</p><div class="xp-list">${tracks.map((t,i)=>known(i)?xpBar(i):'').join('')}</div>
     ${btn('shift','开诊 · 迎接第'+cn(next.d)+'天 ›','primary open-day')}`;
     if(!known(1)&&!known(2))body+=tipLine('镇上的来信',needsOf(1).length?'想接触更多病种和药品？全科经验到 60 后，去「进修书架」学一门新课。':'全科的底子够了。去「进修书架」学一门新课，会遇到更多病种和药品。');
   }else if(tab===1){
-    body='<p>攒够经验后可以报名。上完课考三道例题，诊断和处置都答对才能入门，新患者会自动加进排班。</p><div class="shop-list books">'+tracks.map((t,i)=>{
+    body='<div class="shop-list books">'+tracks.map((t,i)=>{
       const needs=needsOf(i);
       const unlock=known(i)?'已学习':needs.length?'需要'+needs.map(([p,n])=>tracks[p].name+'经验 '+xpOf(p)+'/'+n).join('、'):state.cash<fees[i]?'还差 ¥'+(fees[i]-state.cash):'学费 ¥'+fees[i];
       return `<article class="${known(i)?'read':needs.length?'shut':''}">${icon(t.icon)}<div><b>${t.name}</b>　<small>${unlock}</small><p>${t.topic}</p>${known(i)?xpBar(i):''}<small>${t.ids.length} 种病例 · ${diagnoses.filter(n=>dxTrack.get(n)===i).length} 项诊断 · ${drugs.filter(d=>drugTracks(d).includes(i)).length} 种药</small></div>
         ${known(i)?btn('lesson:'+i,'复习','option'):canStudy(i)?btn('learn:'+i,'上课并考试','option'):''}</article>`;
     }).join('')+'</div>';
   }else if(tab===2){
-    body='<p>升级永久生效，买下的设备会摆进诊所。</p><div class="shop-list shelf-grid">'+equipment.map(([name,img,cost,desc,pre],i)=>{
+    body='<div class="shop-list shelf-grid">'+equipment.map(([name,img,cost,desc,pre],i)=>{
       const lock=owns(i)?'✓ 已启用':i===4&&state.unlocked.length<2?'先学一门新科目':pre!=null&&!owns(pre)?'先扩建候诊区':cost>state.cash?'¥'+cost:'';
       return `<article class="${owns(i)?'read':lock?'shut':''}">${icon(img)}<div><b>${name}</b><p>${desc}</p></div>${lock?'<small>'+lock+'</small>':btn('perk:'+i,'购置 ¥'+cost,'option')}</article>`;
     }).join('')+'<article>'+icon('heart')+'<div><b>便携监护仪 · 用一天</b><p>第二天的体征自动测好，含送货和耗材。</p></div>'+(state.resupply===state.day?'<small>✓ 已订购</small>':state.cash>=120?btn('restock','订购 ¥120','option'):'<small>¥120</small>')+'</article></div>'+keepsakes();
@@ -2916,14 +3093,14 @@ function review(h,archived){
   const legacy=h.points.length===4,labels=legacy?['诊断','处置','指导','线索']:['诊断','处置',h.fast?'时效':'线索'];
   const max=legacy?[25,35,15,25]:[35,40,25],right=isRight(h),track=trackOf(h.id);
   const gaps=h.fast?[]:c.key.filter(k=>!v.seen.includes(k));
-  const bars=h.points.map((p,i)=>i===0?`<div class="${right?'hit':'miss'}"><small>诊断</small><b>${right?'✓ 正确':'✗ 有出入'}</b><small>决定声望与收入</small></div>`:`<div><small>${labels[i]}</small><b>${p} / ${max[i]}</b><progress max="${max[i]}" value="${p}"></progress></div>`).join('');
+  const bars=h.points.map((p,i)=>i===0?`<div class="${right?'hit':'miss'}"><small>诊断</small><b>${right?'✓ 正确':'✗ 有出入'}</b></div>`:`<div><small>${labels[i]}</small><b>${p} / ${max[i]}</b><progress max="${max[i]}" value="${p}"></progress></div>`).join('');
   const notes=[h.danger?'这是急症，需要立即呼叫 120。处置延误，经验大幅减少。':'',h.delay?`从坐下到叫救护车用了 ${h.took??'较长'} 分钟。急症超过 ${urgentLimit} 分钟，或者先做了不必要的检查，都算延误。`:'',h.unsafe?'处方核对遗漏了'+[3,...needAsk(c)].filter(k=>!v.seen.includes(k)).map(k=>actions(c)[k][0]).join('、'):'',gaps.length?'遗漏线索　'+gaps.map(k=>actions(c)[k][0]).join('、'):'',!h.points[0]?'对照下方依据，重新判断病名。':'',!h.points[1]?'处置不符合本例，复习可选方案。':''].filter(Boolean);
   panel(icon('folder')+(archived?'病历回顾':'接诊复盘'),`<div class="receipt"><div><b>${recordPatient(h)[0]}　·　${c.dx[0]}</b><p>声望 ${addSign(h.delta)}　${h.income!=null?'本例收入 ¥'+h.income:''}</p></div>${h.xp!=null?`<strong>+${h.xp} <small>经验</small></strong>`:`<strong>${h.score} <small>/ 100</small></strong>`}</div>
-  ${h.xp!=null&&!archived?`<div class="xp-list">${xpBar(track)}</div>${h.up?`<div class="level-up">${icon('star')}<b>${tracks[track].name}升到 ${h.up} 级</b><span>之后来的人，情况会更复杂一些。</span></div>`:''}`:''}
+  ${h.xp!=null&&!archived?`<div class="xp-list">${xpBar(track)}</div>${h.up?`<div class="level-up">${icon('star')}<b>${tracks[track].name}升到 ${h.up} 级</b></div>`:''}`:''}
   <div class="scores">${bars}</div>
   <div class="compare-record"><section><small>你的记录</small><h3>${renameDx(v.label)||c.dx[v.dx]||'诊断待查'}</h3>${applied==='urgent'?'呼叫 120':planName(applied)||'待查'}</section><section><small>参考判断 · 可选方案</small><h3>${c.dx[0]}</h3>${c.tx.map(planName).join(' / ')}</section></div>
   ${notes.length?'<div class="caution"><b>下次注意</b><p>'+notes.join('</p><p>')+'</p></div>':tipLine('本例完成',h.fast?'及时呼叫了 120。':'诊断、处置与关键线索均已覆盖。')}
-  <h3>判断依据</h3><p>${c.why}</p>
+  <h3>解析</h3><p>${c.why}</p>
   <p><b>随访与交代　</b>${c.advice}</p>${specReview(h,c)}${scaleReview(h)}
   ${v.tx==='rx'&&!h.points[1]&&medicine(applied)?'<div class="caution">'+medicine(applied).cn+'　'+medicine(applied).risk+'</div>':''}
   <div class="related">${[...new Set([c.drug,v.tx==='rx'&&v.med].filter(Boolean))].map(id=>btn('read:'+id,icon('pill')+medicine(id).cn+' 用药指导','text-btn')).join('')}</div>`,'result review',archived?'':btn('next',index()===state.line.length-1?canWalkIn()?'看看门口还有没有人':(!practiceSave&&storyDue()?([65,73,76,79].includes(storyDue())?'查看来信与电话':'傍晚来访'):'晚间结算'):midday()?'进入下午门诊':'接诊下一位','primary'),archived?'queue':'');
@@ -2934,6 +3111,8 @@ function review(h,archived){
 <script>
 // 各科经验、混合排班，以及诊断对应的用药提示。
 // 诊断决定声望和收入；处置与线索只影响经验。
+// 首班三位：普通感冒、过敏性鼻炎、急性胃肠炎。
+const firstLine=()=>[0,4,16];
 const xpNeed=[0,80,220];
 const xpBase=[20,30,40];
 // 进修新科目要先在这些科目里攒够经验：[科目, 经验]
@@ -2966,15 +3145,15 @@ function drawCase(line){
   const last=new Map(),faces=new Set(line.map(id=>cases[id].p));state.history.forEach(h=>last.set(h.id,h.day));
   const all=tracks.flatMap((t,i)=>known(i)?t.ids.map(id=>{
     const over=tierOf(id)-levelOf(i),gap=last.has(id)?state.day-last.get(id):99,fresh=gap>=99?6:Math.min(4,.02+gap*gap/12);
-    // 不让同一天挤满同一科。
-    return [id,(over>1?0:over===1?fresh*.12:fresh)/(1+2*line.filter(x=>trackOf(x)===i).length)];
+    // 不让同一天挤满同一科。全科基础刚开始只来容易分辨的病。
+    return [id,(over>1||over===1&&i===0&&levelOf(0)<2?0:over===1?fresh*.12:fresh)/(1+2*line.filter(x=>trackOf(x)===i).length)];
   }):[]).filter(([id,w])=>w>0&&!line.includes(id));
   const apart=all.filter(([id])=>!faces.has(cases[id].p)),list=apart.length?apart:all;
   let roll=Math.random()*list.reduce((s,[,w])=>s+w,0);
   return (list.find(([,w])=>(roll-=w)<=0)||list[0])?.[0];
 }
 function dayPlan(){
-  if(!state.day)return [0,4,8].slice(0,capacity());
+  if(!state.day)return firstLine().slice(0,capacity());
   const line=[];
   while(line.length<capacity()){const id=drawCase(line);if(id==null)break;line.push(id);}
   return line;
@@ -2993,6 +3172,7 @@ function newVisit(){
 
 // 诊断详情里的「推荐用药」。写药品编号会显示成药名并能直接翻到手册；* 开头是需转诊或手册外的治疗。
 const remedies={
+ 紧张性头痛:['paracetamol-for-adults','ibuprofen-for-adults','-止痛药每周不超过两三天'],偏头痛:['ibuprofen-for-adults','paracetamol-for-adults'],口腔溃疡:['*局部激素或止痛制剂','-不需要抗生素'],单纯疱疹:['aciclovir'],口腔念珠菌病:['*局部抗真菌药'],细菌性结膜炎:['*抗菌滴眼液（较重时）','-多数可自愈'],过敏性结膜炎:['cetirizine','*抗过敏滴眼液'],急性闭角型青光眼:['120','*眼科急诊降眼压'],麦粒肿:['*热敷','paracetamol-for-adults','-不挤不挑'],霰粒肿:['*热敷'],眼眶蜂窝织炎:['120','*静脉抗菌药'],耵聍栓塞:['*橄榄油滴耳','-不用棉签掏'],突发性耳聋:['*尽快耳鼻喉科治疗'],功能性便秘:['*聚乙二醇等缓泻药','-先调整饮食'],肠梗阻:['120','-禁食'],
  普通感冒:['paracetamol-for-adults','ibuprofen-for-adults','-不需要抗生素'],急性咽炎:['paracetamol-for-adults','ibuprofen-for-adults'],
  急性细菌性扁桃体炎:['amoxicillin','paracetamol-for-adults','-青霉素过敏者禁用阿莫西林'],肺炎:['120','*住院抗感染治疗','-轻症才考虑门诊口服阿莫西林'],
  过敏性鼻炎:['cetirizine','*鼻用激素'],细菌性鼻窦炎:['amoxicillin','*盐水冲洗'],流行性感冒:['paracetamol-for-adults','*奥司他韦'],
@@ -3321,7 +3501,7 @@ const stories={
  '您好，还没下班吧？我叫刘薇薇，家就在老街后头，念大四，刚放寒假回来。|小时候我常来这儿，您爷爷总把糖藏在抽屉第二格。墙上这个钟，我都还认得。',
  '医生：糖现在还放在第二格。今天是哪里不舒服？|头疼，有两三个礼拜了，夜里也睡不踏实。我妈说我是手机看多了。|我在赶毕业设计，天天对着电脑。疼的时候两边太阳穴像箍了个圈。|医生：我先给你查一查，再说怎么办。',
  exam('headache'),
- '医生：没有危险的信号，多半是累出来的紧张型头痛。先把觉睡够，止痛药偶尔吃，别天天吃。|那我就放心了。我还偷偷查过，越查越害怕。|对了，我听我妈说，您以前在上海工作？那您怎么还回来了呀？',
+ '医生：没有危险的信号，多半是累出来的紧张性头痛。先把觉睡够，止痛药偶尔吃，别天天吃。|那我就放心了。我还偷偷查过，越查越害怕。|对了，我听我妈说，您以前在上海工作？那您怎么还回来了呀？',
  talk(['我有点想家了。你毕业想去哪里？','我想去大城市做广告策划。我们高中那几个成绩好的，现在都不怎么回来了。'],['那时每天都加班，后来想换个活法。','广告公司好像也要加班。可我挺想试试的。']),
  '您看，这几张就是我的设计图。这两种字体，您觉得哪个好？|医生：……说实话，我没看出有什么区别。|哈哈，我爸也这么说。行，那我回去早点睡，开学前要是还疼，我再来找您。']],
  4:[1,'闪了腰 · 瓷砖',[
@@ -3784,13 +3964,13 @@ const consults={
  countdown:{track:2,checks:[['静息心电图','窦性心律，104 次/分，没有缺血改变。',1],['咖啡因和进食','今天喝了四杯咖啡，只吃了一个包子。',1],['直接询问安全风险','没有伤害自己的想法，愿意让室友知道。',1]],
   dx:['焦虑持续，考前加重','疑似急性冠脉综合征','变笨了'],tx:['停咖啡，约一周内复诊，写下求助电话','药开到考试结束，不用复诊','劝他再忍两周'],why:'心悸先排除躯体问题，再直接问安全。药不能一次开到考试结束，要约回来看。'},
  headache:{track:0,checks:[['头痛的样子','两边太阳穴像箍着，下午重，没有呕吐和怕光。',1],['危险信号','没有突然剧痛、视物重影、发热或手脚无力。',1],['血压','108/68 mmHg。']],
-  dx:['紧张型头痛','偏头痛','高血压急症'],tx:['规律睡眠，疼时短期用对乙酰氨基酚','每天固定吃止痛药预防','马上做开颅手术'],why:'双侧紧箍感，没有危险信号，多半是紧张型头痛。止痛药偶尔用，不天天吃。'},
+  dx:['紧张性头痛','偏头痛','高血压急症'],tx:['规律睡眠，疼时短期用对乙酰氨基酚','每天固定吃止痛药预防','马上做开颅手术'],why:'双侧紧箍感，没有危险信号，多半是紧张性头痛。止痛药偶尔用，不天天吃。'},
  headache2:{track:0,checks:[['一个月疼几天，吃几次药','疼十五天，几乎疼一次吃一次。',1],['危险信号','没有突然剧痛、发热、视物重影。',1],['睡眠','投简历到半夜，每天睡五个多小时。']],
-  dx:['频发紧张型头痛，警惕止痛药过量使用','普通感冒','颅内出血'],tx:['记头痛日记，限制止痛药天数，约复诊','止痛药加倍','换一种更强的止痛药天天吃'],why:'止痛药吃得太勤，头痛反而会更频繁。先记日记，把吃药天数降下来。'},
+  dx:['频发紧张性头痛，警惕止痛药过量使用','普通感冒','颅内出血'],tx:['记头痛日记，限制止痛药天数，约复诊','止痛药加倍','换一种更强的止痛药天天吃'],why:'止痛药吃得太勤，头痛反而会更频繁。先记日记，把吃药天数降下来。'},
  chest:{track:1,checks:[['静息心电图','窦性心律，96 次/分，没有缺血改变。',1],['胸闷和活动的关系','搬货爬楼不加重，闲下来想事情时更明显。',1],['甲状腺功能','在参考范围内。',1]],
   dx:['压力与睡眠不足引起的心悸','疑似急性冠脉综合征','甲状腺功能亢进'],tx:['调整睡眠，约一周后复查，胸痛立即就医','开提神的药','不用管它'],why:'胸闷先查心脏，查完再谈压力。没有哪种药能代替睡觉。'},
  pregnancy:{track:3,checks:[['孕周','孕 9 周，胎心已经看到。',1],['逐个核对药盒','叶酸在吃，还有一盒布洛芬，头痛时吃过一片。',1],['过敏和产检','没有过敏，已在县医院建档。']],
-  dx:['孕早期用药咨询','紧张型头痛','普通感冒'],tx:['停用布洛芬，带药盒请产科复核','所有药连叶酸一起停','以前能吃的现在都能吃'],why:'叶酸要继续。布洛芬在孕期不要自己吃，头痛先问产科。'},
+  dx:['孕早期用药咨询','紧张性头痛','普通感冒'],tx:['停用布洛芬，带药盒请产科复核','所有药连叶酸一起停','以前能吃的现在都能吃'],why:'叶酸要继续。布洛芬在孕期不要自己吃，头痛先问产科。'},
  knee:{track:0,checks:[['疼的时间和晨僵','上下楼、走远路时疼，歇下来就好。早上僵十来分钟。',1],['膝关节检查','双膝活动时有摩擦感，骨性膨大，不红不热。',1],['血压和用药','152/88 mmHg。家里有降压药，想起来才吃。',1],['问外伤和发热','都没有。']],
   dx:['膝骨关节炎','急性化脓性关节炎','膝关节骨折'],tx:['外用双氯芬酸凝胶，练大腿前侧肌肉','长期口服布洛芬','卧床，尽量不走路'],why:'年纪、活动后疼和短暂晨僵，可以临床诊断膝骨关节炎。先用外用药，配合锻炼。他有高血压，不宜长期口服布洛芬。'},
  failing:{track:1,checks:[['测生命体征','血压 158/92 mmHg，心率 96 次/分，血氧 95%。'],['听心肺，按脚踝','双肺底少量湿啰音，两侧小腿一按一个坑。',1],['问夜里怎么睡','要垫两个枕头，平躺就憋。鞋带也系不上了。',1],['NT-proBNP','1860 ng/L，高于 125 的参考上限。',1]],
@@ -3932,19 +4112,18 @@ function labResult(l){
   return {name,kind:name+' · '+kind,rows,note:fact.note||'未见明显异常。'};
 }
 // 病例自带的检查归到哪一类。
-const tabOf=name=>/量表/.test(name)?3:/糖脂/.test(name)?0:/记录|日记|日志|核验|随身|既往|评估/.test(name)?4:/X 线|超声/.test(name)?2:/心电|指尖|卧立位|峰流速/.test(name)?1:0;
+const tabOf=name=>/量表/.test(name)?3:/糖脂/.test(name)?0:/记录|日记|日志|核验|随身|既往|评估/.test(name)?4:/X 线|超声/.test(name)?2:/视力|荧光素|音叉|心电|指尖|卧立位|峰流速/.test(name)?1:0;
 function showLabs(tab=labTab){
   labTab=tab;
   const c=current();
   const row=(k,name)=>`<button type="button" class="lab-row ${has(k)?'done':''}" data-do="act:${k}"><span>${name}</span><small>${has(k)?'✓ 查看报告':'约 '+minutesOf(k)+' 分钟 ›'}</small></button>`;
   const own=c.tests.flatMap(([name],i)=>tabOf(name)===tab?[row(6+i,name)]:[]);
   const rows=tab===3?
-    (c.child?['<p>这里的量表都是给成人用的，不适合孩子。</p>']:scaleIds.map(id=>{const s=psyScales[id],r=state.visit.sheets?.[id];
-      return `<button type="button" class="lab-row ${r?.total!=null?'done':''}" data-do="scale:${id}"><span><b>${s.name}</b>${s.tag}</span><small>${r?.total!=null?`✓ ${r.total} 分`:s.items.length+' 项 · '+minutesOf(scaleKey(id))+' 分钟 ›'}</small></button>`;})):
+    (c.child?['<p>没有适合孩子的量表。</p>']:[...scaleIds.filter(scaleFits).map(id=>{const s=psyScales[id],r=state.visit.sheets?.[id];
+      return `<button type="button" class="lab-row ${r?.total!=null?'done':''}" data-do="scale:${id}"><span><b>${s.name}</b>${s.tag}</span><small>${r?.total!=null?`✓ ${r.total} 分`:s.items.length+' 项 · '+minutesOf(scaleKey(id))+' 分钟 ›'}</small></button>`;}),...(known(2)?['<button type="button" class="lab-row" data-do="dsmLab"><span><b>诊断要点</b>逐条核对</span><small>手册 ›</small></button>']:[])]):
     [...own,...labCatalog.flatMap((l,i)=>l[2]===tab&&labOffered(l)?[row(100+i,l[1])]:[])];
-  const tips=['按线索选，不用全做。同一管血加做项目，只多花几分钟。','床边就能完成。','卫生中心当天回片。','总分要自己加，判断也要自己写。分数不能代替面谈。','患者带来的记录和以前的报告。'];
   panel(icon('lab')+'辅助检查',`<div class="town-strip">现在 ${clock(state.now)}　17:30 关门<b>候诊 ${state.line.length-1-index()} 人</b></div><nav class="range-tabs" aria-label="检查分类">${labTabs.map(([n,img],i)=>`<button type="button" data-do="labs:${i}" aria-pressed="${i===tab}">${icon(img)}${n}</button>`).join('')}</nav>
-    <p class="lab-tip">${tips[tab]}</p><div class="lab-list">${rows.join('')||'<p>这位患者没有带来这类资料。</p>'}</div>`,'labs');
+    <div class="lab-list">${rows.join('')||'<p>这位患者没有带来这类资料。</p>'}</div>`,'labs');
 }
 
 </script>
@@ -3961,7 +4140,7 @@ const vagueTalk={
  25:['头晕 4 天','头晕，老毛病了吧。'],27:['血压又高了','本子给您，您看看吧，又高上去了。'],28:['手脚发麻','手麻脚麻，上了年纪都这样吧。']
 };
 // 患者口里的病名，对应目录里的干扰项。
-const layName={过敏性鼻炎:'鼻炎',急性细菌性扁桃体炎:'扁桃体发炎',肺炎:'肺炎',广泛性焦虑障碍:'焦虑症',睡眠呼吸暂停:'睡眠呼吸暂停',心力衰竭:'心脏不好',惊恐发作:'心脏病',急性咽炎:'咽炎',普通感冒:'感冒',胃食管反流:'胃病',急性胃肠炎:'吃坏了肚子',低血糖:'低血糖',高血压急症:'血压太高了',单纯焦虑:'太焦虑了',甲状腺功能亢进:'甲亢',慢性失眠:'失眠症',尿路感染:'尿路感染',颈椎病:'颈椎病',重性抑郁障碍:'抑郁症',缺铁性贫血:'贫血',湿疹:'湿疹',体癣:'癣',急性荨麻疹:'过敏',接触性皮炎:'皮肤过敏',踝部骨折:'骨折',踝关节扭伤:'扭着了',糖尿病周围神经病变:'糖尿病引起的',肾结石:'肾结石',急性膀胱炎:'尿路感染',子宫内膜异位症:'子宫内膜异位',水痘:'水痘',外耳道炎:'外耳道发炎',创伤后应激障碍:'创伤后应激障碍',惊恐障碍:'惊恐障碍',适应障碍:'心情不好而已',流行性感冒:'流感',单纯睡眠不足:'没睡够',抑郁症复发:'抑郁症又犯了',蜂窝织炎:'皮肤感染'};
+const layName={紧张性头痛:'神经性头痛',偏头痛:'偏头痛',过敏性结膜炎:'眼睛过敏',麦粒肿:'针眼',急性中耳炎:'中耳炎',口腔念珠菌病:'真菌感染',流行性感冒:'流感',过敏性鼻炎:'鼻炎',急性细菌性扁桃体炎:'扁桃体发炎',肺炎:'肺炎',广泛性焦虑障碍:'焦虑症',睡眠呼吸暂停:'睡眠呼吸暂停',心力衰竭:'心脏不好',惊恐发作:'心脏病',急性咽炎:'咽炎',普通感冒:'感冒',胃食管反流:'胃病',急性胃肠炎:'吃坏了肚子',低血糖:'低血糖',高血压急症:'血压太高了',单纯焦虑:'太焦虑了',甲状腺功能亢进:'甲亢',慢性失眠:'失眠症',尿路感染:'尿路感染',颈椎病:'颈椎病',重性抑郁障碍:'抑郁症',缺铁性贫血:'贫血',湿疹:'湿疹',体癣:'癣',急性荨麻疹:'过敏',接触性皮炎:'皮肤过敏',踝部骨折:'骨折',踝关节扭伤:'扭着了',糖尿病周围神经病变:'糖尿病引起的',肾结石:'肾结石',急性膀胱炎:'尿路感染',子宫内膜异位症:'子宫内膜异位',水痘:'水痘',外耳道炎:'外耳道发炎',创伤后应激障碍:'创伤后应激障碍',惊恐障碍:'惊恐障碍',适应障碍:'心情不好而已',流行性感冒:'流感',单纯睡眠不足:'没睡够',抑郁症复发:'抑郁症又犯了',蜂窝织炎:'皮肤感染'};
 const trapLines=[n=>`我上网查过了，说就是${n}，您直接按这个开药就行。`,n=>`我朋友跟我一模一样，人家就是${n}。`,n=>`上回在别处看，那边说像${n}。`,n=>`我自己觉得是${n}，应该错不了。`];
 const chatter=['对了，门口那只猫是你们养的吗？真胖。','我车停在路边，不要紧吧？','等会儿还得去趟菜市场，今天鱼便宜。','排我前面那位咳得可厉害了。','您这儿跟我小时候来的时候不太一样了。','外头风真大，头发都吹乱了。'];
 const dodges=['这个……我说不太准，应该没什么吧。','这个跟我的病有关系吗？','嗯……怎么说呢，您先看别的吧。','我没太留意，您不问我都没想起来。'];
@@ -4047,7 +4226,7 @@ const answered=q=>[q.pickDx===cases[q.id].dx[0],cases[q.id].tx.includes(q.pickTx
 function showExam(){
   const {track:i,at,qs}=paper,q=qs[at],c=cases[q.id],a=actions(c),[name,sex,age]=baseOf(q.id);
   const facts=[...c.ask.map(([x,y])=>[x,y]),...(c.more||[]).filter(m=>m[4]).map(m=>[m[1],m[2]]),['既往病历',c.history],a[4],a[5],a[6],a[7]];
-  panel(icon('pen')+tracks[i].name+' · 入科考试',`<div class="lesson-index">选出诊断和处置，两样都对才得分<b>${at+1} / ${qs.length}</b></div>
+  panel(icon('pen')+tracks[i].name+' · 入科考试',`<div class="lesson-index">选出诊断和处置<b>${at+1} / ${qs.length}</b></div>
    <div class="exam-case"><h3>${name}　${sex}　${age} 岁</h3><blockquote>${c.say}</blockquote><dl>${facts.map(([x,y])=>`<dt>${x}</dt><dd>${y}</dd>`).join('')}</dl></div>
    <h3>诊断</h3><div class="exam-pick">${q.dx.map((n,j)=>btn('examDx:'+j,n,'option '+(q.pickDx===n?'picked':''))).join('')}</div>
    <h3>处置</h3><div class="exam-pick">${q.tx.map((x,j)=>btn('examTx:'+j,planText(x),'option '+(q.pickTx===x?'picked':''))).join('')}</div>`,'lesson exam',
@@ -4058,7 +4237,7 @@ function examResult(){
   if(pass&&!paper.paid&&canStudy(i)){paper.paid=true;state.cash-=fees[i];state.unlocked.push(i);save();}
   const list=qs.map(q=>{const c=cases[q.id],[d,t]=answered(q);return `<article class="exam-mark ${d&&t?'ok':''}"><b>${d&&t?'✓':'✗'}　${baseOf(q.id)[0]}　${c.dx[0]}</b>
     ${d?'':`<p>你选的诊断：${q.pickDx}</p>`}${t?'':`<p>你选的处置：${planText(q.pickTx)}　可选：${c.tx.map(planText).join('、')}</p>`}<p>${c.why}</p></article>`;}).join('');
-  panel(icon(pass?'star':'pen')+(pass?'考试通过':'这次没过'),`<h3>${tracks[i].name}　${score} / ${qs.length}</h3>${pass?`<p>已付学费 ¥${fees[i]}，余额 ¥${state.cash}。这一科的患者会开始来诊。</p><p>新药品　${drugs.filter(d=>drugTracks(d).includes(i)).map(d=>d.cn).join('、')||'沿用已有药品'}</p>`:'<p>诊断和处置要全部答对。看看下面的解析，再考一次会换题，不收费。</p>'}${list}`,'lesson exam',
+  panel(icon(pass?'star':'pen')+(pass?'考试通过':'这次没过'),`<h3>${tracks[i].name}　${score} / ${qs.length}</h3>${pass?`<p>已付学费 ¥${fees[i]}，余额 ¥${state.cash}。这一科的患者会开始来诊。</p><p>新药品　${drugs.filter(d=>drugTracks(d).includes(i)).map(d=>d.cn).join('、')||'沿用已有药品'}</p>`:''}${list}`,'lesson exam',
     pass?btn('office:0','看看明天的门诊','primary'):btn('lesson:'+i,'回去看课','text-btn')+btn('examAgain','再考一次','primary'),pass?'office:0':'office:1');
   dialog.querySelector('.inner').scrollTop=0;
 }
@@ -4084,7 +4263,7 @@ function specReview(h,c){
 }
 function scaleReview(h){
   const done=Object.entries(h.v.sheets||{}).filter(([,r])=>r.total!=null);
-  return done.length?`<p><b>量表　</b>${done.map(([id,r])=>`${psyScales[id].name} ${r.total} 分，${psyScales[id].bands[r.band][2]}。你写的判断：${esc(r.note)}`).join('　')}</p>`:'';
+  return done.length?`<p><b>量表　</b>${done.map(([id,r])=>`${psyScales[id].name} ${r.total} 分，${psyScales[id].bands[r.band][2]}`).join('　')}</p>`:'';
 }
 function specPicker(v){
   const list=dxSpecs[v.label];
@@ -4101,6 +4280,9 @@ const labKits=[
  [/心电图/,['擦净皮肤','贴胸前导联','接肢体导联','静卧走纸']],
  [/抗原|拭子/,['核对姓名','采集拭子','滴入试剂','等待读线']],
  [/卧立位/,['平卧五分钟','卧位测量','扶患者起立','站立复测']],
+ [/视力/,['站好距离','遮住一只眼','逐行辨认','换另一只眼']],
+ [/荧光素/,['核对过敏史','滴入染色剂','蓝光下观察','冲洗干净']],
+ [/音叉/,['敲响音叉','放在耳旁','贴住耳后','放在额头中央']],
  [/峰流速/,['示范吹气','吹第一次','吸入舒张剂','等待后复测']],
  [/指尖|随机血糖/,['消毒指腹','采血','弃去首滴','试纸读数']],
  [/X 线/,['核对姓名和孕情','取下金属物品','摆好体位','曝光出片']],
@@ -4113,7 +4295,7 @@ const labKits=[
 ];
 const pumpGoal=4;
 // 每一项在游戏里花多少分钟。抽血要等结果，同一管血加做别的项目只多几分钟。
-const labTime=[[/心电图/,8],[/抗原|拭子/,15],[/卧立位/,12],[/峰流速/,20],[/指尖|随机血糖/,3],[/X 线/,25],[/超声/,20],[/皮屑|分泌物|便常规/,15],[/尿/,10],[/./,20]];
+const labTime=[[/视力|荧光素|音叉/,5],[/心电图/,8],[/抗原|拭子/,15],[/卧立位/,12],[/峰流速/,20],[/指尖|随机血糖/,3],[/X 线/,25],[/超声/,20],[/皮屑|分泌物|便常规/,15],[/尿/,10],[/./,20]];
 const isBlood=k=>(k===6||k===7||k>=100&&k<200)&&!paperwork.test(testName(k))&&labTime.find(([t])=>t.test(testName(k)))[1]===20&&!/峰流速|超声/.test(testName(k));
 function minutesOf(k){
   if(isAsk(k))return 2;
@@ -4179,7 +4361,7 @@ const callSteps=['报清地址','说明病情','安排陪护'];
 function ambulance(step=0){
   const c=current(),v=state.visit;
   const lines=['“这里是猫鱼镇老街，猫鱼诊所，门口有绿十字招牌。”',`“${patient()[2]} 岁${patient()[1]}${c.child?'孩':'性'}，${c.main}。${has(4)?`血压 ${c.v[2]}，血氧 ${c.v[3]}%。`:'生命体征还没测。'}”`,'家属带好药盒和病历，周岚在门口接车。'];
-  panel(icon('siren')+'呼叫 120',`${step?'':'<p>遇到胸痛、意识改变、呼吸困难、一侧无力等情况，不用等检查和诊断，直接呼叫。病情不急时呼叫会占用急救车。</p>'}
+  panel(icon('siren')+'呼叫 120',`${step?'':'<p>遇到胸痛、意识改变、呼吸困难、一侧无力等情况，直接呼叫。</p>'}
   <div class="device bench call">${callSteps.map((t,i)=>`<button class="pad ${i<step?'done':''}" data-do="dial:${i}" ${i===step?'':'disabled'}>${i<step?'✓ ':''}${t}</button>`).join('')}</div>
   ${step?`<div class="call-log">${lines.slice(0,step).map(l=>`<p>${l}</p>`).join('')}</div>`:''}
   ${v.locked?`<p>会一并交接你的诊断：<b>${v.label}</b></p>`:''}`,'procedure ambulance-panel',btn('close','先不叫','text-btn')+(step===3?btn('sendCar','救护车已出发 · 完成转诊','primary'):''));
@@ -4233,6 +4415,8 @@ function procedureRoute(op,id){
     case 'scaleDone':submitScale(id);break;
     case 'spec':state.visit.spec=state.visit.spec===n?undefined:n;save();dxForm();break;
     case 'dsm':if(id!==undefined){dsmTab=n;dsmPick=0;}else if(!dialog.classList.contains('book-modal'))bookFrom='';showDsm();break;
+    case 'dsmLab':bookFrom='labs';dsmTab=1;dsmPick=0;showDsm();break;
+    case 'dsmTick':tickDsm(n);break;
     case 'dsmItem':dsmPick=n;showDsm();break;
     case 'dsmOf':{const [a,b]=dsmFind(id);dsmTab=a;dsmPick=b;bookFrom='diagnose';showDsm();break;}
     case 'screenRead':
@@ -4259,6 +4443,43 @@ const therapy=[
  ['立即急诊转运，交接用药、脱水史，监测血锂与肾功能。','联系开方医生评估恢复或渐减方案，避免自行调整。','核对症状及风险，轻症支持处理并按期复诊。','监测体重、心率和睡眠，联系专科调整方案。','复查体重、血糖及血脂，由专科评估调整。','暂停驾驶，联系医生评估低镇静替代药物。','防跌倒，复测血压并复核药物，晕厥及时急救。','核对停用药物，专科监督下处理，抽搐或意识异常立即急救。'],[],[],[],[],[],[],[]
 ];
 for(const [g,,,,,text] of extraDx)therapy[g].push(text);
+
+</script>
+<script>
+// 术语着色：面板和病历里的医学名词统一换成 .term 的颜色。按钮、标题、表格和量表原文不动。
+const termWords=[
+ ...diagnoses.map(n=>n.replace(/^疑似|（.*/g,'')),...drugs.map(d=>d.cn),
+ ...labCatalog.map(l=>l[1]).filter(n=>!/部位|心电图/.test(n)),
+ ...`主诉 既往史 家族史 病程 自知力 妄想 幻觉 幻听 幻视 言语紊乱 紧张症 阴性症状 情感平淡 意志减退 思维奔逸 强迫观念 强迫行为 闯入性记忆 解离 惊跳反应 过度警觉 回避行为 躁狂 轻躁狂 心境发作 抑郁发作 惊恐发作 戒断 耐受 渴求 震颤谵妄 自杀想法 自伤 暴食 补偿行为 体像 物质使用
+ 脓性渗出 扁桃体渗出 颈前淋巴结 颌下淋巴结 淋巴结 鼻黏膜 结膜 睑结膜 角膜 眼睑 睑缘 睫毛 瞳孔 对光反应 鼓膜 外耳道 耵聍 音叉 骨导 气导 荧光素染色 牙釉质 腮腺 黏膜 水疱 风团 脓疱 丘疹 红斑 鳞屑 菌丝 孢子 皮屑镜检 真菌镜检
+ 啰音 哮鸣音 呼吸音 实变 肺底 平卧困难 反跳痛 压痛 叩击痛 肌紧张 肠鸣音 粪块 脱水 黑便 便血 水样便 压榨样胸痛 压榨感 放射痛 冷汗 反酸 烧心 警报症状 警报信号 水肿 心悸 胸闷 气促 发绀 窦性心律 窦性心动过速 窦性心动过缓 T波低平 ST段抬高 ST段
+ 肌力 肌强直 反射亢进 踝阵挛 阵挛 共济失调 震颤 粗大震颤 局灶神经缺损 神经系统症状 颈软 颈部抵抗 直腿抬高试验 屈腕试验 会阴麻木 鞍区麻木 尿潴留 残余尿 骨性压痛点 跖趾关节 渥太华踝关节规则 Centor评分
+ 白细胞 中性粒细胞 淋巴细胞 嗜酸性粒细胞 红细胞 血红蛋白 平均红细胞体积 血小板 C反应蛋白 肌酐 尿素 eGFR 电解质 血钾 低钾 血钠 血锂 转氨酶 谷丙转氨酶 谷草转氨酶 谷氨酰转肽酶 胆红素 糖化血红蛋白 空腹血糖 随机血糖 低密度脂蛋白 甘油三酯 总胆固醇 铁蛋白 血尿酸 尿酸 TSH FT4 链球菌抗原 抗原检测 药物筛查 亚硝酸盐 血氧饱和度 血氧 收缩压 舒张压 体位性低血压 峰流速 BMI
+ 抗生素 抗菌药 抗病毒药 抗组胺药 非甾体抗炎药 大环内酯类 青霉素过敏 青霉素 激素 缓泻药 聚乙二醇 口服补液盐 口服补液 奥司他韦 抗菌滴眼液 降压药 抗抑郁药 抗精神病药 心境稳定剂 助眠药 镇静药 兴奋剂 SSRI SNRI 苯二氮卓类 认知行为治疗 暴露与反应预防 创伤聚焦的心理治疗 心理治疗 支持性会谈 停药反应 呼吸抑制 异位妊娠 自限性`.split(/\s+/)
+].filter(w=>w.length>1);
+// 日常也这么说的词不标。
+const plainWords=new Set(['失眠','激素','水肿']);
+const termRule=new RegExp([...new Set(termWords)].filter(w=>!plainWords.has(w)).sort((a,b)=>b.length-a.length).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g');
+const termSkip='button:not(.entry):not(.dsm-check button),h1,h2,h3,h4,table,nav,a,input,textarea,label,.term,.panel-top,.foot,.town-strip,.sheet-list,.scale-key,.sheet-source,.chip,.vitals,.type-line,small,dt';
+function paintTerms(root){
+  const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),found=[];
+  while(walk.nextNode()){
+    const t=walk.currentNode;termRule.lastIndex=0;
+    if(t.data.length>1&&termRule.test(t.data)&&!t.parentElement.closest(termSkip))found.push(t);
+  }
+  for(const t of found){
+    const box=document.createDocumentFragment();let at=0;
+    for(const m of t.data.matchAll(termRule)){
+      box.append(t.data.slice(at,m.index));
+      const s=document.createElement('span');s.className='term';s.textContent=m[0];box.append(s);at=m.index+m[0].length;
+    }
+    box.append(t.data.slice(at));t.replaceWith(box);
+  }
+}
+for(const id of ['modal','clipboard']){
+  const root=document.getElementById(id),see=new MutationObserver(()=>{paintTerms(root);see.takeRecords();});
+  see.observe(root,{childList:true,subtree:true});
+}
 
 </script>
 <script>
@@ -4390,10 +4611,10 @@ function officeScene(tab,body=''){
   }else if(dialog.open)dialog.close();
   drawRoom(stage.querySelector('.room'),1260,{calendar:true});
   if(tab==null)delete stage.dataset.tab;else stage.dataset.tab=tab;
-  const old=stage.querySelector('.page')?.dataset.page,ui=stage.querySelector('.desk-ui');
-  const spots=tab==null?`<div class="spots"><div class="spot-frame">${desks.map(([name,img],i)=>btn('office:'+i,`${i===3?`<img src="${pixels.ledger[0]}" alt="">`:''}<span>${icon(img)}${name}</span>`,'spot spot'+i)).join('')}</div></div><p class="desk-hint">灯还亮着。点屋里的东西，看看明天。</p>`:'';
+  const ui=stage.querySelector('.desk-ui');
+  const spots=tab==null?`<div class="spots"><div class="spot-frame">${desks.map(([name,img],i)=>btn('office:'+i,`${i===3?`<img src="${pixels.ledger[0]}" alt="" decoding="sync">`:''}<span>${icon(img)}${name}</span>`,'spot spot'+i)).join('')}</div></div><p class="desk-hint">灯还亮着。点屋里的东西，看看明天。</p>`:'';
   ui.innerHTML=`<header class="desk-bar"><b>${dateOf().short}</b><span>资金 <b>¥${state.cash}</b></span><span>声望 <b>${state.points}</b></span><span>每日接诊 <b>${capacity()}</b> 人</span>${btn('settings',icon('gear'),'desk-gear','设置')}</header>${spots}
-    ${tab==null?'':`<section class="page page${tab} ${old!=null?'same':''}" data-page="${tab}"><nav aria-label="诊所事务">${desks.map(([name,img],i)=>btn('office:'+i,icon(img)+`<span>${name}</span>`,i===tab?'current':'')).join('')}</nav>
+    ${tab==null?'':`<section class="page page${tab}" data-page="${tab}"><nav aria-label="诊所事务">${desks.map(([name,img],i)=>btn('office:'+i,icon(img)+`<span>${name}</span>`,i===tab?'current':'')).join('')}</nav>
       <div class="page-head"><h2>${desks[tab][0]}</h2>${btn('career','‹ 放回原处','text-btn')}</div><div class="page-body">${body}</div></section>`}`;
 }
 
@@ -4642,7 +4863,7 @@ const shuffle = list => {
 const storageKey = 'qingchuan.save.2';
 const start=510;
 const emptyVisit=()=>({seen:[],stamps:{},label:'',draft:'',tx:null,med:null});
-const newGame=()=>({epoch:0,day:0,now:start,points:80,phase:'visit',visit:emptyVisit(),line:[0,4,8],history:[],quick:false,motion:true,unlocked:[0],cleared:[],cash:0,afternoon:'',perks:[],track:0,xp:tracks.map(()=>0),started:false,coach:true});
+const newGame=()=>({epoch:0,day:0,now:start,points:80,phase:'visit',visit:emptyVisit(),line:firstLine(),history:[],quick:false,motion:true,unlocked:[0],cleared:[],cash:0,afternoon:'',perks:[],track:0,xp:tracks.map(()=>0),started:false,coach:true,scaleSet:2});
 let state,reportKey=null;
 try {
   state=JSON.parse(localStorage.getItem(storageKey));
@@ -4669,6 +4890,7 @@ state.epoch??=state.day;
 backfillXp();
 if(state.visit?.label&&dxRename[state.visit.label]){state.visit.label=renameDx(state.visit.label);state.visit.draft=state.visit.label;}
 // 房租已取消：旧存档的欠款清零。
+migrateScales(state);
 if(state.cash<0)state.cash=0;
 delete state.lastRent;
 const mobile=()=>matchMedia('(max-width:760px),(max-aspect-ratio:9/10)').matches;
@@ -4896,7 +5118,7 @@ let selectedHistory;
 function showBook(){
   const hint=coaching()&&state.phase==='visit'?(bookFrom==='diagnose'?
     (index()===1?'试搜“西替利嗪”，读用途和注意事项，再点「选用此药」回到处置单。':'输入中英文药名或用途，点药名查看注意事项，确认后点「选用此药」。'):
-    '这里可以免费查阅。开药请从「诊断与处置」选择「开具或续用药物」。'):'';
+    '开药请从「诊断与处置」选择「开具或续用药物」。'):'';
   panel(icon('book')+'手册',`${bookTabs(0)}${coldLesson()?'<div id="drugCoach"></div>':hint?tipLine('手册用法',hint):''}<div class="search"><input id="search" type="search" maxlength="50" placeholder="搜索中文名、英文名、用途…" aria-label="搜索药品"><span id="count"></span></div>
     <div id="filters"></div><div class="library"><div id="shelf"></div><div id="card"></div></div>`,'book-modal',`<small>仅供游戏学习，真实用药请咨询医生或药师</small>${bookFrom==='diagnose'?btn('choose','选用此药','primary'):btn('refs','资料来源 ›','text-btn')}`,bookFrom||'close');
   $('search').value=query;
@@ -4940,7 +5162,7 @@ function settings(){
     <div class="settings-row">${btn('story:0','回看序章','option')+(firstShift()&&!office?btn('toggleCoach','随诊提示　'+(state.coach?'开':'关'),'option'):'')+btn('motion','动态效果　'+(state.motion?'开':'关'),'option')+btn('sources','资料来源','option')+(practiceSave?btn('exitPractice','退出练习','option'):btn('home','回到首页','option')+btn('reset','重置游戏 · 从头开始','option danger'))}</div>`,'settings');
 }
 function sources(from){
-  panel(icon('book')+'资料来源',`<p>各药品条目链接到英国 NHS 的英文药品资料。下列指南用于病例与风险提示的编写。不同地区的适应证和监管要求可能存在差异。打开外部资料需要网络。</p><div class="references">${references.map(([name,url])=>link(url,name)).join('')}</div>`,'source','',''+from);
+  panel(icon('book')+'资料来源',`<p>各地的适应证和监管要求可能不同。</p><div class="references">${references.map(([name,url])=>link(url,name)).join('')}</div>`,'source','',''+from);
 }
 function route(cmd){
   let [op,id]=cmd.split(':');
@@ -5021,10 +5243,12 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-do]');
   if(b&&!b.disabled)attempt(b.dataset.do);
 });
-dialog.addEventListener('cancel',e=>{e.preventDefault();dialog.querySelector('.exit')?.click();});
+// 量表填到一半时，点外面和 Esc 都不关，只有返回才退出。
+const keepOpen=()=>dialog.classList.contains('psych');
+dialog.addEventListener('cancel',e=>{e.preventDefault();if(keepOpen())return;dialog.querySelector('.exit')?.click();});
 dialog.addEventListener('click',e=>{
   const r=dialog.getBoundingClientRect();
-  if(e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.querySelector('.exit')?.click();
+  if(e.target===dialog&&!keepOpen()&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.querySelector('.exit')?.click();
 });
 document.addEventListener('keydown',e=>{
   if(!dialog.open&&!e.repeat&&[' ','Enter'].includes(e.key)&&document.activeElement?.tagName!=='BUTTON'){

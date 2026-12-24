@@ -17,7 +17,7 @@ const answered=q=>[q.pickDx===cases[q.id].dx[0],cases[q.id].tx.includes(q.pickTx
 function showExam(){
   const {track:i,at,qs}=paper,q=qs[at],c=cases[q.id],a=actions(c),[name,sex,age]=baseOf(q.id);
   const facts=[...c.ask.map(([x,y])=>[x,y]),...(c.more||[]).filter(m=>m[4]).map(m=>[m[1],m[2]]),['既往病历',c.history],a[4],a[5],a[6],a[7]];
-  panel(icon('pen')+tracks[i].name+' · 入科考试',`<div class="lesson-index">选出诊断和处置，两样都对才得分<b>${at+1} / ${qs.length}</b></div>
+  panel(icon('pen')+tracks[i].name+' · 入科考试',`<div class="lesson-index">选出诊断和处置<b>${at+1} / ${qs.length}</b></div>
    <div class="exam-case"><h3>${name}　${sex}　${age} 岁</h3><blockquote>${c.say}</blockquote><dl>${facts.map(([x,y])=>`<dt>${x}</dt><dd>${y}</dd>`).join('')}</dl></div>
    <h3>诊断</h3><div class="exam-pick">${q.dx.map((n,j)=>btn('examDx:'+j,n,'option '+(q.pickDx===n?'picked':''))).join('')}</div>
    <h3>处置</h3><div class="exam-pick">${q.tx.map((x,j)=>btn('examTx:'+j,planText(x),'option '+(q.pickTx===x?'picked':''))).join('')}</div>`,'lesson exam',
@@ -28,7 +28,7 @@ function examResult(){
   if(pass&&!paper.paid&&canStudy(i)){paper.paid=true;state.cash-=fees[i];state.unlocked.push(i);save();}
   const list=qs.map(q=>{const c=cases[q.id],[d,t]=answered(q);return `<article class="exam-mark ${d&&t?'ok':''}"><b>${d&&t?'✓':'✗'}　${baseOf(q.id)[0]}　${c.dx[0]}</b>
     ${d?'':`<p>你选的诊断：${q.pickDx}</p>`}${t?'':`<p>你选的处置：${planText(q.pickTx)}　可选：${c.tx.map(planText).join('、')}</p>`}<p>${c.why}</p></article>`;}).join('');
-  panel(icon(pass?'star':'pen')+(pass?'考试通过':'这次没过'),`<h3>${tracks[i].name}　${score} / ${qs.length}</h3>${pass?`<p>已付学费 ¥${fees[i]}，余额 ¥${state.cash}。这一科的患者会开始来诊。</p><p>新药品　${drugs.filter(d=>drugTracks(d).includes(i)).map(d=>d.cn).join('、')||'沿用已有药品'}</p>`:'<p>诊断和处置要全部答对。看看下面的解析，再考一次会换题，不收费。</p>'}${list}`,'lesson exam',
+  panel(icon(pass?'star':'pen')+(pass?'考试通过':'这次没过'),`<h3>${tracks[i].name}　${score} / ${qs.length}</h3>${pass?`<p>已付学费 ¥${fees[i]}，余额 ¥${state.cash}。这一科的患者会开始来诊。</p><p>新药品　${drugs.filter(d=>drugTracks(d).includes(i)).map(d=>d.cn).join('、')||'沿用已有药品'}</p>`:''}${list}`,'lesson exam',
     pass?btn('office:0','看看明天的门诊','primary'):btn('lesson:'+i,'回去看课','text-btn')+btn('examAgain','再考一次','primary'),pass?'office:0':'office:1');
   dialog.querySelector('.inner').scrollTop=0;
 }
@@ -54,7 +54,7 @@ function specReview(h,c){
 }
 function scaleReview(h){
   const done=Object.entries(h.v.sheets||{}).filter(([,r])=>r.total!=null);
-  return done.length?`<p><b>量表　</b>${done.map(([id,r])=>`${psyScales[id].name} ${r.total} 分，${psyScales[id].bands[r.band][2]}。你写的判断：${esc(r.note)}`).join('　')}</p>`:'';
+  return done.length?`<p><b>量表　</b>${done.map(([id,r])=>`${psyScales[id].name} ${r.total} 分，${psyScales[id].bands[r.band][2]}`).join('　')}</p>`:'';
 }
 function specPicker(v){
   const list=dxSpecs[v.label];

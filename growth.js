@@ -1,5 +1,7 @@
 // 各科经验、混合排班，以及诊断对应的用药提示。
 // 诊断决定声望和收入；处置与线索只影响经验。
+// 首班三位：普通感冒、过敏性鼻炎、急性胃肠炎。
+const firstLine=()=>[0,4,16];
 const xpNeed=[0,80,220];
 const xpBase=[20,30,40];
 // 进修新科目要先在这些科目里攒够经验：[科目, 经验]
@@ -32,15 +34,15 @@ function drawCase(line){
   const last=new Map(),faces=new Set(line.map(id=>cases[id].p));state.history.forEach(h=>last.set(h.id,h.day));
   const all=tracks.flatMap((t,i)=>known(i)?t.ids.map(id=>{
     const over=tierOf(id)-levelOf(i),gap=last.has(id)?state.day-last.get(id):99,fresh=gap>=99?6:Math.min(4,.02+gap*gap/12);
-    // 不让同一天挤满同一科。
-    return [id,(over>1?0:over===1?fresh*.12:fresh)/(1+2*line.filter(x=>trackOf(x)===i).length)];
+    // 不让同一天挤满同一科。全科基础刚开始只来容易分辨的病。
+    return [id,(over>1||over===1&&i===0&&levelOf(0)<2?0:over===1?fresh*.12:fresh)/(1+2*line.filter(x=>trackOf(x)===i).length)];
   }):[]).filter(([id,w])=>w>0&&!line.includes(id));
   const apart=all.filter(([id])=>!faces.has(cases[id].p)),list=apart.length?apart:all;
   let roll=Math.random()*list.reduce((s,[,w])=>s+w,0);
   return (list.find(([,w])=>(roll-=w)<=0)||list[0])?.[0];
 }
 function dayPlan(){
-  if(!state.day)return [0,4,8].slice(0,capacity());
+  if(!state.day)return firstLine().slice(0,capacity());
   const line=[];
   while(line.length<capacity()){const id=drawCase(line);if(id==null)break;line.push(id);}
   return line;
@@ -59,6 +61,7 @@ function newVisit(){
 
 // 诊断详情里的「推荐用药」。写药品编号会显示成药名并能直接翻到手册；* 开头是需转诊或手册外的治疗。
 const remedies={
+ 紧张性头痛:['paracetamol-for-adults','ibuprofen-for-adults','-止痛药每周不超过两三天'],偏头痛:['ibuprofen-for-adults','paracetamol-for-adults'],口腔溃疡:['*局部激素或止痛制剂','-不需要抗生素'],单纯疱疹:['aciclovir'],口腔念珠菌病:['*局部抗真菌药'],细菌性结膜炎:['*抗菌滴眼液（较重时）','-多数可自愈'],过敏性结膜炎:['cetirizine','*抗过敏滴眼液'],急性闭角型青光眼:['120','*眼科急诊降眼压'],麦粒肿:['*热敷','paracetamol-for-adults','-不挤不挑'],霰粒肿:['*热敷'],眼眶蜂窝织炎:['120','*静脉抗菌药'],耵聍栓塞:['*橄榄油滴耳','-不用棉签掏'],突发性耳聋:['*尽快耳鼻喉科治疗'],功能性便秘:['*聚乙二醇等缓泻药','-先调整饮食'],肠梗阻:['120','-禁食'],
  普通感冒:['paracetamol-for-adults','ibuprofen-for-adults','-不需要抗生素'],急性咽炎:['paracetamol-for-adults','ibuprofen-for-adults'],
  急性细菌性扁桃体炎:['amoxicillin','paracetamol-for-adults','-青霉素过敏者禁用阿莫西林'],肺炎:['120','*住院抗感染治疗','-轻症才考虑门诊口服阿莫西林'],
  过敏性鼻炎:['cetirizine','*鼻用激素'],细菌性鼻窦炎:['amoxicillin','*盐水冲洗'],流行性感冒:['paracetamol-for-adults','*奥司他韦'],

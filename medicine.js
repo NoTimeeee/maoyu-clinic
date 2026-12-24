@@ -74,6 +74,7 @@ const references = [
  ['普通感冒 · CDC','https://www.cdc.gov/common-cold/treatment/index.html'],
  ['过敏性鼻炎 · NHS','https://www.nhs.uk/conditions/allergic-rhinitis/'],
  ['心脏急症 · NHS','https://www.nhs.uk/conditions/heart-attack/'],
+ ['紧张性头痛 · NHS','https://www.nhs.uk/conditions/tension-headaches/'],['口腔溃疡 · NHS','https://www.nhs.uk/conditions/mouth-ulcers/'],['结膜炎 · NHS','https://www.nhs.uk/conditions/conjunctivitis/'],['麦粒肿 · NHS','https://www.nhs.uk/conditions/stye/'],['便秘 · NHS','https://www.nhs.uk/conditions/constipation/'],['流感 · NHS','https://www.nhs.uk/conditions/flu/treatment/'],['耳垢堵塞 · NHS','https://www.nhs.uk/conditions/earwax-build-up/'],
  ['烧心与反流 · NHS','https://www.nhs.uk/conditions/heartburn-and-acid-reflux/'],
  ['成人血细胞分析参考区间 WS/T 405—2012','https://www.chinesestandard.net/PDF/English.aspx/WST405-2012'],
  ['尿素与肌酐参考区间 WS/T 404.5—2015','https://www.caivd-org.cn/webfile/file/20230702/20230702130943154315.pdf'],

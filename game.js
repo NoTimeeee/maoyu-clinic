@@ -14,7 +14,7 @@ const shuffle = list => {
 const storageKey = 'qingchuan.save.2';
 const start=510;
 const emptyVisit=()=>({seen:[],stamps:{},label:'',draft:'',tx:null,med:null});
-const newGame=()=>({epoch:0,day:0,now:start,points:80,phase:'visit',visit:emptyVisit(),line:[0,4,8],history:[],quick:false,motion:true,unlocked:[0],cleared:[],cash:0,afternoon:'',perks:[],track:0,xp:tracks.map(()=>0),started:false,coach:true});
+const newGame=()=>({epoch:0,day:0,now:start,points:80,phase:'visit',visit:emptyVisit(),line:firstLine(),history:[],quick:false,motion:true,unlocked:[0],cleared:[],cash:0,afternoon:'',perks:[],track:0,xp:tracks.map(()=>0),started:false,coach:true,scaleSet:2});
 let state,reportKey=null;
 try {
   state=JSON.parse(localStorage.getItem(storageKey));
@@ -41,6 +41,7 @@ state.epoch??=state.day;
 backfillXp();
 if(state.visit?.label&&dxRename[state.visit.label]){state.visit.label=renameDx(state.visit.label);state.visit.draft=state.visit.label;}
 // 房租已取消：旧存档的欠款清零。
+migrateScales(state);
 if(state.cash<0)state.cash=0;
 delete state.lastRent;
 const mobile=()=>matchMedia('(max-width:760px),(max-aspect-ratio:9/10)').matches;
@@ -268,7 +269,7 @@ let selectedHistory;
 function showBook(){
   const hint=coaching()&&state.phase==='visit'?(bookFrom==='diagnose'?
     (index()===1?'试搜“西替利嗪”，读用途和注意事项，再点「选用此药」回到处置单。':'输入中英文药名或用途，点药名查看注意事项，确认后点「选用此药」。'):
-    '这里可以免费查阅。开药请从「诊断与处置」选择「开具或续用药物」。'):'';
+    '开药请从「诊断与处置」选择「开具或续用药物」。'):'';
   panel(icon('book')+'手册',`${bookTabs(0)}${coldLesson()?'<div id="drugCoach"></div>':hint?tipLine('手册用法',hint):''}<div class="search"><input id="search" type="search" maxlength="50" placeholder="搜索中文名、英文名、用途…" aria-label="搜索药品"><span id="count"></span></div>
     <div id="filters"></div><div class="library"><div id="shelf"></div><div id="card"></div></div>`,'book-modal',`<small>仅供游戏学习，真实用药请咨询医生或药师</small>${bookFrom==='diagnose'?btn('choose','选用此药','primary'):btn('refs','资料来源 ›','text-btn')}`,bookFrom||'close');
   $('search').value=query;
@@ -312,7 +313,7 @@ function settings(){
     <div class="settings-row">${btn('story:0','回看序章','option')+(firstShift()&&!office?btn('toggleCoach','随诊提示　'+(state.coach?'开':'关'),'option'):'')+btn('motion','动态效果　'+(state.motion?'开':'关'),'option')+btn('sources','资料来源','option')+(practiceSave?btn('exitPractice','退出练习','option'):btn('home','回到首页','option')+btn('reset','重置游戏 · 从头开始','option danger'))}</div>`,'settings');
 }
 function sources(from){
-  panel(icon('book')+'资料来源',`<p>各药品条目链接到英国 NHS 的英文药品资料。下列指南用于病例与风险提示的编写。不同地区的适应证和监管要求可能存在差异。打开外部资料需要网络。</p><div class="references">${references.map(([name,url])=>link(url,name)).join('')}</div>`,'source','',''+from);
+  panel(icon('book')+'资料来源',`<p>各地的适应证和监管要求可能不同。</p><div class="references">${references.map(([name,url])=>link(url,name)).join('')}</div>`,'source','',''+from);
 }
 function route(cmd){
   let [op,id]=cmd.split(':');
@@ -393,10 +394,12 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-do]');
   if(b&&!b.disabled)attempt(b.dataset.do);
 });
-dialog.addEventListener('cancel',e=>{e.preventDefault();dialog.querySelector('.exit')?.click();});
+// 量表填到一半时，点外面和 Esc 都不关，只有返回才退出。
+const keepOpen=()=>dialog.classList.contains('psych');
+dialog.addEventListener('cancel',e=>{e.preventDefault();if(keepOpen())return;dialog.querySelector('.exit')?.click();});
 dialog.addEventListener('click',e=>{
   const r=dialog.getBoundingClientRect();
-  if(e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.querySelector('.exit')?.click();
+  if(e.target===dialog&&!keepOpen()&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.querySelector('.exit')?.click();
 });
 document.addEventListener('keydown',e=>{
   if(!dialog.open&&!e.repeat&&[' ','Enter'].includes(e.key)&&document.activeElement?.tagName!=='BUTTON'){

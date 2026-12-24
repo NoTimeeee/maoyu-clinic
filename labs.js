@@ -66,17 +66,16 @@ function labResult(l){
   return {name,kind:name+' · '+kind,rows,note:fact.note||'未见明显异常。'};
 }
 // 病例自带的检查归到哪一类。
-const tabOf=name=>/量表/.test(name)?3:/糖脂/.test(name)?0:/记录|日记|日志|核验|随身|既往|评估/.test(name)?4:/X 线|超声/.test(name)?2:/心电|指尖|卧立位|峰流速/.test(name)?1:0;
+const tabOf=name=>/量表/.test(name)?3:/糖脂/.test(name)?0:/记录|日记|日志|核验|随身|既往|评估/.test(name)?4:/X 线|超声/.test(name)?2:/视力|荧光素|音叉|心电|指尖|卧立位|峰流速/.test(name)?1:0;
 function showLabs(tab=labTab){
   labTab=tab;
   const c=current();
   const row=(k,name)=>`<button type="button" class="lab-row ${has(k)?'done':''}" data-do="act:${k}"><span>${name}</span><small>${has(k)?'✓ 查看报告':'约 '+minutesOf(k)+' 分钟 ›'}</small></button>`;
   const own=c.tests.flatMap(([name],i)=>tabOf(name)===tab?[row(6+i,name)]:[]);
   const rows=tab===3?
-    (c.child?['<p>这里的量表都是给成人用的，不适合孩子。</p>']:scaleIds.map(id=>{const s=psyScales[id],r=state.visit.sheets?.[id];
-      return `<button type="button" class="lab-row ${r?.total!=null?'done':''}" data-do="scale:${id}"><span><b>${s.name}</b>${s.tag}</span><small>${r?.total!=null?`✓ ${r.total} 分`:s.items.length+' 项 · '+minutesOf(scaleKey(id))+' 分钟 ›'}</small></button>`;})):
+    (c.child?['<p>没有适合孩子的量表。</p>']:[...scaleIds.filter(scaleFits).map(id=>{const s=psyScales[id],r=state.visit.sheets?.[id];
+      return `<button type="button" class="lab-row ${r?.total!=null?'done':''}" data-do="scale:${id}"><span><b>${s.name}</b>${s.tag}</span><small>${r?.total!=null?`✓ ${r.total} 分`:s.items.length+' 项 · '+minutesOf(scaleKey(id))+' 分钟 ›'}</small></button>`;}),...(known(2)?['<button type="button" class="lab-row" data-do="dsmLab"><span><b>诊断要点</b>逐条核对</span><small>手册 ›</small></button>']:[])]):
     [...own,...labCatalog.flatMap((l,i)=>l[2]===tab&&labOffered(l)?[row(100+i,l[1])]:[])];
-  const tips=['按线索选，不用全做。同一管血加做项目，只多花几分钟。','床边就能完成。','卫生中心当天回片。','总分要自己加，判断也要自己写。分数不能代替面谈。','患者带来的记录和以前的报告。'];
   panel(icon('lab')+'辅助检查',`<div class="town-strip">现在 ${clock(state.now)}　17:30 关门<b>候诊 ${state.line.length-1-index()} 人</b></div><nav class="range-tabs" aria-label="检查分类">${labTabs.map(([n,img],i)=>`<button type="button" data-do="labs:${i}" aria-pressed="${i===tab}">${icon(img)}${n}</button>`).join('')}</nav>
-    <p class="lab-tip">${tips[tab]}</p><div class="lab-list">${rows.join('')||'<p>这位患者没有带来这类资料。</p>'}</div>`,'labs');
+    <div class="lab-list">${rows.join('')||'<p>这位患者没有带来这类资料。</p>'}</div>`,'labs');
 }
