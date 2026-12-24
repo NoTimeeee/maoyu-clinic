@@ -10,7 +10,7 @@
 
 ## 本地运行
 
-游戏是纯静态网页，没有构建步骤。下载仓库后，在目录里运行 `python3 -m http.server`，再打开 http://localhost:8000 。
+游戏是纯静态网页。`index.html` 已经包含全部脚本和样式，单独的 `.js` 和 `.css` 文件是同一份代码，供阅读源码用，网页不会加载它们。下载仓库后，在目录里运行 `python3 -m http.server`，再打开 http://localhost:8000 。
 
 ## 字体许可
 
