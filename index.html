@@ -4616,7 +4616,8 @@ function drawGuide(){
   }
 }
 let guideTimer;
-function refreshGuide(){drawGuide();clearTimeout(guideTimer);guideTimer=setTimeout(drawGuide,220);}
+// 页面还没加载完时窗口也可能变化，等存档读好再画指引。
+function refreshGuide(){if(typeof state==='undefined')return;drawGuide();clearTimeout(guideTimer);guideTimer=setTimeout(drawGuide,220);}
 document.addEventListener('click',()=>setTimeout(refreshGuide));
 document.addEventListener('input',refreshGuide);
 document.addEventListener('scroll',()=>{if($('guideRing'))drawGuide();},true);
@@ -4692,10 +4693,12 @@ function actions(c){
   const a=[...c.ask,['既往病历',c.history],['测量生命体征',`体温 ${c.v[0]} ℃，心率 ${c.v[1]} 次/分，血压 ${c.v[2]} mmHg，血氧饱和度 ${c.v[3]}%。`],c.exam,...c.tests];
   (c.more||[]).forEach((m,i)=>a[20+i]=[m[1],m[2]]);
   if(c.dodge)a[30+c.dodge[0]]=[c.ask[c.dodge[0]][0],c.dodge[1]];
-  if(state.phase==='visit'&&c.source===caseId()){
+  // 名称总要给全。签字后病历仍会列出做过的化验和量表。
+  labCatalog.forEach((l,i)=>a[100+i]=[l[1],'']);scaleIds.forEach((id,i)=>a[200+i]=[psyScales[id].name+' '+psyScales[id].tag,'']);
+  if(c.source===caseId()&&state.visit){
     state.visit.seen.forEach(k=>{const lab=labFor(k);if(lab){const x=labResult(lab);a[k]=[x.name,x.rows.map(r=>r.split('|').slice(0,2).join(' ')).join('，')+'。'+x.note];}});
     scaleIds.forEach((id,i)=>{const text=sheetText(id);if(!text)return;if(fixedSheets[caseId()]?.[0]===id)a[6]=[a[6][0],text];else a[200+i]=[psyScales[id].name+' '+psyScales[id].tag,text];});
-  }else for(let i=0;i<labCatalog.length;i++)a[100+i]=[labCatalog[i][1],''];
+  }
   return a;
 }
 const isAsk=k=>k<3||k>=20&&k<40;
@@ -4789,7 +4792,9 @@ function render(){
     if(before&&!still()){before.classList.add('leaving');$('actor').append(before);before.onanimationend=e=>e.target===before&&before.remove();}
   }
   $('actor').dataset.mood=patientMood[caseId()]||'';
-  renderHud();renderChart();renderSpeech();save();
+  // 某一块画不出来时，不能连累后面的结算和存档。
+  for(const draw of [renderHud,renderChart,renderSpeech])try{draw();}catch(e){console.error(e);}
+  save();
 }
 function act(k){
   if(!has(k)){
@@ -5001,9 +5006,20 @@ function resume(){
   if(state.phase==='summary')endDay();
   if(state.phase==='lunch')lunch();
 }
+// 每次操作前留一份进度。中途出错就退回去重新画，按钮不会卡住。
+function attempt(cmd){
+  const before=JSON.stringify(state);
+  try{route(cmd);}catch(e){
+    console.error(e);
+    state=JSON.parse(before);actorId=-1;bench=null;
+    try{if($('title').hidden)resume();else titleScreen();}catch(again){console.error(again);titleScreen();}
+    save();
+    $('warning').textContent='刚才这一步没有成功，已回到操作之前。';setTimeout(()=>$('warning').textContent='',5000);
+  }
+}
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-do]');
-  if(b&&!b.disabled)route(b.dataset.do);
+  if(b&&!b.disabled)attempt(b.dataset.do);
 });
 dialog.addEventListener('cancel',e=>{e.preventDefault();dialog.querySelector('.exit')?.click();});
 dialog.addEventListener('click',e=>{
@@ -5018,7 +5034,7 @@ document.addEventListener('keydown',e=>{
   if(!$('title').hidden||stageOpen()||e.repeat||e.ctrlKey||e.metaKey||e.altKey||dialog.open)return;
   const cmd=({'1':'menu:ask','2':'menu:exam','3':'menu:lab','4':'act:3',d:'diagnose',b:'book',h:'handbook',escape:'cancel'})[e.key.toLowerCase()];
   
-  if(cmd){e.preventDefault();route(cmd);setTimeout(refreshGuide);}
+  if(cmd){e.preventDefault();attempt(cmd);setTimeout(refreshGuide);}
 });
 titleScreen();
 

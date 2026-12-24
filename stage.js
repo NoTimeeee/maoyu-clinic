@@ -352,7 +352,8 @@ function drawGuide(){
   }
 }
 let guideTimer;
-function refreshGuide(){drawGuide();clearTimeout(guideTimer);guideTimer=setTimeout(drawGuide,220);}
+// 页面还没加载完时窗口也可能变化，等存档读好再画指引。
+function refreshGuide(){if(typeof state==='undefined')return;drawGuide();clearTimeout(guideTimer);guideTimer=setTimeout(drawGuide,220);}
 document.addEventListener('click',()=>setTimeout(refreshGuide));
 document.addEventListener('input',refreshGuide);
 document.addEventListener('scroll',()=>{if($('guideRing'))drawGuide();},true);
