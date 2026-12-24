@@ -245,24 +245,24 @@ function annual(){
   return `<section class="yearbook"><b>第${cn(year)}年 · 年终手记</b><p>开诊 ${r.days} 天，接诊 ${r.patients} 人，收入 ¥${r.revenue}。</p>
   <p>爷爷的旧账本又写满了一本。明天要换一本新日历了。</p></section>`;
 }
+// 四季背景图由 stage.js 的 drawRoom 按季节换。这里只画窗外会动的东西。
+// 轮廓沿着窗格、竹帘下沿和盆栽叶子走，雪、花瓣和雨都不会落到屋里。
+const seasonClass={春:'spring',夏:'summer',秋:'autumn',冬:'winter'};
+const windowClip='<defs><clipPath id="outdoors"><path d="M0 63L50 77V186H0ZM0 219H50V331H0ZM0 361H50V503H0ZM93 88L160 101 230 118 270 129 332 151V392L326 374H296L280 394 272 376 240 372 212 386 205 402 172 412 168 440 137 462 134 490 152 492 172 484 196 511H93Z"/></clipPath></defs>';
+// 雪分远中近三层，越近越大越快。节日和每隔几天下得大一些。
+function snowArt(){
+  const heavy=!!festival()||calendarDay()%4===0,layers=[[3,heavy?42:26,11,'#dfeaf8'],[6,heavy?26:14,7.5,'#f3f8ff'],[9,heavy?9:4,5.2,'#ffffff']];
+  return layers.map(([size,count,time,fill],l)=>Array.from({length:count},(_,i)=>{
+    const x=Math.round(((i*.618+l*.23)%1)*112)*3,life=time*(.85+((i*7)%10)*.03),wait=((i*.382+l*.17)%1)*life;
+    const flake=size===9?`<path fill="${fill}" d="M${x+3} 0h6v3h3v6h-3v3h-6v-3h-3v-6h3z"/>`:`<rect x="${x}" width="${size}" height="${size}" fill="${fill}"/>`;
+    return `<g class="snow snow${l}${i%2?' other':''}" style="animation-duration:${life.toFixed(1)}s;animation-delay:-${wait.toFixed(1)}s">${flake}</g>`;
+  }).join('')).join('');
+}
 function windowArt(){
   const s=dateOf().season;
-  let art=`<defs><clipPath id="outdoors"><path d="M0 60H57V187H0ZM0 222H57V333H0ZM0 365H57V504H0ZM94 40H329V383H231L143 439H94Z"/></clipPath></defs><g clip-path="url(#outdoors)">`;
-  art+=`<rect width="340" height="520" fill="${{冬:'#cfe5ff',春:'#ffc3ce',夏:'#ffe56b',秋:'#ff9026'}[s]}" opacity="${s==='冬'?.32:.13}"/>`;
-  if(s==='冬')art+='<path fill="#effaff" d="M91 357L175 316 215 350H202L174 327 102 364Z M228 333L283 301H334V310H283L233 340Z"/>';
-  const colors={春:['#fc8fa2','#ffe0e5','#fff2f0'],夏:['#4d9c47','#94bd44','#d8eb59'],秋:['#d36427','#ed963b','#fcce51'],冬:['#a8c5de','#e3f6ff','#ffffff']}[s];
-  // Small, hand-placed clusters follow the boughs already painted outside the window.
-  const boughs=[[8,100],[29,112],[3,144],[40,139],[16,167],[94,122],[111,130],[141,137],[178,144],[207,141],[235,145],[106,165],[125,164],[164,166],[190,174],[204,165],[114,208],[148,209],[177,200],[205,204],[137,226],[183,225],[10,269],[40,263],[113,329],[268,300],[290,291],[314,285],[20,393],[36,416]];
-  const palettes={春:['#b14d63','#ee8e9c','#ffd2d2','#fff6d7'],夏:['#367340','#69ab3a','#aeda45','#ecfa70'],秋:['#9a4427','#e57229','#ffaa32','#ffe070'],冬:['#789ebe','#b5d6e6','#f4fbff','#ffffff']};
-  const motif=s==='春'?['  33  ',' 3223 ','321123',' 2122 ','  21  ']:s==='冬'?['  3333  ',' 3333322','23322221',' 11 1   ']:['    33','  3322',' 32212','22111 ',' 11   '];
-  const pixels=motif.map((row,y)=>[...row].map((v,x)=>v===' '?'':`<path fill="${palettes[s][+v-1]}" d="M${x*3} ${y*3}h3v3h-3Z"/>`).join('')).join('');
-  art+=`<defs><g id="sprig">${pixels}</g></defs>`;
-  for(const [x,y] of boughs){
-    art+=`<use href="#sprig" x="${x}" y="${y}"/>`;
-    if(s!=='冬')art+=`<use href="#sprig" transform="translate(${x+30} ${y+9}) scale(-.75 .75)"/>`;
-  }
-  for(let i=0;i<(s==='夏'?5:17);i++)art+=`<rect class="drift" x="${(i*131)%320}" y="${30+(i*27)%300}" width="${s==='冬'?6:10}" height="6" fill="${colors[i%3]}" style="animation-delay:-${i*.65}s;animation-duration:${5+i%6}s"/>`;
-  return art+'</g>';
+  if(s==='冬')return snowArt();
+  const colors={春:['#fc8fa2','#ffd2dc','#fff2f0'],夏:['#4d9c47','#94bd44','#d8eb59'],秋:['#d36427','#ed963b','#fcce51']}[s];
+  return Array.from({length:s==='夏'?3:13},(_,i)=>`<rect class="drift" x="${(i*131)%320}" y="${30+(i*27)%300}" width="9" height="6" fill="${colors[i%3]}" style="animation-delay:-${i*.65}s;animation-duration:${5+i%6}s"/>`).join('');
 }
 function startTale(key){
   state.tale={key,day:calendarDay(),pos:0,lines:[]};state.flags??={};

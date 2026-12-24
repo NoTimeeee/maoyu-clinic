@@ -33,7 +33,7 @@ a{color:var(--teal);font-weight:bold;text-underline-offset:3px}
 .access .settings-btn{padding:0 .48rem}
 .access .ico{width:1.64rem;height:1.64rem}
 main{position:absolute;inset:var(--hud) 0 0}
-.room{position:absolute;z-index:-1;inset:0;overflow:hidden;background:#77a78d url('assets/clinic.png') right center/100% 100% no-repeat}
+.room{position:absolute;z-index:-1;inset:0;overflow:hidden;background:#77a78d right center/100% 100% no-repeat}
 .room svg{position:absolute;width:100%;height:100%}
 .rxcheck{background:#f2e6c9;line-height:1.6;margin-top:.55rem;padding:.67rem .9rem;font-size:.93rem}
 .rxcheck div{margin-top:.37rem;padding-top:.37rem;border-top:1px dashed #baaf96}

@@ -21,29 +21,29 @@ function wallCalendar(){
 let roomCount=0;
 function roomArt(min,{calendar=false,rain=rainy()}={}){
   const marks=Array.from({length:12},(_,i)=>`<path d="M0 -61v${i%3?7:10}" transform="rotate(${i*30})" stroke-width="${i%3?2:4}"/>`).join('');
-  const lights=[[214,250],[232,262],[252,238],[268,254],[286,268],[300,244],[312,262],[222,300],[262,312],[300,318],[118,330],[136,342]].map(([x,y],i)=>`<rect class="lit" x="${x-x%3}" y="${y-y%3}" width="6" height="9" style="animation-delay:-${i*.8}s"/>`).join('');
-  const stars=[[112,178],[150,196],[190,170],[226,186],[318,176],[128,232],[14,118],[38,152],[24,250]].map(([x,y],i)=>`<rect class="star" x="${x-x%3}" y="${y-y%3}" width="${i%3?3:6}" height="${i%3?3:6}" style="animation-delay:-${i*.6}s"/>`).join('');
   const big=festival()?.moon,uid=++roomCount;
-  return `<svg class="room-art" viewBox="0 0 1672 941" preserveAspectRatio="none" shape-rendering="crispEdges">${windowArt()}
-    <g clip-path="url(#outdoors)"><path class="sky-dusk" d="M0 0h340v520H0z"/><path class="sky-night" d="M0 0h340v520H0z"/>
-      <g class="night-only">${stars}${lights}${big?sprite('moonFull',246,165):sprite('moonThin',264,177)}</g>
-      ${rain?`<path fill="#5c7391" opacity=".36" d="M0 0h340v520H0z"/>${Array.from({length:26},(_,i)=>`<rect class="rain" x="${(i*61)%340-(i*61)%340%3}" y="${(i*12)%90}" width="3" height="24" style="animation-delay:-${(i*.13).toFixed(2)}s"/>`).join('')}`:''}</g>
-    ${calendar?wallCalendar():wallArt()}${gearArt.map((draw,i)=>owns(i)?draw():'').join('')}${state.photo&&!/mugwort|balloons/.test(festival()?.decor)?sprite('photoFrame',750,258):''}${decor()}
+  const frame='viewBox="0 0 1672 941" preserveAspectRatio="none" shape-rendering="crispEdges"';
+  return `<svg class="room-art" ${frame}>${windowClip}<g clip-path="url(#outdoors)"><path class="sky-dusk" d="M0 0h340v520H0z"/>
+      ${big?`<g class="night-only">${sprite('moonFull',240,150)}</g>`:''}${windowArt()}
+      ${rain?`<path class="haze" d="M0 0h340v520H0z"/>${Array.from({length:48},(_,i)=>`<rect class="rain" x="${(i*61)%340-(i*61)%340%3}" y="${(i*12)%90}" width="3" height="24" style="animation-delay:-${((i*.382%1)*.75).toFixed(2)}s"/>`).join('')}`:''}</g></svg>
+    <svg class="room-art things" ${frame}>${calendar?wallCalendar():wallArt()}${gearArt.map((draw,i)=>owns(i)?draw():'').join('')}${state.photo&&!/mugwort|balloons/.test(festival()?.decor)?sprite('photoFrame',750,258):''}${decor()}
     <g transform="translate(697 151)" stroke="#2e211b"><circle r="66" fill="#f6e6cc" stroke="none"/>${marks}<path class="hour" d="M0 6V-36" stroke-width="7" transform="rotate(${min/2})"/><path class="minute" d="M0 5V-52" stroke-width="4" transform="rotate(${min*6})"/><circle r="5" fill="#cf482d" stroke-width="2"/></g>
-    </svg><i class="tint dusk"></i><i class="tint dark"></i><img class="tint lamp" src="${pixels.lamp[0]}" alt="">`
+    </svg><i class="tint dusk"></i>`
     // The room behind a hidden screen keeps its own window outline, so ids must differ.
-    .replace(/outdoors|sprig/g,id=>id+uid);
+    .replace(/outdoors/g,id=>id+uid);
 }
-// Paint any hour of the day onto a room: sky, lamp and clock hands follow the same minute.
+// Paint any hour of the day onto a room: the night picture fades in over the day one and the clock follows.
 function setLight(room,min){
   const night=ramp(min,1075,1185);
   room.style.setProperty('--dusk',Math.max(ramp(min,830,850)*.14,ramp(min,950,1080)*(1-ramp(min,1105,1190))));
   room.style.setProperty('--night',night);
-  room.style.setProperty('--lamp',ramp(min,1085,1100));
   room.querySelector('.hour')?.setAttribute('transform',`rotate(${min/2})`);
   room.querySelector('.minute')?.setAttribute('transform',`rotate(${min*6})`);
 }
-function drawRoom(room,min,options){room.innerHTML=roomArt(min,options);setLight(room,min);}
+function drawRoom(room,min,options){
+  room.classList.remove(...Object.values(seasonClass));room.classList.add(seasonClass[dateOf().season]);
+  room.innerHTML=roomArt(min,options);setLight(room,min);
+}
 
 /* Scene switching */
 let stageRun=0;

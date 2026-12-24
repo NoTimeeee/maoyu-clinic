@@ -2,18 +2,14 @@
 @font-face{font-family:ClinicPixel;src:url('assets/pixel/clinic-pixel.woff2') format('woff2');font-display:block}
 .pixel,.evening time,.evening h2,.evening p,.bill h3,.bill-total b,.desk-bar,.desk-bar b,.spot span,.desk-hint,.page-head h2,.page>nav button,.week,.figure em,.dialogue .tag,.intro-title :is(small,h2),.leaf,.passing p,.chapter-card,.status em{font-family:ClinicPixel,"Microsoft YaHei",sans-serif;font-weight:400;font-synthesis:none;-webkit-font-smoothing:none}
 .pixel{text-anchor:middle}
-.room-art image,.intro-art image,.prop img,.spot img,.sweat,.lamp,#guideArrow,.dial image{image-rendering:pixelated}
-/* Time of day. --dusk, --night and --lamp are set per room by setLight() in stage.js. */
+.room-art image,.intro-art image,.prop img,.spot img,.sweat,#guideArrow,.dial image{image-rendering:pixelated}
+/* Time of day. --dusk and --night are set per room by setLight() in stage.js. */
 .room .tint,.set>.tint{position:absolute;inset:0;pointer-events:none}
 .tint.dusk{background:linear-gradient(100deg,#ff8a3d,#f0a070 45%,#8d6a94);mix-blend-mode:multiply;opacity:calc(var(--dusk,0)*.62)}
 .tint.dark{background:linear-gradient(100deg,#26366f,#39406f 60%,#3f3a66);mix-blend-mode:multiply;opacity:calc(var(--night,0)*.72)}
-.tint.lamp{width:100%;height:100%;mix-blend-mode:overlay;opacity:calc(var(--lamp,0)*.9)}
-.sky-dusk{fill:#ff7a45;opacity:calc(var(--dusk,0)*.5)}
-.sky-night{fill:#14204a;opacity:calc(var(--night,0)*.74)}
+.sky-dusk{fill:#ff7a45;opacity:calc(var(--dusk,0)*.26)}
+.haze{fill:#5c7391;opacity:calc(.5 - .34*var(--night,0))}
 .night-only{opacity:var(--night,0)}
-.lit{fill:#ffd274;animation:twinkle 5s steps(2) infinite}
-.star{fill:#fff7d2;animation:twinkle 3.6s steps(2) infinite}
-@keyframes twinkle{50%{opacity:.45}}
 .rain{fill:#dcecff;opacity:.7;animation:rain .75s steps(12) infinite}
 @keyframes rain{from{transform:translate(20px,-60px)}to{transform:translate(-40px,480px)}}
 .swing{animation:swing 3.6s steps(1) infinite}
@@ -187,6 +183,7 @@
 .intro .dialogue>p+p{margin-top:.5rem;margin-bottom:.4rem}
 .later{animation:fadeIn .8s 1.6s both}
 @keyframes fadeIn{from{opacity:0}}
+@keyframes twinkle{50%{opacity:.45}}
 .blink{animation:twinkle 4s steps(2) infinite}
 .code{animation:fadeIn 3s steps(6) infinite alternate}
 .glow{animation:twinkle 1.8s steps(3) infinite}
@@ -463,3 +460,20 @@ button.chip.drug:hover{background:#d9f0df}
   .chapter-card b{font-size:2.7rem;text-wrap:balance}
   .set.front.near{scale:1.25;translate:14% 11%}
 }
+
+/* 四季诊室。夜景叠在白天的图上，随 --night 淡入 */
+.room::before{content:"";position:absolute;inset:0;background-size:inherit;background-position:inherit;background-repeat:no-repeat;opacity:var(--night,0)}
+.room.spring{background-image:url('assets/seasons/spring.webp')}
+.room.spring::before{background-image:url('assets/seasons/spring-night.webp')}
+.room.summer{background-image:url('assets/seasons/summer.webp')}
+.room.summer::before{background-image:url('assets/seasons/summer-night.webp')}
+.room.autumn{background-image:url('assets/seasons/autumn.webp')}
+.room.autumn::before{background-image:url('assets/seasons/autumn-night.webp')}
+.room.winter{background-image:url('assets/seasons/winter.webp')}
+.room.winter::before{background-image:url('assets/seasons/winter-night.webp')}
+.room .things{filter:brightness(calc(1 - .28*var(--night,0)))}
+.snow{animation:snowfall steps(38) infinite}
+.snow.other{animation-name:snowfallBack}
+.snow0{opacity:.75}
+@keyframes snowfall{0%{transform:translate(0,48px)}25%{transform:translate(12px,162px)}50%{transform:translate(3px,276px)}75%{transform:translate(15px,390px)}100%{transform:translate(6px,504px)}}
+@keyframes snowfallBack{0%{transform:translate(9px,48px)}25%{transform:translate(-6px,162px)}50%{transform:translate(6px,276px)}75%{transform:translate(-9px,390px)}100%{transform:translate(0,504px)}}
