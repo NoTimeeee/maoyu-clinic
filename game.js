@@ -1,0 +1,369 @@
+'use strict';
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,'0');
+const clock = min => pad(Math.floor(min/60))+':'+pad(min%60);
+const serial = n => String(n).padStart(3,'0');
+const addSign = x => x>0 ? '+'+x : x;
+const link = (url,title) => `<a target="_blank" rel="noreferrer" href="${url}">${title} ↗</a>`;
+const btn = (cmd,html,cls='',title='') => `<button type="button" class="${cls}" data-do="${cmd}" ${title?`title="${title}" aria-label="${title}"`:''}>${html}</button>`;
+const shuffle = list => {
+  const a = [...list];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+};
+const storageKey = 'qingchuan.save.2';
+const start=510;
+const emptyVisit=()=>({seen:[],stamps:{},label:'',draft:'',tx:null,med:null});
+const newGame=()=>({epoch:0,day:0,now:start,points:80,phase:'visit',visit:emptyVisit(),line:[0,4,8],history:[],quick:false,motion:true,unlocked:[0],cleared:[],cash:0,afternoon:'',perks:[],track:0,xp:[0,0,0,0,0],started:false,coach:true});
+let state,reportKey=null;
+try {
+  state=JSON.parse(localStorage.getItem(storageKey));
+  if(!state?.visit){
+    const old=JSON.parse(localStorage.getItem('qingchuan.save.1'));
+    state=newGame();
+    if(old?.history&&old.visit&&old.line?.length===4&&(old.history.length||old.visit.seen?.length||old.visit.tx||old.visit.dx!=null)){
+      const done=new Set(tracks.flatMap((t,i)=>t.ids.every(id=>old.history.some(h=>h.id===id))?[i]:[]));
+      delete state.xp;
+      state={...state,...old,started:true,coach:false,legacy:true,track:5,
+        unlocked:[...new Set([0,...done,...old.line.map(trackOf)])],cleared:[...done],
+        credits:2*Math.floor(old.history.length/4)};
+      if(old.phase==='visit')state.visit={...emptyVisit(),...old.visit};
+    }
+  }
+}catch{state=newGame();}
+if(state.credits!=null){
+  delete state.xp;state.cash=(state.credits||0)*130;state.converted=true;state.reward=0;delete state.credits;
+  if(state.phase==='visit'&&!availableDx(state.visit.label))state.visit.label='';
+  if(state.phase==='visit'&&!availableDrug(medicine(state.visit.med)))state.visit.med=null;
+  if(state.phase!=='summary'&&state.started&&!state.legacy&&state.history.filter(h=>h.day===state.day).length>=(state.phase==='visit'?2:3))state.afternoon='previous';
+}
+state.epoch??=state.day;
+backfillXp();
+// 房租已取消：旧存档的欠款清零。
+if(state.cash<0)state.cash=0;
+delete state.lastRent;
+const mobile=()=>matchMedia('(max-width:760px),(max-aspect-ratio:9/10)').matches;
+let menu='', filter=-1, query='', selected='sertraline', bookFrom='', displaying='', actorId=-1, animated=false;
+const dialog=$('modal');
+const today=()=>state.history.filter(h=>h.day===state.day);
+const index=()=>today().length-(state.phase==='visit'?0:1);
+const caseId=()=>state.line[index()];
+const current=()=>{const c=cases[caseId()],cast=castOf();return cast?{...c,source:caseId(),say:cast.say,ask:cast.ask}:c;};
+const patient=()=>castOf()?.person||baseOf(caseId());
+const number=()=>state.history.length+(state.phase==='visit'?1:0);
+const dayNum=()=>state.day+1;
+const has=k=>state.visit.seen.includes(k);
+function save(){
+  if(practiceSave)return;
+  try{localStorage.setItem(storageKey,JSON.stringify(state));}
+  catch{$('warning').textContent='本次无法保存进度，请在当前窗口继续。';}
+}
+function actions(c){
+  return [...c.ask,['既往病历',c.history],['测量生命体征',`体温 ${c.v[0]} ℃，心率 ${c.v[1]} 次/分，血压 ${c.v[2]} mmHg，血氧饱和度 ${c.v[3]}%。`],c.exam,...c.tests];
+}
+function renderHud(){
+  $('game').classList.toggle('late-day',!!state.afternoon);
+  // The hands and the light share the game's action clock, including overtime.
+  drawRoom(document.querySelector('#game .room'),state.now);
+  const d=dateOf();
+  $('hud').innerHTML=`<div class="brand">${icon('bag')}<strong title="Maoyu Clinic">${practiceSave?'带教练习':'猫鱼诊所'}</strong><span>${'¥'+state.cash}</span></div>
+    <div class="status">
+    ${btn('queue',`${icon('sun')}<span>${d.short}</span>${d.festival?`<em>${d.festival}</em>`:''}<span class="part">${partOfDay()}</span><span>候诊</span><b>${state.line.length-1-index()}</b>`,'day','查看今日候诊')}
+    <i></i><div class="repute">${icon('star')}<span>声望</span><b>${state.points}</b></div>
+    </div>
+    <div class="access">${btn('book',icon('book')+'<span>手册</span>','book-btn','药品与指标手册')+btn('handbook',icon('help'),'help-btn','玩法说明')+btn('settings',icon('gear'),'settings-btn','设置')}</div>`;
+}
+function renderChart(){
+  const c=current(),[name,sex,age,job]=patient(),a=actions(c);
+  const seen=state.visit.seen.slice().reverse(),pen=owns(3);
+  $('clipboard').innerHTML=`<div class="paper"><div class="clip"><i></i></div>
+    ${reportKey!==null?report(reportKey):normalChart()}
+    <div class="chart-foot">${btn('diagnose',icon('pen')+'诊断与处置 <span class="arrow">❯</span>','primary diagnose')}${btn('ambulance',icon('siren')+'<span>呼叫 120</span>','ambulance','情况危急时立即呼叫救护车')}</div>
+    </div>`;
+  function normalChart(){
+    const kind=k=>k<3?'问诊':k===3?'病史':k<=5?'查体':'辅助';
+    return `<div class="chart-title">${icon('cross')}门诊病历 <span>No. ${serial(number())}</span></div>
+    <div class="patient-line"><b>${name}</b><span>${sex}　${age} 岁　${job}</span></div>
+    <div class="complaint"><strong>主诉</strong>${c.main}</div>
+    ${btn('ranges',['体温','心率','血压','血氧'].map((label,i)=>`<span class="vital ${pen&&has(4)?vitalFlag(c,i):''}"><small>${label}</small><b>${has(4)?c.v[i]:'--'}</b></span>`).join(''),'vitals','对照指标范围')}
+    <div class="rule">${pen?'要点':'诊疗记录'}${seen.length?btn('log',pen?'原始记录 ›':'查看全部 ›','all'):''}</div>
+    <div class="notes ${pen?'points':''}" id="notes">${seen.length?(pen?seen.sort((x,y)=>Number(marked(y))-Number(marked(x))||x-y):seen).map(k=>btn('act:'+k,`<span>${kind(k)}</span><span>${pen?c.brief[k]:k<3?a[k][1]:a[k][0]+"　·　查看记录 ›"}</span>`,'entry '+(marked(k)?'important':''))).join(''):'<div class="empty">尚无记录，请先问诊或检查</div>'}</div>`;
+  }
+}
+// 超出成人静息范围的体征，重点标记笔会用箭头标出来。
+function vitalFlag(c,i){
+  const [sys,dia]=c.v[2].split('/').map(Number),n=Number(c.v[i]);
+  const high=[n>37.3,n>100,sys>=140||dia>=90,false][i],low=[n<36,n<60,sys<90||dia<60,n<95][i];
+  return high?'high':low?'low':'';
+}
+const menus={ask:['询问病情',[0,1,2]],exam:['体格检查',[4,5]],lab:['辅助检查',[6,7]]};
+function renderSpeech(){
+  const c=current(),[name,,age,job]=patient(),a=actions(c),last=state.visit.seen.at(-1);
+  const k=typeof displaying==='number'&&displaying<3?displaying:state.visit.seen.filter(i=>i<3).at(-1);
+  const [label,msg]=reportKey===null?[name,k===undefined?c.say:a[k][1]]:chartMessage(reportKey,c);
+  const voice=label===name;
+  const box=$('conversation');
+  if(menu){
+    const [title,defaults]=menus[menu];const options=menu==='ask'&&castOf()?castOf().order:defaults;
+    box.innerHTML=`<div class="choices frame"><div class="tag">${title}</div>${btn('cancel','×','close','收起')}
+     ${options.map(i=>btn('act:'+i,`<span>${a[i][0]}</span><small>${has(i)?'✓ 已完成':manualCheck(i)?'动手操作':''}</small>`,has(i)?'done':'')).join('')}</div>`;
+  }else{
+    box.innerHTML=`<div class="speech frame"><div class="tag ${voice?'':'result-tag'}">${label}</div>
+      <div aria-live="polite" id="words"></div></div>`;
+    if(animated)typeInto($('words'),msg);else{finishTyping();$('words').textContent=msg;}
+  }
+  animated=false;
+  $('tools').innerHTML=[...Object.keys(menus),'folder'].map((key,i)=>{
+    const items=i===3?[3]:menus[key][1];
+    const done=items.every(has);
+    return btn(i===3?'act:3':'menu:'+key,icon(key)+`<span>${['问诊','体格检查','辅助检查','既往病历'][i]}</span>${done?'<em>✓</em>':''}`,menu===key?'active':'',i===3?'查阅既往病历':'');
+  }).join('');
+  document.querySelectorAll('.hinted').forEach(el=>el.classList.remove('hinted'));
+  $('coach').innerHTML=guidance();
+}
+const faceStyle=p=>`background-image:url('assets/people${Math.floor(p/4)}.png');background-position:${['0% 0%','100% 0%','0% 100%','100% 100%'][p%4]}`;
+// Movement hints at the condition. The diagnosis is still the player's to make.
+const patientMood={...Object.fromEntries(extraCases.map((c,i)=>[firstExtra+i,c.mood])),1:'tired',3:'low',5:'uneasy',6:'pain',7:'restless',9:'tremble',12:'low',15:'tired'};
+function render(){
+  document.body.classList.toggle('still',!state.motion);
+  const p=castOf()?.face??current().p;
+  if(actorId!==p){
+    actorId=p;
+    const before=$('actor').querySelector('.person:not(.leaving)');
+    $('actor').innerHTML=`<div class="person"><div class="sprite" style="${faceStyle(p)}"></div><img class="sweat" src="${pixels.drop[0]}" alt=""></div>`;
+    if(before&&!still()){before.classList.add('leaving');$('actor').append(before);before.onanimationend=e=>e.target===before&&before.remove();}
+  }
+  $('actor').dataset.mood=patientMood[caseId()]||'';
+  renderHud();renderChart();renderSpeech();save();
+}
+function act(k){
+  if(!has(k)){
+    state.visit.seen.push(k);
+    (state.visit.stamps??={})[k]=state.now;
+  }
+  reportKey=k>=3?k:null;menu='';displaying=k;animated=true;render();
+  if(!dialog.open&&mobile()){if(k>=3)$('clipboard').scrollIntoView({block:'center'});else window.scrollTo(0,0);}
+}
+function panel(title,html,cls='',foot='',exit='close'){
+  const open=dialog.open;
+  const scroll=dialog.querySelector('.inner')?.scrollTop || 0;
+  const same=dialog.className===cls&&open;
+  dialog.className=cls;
+  dialog.innerHTML=`<div class="panel-top"><h2 id="heading">${title}</h2>${exit?btn(exit,exit==='close'?'×':'‹ 返回','exit',exit==='close'?'关闭':'返回') : ''}</div>
+    <div class="inner">${html}</div>${foot?`<div class="foot">${foot}</div>`:''}`;
+  if(!open) dialog.showModal();
+  dialog.querySelector('.inner').scrollTop=same?scroll:0;
+}
+function closePanel(){dialog.close();bookFrom='';}
+function log(){
+  const a=actions(current());
+  panel(icon('folder')+'接诊记录',`<div class="journal"><h3>${patient()[0]} · ${patient()[3]} · ${patient()[2]} 岁</h3><p>${current().say}</p>${state.visit.seen.map(k=>`<h3>${a[k][0]}</h3><p>${a[k][1]}</p>`).join('')}</div>`,'log-modal','','close');
+}
+function rxCheck(d){
+  if(!d)return '';
+  const c=current();
+  const issues=[];
+  if(coldLesson()&&!c.tx.includes(d.id))issues.push(coldFeedback(d.id)+' 点上方药名重新选择。');
+  if(!has(3))issues.push('还没核对既往病历。');
+  if((c.source??cases.indexOf(c))===9&&(has(3)||has(0))&&d.id==='ibuprofen-for-adults')issues.push('正在服用锂盐，布洛芬可能升高血锂。');
+  if([1,3,13].includes(c.source??cases.indexOf(c))&&c.p===3&&has((c.source??cases.indexOf(c))===1?1:2)&&d.group===1)issues.push('患者有饮酒史。酒精与镇静催眠药合用可能影响呼吸。');
+  if(([7,14].includes(caseId())||caseId()===24&&has(1))&&d.group===0)issues.push('有过情绪高涨的时期，单用抗抑郁药可能诱发躁狂。');
+  if(d.id==='amoxicillin'&&has(3)&&!/青霉素|药物过敏|无过敏/.test(c.history))issues.push('先确认有没有青霉素过敏。');
+  if(['ibuprofen-for-adults','diclofenac'].includes(d.id)&&/高血压/.test(has(3)?c.history:''))issues.push('有高血压，非甾体抗炎药可能使血压升高。');
+  if(mustAsk(caseId())&&(!has(1)||!has(2)))issues.push('签字前请回到问诊，核实'+[1,2].filter(k=>!has(k)).map(k=>c.ask[k][0]).join('、'));
+  if(has(2)&&(c.source??cases.indexOf(c))===15&&d.id==='cetirizine')issues.push('患者需要骑车送货，请关注用药后的困倦及交通安全。');
+  const med=has(3)?c.history:'';
+  return `<div class="rxcheck"><b>处方核对</b>　${med}
+    ${issues.length?`<span>${issues.join(' ')}</span>`:''}
+    ${has(3)?'':btn('verify','查阅既往病历 ›','text-btn')}
+    <div>${d.cn}　${d.risk}</div></div>`;
+}
+function dxForm(){
+  const c=current(),v=state.visit,d=medicine(v.med);
+  if(v.tx==='urgent')v.tx=null;
+  const a=actions(c);
+  panel(icon('pen')+'诊断与处置',`<div class="summary"><div><b>${patient()[0]}</b>　${c.main}</div></div>
+    ${coaching()?'<div id="planCoach" role="status"></div>':''}
+    <div class="work ${v.locked?'locked':''}"><section>
+    ${v.locked?`<div class="locked-label"><b>✓ ${v.label}</b>${btn('editDx','修改','text-btn')}</div>`:`
+    <div class="dx-heading"><h3><label for="dxentry">初步诊断</label></h3><small id="dxstatus" role="status"></small></div>
+    <div class="field"><input type="search" autocomplete="off" maxlength="60" id="dxentry" placeholder="输入病名、简称或关键词"></div>
+    <div class="dx-heading"><h3>诊断目录</h3><small id="dxcount" role="status"></small></div>
+    <nav id="dxsections" aria-label="诊断分类"></nav>
+    <div id="dxlist" role="group" aria-label="可选诊断"></div>
+    `}</section><section class="treatment">
+    ${v.locked?'':'<section id="dxdetail" aria-live="polite"></section>'}
+    <div class="dx-heading"><h3>处置计划</h3>${btn('ambulance',icon('siren')+'情况危急，呼叫 120','text-btn call-link')}</div><div class="grid">${Object.keys(plans).filter(key=>key!=='urgent').map(key=>btn('tx:'+key,plans[key],'option '+(v.tx===key?'picked':''))).join('')}</div>
+    ${v.tx==='rx'?btn('pick',icon('pill')+(d?d.cn+' · '+d.en:'查手册并选药')+'　›','drug-pick')+rxCheck(d):''}
+    ${coldLesson()?`<div class="plan-tip cold-tip">${v.tx==='rx'&&d?(c.tx.includes(d.id)?coldFeedback(d.id):'点药名可返回手册比较。'):v.tx==='rx'?'点上方按钮查看对乙酰氨基酚，比较三种药后再决定。':'咽痛轻可先休息、补水。想练习选药，点「开具或续用药物」查看对乙酰氨基酚。'}</div>`:
+      v.tx?`<div class="plan-tip">${{review:'向接诊专科交接病程、既往治疗及风险。',care:'记录非药物干预，约定随访及提前就医条件。',rx:'按所选药品附上用药指导和复诊注意事项。'}[v.tx]}</div>`:''}
+    <section class="evidence"><h3>诊断依据</h3><p>${c.say}</p>
+    ${v.seen.map(k=>`<div class="${marked(k)?'important':''}"><b>${a[k][0]}</b><p>${a[k][1]}</p></div>`).join('')||'<p>还未采集资料。可返回诊室继续问诊。</p>'}</section></section></div>
+    <p id="missing" role="alert"></p>`,'diagnosis',btn('close','继续接诊','text-btn')+btn('sign','签字盖章','primary'));
+  if(v.locked)dialog.querySelector('.work>section').append(dialog.querySelector('.evidence'));
+  setupDiagnoses(v);
+}
+function grade(c,v){
+  const plan=v.tx==='rx'?v.med:v.tx,correct=c.tx.includes(plan);
+  const fast=correct&&plan==='urgent';
+  const delay=fast&&v.seen.some(k=>k>=6&&!(c.quick||{6:[6],9:[7]}[c.source??cases.indexOf(c)]||[]).includes(k));
+  const found=c.key.filter(i=>v.seen.includes(i)).length;
+  const clues=fast?(delay?10:25):c.key.length?Math.round(25*found/c.key.length):0;
+  const danger=c.tx[0]==='urgent'&&!correct;
+  const dx=v.label===c.dx[0]||(!v.label&&fast);
+  const unsafe=v.tx==='rx'&&(!v.seen.includes(3)||mustAsk(c.source??cases.indexOf(c))&&(!v.seen.includes(1)||!v.seen.includes(2)));
+  const points=[dx?35:0,correct?(unsafe?10:40):0,clues];
+  const score=Math.min(danger?25:100,points.reduce((a,b)=>a+b,0));
+  return {score,danger,points,found,fast,delay,unsafe};
+}
+function sign(){
+  const c=current(),v=state.visit;
+  const missing=v.label&&(!v.locked||!availableDx(v.label))?'请先在详情中确认诊断。':!v.tx?'请先选择处置计划。':!v.label&&(v.tx!=='urgent'||v.draft.trim())?'请填写可识别的病名，或从目录检索相近名称。情况危急可直接呼叫 120。':v.tx==='rx'&&!availableDrug(medicine(v.med))?'请选择一种药物。':'';
+  if(missing){if(!$('missing'))dxForm();$('missing').textContent=missing;$('missing').scrollIntoView({block:'nearest'});return;}
+  const result=grade(c,v);
+  const right=!!(result.points[0]||result.fast),tier=tierOf(caseId()),track=trackOf(caseId());
+  // 声望只看诊断：答对加分，答错扣分，漏掉急症扣得更多。
+  const delta=right?1+tier:result.danger?-6:-3;
+  const n=Math.min(100,Math.max(0,state.points+delta));
+  const h={id:caseId(),person:patient(),face:castOf()?.face,reply:castOf()?.reply,intro:castOf()?.intro,manner:castOf()?.manner,v,day:state.day,...result,right,delta:n-state.points};
+  h.income=income(h);h.xp=Math.round(xpBase[tier-1]*result.score/100);h.up=gainXp(track,h.xp);
+  state.history.push(h);state.points=n;state.phase='result';state.now=slotTime(index())+25;
+  render();resultPanel(h);
+  if(state.motion&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+    const mark=document.createElement('div');mark.className='seal';mark.textContent='猫鱼诊所 · 已签发';
+    dialog.append(mark);mark.onanimationend=()=>mark.remove();
+  }
+}
+const planName=id=>plans[id]||medicine(id)?.cn;
+const resultPanel=review;
+let selectedHistory;
+function showBook(){
+  const hint=coaching()&&state.phase==='visit'?(bookFrom==='diagnose'?
+    (index()===1?'试搜“西替利嗪”，读用途和注意事项，再点「选用此药」回到处置单。':'输入中英文药名或用途，点药名查看注意事项，确认后点「选用此药」。'):
+    '这里可以免费查阅。开药请从「诊断与处置」选择「开具或续用药物」。'):'';
+  panel(icon('book')+'手册',`${bookTabs(0)}${coldLesson()?'<div id="drugCoach"></div>':hint?tipLine('手册用法',hint):''}<div class="search"><input id="search" type="search" maxlength="50" placeholder="搜索中文名、英文名、用途…" aria-label="搜索药品"><span id="count"></span></div>
+    <div id="filters"></div><div class="library"><div id="shelf"></div><div id="card"></div></div>`,'book-modal',`<small>仅供游戏学习，真实用药请咨询医生或药师</small>${bookFrom==='diagnose'?btn('choose','选用此药','primary'):btn('refs','资料来源 ›','text-btn')}`,bookFrom||'close');
+  $('search').value=query;
+  $('search').oninput=e=>{query=e.target.value;updateBook();};
+  updateBook();
+}
+function updateBook(){
+  $('filters').innerHTML=['全部',...categories].map((s,i)=>i&&!drugs.some(d=>availableDrug(d)&&d.group===i-1)?'':btn('filter:'+(i-1),s,filter===i-1?'on':'')).join('');
+  const items=drugs.filter(visibleDrug).filter(d=>(filter===-1||d.group===filter)&&[d.cn,d.en,d.type,d.use,categories[d.group],d.id==='lithium'?'锂盐 lithium':''].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
+  if(!items.some(d=>d.id===selected))selected=items[0]?.id;
+  $('count').textContent=items.length+' 种';
+  $('shelf').innerHTML=items.map(d=>btn('drug:'+d.id,d.cn+'<small>'+d.en+'</small>',selected===d.id?'picked':'')).join('')||'<p>没有匹配的药品</p>';
+  const d=medicine(selected);
+  if($('drugCoach'))$('drugCoach').innerHTML=coldBookGuide(d);
+  $('card').innerHTML=d?`<div class="drug-title">${icon('pill')}<div><b>${d.cn}</b><div>${d.en}</div></div></div><p class="type">${categories[d.group]}　/　${d.type}</p>
+    <h3>常见用途</h3><p>${d.use}</p><h3>用前核对与随访</h3><p>${d.guide}</p>
+    <div class="caution"><h3>${d.id==='ibuprofen-for-adults'?'禁用与警告':'风险与处理'}</h3>${d.risk}</div>
+    ${link(d.url,'NHS 药品原文')}`:'<p>换个关键词，或切换到「全部」分类。</p>';
+  const b=dialog.querySelector('[data-do="choose"]');
+  if(b){
+    b.disabled=!availableDrug(d);
+    b.classList.toggle('guide-focus',coldLesson()&&!!d&&current().tx.includes(d.id));
+  }
+  $('card').scrollTop=0;
+  const picked=$('shelf').querySelector('.picked');
+  if(picked)picked.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+function queue(){
+  panel(icon('people')+'今日候诊',`<h3>${dateOf().short} · 第 ${dayNum()} 班</h3>
+    <p>今天接诊 ${state.line.length} 人，由已学科目混合安排。检查不限时间，慢慢看就好。</p>
+    ${state.line.map((id,i)=>{const c=cases[id],h=today()[i],who=castOf(i)?.person||baseOf(id);return `<div class="queue-row"><b>${pad(i+1)}　${who[0]}</b><span>${c.main}</span>${h?btn('past:'+state.history.indexOf(h),(isRight(h)?'✓':'✗')+' 复盘 ›','text-btn'):i===index()?'<b>接诊中</b>':'候诊中'}</div>`;}).join('')}
+    ${state.history.length>today().length?'<h3>以往接诊</h3>'+state.history.filter(h=>h.day!==state.day).reverse().map(h=>btn('past:'+state.history.indexOf(h),`${recordPatient(h)[0]}　${cases[h.id].main}<b>${isRight(h)?'✓':'✗'} ›</b>`,'past')).join(''):''}`,'queue');
+}
+function settings(){
+  const office=stageOpen()&&stage.classList.contains('after-hours')||closed();
+  panel(icon('gear')+'设置',`<h3>${dateOf().full}</h3>
+    ${practiceSave?'':btn('journal','翻阅镇民手记','text-btn')}
+    <p>快捷键　1–4 接诊工具　D 诊断　B 手册　Esc 返回</p>
+    <div class="caution">虚构病例，仅供游戏学习。选项和检查步骤经简化。请勿据此诊断、调药或停药。急症请联系当地急救服务。</div>
+    <p>${practiceSave?'练习不会保存。离开后保留原来的执业进度。':'进度自动保存在本浏览器。'}</p>
+    <div class="settings-row">${btn('story:0','回看序章','option')+(firstShift()&&!office?btn('toggleCoach','随诊提示　'+(state.coach?'开':'关'),'option'):'')+btn('motion','动态效果　'+(state.motion?'开':'关'),'option')+btn('sources','资料来源','option')+(practiceSave?btn('exitPractice','退出练习','option'):btn('home','回到首页','option')+btn('reset','重置游戏 · 从头开始','option danger'))}</div>`,'settings');
+}
+function sources(from){
+  panel(icon('book')+'资料来源',`<p>各药品条目链接到英国 NHS 的英文药品资料。下列指南用于病例与风险提示的编写。不同地区的适应证和监管要求可能存在差异。打开外部资料需要网络。</p><div class="references">${references.map(([name,url])=>link(url,name)).join('')}</div>`,'source','',''+from);
+}
+function route(cmd){
+  let [op,id]=cmd.split(':');
+  if(procedureRoute(op,id)||localRoute(op,id)||handleSchool(op,id))return;
+  if(op==='close')return closePanel();
+  if(op==='settings')return settings();
+  if(op==='motion'){state.motion=!state.motion;document.body.classList.toggle('still',!state.motion);save();return settings();}
+  if(op==='ranges'){if(!dialog.open||!dialog.classList.contains('book-modal'))bookFrom='';return showRanges();}
+  if(op==='range'){rangeTab=+id;return showRanges();}
+  if(op==='sources'||op==='refs')return sources(op==='refs'?'returnBook':'settings');
+  if(op==='returnBook')return showBook();
+  if(op==='reset')return panel('重置游戏',`<p>将清除本浏览器中全部门诊记录、镇民故事、资金、课程和设施，回到第一年一月。此操作无法撤销。</p>`,'reset',btn('settings','保留进度','option')+btn('confirm','清除并重新开始','option danger'),'settings');
+  if(op==='confirm'&&!practiceSave){state=newGame();actorId=-1;menu='';reportKey=null;save();return titleScreen();}
+  if(op==='past'){selectedHistory=state.history[+id];return resultPanel(selectedHistory,true);}
+  if(op==='queue')return state.phase==='summary'?(dialog.open&&dialog.classList.contains('review')&&stageOpen()?closePanel():endDay()):queue();
+  if(op==='result')return resultPanel(state.history.at(-1));
+  if(op==='archive')return resultPanel(selectedHistory,true);
+  if(op==='next'&&state.phase==='result'&&!state.screen){
+    if(townNews())return;
+    if(index()===state.line.length-1)return storyAfterClinic();
+    if(midday())return lunch();
+    state.phase='visit';state.now=slotTime(index());state.visit=newVisit();return resume();
+  }
+  if(['read','book','pick'].includes(op)){
+    const inBook=op==='book'&&dialog.open&&dialog.classList.contains('book-modal');
+    if(!inBook)bookFrom=op==='read'?(state.phase==='result'?'result':'archive'):op==='pick'?'diagnose':'';
+    selected=id||(op==='pick'?state.visit.med:null)||(coldLesson()?coldExample:drugs.find(availableDrug).id);filter=-1;query='';return showBook();
+  }
+  if(op==='compareDrug'){filter=-1;query=$('search').value='';selected=id;updateBook();dialog.querySelector('[data-do="compareDrug:'+id+'"]')?.focus({preventScroll:true});return;}
+  if(op==='filter'){filter=+id;return updateBook();}
+  if(op==='drug'){selected=id;return updateBook();}
+  if(state.phase!=='visit')return;
+  const v=state.visit;
+  if(op==='ambulance')return ambulance();
+  if(op==='useDrug'){v.tx='rx';save();bookFrom='diagnose';selected=id;filter=-1;query='';return showBook();}
+  if(op==='choose'&&availableDrug(medicine(selected))){v.med=selected;save();dxForm();dialog.querySelector('.drug-pick').scrollIntoView({block:'center'});return;}
+  if(op==='verify'){act(3);return dxForm();}
+  if(op==='menu'||op==='cancel'){if(mobile())window.scrollTo(0,0);menu=op==='cancel'||menu===id?'':id;return renderSpeech();}
+  if(op==='chart'){reportKey=null;displaying='';render();if(mobile())window.scrollTo(0,0);return;}
+  if(op==='act'){
+    const k=+id;
+    if(!has(k)&&k===6&&hasScale(caseId()))return psych();
+    if(manualCheck(k))return workstation(k,true);
+    return act(k);
+  }
+  if(op==='log')return log();
+  if(op==='diagnose'){bookFrom='';return dxForm();}
+  if(op==='lockDx'&&availableDx(v.label)){v.locked=true;v.draft=v.label;save();dxForm();dialog.querySelector('.inner').scrollTop=0;return;}
+  if(op==='editDx'){v.locked=false;dxViews.delete(v);save();dxForm();dialog.querySelector('.inner').scrollTop=0;return;}
+  if(op==='tx'){v.tx=id;save();return dxForm();}
+  if(op==='sign'&&state.phase==='visit')return sign();
+}
+function resume(){
+  closeStage();$('title').hidden=true;$('game').hidden=false;reportKey=null;closePanel();menu='';displaying='';animated=true;render();
+  window.scrollTo(0,0);
+  if(state.greet)return showGreeting();
+  if(state.screen)return checkIn();
+  if(state.tale)return showTale();
+  if(state.phase==='result')route('result');
+  if(state.phase==='summary')endDay();
+  if(state.phase==='lunch')lunch();
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-do]');
+  if(b&&!b.disabled)route(b.dataset.do);
+});
+dialog.addEventListener('cancel',e=>{e.preventDefault();dialog.querySelector('.exit')?.click();});
+dialog.addEventListener('click',e=>{
+  const r=dialog.getBoundingClientRect();
+  if(e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.querySelector('.exit')?.click();
+});
+document.addEventListener('keydown',e=>{
+  if(!dialog.open&&!e.repeat&&[' ','Enter'].includes(e.key)&&document.activeElement?.tagName!=='BUTTON'){
+    const next=stage.querySelector('.dialogue .primary');
+    if(next){e.preventDefault();if(!finishTyping())next.click();return;}
+  }
+  if(!$('title').hidden||stageOpen()||e.repeat||e.ctrlKey||e.metaKey||e.altKey||dialog.open)return;
+  const cmd=({'1':'menu:ask','2':'menu:exam','3':'menu:lab','4':'act:3',d:'diagnose',b:'book',h:'handbook',escape:'cancel'})[e.key.toLowerCase()];
+  
+  if(cmd){e.preventDefault();route(cmd);setTimeout(refreshGuide);}
+});
+titleScreen();

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#243149">
+  <title>猫鱼诊所 Maoyu Clinic · 全科医生模拟器</title>
+  <meta name="description" content="猫鱼诊所 Maoyu Clinic，一款中文像素风全科医生模拟游戏。在社区诊所问诊、查体、学习用药安全，逐步解锁新的接诊方向。">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="update.css">
+  <link rel="stylesheet" href="stage.css">
+  <link rel="icon" href="assets/cross.svg">
+</head>
+<body>
+  <section id="title"></section>
+  <div id="game" hidden>
+    <header id="hud"></header>
+    <main>
+      <div class="room" aria-hidden="true"></div>
+      <div id="coach" aria-live="polite"></div>
+      <section id="encounter" aria-label="诊室">
+        <div id="actor" aria-hidden="true"></div>
+        <div id="conversation"></div>
+        <nav id="tools" aria-label="接诊操作"></nav>
+      </section>
+      <aside id="clipboard" aria-label="患者病历"></aside>
+    </main>
+    <div id="warning" role="status"></div>
+  </div>
+  <section id="stage" hidden></section>
+  <dialog id="modal" aria-labelledby="heading"></dialog>
+  <script src="icons.js"></script>
+  <script src="medicine.js"></script>
+  <script src="cases.js"></script><script src="advanced.js"></script>
+  <script src="clinic.js"></script>
+  <script src="town.js"></script><script src="growth.js"></script>
+  <script src="pixels.js"></script><script src="festivals.js"></script>
+  <script src="voices.js"></script>
+  <script src="seasons.js"></script><script src="consult.js"></script>
+  <script src="procedures.js"></script>
+  <script src="stage.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
