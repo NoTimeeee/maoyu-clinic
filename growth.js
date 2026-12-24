@@ -1,55 +1,58 @@
 // 各科经验、混合排班，以及诊断对应的用药提示。
 // 诊断决定声望和收入；处置与线索只影响经验。
-const levelNames=['入门','进阶','疑难'];
 const xpNeed=[0,80,220];
 const xpBase=[20,30,40];
 // 进修新科目要先在这些科目里攒够经验：[科目, 经验]
-const courseNeeds=[[],[[0,60]],[[0,60]],[[2,80]],[[1,80],[3,80]]];
+const courseNeeds=[[],[[0,60]],[[0,60]],[[2,80]],[[1,80],[3,80]],[[0,60]],[[0,60]],[[0,60]],[[0,80]]];
 const xpOf=i=>state.xp?.[i]||0;
 const levelOf=i=>xpNeed.filter(n=>xpOf(i)>=n).length;
 const tierOf=id=>cases[id].tier;
-const reachable=id=>known(trackOf(id))&&tierOf(id)<=levelOf(trackOf(id));
-const pool=()=>tracks.flatMap((t,i)=>known(i)?t.ids:[]).filter(reachable);
+const needAsk=c=>c.need||(mustAsk(c.source??cases.indexOf(c))?[1,2]:[]);
 const isRight=h=>h.right??!!(h.points[0]||h.fast);
 function gainXp(i,n){
   const before=levelOf(i);
-  (state.xp??=[0,0,0,0,0])[i]+=n;
+  state.xp??=[];state.xp[i]=xpOf(i)+n;
   return levelOf(i)>before?levelOf(i):0;
 }
 // 旧存档没有经验，按以往接诊折算一次。
 function backfillXp(){
   if(state.xp)return;
   // 旧存档停在剧情中间时，从这一段的开头重新开始，因为看诊环节是新加的。
-  if(state.tale)state.tale={key:state.tale.key,day:state.tale.day,pos:0,lines:[]};
+  if(state.tale)state.tale={key:state.tale.key,day:state.tale.day,pos:0,lines:[],script:2};
   state.xp=tracks.map((t,i)=>state.history.filter(h=>t.ids.includes(h.id)).reduce((sum,h)=>sum+Math.round(xpBase[(cases[h.id].tier||1)-1]*h.score/100),0));
 }
 function xpBar(i,extra=''){
   const n=xpOf(i),lv=levelOf(i),to=xpNeed[lv];
-  return `<div class="xp" title="${tracks[i].name}经验 ${n}"><span>${icon(tracks[i].icon)}${tracks[i].name}</span><em class="lv${lv}">${levelNames[lv-1]}</em><i><b style="width:${to?Math.min(100,Math.round(100*n/to)):100}%"></b></i><small>${to?n+' / '+to:n+' · 已满级'}${extra}</small></div>`;
+  return `<div class="xp" title="${tracks[i].name}经验 ${n}"><span>${icon(tracks[i].icon)}${tracks[i].name}</span><em class="lv${lv}">${lv} 级</em><i><b style="width:${to?Math.min(100,Math.round(100*n/to)):100}%"></b></i><small>${to?n+' / '+to:n+' · 已满级'}${extra}</small></div>`;
 }
 const needsOf=i=>courseNeeds[i].filter(([t,n])=>xpOf(t)<n);
 
-// 排班自动混合：已解锁的病例都可能出现，优先安排没见过或很久没见的。
+// 抽一位患者：已学科目的病例都可能来。没见过、很久没见的更容易抽到，偶尔会来一个超出当前水平的。
+function drawCase(line){
+  const last=new Map(),faces=new Set(line.map(id=>cases[id].p));state.history.forEach(h=>last.set(h.id,h.day));
+  const all=tracks.flatMap((t,i)=>known(i)?t.ids.map(id=>{
+    const over=tierOf(id)-levelOf(i),gap=last.has(id)?state.day-last.get(id):99,fresh=gap>=99?6:Math.min(4,.02+gap*gap/12);
+    // 不让同一天挤满同一科。
+    return [id,(over>1?0:over===1?fresh*.12:fresh)/(1+2*line.filter(x=>trackOf(x)===i).length)];
+  }):[]).filter(([id,w])=>w>0&&!line.includes(id));
+  const apart=all.filter(([id])=>!faces.has(cases[id].p)),list=apart.length?apart:all;
+  let roll=Math.random()*list.reduce((s,[,w])=>s+w,0);
+  return (list.find(([,w])=>(roll-=w)<=0)||list[0])?.[0];
+}
 function dayPlan(){
   if(!state.day)return [0,4,8].slice(0,capacity());
-  const last=id=>state.history.reduce((day,h)=>h.id===id?h.day:day,-1);
-  const line=[],faces=new Set();
-  const list=shuffle(pool()).sort((a,b)=>last(a)-last(b));
-  for(const repeat of [false,true])for(const id of list){
-    if(line.length>=capacity())break;
-    if(line.includes(id)||!repeat&&faces.has(cases[id].p))continue;
-    line.push(id);faces.add(cases[id].p);
-  }
-  return shuffle(line);
+  const line=[];
+  while(line.length<capacity()){const id=drawCase(line);if(id==null)break;line.push(id);}
+  return line;
 }
-// 上午两位，其余在下午。时钟只跟着接诊进度走。
-const slotTime=i=>i<2?510+i*35:840+(i-2)*35;
+// 上午两位，其余在下午。问诊、检查和写病历都会让时钟往前走。
 const partOfDay=()=>state.now<720?'上午':state.now<1080?'下午':'晚间';
 // 病案电子化与护理工作站会在患者坐下前把资料备好。
 function newVisit(){
   const v=emptyVisit();
   if(owns(0))v.seen.push(3);
   if(owns(1)||state.resupply!=null&&state.resupply===state.day-1)v.seen.push(4);
+  v.began=state.now;
   v.seen.forEach(k=>v.stamps[k]=state.now);v.ready=v.seen.slice();
   return v;
 }
@@ -64,14 +67,20 @@ const remedies={
  胃食管反流:['omeprazole'],急性胃肠炎:['*口服补液盐','-多数不用抗生素'],单纯胃肠炎:['*口服补液盐'],低血糖:['*葡萄糖或含糖饮料','-意识不清时呼叫 120'],
  甲状腺功能亢进:['*抗甲状腺药（内分泌科）','-不按焦虑用药'],'2 型糖尿病':['metformin'],缺铁性贫血:['ferrous-sulfate'],'疑似维生素 B12 缺乏':['*维生素 B12 注射或口服','-二甲双胍不自行停'],
  尿路感染:['*按尿检选择抗菌药'],
- 疑似抑郁发作:['sertraline','fluoxetine','escitalopram','*心理治疗'],抑郁症复发:['*由原处方医生调整'],疑似躁狂发作:['120','*心境稳定剂（专科）'],躁狂复发:['120','*心境稳定剂（专科）'],
- 疑似广泛性焦虑障碍:['escitalopram','sertraline','*认知行为治疗'],单纯焦虑:['-先不用药','*减压与睡眠干预'],惊恐发作:['-先不用药','*呼吸训练'],单次惊恐发作:['-先不用药'],短期应激反应:['-先不用药','*支持性会谈'],
- 惊恐障碍:['sertraline','escitalopram','*认知行为治疗'],疑似双相障碍抑郁发作:['*由精神专科选药','-避免单用抗抑郁药'],
+ '重性抑郁障碍':['sertraline','fluoxetine','escitalopram','*心理治疗'],抑郁症复发:['*由原处方医生调整'],'双相Ⅰ型障碍（躁狂发作）':['120','*心境稳定剂（专科）'],躁狂复发:['120','*心境稳定剂（专科）'],
+ '广泛性焦虑障碍':['escitalopram','sertraline','*认知行为治疗'],单纯焦虑:['-先不用药','*减压与睡眠干预'],惊恐发作:['-先不用药','*呼吸训练'],单次惊恐发作:['-先不用药'],'适应障碍':['-先不用药','*支持性会谈'],
+ 惊恐障碍:['sertraline','escitalopram','*认知行为治疗'],'双相Ⅱ型障碍（抑郁发作）':['*由精神专科选药','-避免单用抗抑郁药'],
  短期失眠:['-先不用药','*调整作息'],短期失眠明显改善:['-不需要用药'],慢性失眠:['*失眠认知行为治疗'],严重慢性失眠:['*失眠认知行为治疗'],单纯短期失眠:['-先不用药'],单纯失眠:['*睡眠行为干预'],
  单纯睡眠不足:['-不需要用药'],睡眠呼吸暂停:['*气道正压通气','-避免镇静催眠药'],良性生理性震颤:['-不需要用药'],
  疑似短暂性脑缺血发作:['120','*医院评估抗栓与控压'],颈椎病:['diclofenac','*颈部锻炼'],糖尿病周围神经病变:['metformin','*足部护理'],
  疑似锂中毒:['120','-立即停用碳酸锂与布洛芬'],疑似抗抑郁药停药反应:['venlafaxine','-由原处方医生决定恢复或渐减'],疑似舍曲林初期不良反应:['sertraline','-轻症继续服用并随访'],
  疑似兴奋剂相关不良反应:['methylphenidate','-由专科调整剂型'],疑似抗精神病药代谢不良反应:['olanzapine','-由专科评估，不自行停药'],抗组胺药相关嗜睡:['-暂停西替利嗪','*换用低镇静方案'],
+ 急性荨麻疹:['cetirizine','-口唇肿胀或呼吸困难呼叫 120'],湿疹:['hydrocortisone-for-skin','*保湿剂'],体癣:['clotrimazole','-停用激素药膏'],带状疱疹:['aciclovir','paracetamol-for-adults'],接触性皮炎:['hydrocortisone-for-skin','-去除接触物'],脓疱疮:['*外用抗菌药'],银屑病:['*外用药与光疗（皮肤科）'],蜂窝织炎:['*口服抗菌药'],
+ 踝关节扭伤:['ibuprofen-for-adults','diclofenac','paracetamol-for-adults','-溃疡史、哮喘史者慎用止痛药'],踝部骨折:['*制动并转骨科'],跟腱断裂:['*制动并转骨科'],痛风性关节炎:['colchicine','-先核对肝肾功能和合用药'],化脓性关节炎:['120','*静脉抗菌药'],腕管综合征:['*夜间腕部支具'],急性腰肌扭伤:['diclofenac','ibuprofen-for-adults'],腰椎间盘突出:['paracetamol-for-adults','*康复锻炼'],疑似马尾综合征:['120'],
+ 急性膀胱炎:['nitrofurantoin','-肾功能明显减退者不用'],急性肾盂肾炎:['*口服或静脉抗菌药'],肾结石:['diclofenac','*影像检查'],前列腺增生:['*α 受体阻滞剂'],原发性痛经:['ibuprofen-for-adults','paracetamol-for-adults','*热敷'],子宫内膜异位症:['ibuprofen-for-adults','*妇科激素治疗'],外阴阴道念珠菌病:['clotrimazole'],细菌性阴道病:['*抗厌氧菌药'],疑似异位妊娠:['120'],急性阑尾炎:['120','-禁食'],
+ 手足口病:['paracetamol-for-children','*补液'],水痘:['paracetamol-for-children','-不用布洛芬和阿司匹林'],幼儿急疹:['paracetamol-for-children'],急性中耳炎:['paracetamol-for-children','-多数先观察，不急用抗生素'],外耳道炎:['*滴耳液'],儿童哮喘:['salbutamol-inhaler','*吸入激素（儿科）'],急性支气管炎:['-多数不用抗生素'],单纯性热性惊厥:['-侧卧，计时，不往嘴里塞东西'],疑似脑膜炎:['120'],
+ 强迫症:['sertraline','fluoxetine','*暴露与反应预防'],创伤后应激障碍:['*创伤聚焦的心理治疗','sertraline','-尽量不用镇静药'],急性应激障碍:['*创伤聚焦的短程治疗'],社交焦虑障碍:['*认知行为治疗','sertraline','escitalopram'],场所恐怖症:['*逐级暴露','sertraline'],持续性抑郁障碍:['*心理治疗','sertraline','escitalopram','fluoxetine'],产后情绪低落:['-先不用药','*休息与家人支持'],
+ 精神分裂症样障碍:['*抗精神病药（专科启动）'],精神分裂症:['*抗精神病药（专科启动）'],短暂精神病性障碍:['*专科评估'],妄想障碍:['*专科评估'],酒精使用障碍:['*医疗监督下戒酒','-不自行突然停酒','-避免酒精与镇静药同用'],注意缺陷多动障碍:['*专科评估后启动药物','-行为策略先行'],神经性贪食:['*认知行为治疗','-先纠正低钾'],神经性厌食:['*营养与心理治疗（专科）'],
  药物相关低血压:['-由医生调整可疑药物'],药物戒断:['-专科监督下渐减'],'疑似 5-羟色胺综合征':['120','-停用可疑药物']
 };
 // 手册里的药可以点开；同一种药轮流用通用名、英文名或类别作副题，慢慢认熟。
@@ -137,4 +146,4 @@ function showRanges(){
   panel(icon('book')+'手册',`${bookTabs(1)}<nav class="range-tabs" aria-label="指标分类">${indicatorGroups.map(([n,img],i)=>`<button type="button" data-do="range:${i}" aria-pressed="${i===rangeTab}">${icon(img)}${n}</button>`).join('')}</nav>
     <div class="ranges"><h3>${name}</h3>${rows.map(([label,value,tip])=>`<div class="range"><b>${label}</b><strong>${value}</strong>${mine[label]?`<em>${patient()[0]} ${mine[label]}</em>`:''}<p>${tip}</p></div>`).join('')}<small>${from}</small></div>`,'book-modal range-book','<small>成人一般参考，以实际检验单上的范围为准。仅供游戏学习。</small>',bookFrom||'close');
 }
-const bookTabs=i=>`<nav class="book-tabs" aria-label="手册">${btn('book',icon('pill')+'药品',i?'':'current')}${btn('ranges',icon('heart')+'指标范围',i?'current':'')}</nav>`;
+const bookTabs=i=>`<nav class="book-tabs" aria-label="手册">${btn('book',icon('pill')+'药品',i?'':'current')}${btn('ranges',icon('heart')+'指标范围',i===1?'current':'')}${known(2)?btn('dsm',icon('ask')+'精神诊断',i===2?'current':''):''}</nav>`;

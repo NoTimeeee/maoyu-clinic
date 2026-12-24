@@ -1,20 +1,21 @@
 // Each rotation has its own entry requirements, lesson and case pool.
 const tracks=[
  {name:'全科基础',icon:'bag',ids:[0,4,8,16,17,18],pre:[],topic:'从主诉找到线索',lessons:[
- ['认识诊室','bag','开班','上午接两位患者，下午接其余的，部分日期会有人来做健康检查。','点顶部的日期看今天的候诊名单。检查不限时间，可以慢慢问、慢慢看。','每天的患者由已学科目混合安排。科目练得越熟，遇到的病例越难。','正式接诊会自动存档。用原浏览器点「继续执业」即可接着玩。'],
+ ['认识诊室','bag','开班','上午接两位患者，下午接其余的，部分日期会有人来做健康检查。','点顶部的日期看今天的候诊名单。问诊和检查都会花掉诊所里的时间，17:30 关门。看完得早，还能多看一两位没预约的。','每天的患者由已学科目混合安排。同一种病，不同的人说法也不一样。','正式接诊会自动存档。用原浏览器点「继续执业」即可接着玩。'],
  ['从患者的话里找线索','ask','问诊','先读患者的话，再对照病历里的「主诉」。','点「问诊」选一个问题。回答会出现在对话框，再点「问诊」可以接着问。','先了解起病经过，再排查危险信号。点「既往病历」核对过敏、用药和既往情况。','首班有黄色方框和箭头指出下一步。点「跳过」就能自己接诊。'],
- ['做检查，读报告','exam','检查','根据要解决的问题选择检查，每一步都要亲手做。','量血压要绑袖带、充气、放气，查体要逐个部位看，抽血要核对姓名再送检。','看到数值拿不准，点右上角「手册」里的「指标范围」对照。点诊疗记录可以复查报告。','买齐护理工作站、数字听诊器和快速检验台后，这些步骤会自动完成。'],
- ['从线索到初步诊断','pen','诊断','点「诊断与处置」，对照「诊断依据」里的回答和检查。','切换诊断目录的分类，点病名查看表现、鉴别和用药，再点「确认诊断」。也可以直接输入关键词或简称。','确认后目录会收起，点「修改」可重选。想补充线索就点「继续接诊」，草稿会保留。','试一试　“感冒”可以匹配“普通感冒”。识别成功仅表示词库收录了这个病名。'],
- ['选择处置，核对处方','pill','处置','第一例练习缓解咽痛。症状轻时也可选「非药物干预与随访」。','点「开具或续用药物」，再点「查手册并选药」。先看对乙酰氨基酚，再对比布洛芬和阿莫西林。','看完用途和注意事项，点「选用此药」。回到处置单核对病史、过敏和已用药物，再签字。','情况危急时不用等诊断，直接点病历下方红色的「呼叫 120」。'],
+ ['做检查，读报告','exam','检查','根据要解决的问题选择检查，每一步都要亲手做。','量血压要静坐、充气、复测，查体要逐个部位看。「辅助检查」会打开一张分类的检查单，化验、心电、影像和心理量表都在里面。','看到数值拿不准，点右上角「手册」里的「指标范围」对照。点诊疗记录可以复查报告。','买齐护理工作站、数字听诊器和快速检验台后，这些步骤会自动完成。'],
+ ['从线索到初步诊断','pen','诊断','先看一遍病历里的问诊和检查记录，再点「诊断与处置」。','切换诊断目录的分类，点病名查看表现、鉴别和用药，再点「确认诊断」。也可以直接输入关键词或简称。','确认后目录会收起，点「修改」可重选。想补充线索就点「继续接诊」，草稿会保留。','试一试　“感冒”可以匹配“普通感冒”。识别成功仅表示词库收录了这个病名。'],
+ ['选择处置，核对处方','pill','处置','第一例练习缓解咽痛。症状轻时也可选「非药物干预与随访」。','点「开具或续用药物」，再点「查手册并选药」。先看对乙酰氨基酚，再对比布洛芬和阿莫西林。','看完用途和注意事项，点「选用此药」。回到处置单核对病史、过敏和已用药物，再签字。','情况危急时不用等诊断，直接点病历下方红色的「呼叫 120」。急症要在 30 分钟内叫车，别等化验。'],
  ['签字后怎么看得分','folder','复盘','「签字盖章」会提交本例，提交后不能改。','诊断准不准决定声望和收入。急症及时呼叫 120，也算判断正确。','处置和关键线索影响这一科的经验值。处置不当、漏掉线索，经验就少一些。','看复盘中的遗漏线索、可选方案和随访建议，再接诊下一位。'],
- ['下班后，经营诊所','star','进修','最后一例看完是晚间结算，再点「经营诊所」。','每科都有单独的经验槽。经验到了会解锁进阶和疑难病例，也是进修新科目的门槛。','读完课程、答对结课题，再付学费。新科目学会以后，患者会自动加进排班。','收入可以交学费，也可以添置设备。重点标记笔能把病历里的有效信息列成要点。']]},
+ ['下班后，经营诊所','star','进修','最后一例看完是晚间结算，再点「经营诊所」。','每科都有单独的经验槽。练得越熟，来的情况越复杂。经验也是进修新科目的门槛。','读完课程要考三道例题，诊断和处置都答对才能付学费入门。没考过可以再考，不另收费。','收入可以交学费，也可以添置设备。重点标记笔能把病历里的有效信息列成要点。']]},
  {name:'慢病与急症',icon:'heart',ids:[2,6,19,20,21],pre:[0],topic:'分清常规复诊和紧急转运',lessons:[
  ['稳定期复诊','比对家庭记录和诊室血压，了解依从性、用药和水肿等不良反应。控制良好可能正是治疗有效。'],
  ['识别胸痛警报','持续压榨样胸痛、冷汗、放射痛要高度警惕。怀疑急性冠脉综合征时立即联系急救，不为等待检查延误转运。'],
  ['先转运再完善记录','危急患者直接点「呼叫 120」，不用先写诊断，也不会要求补齐常规检查。']]},
  {name:'精神心理',icon:'ask',ids:[1,3,5,22,23,24],pre:[0],topic:'从睡眠、情绪到安全评估',lessons:[
  ['分辨睡不着和不需要睡','问清持续时间、白天功能、精力和冲动行为。了解咖啡因、酒精和其他物质的影响。'],
- ['直接询问安全风险','追问轻生或自伤想法以及躁狂史。在「辅助检查」打开 PHQ-9 抑郁筛查或 GAD-7 焦虑筛查，征得同意，核对近两周答卷。分数不能替代面谈。有迫切危险时立即安排紧急评估。'],
+ ['直接询问安全风险','平静地追问有没有轻生或自伤的想法、打算和准备，也要问以前有没有过兴奋期。「辅助检查」的「心理测量」里有十几张量表，总分自己加，判断自己写。分数不能替代面谈，有迫切危险时立即安排紧急评估。'],
+ ['病程决定诊断','同样的症状，持续三天、三个月还是两年，是不同的病。问清第一次出现的时间、发作了几次、中间有没有完全好过。手册里的「精神诊断」按 DSM-5-TR 的分类写了每种病的病程要求。'],
  ['共同决定下一步','了解患者对心理治疗与药物的偏好。药物选择前核查病史、合用药和随访条件，必要时联系专科。']]},
  {name:'精神科用药安全',icon:'pill',ids:[7,9,10,11,25,26],pre:[2],topic:'识别药物反应与危险行为',lessons:[
  ['画出用药时间线','核对新药、漏服、剂型和自行购买的药物。症状何时出现，和治疗变化有无联系？'],
@@ -23,8 +24,26 @@ const tracks=[
  {name:'连续照护',icon:'folder',ids:[12,13,14,15,27,28],pre:[1,3],topic:'一个月后，熟悉的面孔',lessons:[
  ['复诊先核对实际治疗','四位患者带着新的用药与生活记录回来。外院治疗按剧情设定，先核对实际用药，再看症状变化。'],
  ['疗效和代价一起问','对比基线和现在的体重、食欲、情绪及日间功能。改善和不良反应可以同时发生。'],
- ['工作安全也是结局','问清患者是否需要骑行、驾驶或操作机器。困倦可能影响安全，需讨论替代安排。']]}
+ ['工作安全也是结局','问清患者是否需要骑行、驾驶或操作机器。困倦可能影响安全，需讨论替代安排。']]},
+ {name:'皮肤',icon:'sun',ids:[],pre:[0],topic:'看清形状、分布和时间',lessons:[
+ ['先问时间，再看形状','一块皮疹存在多久、怎么变化，常常比它的颜色更有用。风团几个小时就消，湿疹会反复几年。'],
+ ['看分布','对称还是一侧，屈侧还是伸侧，过不过身体中线。带状疱疹沿一侧神经分布。'],
+ ['别急着涂激素','真菌感染涂了激素会暂时不痒，却越长越大。拿不准时先刮一点皮屑做镜检。']]},
+ {name:'骨科与运动损伤',icon:'exam',ids:[],pre:[0],topic:'受伤经过，压痛点和警报信号',lessons:[
+ ['受伤的动作','问清哪只脚、往哪边扭、当时能不能走四步。踝部骨折的可能性可以用骨性压痛点和负重来判断。'],
+ ['不是所有关节痛都是扭伤','没有外伤的单关节红肿剧痛，要分清痛风和感染。发热、寒战时先想到化脓性关节炎。'],
+ ['腰痛的红旗','双腿无力、会阴麻木、排尿困难，是马尾受压的信号，几个小时都不能等。']]},
+ {name:'妇产与泌尿',icon:'drop',ids:[],pre:[0],topic:'尊重隐私，先排除急症',lessons:[
+ ['先说明为什么要问','末次月经、性生活和避孕都和诊断有关。说清用途，单独询问，给对方不回答的余地。'],
+ ['育龄女性腹痛','先确认是否可能怀孕。停经、一侧下腹痛、少量出血、头晕，要按异位妊娠破裂处理。'],
+ ['尿路感染分上下','只有尿频尿急尿痛多在下尿路。加上发热、寒战、腰痛，提示累及肾脏，处理不同。']]},
+ {name:'儿科',icon:'heart',ids:[],pre:[0],topic:'听家长说，也看孩子的样子',lessons:[
+ ['看精神状态','孩子玩不玩、吃不吃、尿多不多，常常比体温数字更重要。叫不醒、压不褪色的皮疹是急症。'],
+ ['数值要按年龄看','孩子的心率和呼吸本来就比大人快，血压比大人低。不要拿成人范围去套。'],
+ ['教会家长','把药量、观察要点和什么时候必须回来写在纸上，让家长复述一遍。']]}
 ];
+// 新病例自带科目编号，在这里归入各科。
+cases.forEach((c,i)=>{if(c.track!=null&&!tracks[c.track].ids.includes(i))tracks[c.track].ids.push(i);});;
 const trackOf=id=>tracks.findIndex(t=>t.ids.includes(id));
 const mastered=i=>levelOf(i)>=3;
 function titleScreen(){
@@ -79,7 +98,7 @@ function startShift(){
   if(state.started&&state.phase!=='summary')return;
   if(state.started)state.day++;
   state.started=true;state.legacy=false;state.now=start;state.track=0;
-  closeStage();state.screenRecord=null;state.line=dayPlan();prepareCast();state.afternoon='';state.converted=false;state.lastTale=null;
+  closeStage();state.screenRecord=null;state.walkins=0;state.goHome=false;state.line=dayPlan();prepareCast();state.afternoon='';state.converted=false;state.lastTale=null;
   state.phase='visit';state.visit=newVisit();greetFestival();resume();morning();
 }
 function handleSchool(op,id){
@@ -105,11 +124,7 @@ function handleSchool(op,id){
     case 'finishLesson':
       if(lessonFrom==='help')closePanel();
       else{
-        if(lessonFrom==='learn'){
-          if(!canStudy(course)||!dialog.querySelector('[data-do="finishLesson"]:enabled'))return true;
-          state.cash-=fees[course];state.unlocked.push(course);save();
-          return !!(panel(icon('star')+'进修完成',`<h3>${tracks[course].name}</h3><p>新诊断　${diagnoses.filter(n=>dxTrack.get(n)===course&&availableDx(n)).join('、')}</p><p>新药品　${drugs.filter(d=>drugTrack(d)===course).map(d=>d.cn).join('、')}</p><p>剩余资金 ¥${state.cash}</p>`,'lesson',btn('office:0','看看明天的门诊','primary'),'office:0')||true);
-        }
+        if(lessonFrom==='learn'){if(canStudy(course))startExam(course);return true;}
         career(1);
       }break;
     case 'perk':case 'buy':shop(n,op==='buy');break;
@@ -197,9 +212,9 @@ function guidePlan(){
     title='还可以补问或检查';tip='点「继续接诊」回到诊室，下一步建议'+label+'。已填的内容会保留。';highlight='close';
   }else if(!v.label){
     tip=v.draft.trim()?'从下方目录点选病名，或换个短关键词。确认病名后就可以选处置。':
-      ['在「呼吸与耳鼻喉」中找“普通感冒”，或直接输入“感冒”。','试试搜索“鼻炎”，结合诱因和眼部检查选择病名。','对照诊断依据，选出最能解释主诉的诊断。'][n];
+      ['在「呼吸与耳鼻喉」中找“普通感冒”，或直接输入“感冒”。','试试搜索“鼻炎”，结合诱因和眼部检查选择病名。','回想问诊和检查，选出最能解释主诉的诊断。'][n];
   }else if(coldLesson()){
-    title='再看诊断依据';tip='对照流涕、咽痛和查体，试着在目录里找「普通感冒」，再练习选药。';
+    title='再想想线索';tip='对照流涕、咽痛和查体，试着在目录里找「普通感冒」，再练习选药。';
   }else if(!v.tx){
     title='选择处置';
     tip=n===1?'要练习查药，请选「开具或续用药物」。也可以选择非药物方案。':'判断是否需要用药或转诊，再选择一项处置。';
@@ -241,23 +256,24 @@ const consultNotes=['咽部检查需结合病程、咳嗽和全身状态。','�
 const resp=[16,16,16,15,16,18,24,20,16,21,16,16,15,15,17,16];
 function report(k){
   const c=current(),id=caseId(),name=patient()[0];
-  let [title,summary]=actions(c)[k],note='',rows=[],kind='';
+  let [title,summary]=actions(c)[k]||[],note='',rows=[],kind='';
+  const lab=labFor(k);if(lab){const x=labResult(lab);kind=x.kind;rows=x.rows;title=x.name;summary=x.note;}else
   if(k===4){
     kind='护理记录 · 静息测量';title='生命体征';
     rows=['体温|'+c.v[0]+' ℃','心率|'+c.v[1]+' 次/分','呼吸频率|'+resp[id]+' 次/分','血压|'+c.v[2]+' mmHg','血氧饱和度|'+c.v[3]+' %'];
-    summary=id===6?'胸痛、冷汗伴心率和呼吸增快。立即启动急救转运。':id===9?'心率增快，伴神经系统异常，需紧急评估。':'单次测量仅反映当前状态，请结合主诉与查体。拿不准时对照手册里的指标范围。';
+    summary=c.child?'孩子的心率和呼吸比大人快，按年龄对照。':'单次测量仅反映当前状态，请结合主诉与查体。拿不准时对照手册里的指标范围。';
   }else if(k===5){
     kind='门诊记录 · 专项查体';note=consultNotes[id];
-    rows=examRows[id];summary=note;
+    rows=c.examRows||examRows[id];summary=note;
   }else if(k===3){kind='档案室 · 既往记录';rows=['职业|'+patient()[3],'病历来源|社区健康档案'];}
-  else{[kind,...rows]=reports[id][k-6];}
+  else{[kind,...rows]=c.reportPatch?.[k-6]||reports[id][k-6];}
   const ref=rows.some(r=>r.split('|').length===3);
   return `<div class="report" role="region" aria-label="检查报告">
     <div class="report-name">${icon(k===3?'folder':k<6?'exam':'lab')}<b>${title}</b>${btn('chart','返回病历','text-btn')}</div>
     <div class="report-id">${name}　${patient()[1]}　${patient()[2]} 岁<span>No. ${serial(number())} · ${clock(state.visit.stamps?.[k]??state.now)}</span></div>
-    <div class="type-line">${kind}${k===6&&hasScale(id)?btn('psych:1','复核答卷','text-btn'):''}</div>
+    <div class="type-line">${kind}${k===6&&hasScale(id)?btn('scale:'+fixedSheets[id][0],'复核答卷','text-btn'):''}</div>
     <table><thead><tr><th>项目</th><th>结果</th>${ref?'<th>本院参考</th>':''}</tr></thead>
-    <tbody>${rows.map(row=>{const [label,value,range]=row.split('|');return `<tr><td>${label}</td><td class="${value==='阳性'||/[↑↓]/.test(value)||value.includes('抬高')||value.includes('→')||id===6&&k===4&&['心率','呼吸频率'].includes(label)?'flag':''}">${value}</td>${ref?`<td>${range||'—'}</td>`:''}</tr>`;}).join('')}</tbody></table>
+    <tbody>${rows.map(row=>{const [label,value,range]=row.split('|');return `<tr><td>${label}</td><td class="${value==='阳性'||/[↑↓]/.test(value)||value.includes('抬高')||value.includes('→')?'flag':''}">${value}</td>${ref?`<td>${range||'—'}</td>`:''}</tr>`;}).join('')}</tbody></table>
     <div class="impression"><b>${k===3?'既往摘要':k===5?'查体提示':'报告提示'}</b>${summary}</div>
     <small>模拟记录　·　${ref?'参考区间限本例使用':'已归入门诊病历'}</small>
     ${coaching()&&mobile()?btn(guideStep().target,'带教下一步 · '+guideStep().label+' ›','text-btn report-guide'):''}
@@ -287,10 +303,9 @@ reports.push(...extraCases.map(c=>c.reports));consultNotes.push(...extraCases.ma
 resp.push(...extraCases.map(c=>c.resp));aliases.push(...extraCases.map(c=>c.alias));
 const diagnoses=[...new Map([...cases.flatMap(c=>c.dx),...extraDx.map(x=>x[1]),...cases.map(c=>c.dx[0])].map(name=>[normalize(name),name])).values()].sort((a,b)=>a.localeCompare(b,'zh-CN'));
 function terms(name){
-  const i=cases.findIndex(c=>c.dx[0]===name);
-  return [name,...(i>=0?aliases[i].split('|'):[])].map(normalize);
+  return [name,...cases.flatMap((c,i)=>c.dx[0]===name?aliases[i].split('|'):[])].map(normalize);
 }
-function lookup(s){return diagnoses.find(n=>terms(n).includes(normalize(s)));}
+function lookup(s){s=renameDx(s.trim());return diagnoses.find(n=>terms(n).includes(normalize(s)));}
 function resultsFor(s){
   const q=normalize(s);
   return diagnoses.filter(n=>terms(n).some(t=>t.includes(q))).sort((a,b)=>Number(terms(b).includes(q))-Number(terms(a).includes(q)));
@@ -300,9 +315,11 @@ const dxGroups=[
   ['呼吸与耳鼻喉','exam',['普通感冒','急性咽炎','急性细菌性扁桃体炎','肺炎','过敏性鼻炎','细菌性鼻窦炎']],
   ['心血管与胸痛','heart',['高血压控制稳定','高血压急症','疑似急性冠脉综合征','心力衰竭','胸壁肌肉拉伤']],
   ['消化与代谢','lab',['胃食管反流','急性胃肠炎','单纯胃肠炎','低血糖','甲状腺功能亢进']],
-  ['精神心理','ask',['疑似抑郁发作','抑郁症复发','疑似躁狂发作','躁狂复发','疑似广泛性焦虑障碍','单纯焦虑','惊恐发作','单次惊恐发作','短期应激反应']],
+  ['精神心理','ask',['重性抑郁障碍','抑郁症复发','双相Ⅰ型障碍（躁狂发作）','躁狂复发','广泛性焦虑障碍','单纯焦虑','惊恐发作','单次惊恐发作','适应障碍']],
   ['睡眠与神经','clock',['短期失眠','短期失眠明显改善','慢性失眠','严重慢性失眠','单纯短期失眠','单纯失眠','单纯睡眠不足','睡眠呼吸暂停','良性生理性震颤']],
-  ['药物相关','pill',['疑似锂中毒','疑似抗抑郁药停药反应','疑似舍曲林初期不良反应','疑似兴奋剂相关不良反应','疑似抗精神病药代谢不良反应','抗组胺药相关嗜睡','药物相关低血压','药物戒断']]
+  ['药物相关','pill',['疑似锂中毒','疑似抗抑郁药停药反应','疑似舍曲林初期不良反应','疑似兴奋剂相关不良反应','疑似抗精神病药代谢不良反应','抗组胺药相关嗜睡','药物相关低血压','药物戒断']],
+  ['皮肤','sun',[]],['骨骼肌肉','exam',[]],['妇产与泌尿','drop',[]],['儿童','heart',[]],
+  ['强迫与创伤','folder',[]],['精神病性与物质','exam',[]],['发育与进食','clock',[]]
 ];
 for(const [g,name] of extraDx)dxGroups[g][2].push(name);
 const ungrouped=diagnoses.filter(n=>!dxGroups.some(([, ,names])=>names.includes(n)));
@@ -415,7 +432,8 @@ const examRows=[
 examRows.push(...extraCases.map(c=>c.rows));
 function chartMessage(k,c){
   if(k===3)return ['病历已调取',c.history];
-  if(k===4)return ['体征已记录',`体温 ${c.v[0]} ℃，血压 ${c.v[2]} mmHg，心率 ${c.v[1]} 次/分。${c.tx[0]==='urgent'?'注意主诉中的紧急风险。':'可继续做针对性查体。'}`];
-  if(k===5)return [patient()[0],castOf()?.reply||replies[caseId()]];
-  if(k>=6)return ['报告已归档',c.tests[k-6][0]+'　'+c.tests[k-6][1]];
+  if(k===4)return ['体征已记录',`体温 ${c.v[0]} ℃，血压 ${c.v[2]} mmHg，心率 ${c.v[1]} 次/分。拿不准时对照手册里的指标范围。`];
+  if(k===5)return [c.child?'家长':patient()[0],castOf()?.reply||replies[caseId()]];
+  const lab=labFor(k);if(lab){const x=labResult(lab);return ['报告已归档',x.name+'　'+x.note];}
+  if(k>=6&&k<8)return ['报告已归档',c.tests[k-6][0]+'　'+c.tests[k-6][1]];
 }

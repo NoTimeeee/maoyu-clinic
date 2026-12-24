@@ -67,7 +67,7 @@ main{position:absolute;inset:var(--hud) 0 0}
 #tools{display:grid;grid-template-columns:.86fr repeat(3,1fr);gap:.77rem;z-index:1}
 #tools button,.primary{position:relative;display:flex;justify-content:center;align-items:center;gap:.6rem;letter-spacing:.04em;border:.22rem solid var(--ink);border-radius:.55rem;font-size:1.16rem;font-weight:900;white-space:nowrap}
 #tools button{height:var(--tools);background:#ffedbf;color:#302e3a;box-shadow:inset 0 .19rem #fffbdb,inset 0 -.32rem #dba665,inset 0 -.45rem #f5cd8d,0 .22rem #41243288;padding-bottom:.16rem}
-#tools button:hover,.primary:hover{transform:translateY(-.13rem)}
+#tools button:hover,.primary:hover{filter:brightness(1.07)}
 #tools button:active,#tools button.active,.primary:active{transform:translateY(.13rem);filter:brightness(.98)}
 #tools button.active{background:#ffdb7a}
 #tools .ico{width:2.25rem;height:2.25rem}

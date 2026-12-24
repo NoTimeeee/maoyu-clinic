@@ -14,7 +14,7 @@ const shuffle = list => {
 const storageKey = 'qingchuan.save.2';
 const start=510;
 const emptyVisit=()=>({seen:[],stamps:{},label:'',draft:'',tx:null,med:null});
-const newGame=()=>({epoch:0,day:0,now:start,points:80,phase:'visit',visit:emptyVisit(),line:[0,4,8],history:[],quick:false,motion:true,unlocked:[0],cleared:[],cash:0,afternoon:'',perks:[],track:0,xp:[0,0,0,0,0],started:false,coach:true});
+const newGame=()=>({epoch:0,day:0,now:start,points:80,phase:'visit',visit:emptyVisit(),line:[0,4,8],history:[],quick:false,motion:true,unlocked:[0],cleared:[],cash:0,afternoon:'',perks:[],track:0,xp:tracks.map(()=>0),started:false,coach:true});
 let state,reportKey=null;
 try {
   state=JSON.parse(localStorage.getItem(storageKey));
@@ -39,16 +39,18 @@ if(state.credits!=null){
 }
 state.epoch??=state.day;
 backfillXp();
+if(state.visit?.label&&dxRename[state.visit.label]){state.visit.label=renameDx(state.visit.label);state.visit.draft=state.visit.label;}
 // 房租已取消：旧存档的欠款清零。
 if(state.cash<0)state.cash=0;
 delete state.lastRent;
 const mobile=()=>matchMedia('(max-width:760px),(max-aspect-ratio:9/10)').matches;
-let menu='', filter=-1, query='', selected='sertraline', bookFrom='', displaying='', actorId=-1, animated=false;
+let askTab='病程',menu='', filter=-1, query='', selected='sertraline', bookFrom='', displaying='', actorId=-1, animated=false;
 const dialog=$('modal');
 const today=()=>state.history.filter(h=>h.day===state.day);
 const index=()=>today().length-(state.phase==='visit'?0:1);
 const caseId=()=>state.line[index()];
-const current=()=>{const c=cases[caseId()],cast=castOf();return cast?{...c,source:caseId(),say:cast.say,ask:cast.ask}:c;};
+const modsOf=cast=>cast&&{...cast.mods,say:cast.mods?.say??cast.say,ask:cast.ask};
+const current=()=>caseView(caseId(),modsOf(castOf()));
 const patient=()=>castOf()?.person||baseOf(caseId());
 const number=()=>state.history.length+(state.phase==='visit'?1:0);
 const dayNum=()=>state.day+1;
@@ -59,7 +61,25 @@ function save(){
   catch{$('warning').textContent='本次无法保存进度，请在当前窗口继续。';}
 }
 function actions(c){
-  return [...c.ask,['既往病历',c.history],['测量生命体征',`体温 ${c.v[0]} ℃，心率 ${c.v[1]} 次/分，血压 ${c.v[2]} mmHg，血氧饱和度 ${c.v[3]}%。`],c.exam,...c.tests];
+  // 0–2 主要问诊，3 病历，4 体征，5 查体，6–7 自带检查，20 起补充问诊，30 起没答清楚的那一问，100 起通用化验，200 起量表。
+  const a=[...c.ask,['既往病历',c.history],['测量生命体征',`体温 ${c.v[0]} ℃，心率 ${c.v[1]} 次/分，血压 ${c.v[2]} mmHg，血氧饱和度 ${c.v[3]}%。`],c.exam,...c.tests];
+  (c.more||[]).forEach((m,i)=>a[20+i]=[m[1],m[2]]);
+  if(c.dodge)a[30+c.dodge[0]]=[c.ask[c.dodge[0]][0],c.dodge[1]];
+  if(state.phase==='visit'&&c.source===caseId()){
+    state.visit.seen.forEach(k=>{const lab=labFor(k);if(lab){const x=labResult(lab);a[k]=[x.name,x.rows.map(r=>r.split('|').slice(0,2).join(' ')).join('，')+'。'+x.note];}});
+    scaleIds.forEach((id,i)=>{const text=sheetText(id);if(!text)return;if(fixedSheets[caseId()]?.[0]===id)a[6]=[a[6][0],text];else a[200+i]=[psyScales[id].name+' '+psyScales[id].tag,text];});
+  }else for(let i=0;i<labCatalog.length;i++)a[100+i]=[labCatalog[i][1],''];
+  return a;
+}
+const isAsk=k=>k<3||k>=20&&k<40;
+const kindOf=k=>isAsk(k)?'问诊':k===3?'病史':k===4||k===5?'查体':k>=200?'量表':'辅助';
+// 重点标记笔列出的一句话要点。
+function briefOf(c,k){
+  if(k<8)return k===6&&hasScale(caseId())?sheetText(fixedSheets[caseId()][0])||c.brief[6]:c.brief[k];
+  if(k<30)return c.more[k-20][3];
+  if(k<40)return '没有正面回答，要换个方式再问';
+  const lab=labFor(k);if(lab){const x=labResult(lab);return x.name+'　'+x.note;}
+  const id=scaleIds[k-200];return psyScales[id].name+'　'+sheetText(id);
 }
 function renderHud(){
   $('game').classList.toggle('late-day',!!state.afternoon);
@@ -68,7 +88,7 @@ function renderHud(){
   const d=dateOf();
   $('hud').innerHTML=`<div class="brand">${icon('bag')}<strong title="Maoyu Clinic">${practiceSave?'带教练习':'猫鱼诊所'}</strong><span>${'¥'+state.cash}</span></div>
     <div class="status">
-    ${btn('queue',`${icon('sun')}<span>${d.short}</span>${d.festival?`<em>${d.festival}</em>`:''}<span class="part">${partOfDay()}</span><span>候诊</span><b>${state.line.length-1-index()}</b>`,'day','查看今日候诊')}
+    ${btn('queue',`${icon('sun')}<span>${d.short}</span>${d.festival?`<em>${d.festival}</em>`:''}<span class="part">${clock(state.now)}</span><span>候诊</span><b>${state.line.length-1-index()}</b>`,'day','查看今日候诊')}
     <i></i><div class="repute">${icon('star')}<span>声望</span><b>${state.points}</b></div>
     </div>
     <div class="access">${btn('book',icon('book')+'<span>手册</span>','book-btn','药品与指标手册')+btn('handbook',icon('help'),'help-btn','玩法说明')+btn('settings',icon('gear'),'settings-btn','设置')}</div>`;
@@ -81,17 +101,17 @@ function renderChart(){
     <div class="chart-foot">${btn('diagnose',icon('pen')+'诊断与处置 <span class="arrow">❯</span>','primary diagnose')}${btn('ambulance',icon('siren')+'<span>呼叫 120</span>','ambulance','情况危急时立即呼叫救护车')}</div>
     </div>`;
   function normalChart(){
-    const kind=k=>k<3?'问诊':k===3?'病史':k<=5?'查体':'辅助';
     return `<div class="chart-title">${icon('cross')}门诊病历 <span>No. ${serial(number())}</span></div>
     <div class="patient-line"><b>${name}</b><span>${sex}　${age} 岁　${job}</span></div>
     <div class="complaint"><strong>主诉</strong>${c.main}</div>
     ${btn('ranges',['体温','心率','血压','血氧'].map((label,i)=>`<span class="vital ${pen&&has(4)?vitalFlag(c,i):''}"><small>${label}</small><b>${has(4)?c.v[i]:'--'}</b></span>`).join(''),'vitals','对照指标范围')}
     <div class="rule">${pen?'要点':'诊疗记录'}${seen.length?btn('log',pen?'原始记录 ›':'查看全部 ›','all'):''}</div>
-    <div class="notes ${pen?'points':''}" id="notes">${seen.length?(pen?seen.sort((x,y)=>Number(marked(y))-Number(marked(x))||x-y):seen).map(k=>btn('act:'+k,`<span>${kind(k)}</span><span>${pen?c.brief[k]:k<3?a[k][1]:a[k][0]+"　·　查看记录 ›"}</span>`,'entry '+(marked(k)?'important':''))).join(''):'<div class="empty">尚无记录，请先问诊或检查</div>'}</div>`;
+    <div class="notes ${pen?'points':''}" id="notes">${seen.length?(pen?seen.sort((x,y)=>Number(marked(y))-Number(marked(x))||x-y):seen).map(k=>btn(k>=200?'scale:'+scaleIds[k-200]:'act:'+k,`<span>${kindOf(k)}</span><span>${pen?briefOf(c,k):isAsk(k)?a[k][1]:a[k][0]+"　·　查看记录 ›"}</span>`,'entry '+(marked(k)?'important':''))).join(''):'<div class="empty">尚无记录，请先问诊或检查</div>'}</div>`;
   }
 }
 // 超出成人静息范围的体征，重点标记笔会用箭头标出来。
 function vitalFlag(c,i){
+  if(c.child)return '';
   const [sys,dia]=c.v[2].split('/').map(Number),n=Number(c.v[i]);
   const high=[n>37.3,n>100,sys>=140||dia>=90,false][i],low=[n<36,n<60,sys<90||dia<60,n<95][i];
   return high?'high':low?'low':'';
@@ -99,14 +119,22 @@ function vitalFlag(c,i){
 const menus={ask:['询问病情',[0,1,2]],exam:['体格检查',[4,5]],lab:['辅助检查',[6,7]]};
 function renderSpeech(){
   const c=current(),[name,,age,job]=patient(),a=actions(c),last=state.visit.seen.at(-1);
-  const k=typeof displaying==='number'&&displaying<3?displaying:state.visit.seen.filter(i=>i<3).at(-1);
+  const k=typeof displaying==='number'&&isAsk(displaying)?displaying:state.visit.seen.filter(isAsk).at(-1);
   const [label,msg]=reportKey===null?[name,k===undefined?c.say:a[k][1]]:chartMessage(reportKey,c);
   const voice=label===name;
   const box=$('conversation');
   if(menu){
-    const [title,defaults]=menus[menu];const options=menu==='ask'&&castOf()?castOf().order:defaults;
-    box.innerHTML=`<div class="choices frame"><div class="tag">${title}</div>${btn('cancel','×','close','收起')}
-     ${options.map(i=>btn('act:'+i,`<span>${a[i][0]}</span><small>${has(i)?'✓ 已完成':manualCheck(i)?'动手操作':''}</small>`,has(i)?'done':'')).join('')}</div>`;
+    const [title,defaults]=menus[menu];let options=menu==='ask'&&castOf()?castOf().order:defaults,tabs='';
+    if(menu==='ask'&&c.more){
+      const all=[...options.map(i=>[c.groups[i],i]),...c.more.map((m,i)=>[m[0],20+i])],names=talkGroups.filter(g=>all.some(x=>x[0]===g));
+      if(!names.includes(askTab))askTab=names[0];
+      options=all.filter(x=>x[0]===askTab).map(x=>x[1]);
+      tabs=`<nav class="ask-tabs" aria-label="问诊分类">${names.map(g=>`<button type="button" data-do="askTab:${g}" aria-pressed="${g===askTab}">${g}${all.filter(x=>x[0]===g).every(x=>has(x[1]))?' ✓':''}</button>`).join('')}</nav>`;
+    }
+    // 上一次没答清楚的问题可以再问。
+    const dodging=i=>c.dodge?.[0]===i&&!has(i),cmd=i=>dodging(i)&&!has(30+i)?30+i:i;
+    box.innerHTML=`<div class="choices frame"><div class="tag">${title}</div>${btn('cancel','×','close','收起')}${tabs}
+     ${options.map(i=>btn('act:'+cmd(i),`<span>${a[i][0]}</span><small>${has(i)?'✓ 已完成':dodging(i)&&has(30+i)?'没说清，再问问':i>=3&&!isAsk(i)?'约 '+minutesOf(i)+' 分钟':''}</small>`,has(i)?'done':'')).join('')}</div>`;
   }else{
     box.innerHTML=`<div class="speech frame"><div class="tag ${voice?'':'result-tag'}">${label}</div>
       <div aria-live="polite" id="words"></div></div>`;
@@ -138,11 +166,11 @@ function render(){
 }
 function act(k){
   if(!has(k)){
-    state.visit.seen.push(k);
+    state.now+=minutesOf(k);state.visit.seen.push(k);
     (state.visit.stamps??={})[k]=state.now;
   }
-  reportKey=k>=3?k:null;menu='';displaying=k;animated=true;render();
-  if(!dialog.open&&mobile()){if(k>=3)$('clipboard').scrollIntoView({block:'center'});else window.scrollTo(0,0);}
+  const ask=isAsk(k);reportKey=ask?null:k;menu='';displaying=k;animated=true;render();
+  if(!dialog.open&&mobile()){if(!ask)$('clipboard').scrollIntoView({block:'center'});else window.scrollTo(0,0);}
 }
 function panel(title,html,cls='',foot='',exit='close'){
   const open=dialog.open;
@@ -170,7 +198,7 @@ function rxCheck(d){
   if(([7,14].includes(caseId())||caseId()===24&&has(1))&&d.group===0)issues.push('有过情绪高涨的时期，单用抗抑郁药可能诱发躁狂。');
   if(d.id==='amoxicillin'&&has(3)&&!/青霉素|药物过敏|无过敏/.test(c.history))issues.push('先确认有没有青霉素过敏。');
   if(['ibuprofen-for-adults','diclofenac'].includes(d.id)&&/高血压/.test(has(3)?c.history:''))issues.push('有高血压，非甾体抗炎药可能使血压升高。');
-  if(mustAsk(caseId())&&(!has(1)||!has(2)))issues.push('签字前请回到问诊，核实'+[1,2].filter(k=>!has(k)).map(k=>c.ask[k][0]).join('、'));
+  const ask=needAsk(c).filter(k=>!has(k));if(ask.length)issues.push('签字前请回到问诊，核实'+ask.map(k=>actions(c)[k][0]).join('、'));
   if(has(2)&&(c.source??cases.indexOf(c))===15&&d.id==='cetirizine')issues.push('患者需要骑车送货，请关注用药后的困倦及交通安全。');
   const med=has(3)?c.history:'';
   return `<div class="rxcheck"><b>处方核对</b>　${med}
@@ -181,11 +209,10 @@ function rxCheck(d){
 function dxForm(){
   const c=current(),v=state.visit,d=medicine(v.med);
   if(v.tx==='urgent')v.tx=null;
-  const a=actions(c);
   panel(icon('pen')+'诊断与处置',`<div class="summary"><div><b>${patient()[0]}</b>　${c.main}</div></div>
     ${coaching()?'<div id="planCoach" role="status"></div>':''}
     <div class="work ${v.locked?'locked':''}"><section>
-    ${v.locked?`<div class="locked-label"><b>✓ ${v.label}</b>${btn('editDx','修改','text-btn')}</div>`:`
+    ${v.locked?`<div class="locked-label"><b>✓ ${v.label}</b>${btn('editDx','修改','text-btn')}</div>${specPicker(v)}`:`
     <div class="dx-heading"><h3><label for="dxentry">初步诊断</label></h3><small id="dxstatus" role="status"></small></div>
     <div class="field"><input type="search" autocomplete="off" maxlength="60" id="dxentry" placeholder="输入病名、简称或关键词"></div>
     <div class="dx-heading"><h3>诊断目录</h3><small id="dxcount" role="status"></small></div>
@@ -196,22 +223,19 @@ function dxForm(){
     <div class="dx-heading"><h3>处置计划</h3>${btn('ambulance',icon('siren')+'情况危急，呼叫 120','text-btn call-link')}</div><div class="grid">${Object.keys(plans).filter(key=>key!=='urgent').map(key=>btn('tx:'+key,plans[key],'option '+(v.tx===key?'picked':''))).join('')}</div>
     ${v.tx==='rx'?btn('pick',icon('pill')+(d?d.cn+' · '+d.en:'查手册并选药')+'　›','drug-pick')+rxCheck(d):''}
     ${coldLesson()?`<div class="plan-tip cold-tip">${v.tx==='rx'&&d?(c.tx.includes(d.id)?coldFeedback(d.id):'点药名可返回手册比较。'):v.tx==='rx'?'点上方按钮查看对乙酰氨基酚，比较三种药后再决定。':'咽痛轻可先休息、补水。想练习选药，点「开具或续用药物」查看对乙酰氨基酚。'}</div>`:
-      v.tx?`<div class="plan-tip">${{review:'向接诊专科交接病程、既往治疗及风险。',care:'记录非药物干预，约定随访及提前就医条件。',rx:'按所选药品附上用药指导和复诊注意事项。'}[v.tx]}</div>`:''}
-    <section class="evidence"><h3>诊断依据</h3><p>${c.say}</p>
-    ${v.seen.map(k=>`<div class="${marked(k)?'important':''}"><b>${a[k][0]}</b><p>${a[k][1]}</p></div>`).join('')||'<p>还未采集资料。可返回诊室继续问诊。</p>'}</section></section></div>
+      v.tx?`<div class="plan-tip">${{review:'向接诊专科交接病程、既往治疗及风险。',care:'记录非药物干预，约定随访及提前就医条件。',rx:'按所选药品附上用药指导和复诊注意事项。'}[v.tx]}</div>`:''}</section></div>
     <p id="missing" role="alert"></p>`,'diagnosis',btn('close','继续接诊','text-btn')+btn('sign','签字盖章','primary'));
-  if(v.locked)dialog.querySelector('.work>section').append(dialog.querySelector('.evidence'));
   setupDiagnoses(v);
 }
 function grade(c,v){
   const plan=v.tx==='rx'?v.med:v.tx,correct=c.tx.includes(plan);
   const fast=correct&&plan==='urgent';
-  const delay=fast&&v.seen.some(k=>k>=6&&!(c.quick||{6:[6],9:[7]}[c.source??cases.indexOf(c)]||[]).includes(k));
+  const delay=fast&&(elapsed()>urgentLimit)||fast&&v.seen.some(k=>(k===6||k===7||k>=100)&&!(c.quick||{6:[6],9:[7]}[c.source??cases.indexOf(c)]||[]).includes(k));
   const found=c.key.filter(i=>v.seen.includes(i)).length;
   const clues=fast?(delay?10:25):c.key.length?Math.round(25*found/c.key.length):0;
   const danger=c.tx[0]==='urgent'&&!correct;
   const dx=v.label===c.dx[0]||(!v.label&&fast);
-  const unsafe=v.tx==='rx'&&(!v.seen.includes(3)||mustAsk(c.source??cases.indexOf(c))&&(!v.seen.includes(1)||!v.seen.includes(2)));
+  const unsafe=v.tx==='rx'&&(!v.seen.includes(3)||needAsk(c).some(k=>!v.seen.includes(k)));
   const points=[dx?35:0,correct?(unsafe?10:40):0,clues];
   const score=Math.min(danger?25:100,points.reduce((a,b)=>a+b,0));
   return {score,danger,points,found,fast,delay,unsafe};
@@ -223,11 +247,11 @@ function sign(){
   const result=grade(c,v);
   const right=!!(result.points[0]||result.fast),tier=tierOf(caseId()),track=trackOf(caseId());
   // 声望只看诊断：答对加分，答错扣分，漏掉急症扣得更多。
-  const delta=right?1+tier:result.danger?-6:-3;
+  const delta=right?1+tier-Number(!!result.delay):result.danger?-6:-3;
   const n=Math.min(100,Math.max(0,state.points+delta));
-  const h={id:caseId(),person:patient(),face:castOf()?.face,reply:castOf()?.reply,intro:castOf()?.intro,manner:castOf()?.manner,v,day:state.day,...result,right,delta:n-state.points};
-  h.income=income(h);h.xp=Math.round(xpBase[tier-1]*result.score/100);h.up=gainXp(track,h.xp);
-  state.history.push(h);state.points=n;state.phase='result';state.now=slotTime(index())+25;
+  const h={id:caseId(),person:patient(),face:castOf()?.face,reply:castOf()?.reply,intro:castOf()?.intro,mods:modsOf(castOf()),manner:castOf()?.manner,v,day:state.day,...result,right,delta:n-state.points,took:elapsed(),over:(v.began||0)>=closing};
+  h.income=income(h);h.xp=Math.round(xpBase[tier-1]*result.score/100)+bonusOf(v,c);h.up=gainXp(track,h.xp);
+  state.history.push(h);state.points=n;state.phase='result';state.now+=8;
   render();resultPanel(h);
   if(state.motion&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
     const mark=document.createElement('div');mark.className='seal';mark.textContent='猫鱼诊所 · 已签发';
@@ -270,9 +294,9 @@ function updateBook(){
 }
 function queue(){
   panel(icon('people')+'今日候诊',`<h3>${dateOf().short} · 第 ${dayNum()} 班</h3>
-    <p>今天接诊 ${state.line.length} 人，由已学科目混合安排。检查不限时间，慢慢看就好。</p>
-    ${state.line.map((id,i)=>{const c=cases[id],h=today()[i],who=castOf(i)?.person||baseOf(id);return `<div class="queue-row"><b>${pad(i+1)}　${who[0]}</b><span>${c.main}</span>${h?btn('past:'+state.history.indexOf(h),(isRight(h)?'✓':'✗')+' 复盘 ›','text-btn'):i===index()?'<b>接诊中</b>':'候诊中'}</div>`;}).join('')}
-    ${state.history.length>today().length?'<h3>以往接诊</h3>'+state.history.filter(h=>h.day!==state.day).reverse().map(h=>btn('past:'+state.history.indexOf(h),`${recordPatient(h)[0]}　${cases[h.id].main}<b>${isRight(h)?'✓':'✗'} ›</b>`,'past')).join(''):''}`,'queue');
+    <p>今天接诊 ${state.line.length} 人，现在 ${clock(state.now)}，17:30 关门。</p>
+    ${state.line.map((id,i)=>{const c=cases[id],h=today()[i],who=castOf(i)?.person||baseOf(id);return `<div class="queue-row"><b>${pad(i+1)}　${who[0]}</b><span>${castOf(i)?.mods?.main||c.main}</span>${h?btn('past:'+state.history.indexOf(h),(isRight(h)?'✓':'✗')+' 复盘 ›','text-btn'):i===index()?'<b>接诊中</b>':'候诊中'}</div>`;}).join('')}
+    ${state.history.length>today().length?'<h3>以往接诊</h3>'+state.history.filter(h=>h.day!==state.day).reverse().map(h=>btn('past:'+state.history.indexOf(h),`${recordPatient(h)[0]}　${h.mods?.main||cases[h.id].main}<b>${isRight(h)?'✓':'✗'} ›</b>`,'past')).join(''):''}`,'queue');
 }
 function settings(){
   const office=stageOpen()&&stage.classList.contains('after-hours')||closed();
@@ -304,9 +328,9 @@ function route(cmd){
   if(op==='archive')return resultPanel(selectedHistory,true);
   if(op==='next'&&state.phase==='result'&&!state.screen){
     if(townNews())return;
-    if(index()===state.line.length-1)return storyAfterClinic();
+    if(index()===state.line.length-1)return canWalkIn()?walkIn():storyAfterClinic();
     if(midday())return lunch();
-    state.phase='visit';state.now=slotTime(index());state.visit=newVisit();return resume();
+    state.phase='visit';state.now+=5;state.visit=newVisit();return resume();
   }
   if(['read','book','pick'].includes(op)){
     const inBook=op==='book'&&dialog.open&&dialog.classList.contains('book-modal');
@@ -322,11 +346,14 @@ function route(cmd){
   if(op==='useDrug'){v.tx='rx';save();bookFrom='diagnose';selected=id;filter=-1;query='';return showBook();}
   if(op==='choose'&&availableDrug(medicine(selected))){v.med=selected;save();dxForm();dialog.querySelector('.drug-pick').scrollIntoView({block:'center'});return;}
   if(op==='verify'){act(3);return dxForm();}
+  if(op==='menu'&&id==='lab'){menu='';renderSpeech();return showLabs();}
+  if(op==='askTab'){askTab=id;return renderSpeech();}
   if(op==='menu'||op==='cancel'){if(mobile())window.scrollTo(0,0);menu=op==='cancel'||menu===id?'':id;return renderSpeech();}
   if(op==='chart'){reportKey=null;displaying='';render();if(mobile())window.scrollTo(0,0);return;}
   if(op==='act'){
-    const k=+id;
-    if(!has(k)&&k===6&&hasScale(caseId()))return psych();
+    const k=+id;if(!has(k)&&k>=100&&!labFor(k))return;
+    if(dialog.open&&dialog.classList.contains('labs'))closePanel();
+    if(!has(k)&&k===6&&hasScale(caseId()))return showScale(fixedSheets[caseId()][0]);
     if(manualCheck(k))return workstation(k,true);
     return act(k);
   }

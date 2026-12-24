@@ -29,11 +29,11 @@ const consults={
  quiet:{track:2,checks:[['睡眠和白天状态','夜里醒一两次，白天能买菜做饭。',1],['看见、听见不存在的人','近一个月没有了。',1],['按时服药和不适','药由儿媳分装，没有漏，也没有跌倒。',1]],
   dx:['症状缓解，继续随访','症状复发','药物中毒'],tx:['维持专科方案，按约复诊，安排人陪伴','好了就停药','自己加量巩固'],why:'症状少了，她的孤单还在。药不能自行停，陪伴也是处置的一部分。'},
  examSleep:{track:2,checks:[['算一算能睡的时间','夜里两点睡，七点起，满打满算五小时。',1],['咖啡和手机','下午两杯咖啡，睡前还在手机上背单词。',1],['情绪和安全','着急，但没有伤害自己的想法。',1]],
-  dx:['睡眠不足，作息压缩','严重慢性失眠','疑似躁狂发作'],tx:['记睡眠日记，每天多留一小时睡觉','开吃了不困的安眠药','靠咖啡顶到考完'],why:'他是没留够时间睡，不是睡不着。先把时间还给睡眠。'},
+  dx:['睡眠不足，作息压缩','严重慢性失眠','躁狂发作'],tx:['记睡眠日记，每天多留一小时睡觉','开吃了不困的安眠药','靠咖啡顶到考完'],why:'他是没留够时间睡，不是睡不着。先把时间还给睡眠。'},
  mock:{track:2,checks:[['担心的程度','每天都在担心考不上，停不下来，快三个月。',1],['咖啡因','一天三杯咖啡，心跳快时还在喝。',1],['情绪和安全','没有想伤害自己，愿意告诉父母。',1]],
   dx:['考试压力引起的焦虑，伴睡眠不足','记忆力衰退','2 型糖尿病'],tx:['减咖啡，规律睡眠，约心理咨询','再早起一小时补进度','开聪明药'],why:'记不住是累的。睡眠和咖啡因先调整，焦虑持续就请心理科一起看。'},
  countdown:{track:2,checks:[['静息心电图','窦性心律，104 次/分，没有缺血改变。',1],['咖啡因和进食','今天喝了四杯咖啡，只吃了一个包子。',1],['直接询问安全风险','没有伤害自己的想法，愿意让室友知道。',1]],
-  dx:['疑似广泛性焦虑，考前加重','疑似急性冠脉综合征','变笨了'],tx:['停咖啡，约一周内复诊，写下求助电话','药开到考试结束，不用复诊','劝他再忍两周'],why:'心悸先排除躯体问题，再直接问安全。药不能一次开到考试结束，要约回来看。'},
+  dx:['焦虑持续，考前加重','疑似急性冠脉综合征','变笨了'],tx:['停咖啡，约一周内复诊，写下求助电话','药开到考试结束，不用复诊','劝他再忍两周'],why:'心悸先排除躯体问题，再直接问安全。药不能一次开到考试结束，要约回来看。'},
  headache:{track:0,checks:[['头痛的样子','两边太阳穴像箍着，下午重，没有呕吐和怕光。',1],['危险信号','没有突然剧痛、视物重影、发热或手脚无力。',1],['血压','108/68 mmHg。']],
   dx:['紧张型头痛','偏头痛','高血压急症'],tx:['规律睡眠，疼时短期用对乙酰氨基酚','每天固定吃止痛药预防','马上做开颅手术'],why:'双侧紧箍感，没有危险信号，多半是紧张型头痛。止痛药偶尔用，不天天吃。'},
  headache2:{track:0,checks:[['一个月疼几天，吃几次药','疼十五天，几乎疼一次吃一次。',1],['危险信号','没有突然剧痛、发热、视物重影。',1],['睡眠','投简历到半夜，每天睡五个多小时。']],
@@ -77,7 +77,7 @@ function showConsult(id){
   stage.classList.add('consulting');
   el.innerHTML=`<section class="consult"><header>${icon('exam')}<b>${who}</b><nav>${crumbs}</nav></header>${log&&step<4?`<ul class="findings">${log}</ul>`:''}${body}${foot?`<footer>${foot}</footer>`:''}</section>`;
   const box=stage.querySelector('.dialogue');box.className='dialogue narration';
-  box.innerHTML=`<p>${step===0?`先检查，至少做 ${Math.min(probesNeeded,c.checks.length)} 项。`:step===1?'把检查结果放在一起，想一想。':step===4?'你把这次看诊记进病历。':step===2?'救护车还在路上，先把眼前的事做好。':'商量接下来怎么做。'}</p>`;
+  box.innerHTML=`<p>${step===0?`先检查，至少做 ${Math.min(probesNeeded,c.checks.length)} 项。`:step===1?'把检查结果放在一起，想一想。':step===4?'看诊完成，听听周岚怎么说。':step===2?'救护车还在路上，先把眼前的事做好。':'商量接下来怎么做。'}</p>`;
 }
 function consultRoute(op,id){
   const r=state.tale,block=r&&stories[r.key]?.[2][r.pos];
@@ -97,7 +97,7 @@ function consultRoute(op,id){
       const aid=c.first?k.aid.filter(i=>c.first[1][i][1]).length/2:1,right=k.dx===0;
       k.xp=Math.round((right?8:0)+(n===0?6*(.5+aid/2):0)+6*clue);k.fee=right?80:40;k.rep=right?1:-1;
       const before=state.points;state.points=Math.max(0,Math.min(100,state.points+k.rep));k.rep=state.points-before;
-      if(known(c.track))gainXp(c.track,k.xp);else (state.xp??=[0,0,0,0,0])[c.track]+=k.xp;
+      if(known(c.track))gainXp(c.track,k.xp);else{state.xp??=[];state.xp[c.track]=xpOf(c.track)+k.xp;}
       break;
     }
     case 'consultEnd':{

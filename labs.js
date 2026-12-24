@@ -1,0 +1,82 @@
+// 辅助检查单：分类子页面和常规化验目录。病例自带的两项检查排在各分类最前面，
+// 目录里的项目默认给出正常结果，个别病例的异常值写在 labFacts。
+const labTabs=[['化验','lab'],['心电与床旁','heart'],['影像','exam'],['心理测量','ask'],['记录与旧报告','folder']];
+let labTab=0;
+const male=()=>patient()[1]==='男',years=()=>current().child?current().childAge??patient()[2]:patient()[2];
+const bySex=(m,f)=>male()?m:f;
+// [编号, 名称, 分类, 报告类别, 行, 遇到这些自带检查时不再重复列出, 适用条件]
+const labCatalog=[
+ ['cbc','血常规',0,'静脉全血',()=>current().child?['白细胞|7.8 ×10⁹/L|'+(years()<6?'4.4–11.9':'4.3–11.3'),'血红蛋白|126 g/L|'+(years()<6?'112–149':'118–156'),'血小板|268 ×10⁹/L|'+(years()<6?'188–472':'167–453')]:
+  ['白细胞|6.3 ×10⁹/L|3.5–9.5','中性粒细胞|58 %|40–75',bySex('血红蛋白|148 g/L|130–175','血红蛋白|128 g/L|115–150'),'平均红细胞体积|90 fL|82–100','血小板|226 ×10⁹/L|125–350'],/血常规/],
+ ['crp','C 反应蛋白',0,'血清',()=>['超敏 C 反应蛋白|1.1 mg/L|0–3'],/C 反应/],
+ ['renal','肾功能与电解质',0,'血清',()=>[bySex('肌酐|78 μmol/L|'+(years()<60?'57–97':'57–111'),'肌酐|59 μmol/L|'+(years()<60?'41–73':'41–81')),'钾|4.2 mmol/L|3.5–5.3','钠|141 mmol/L|137–147'],/肾功能|电解质/,'adult'],
+ ['liver','肝功能',0,'血清',()=>[bySex('谷丙转氨酶|24 U/L|9–50','谷丙转氨酶|17 U/L|7–40'),'总胆红素|11 μmol/L|≤ 23'],/肝功能/,'adult'],
+ ['glucose','空腹血糖与糖化血红蛋白',0,'静脉血',()=>['空腹血糖|5.1 mmol/L|3.9–6.1','糖化血红蛋白|5.4 %|4.0–6.0'],/空腹血糖|糖化|糖脂/,'adult'],
+ ['lipid','血脂',0,'血清 · 空腹',()=>['总胆固醇|4.6 mmol/L|＜ 5.2','低密度脂蛋白|2.7 mmol/L|＜ 3.4','甘油三酯|1.3 mmol/L|＜ 1.7'],/血脂|糖脂/,'adult'],
+ ['thyroid','甲状腺功能',0,'血清',()=>['TSH|2.2 mIU/L|0.75–5.60','FT4|16 pmol/L|12–22'],/甲状腺/,'adult'],
+ ['ferritin','血清铁蛋白',0,'血清',()=>[bySex('铁蛋白|126 μg/L|≥ 30','铁蛋白|52 μg/L|≥ 30')],/铁蛋白/,'adult'],
+ ['b12','维生素 B12',0,'血清',()=>['维生素 B12|468 ng/L|＞ 350'],/B12/,'adult'],
+ ['uric','血尿酸',0,'血清',()=>[bySex('尿酸|342 μmol/L|208–428','尿酸|268 μmol/L|155–357')],/尿酸/,'adult'],
+ ['urine','尿常规',0,'中段尿',()=>['白细胞|阴性|阴性','隐血|阴性|阴性','蛋白|阴性|阴性','葡萄糖|阴性|阴性'],/尿常规/],
+ ['hcg','尿妊娠试验',0,'晨尿或随机尿',()=>['人绒毛膜促性腺激素|阴性|阴性'],/妊娠试验/,'fertile'],
+ ['flu','流感与新冠抗原',0,'鼻拭子',()=>['甲 / 乙流|阴性|阴性','新冠病毒|阴性|阴性'],/流感/],
+ ['ecg','静息心电图',1,'静息十二导联',()=>{const r=+current().v[1];return ['心率|'+r+' 次/分',`节律|${r>100?'窦性心动过速':r<60?'窦性心动过缓':'窦性'}`,'ST-T|无缺血改变'];},/心电图/,'adult'],
+ ['finger','指尖血糖',1,'毛细血管血',()=>['随机血糖|5.6 mmol/L|3.9–7.8'],/血糖|糖脂/],
+ ['stand','卧立位血压',1,'平卧 5 分钟，站立 3 分钟',()=>{const [s,d]=current().v[2].split('/').map(Number);return [`卧位|${s+2}/${d} mmHg`,`立位 3 分钟|${s-4}/${d+2} mmHg`,'收缩压下降|6 mmHg|＜ 20'];},/卧立位/,'adult'],
+ ['chest','胸部 X 线',2,'后前位',()=>['双肺|未见实变影','心影|大小正常','胸腔|未见积液'],/胸部/],
+ ['sono','腹部与盆腔超声',2,'床旁超声',()=>['肝胆胰脾|未见明显异常','双肾|无积水','腹盆腔|未见游离液体'],/超声/],
+ ['bone','疼痛部位 X 线',2,'正侧位',()=>['骨皮质|连续，未见骨折','关节间隙|未见明显狭窄'],/骨.*X/,'bone']
+];
+const tachy=note=>({ecg:{note}});
+// 编号对应 cases 的下标：{检查: {行名: 值, note: 提示}}
+const labFacts={
+ 0:{crp:{'超敏 C 反应蛋白':'6 mg/L ↑',note:'轻度升高，病毒感染也常见。'}},
+ 6:{glucose:{空腹血糖:'8.2 mmol/L ↑',糖化血红蛋白:'7.4 % ↑',note:'血糖控制欠佳。眼下先处理胸痛。'},lipid:{低密度脂蛋白:'3.9 mmol/L ↑',note:'低密度脂蛋白偏高。'},finger:{随机血糖:'9.8 mmol/L ↑',note:'偏高，不能解释胸痛。'},stand:{refuse:'患者胸痛，不宜起身测量。'}},
+ 9:{renal:{肌酐:'148 μmol/L ↑',note:'肌酐升高，肾脏排锂能力下降。'},stand:{refuse:'站不稳，未完成。'}},
+ 16:{crp:{'超敏 C 反应蛋白':'8 mg/L ↑',note:'轻度升高。'}},17:{crp:{'超敏 C 反应蛋白':'62 mg/L ↑',note:'明显升高，支持急性炎症。'}},
+ 18:{crp:{'超敏 C 反应蛋白':'96 mg/L ↑',note:'明显升高。'},chest:{双肺:'右下肺斑片影',note:'右下肺实变，支持肺炎。'},stand:{refuse:'气促明显，未完成。'}},
+ 19:{lipid:{甘油三酯:'2.4 mmol/L ↑',note:'甘油三酯偏高。'},urine:{葡萄糖:'3+ ↑',note:'尿糖强阳性，酮体见肾功能与血酮报告。'}},
+ 21:{lipid:{低密度脂蛋白:'4.1 mmol/L ↑',note:'低密度脂蛋白偏高，属卒中风险因素。'}},
+ 26:{cbc:{白细胞:'11.2 ×10⁹/L ↑',note:'白细胞轻度升高，没有特异性。'},stand:{refuse:'震颤明显，无法配合。'}},
+ 28:{glucose:{空腹血糖:'6.4 mmol/L ↑',糖化血红蛋白:'6.4 % ↑',note:'糖尿病控制良好，难以解释进行性麻木。'},finger:{随机血糖:'7.2 mmol/L',note:'控制尚可。'}},
+ 34:{crp:{'超敏 C 反应蛋白':'24 mg/L ↑',note:'升高，急性炎症所致。'},bone:{关节间隙:'第一跖趾关节周围软组织肿胀',note:'未见骨质破坏。'}},
+ 36:{sono:{双肾:'无积水，膀胱残余尿约 520 mL ↑',note:'尿潴留。'},stand:{refuse:'双腿无力，未完成。'},bone:{关节间隙:'腰 4–5 间隙变窄',note:'X 线看不到神经受压，不能用来排除急症。'}},
+ 40:{cbc:{血红蛋白:'96 g/L ↓',note:'血红蛋白偏低，警惕内出血。'},sono:{腹盆腔:'宫内未见孕囊，盆腔见游离液体',note:'高度警惕异位妊娠破裂。'},stand:{refuse:'起身即头晕，未完成。'}},
+ 42:{crp:{'超敏 C 反应蛋白':'14 mg/L ↑',note:'轻度升高。'}},41:{crp:{'超敏 C 反应蛋白':'6 mg/L ↑',note:'轻度升高。'}},
+ 44:{crp:{'超敏 C 反应蛋白':'88 mg/L ↑',note:'明显升高。'}},
+ 53:{cbc:{平均红细胞体积:'102 fL ↑',note:'平均红细胞体积偏大，长期饮酒者常见。'},sono:{肝胆胰脾:'肝脏回声增强，符合脂肪肝',note:'脂肪肝。'},lipid:{甘油三酯:'2.6 mmol/L ↑',note:'甘油三酯偏高。'}},
+ 54:{stand:{'收缩压下降':'22 mmHg ↑',立位:'',note:'起立后下降超过 20，提示容量不足。'}}
+};
+const labKey=id=>100+labCatalog.findIndex(l=>l[0]===id);
+const labFor=k=>k>=100&&k<200?labCatalog[k-100]:null;
+function labOffered(l){
+  const c=current(),need=l[6];
+  if(c.tests.some(([name])=>l[5].test(name)))return false;
+  if(c.child&&['adult','fertile','bone'].includes(need))return false;
+  if(need==='fertile')return !male()&&years()>=15&&years()<=50;
+  if(need==='bone')return /腰|踝|脚|趾|膝|肩|手麻/.test(c.main);
+  return true;
+}
+function labResult(l){
+  const [id,name,,kind,make]=l,fact=labFacts[caseId()]?.[id]||{};
+  if(fact.refuse)return {name,kind,rows:['结果|未完成'],note:fact.refuse};
+  let rows=make();
+  if(id==='stand'&&fact['收缩压下降']){const [s,d]=current().v[2].split('/').map(Number);rows=[`卧位|${s+2}/${d} mmHg`,`立位 3 分钟|${s-20}/${d-6} mmHg`,'收缩压下降|22 mmHg ↑|＜ 20'];}
+  else rows=rows.map(r=>{const [label,,range]=r.split('|');return fact[label]?[label,fact[label],...(range?[range]:[])].join('|'):r;});
+  return {name,kind:name+' · '+kind,rows,note:fact.note||'未见明显异常。'};
+}
+// 病例自带的检查归到哪一类。
+const tabOf=name=>/量表/.test(name)?3:/糖脂/.test(name)?0:/记录|日记|日志|核验|随身|既往|评估/.test(name)?4:/X 线|超声/.test(name)?2:/心电|指尖|卧立位|峰流速/.test(name)?1:0;
+function showLabs(tab=labTab){
+  labTab=tab;
+  const c=current();
+  const row=(k,name)=>`<button type="button" class="lab-row ${has(k)?'done':''}" data-do="act:${k}"><span>${name}</span><small>${has(k)?'✓ 查看报告':'约 '+minutesOf(k)+' 分钟 ›'}</small></button>`;
+  const own=c.tests.flatMap(([name],i)=>tabOf(name)===tab?[row(6+i,name)]:[]);
+  const rows=tab===3?
+    (c.child?['<p>这里的量表都是给成人用的，不适合孩子。</p>']:scaleIds.map(id=>{const s=psyScales[id],r=state.visit.sheets?.[id];
+      return `<button type="button" class="lab-row ${r?.total!=null?'done':''}" data-do="scale:${id}"><span><b>${s.name}</b>${s.tag}</span><small>${r?.total!=null?`✓ ${r.total} 分`:s.items.length+' 项 · '+minutesOf(scaleKey(id))+' 分钟 ›'}</small></button>`;})):
+    [...own,...labCatalog.flatMap((l,i)=>l[2]===tab&&labOffered(l)?[row(100+i,l[1])]:[])];
+  const tips=['按线索选，不用全做。同一管血加做项目，只多花几分钟。','床边就能完成。','卫生中心当天回片。','总分要自己加，判断也要自己写。分数不能代替面谈。','患者带来的记录和以前的报告。'];
+  panel(icon('lab')+'辅助检查',`<div class="town-strip">现在 ${clock(state.now)}　17:30 关门<b>候诊 ${state.line.length-1-index()} 人</b></div><nav class="range-tabs" aria-label="检查分类">${labTabs.map(([n,img],i)=>`<button type="button" data-do="labs:${i}" aria-pressed="${i===tab}">${icon(img)}${n}</button>`).join('')}</nav>
+    <p class="lab-tip">${tips[tab]}</p><div class="lab-list">${rows.join('')||'<p>这位患者没有带来这类资料。</p>'}</div>`,'labs');
+}

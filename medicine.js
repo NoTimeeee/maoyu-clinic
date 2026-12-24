@@ -25,7 +25,15 @@ const drugs = [
  [5,'amoxicillin','阿莫西林','Amoxicillin','青霉素类抗菌药','特定敏感细菌感染。对普通病毒性感冒无效。','明确青霉素过敏者禁用。严格按处方完成疗程，不分享、囤积或自行使用剩药。','可能腹泻、恶心。突发唇舌肿胀或呼吸困难应立即呼救，严重或血性腹泻需及时就医。'],
  [5,'ferrous-sulfate','硫酸亚铁','Ferrous sulfate','口服铁剂','缺铁性贫血的治疗与预防。','空腹吸收较好，胃不舒服可随餐。茶、咖啡、奶制品间隔约 2 小时。多数人 3–4 周后感觉好转。','可有恶心、便秘、腹泻。补铁的同时要查明失铁原因。'],
  [5,'furosemide','呋塞米','Furosemide','袢利尿剂','心力衰竭等引起的水肿，有时用于高血压。','通常早晨服用。每天称体重，随访血压、肾功能和电解质。','可有头晕、口渴。呕吐、腹泻或发热时容易脱水，尽快联系医生。与布洛芬等止痛药合用需谨慎。'],
- [5,'diclofenac','双氯芬酸凝胶','Diclofenac gel','外用非甾体抗炎药','膝、手等关节和软组织疼痛，涂在疼痛部位。','每天 2–4 次，每次约樱桃大小，涂完洗手。按最小有效量短期使用。','24 小时内不超过 4 次，不涂在破损皮肤上。对阿司匹林或同类药过敏者先咨询医生。']
+ [5,'diclofenac','双氯芬酸凝胶','Diclofenac gel','外用非甾体抗炎药','膝、手等关节和软组织疼痛，涂在疼痛部位。','每天 2–4 次，每次约樱桃大小，涂完洗手。按最小有效量短期使用。','24 小时内不超过 4 次，不涂在破损皮肤上。对阿司匹林或同类药过敏者先咨询医生。'],
+ [5,'aciclovir','阿昔洛韦','Aciclovir','抗病毒药','带状疱疹、单纯疱疹和水痘。','带状疱疹在出疹 3 天内开始效果更好。多喝水，按疗程用完。','肾功能不好时要调整方案。出现少尿、腰痛或意识混乱立即就医。'],
+ [5,'hydrocortisone-for-skin','氢化可的松乳膏','Hydrocortisone (skin)','弱效外用激素','湿疹、接触性皮炎和蚊虫叮咬后的瘙痒。','薄涂在发炎处，和保湿剂错开时间。短期使用，症状控制后减停。','真菌等感染的皮肤单用会加重。面部和幼儿使用先问医生。'],
+ [5,'clotrimazole','克霉唑','Clotrimazole','外用抗真菌药','体癣、足癣和外阴阴道念珠菌病。','皮损消退后按说明继续涂一段时间，防止复发。保持局部干爽。','油性制剂可能使避孕套变脆。妊娠、反复发作或持续不好时先就诊。'],
+ [5,'colchicine','秋水仙碱','Colchicine','痛风急性期用药','痛风急性发作，也可短期预防发作。','越早开始越好，按处方小剂量使用。先核对肝肾功能和合用药。','过量有致命危险。出现呕吐、腹泻时停药并联系医生。与克拉霉素等合用风险升高。'],
+ [5,'nitrofurantoin','呋喃妥因','Nitrofurantoin','尿路抗菌药','下尿路感染。','随餐服用，尿色变深黄或棕色属常见现象。48 小时不见好转要复诊。','肾功能明显减退者不宜使用。发热、腰痛提示感染上行，它不适用。出现气促、咳嗽立即就医。'],
+ [5,'clarithromycin','克拉霉素','Clarithromycin','大环内酯类抗菌药','青霉素过敏者的咽部、胸部和皮肤细菌感染。','按疗程用完。可有恶心、口苦，核对正在吃的其他药。','与部分他汀、秋水仙碱等有严重相互作用。有心律问题先告诉医生。'],
+ [5,'salbutamol-inhaler','沙丁胺醇吸入剂','Salbutamol inhaler','短效支气管舒张剂','缓解哮喘的喘息和气促。','儿童配合储雾罐使用。教会家长吸入方法，随身携带。','每周用到 3 次以上说明控制不佳，要复诊。用后仍喘、说不出整句话，立即呼叫 120。'],
+ [5,'paracetamol-for-children','儿童对乙酰氨基酚','Paracetamol for children','儿童解热镇痛药','儿童发热不适和疼痛。','按年龄和体重选对剂型与剂量，用配套量具。两次之间至少间隔 4 小时。','核对其他感冒药是否含同一成分。怀疑过量时，即使看着没事也立即就医。']
 ].map(([group,id,cn,en,type,use,guide,risk]) => ({
   group,id,cn,en,type,use,guide,risk,url:'https://www.nhs.uk/medicines/'+id+'/'
 }));
@@ -85,5 +93,21 @@ const references = [
  ['二甲双胍与维生素 B12 · MHRA','https://www.gov.uk/drug-safety-update/metformin-and-reduced-vitamin-b12-levels-new-advice-for-monitoring-patients-at-risk'],
  ['缺铁性贫血综述','https://pmc.ncbi.nlm.nih.gov/articles/PMC8744124'],
  ['血锂监测 · 利兹教学医院','https://www.leedsth.nhs.uk/services/pathology/tests/lithium/'],
- ['烧烫伤处理 · NHS','https://www.nhs.uk/conditions/burns-and-scalds/treatment/']
+ ['烧烫伤处理 · NHS','https://www.nhs.uk/conditions/burns-and-scalds/treatment/'],
+ ['PHQ-9 与 GAD-7 使用说明','https://www.hhs.nd.gov/sites/www/files/documents/BH/BHC/PHQ-9-and-GAD-7.pdf'],
+ ['PCL-5 量表 · 美国国家 PTSD 中心','https://www.ptsd.va.gov/professional/assessment/adult-sr/ptsd-checklist.asp'],
+ ['酒精使用障碍 · NIAAA','https://www.niaaa.nih.gov/publications/brochures-and-fact-sheets/alcohol-use-disorder-comparison-between-dsm'],
+ ['强迫症 · MSD 诊疗手册','https://www.msdmanuals.com/professional/psychiatric-disorders/obsessive-compulsive-and-related-disorders/obsessive-compulsive-disorder-ocd'],
+ ['创伤后应激障碍 · MSD 诊疗手册','https://www.msdmanuals.com/professional/psychiatric-disorders/anxiety-and-trauma-and-stressor-related-disorders/posttraumatic-stress-disorder-ptsd'],
+ ['广泛性焦虑障碍 · MSD 诊疗手册','https://www.msdmanuals.com/professional/psychiatric-disorders/anxiety-and-trauma-and-stressor-related-disorders/generalized-anxiety-disorder'],
+ ['焦虑障碍概述 · MSD 诊疗手册','https://www.msdmanuals.com/professional/psychiatric-disorders/anxiety-and-trauma-and-stressor-related-disorders/overview-of-anxiety-disorders'],
+ ['神经性贪食 · MSD 诊疗手册','https://www.msdmanuals.com/professional/psychiatric-disorders/feeding-and-eating-disorders/bulimia-nervosa'],
+ ['下尿路感染 · NICE NG109','https://www.nice.org.uk/guidance/ng109'],
+ ['急性中耳炎 · NICE NG91','https://www.nice.org.uk/guidance/ng91'],
+ ['带状疱疹 · NHS','https://www.nhs.uk/conditions/shingles/'],
+ ['痛风 · NHS','https://www.nhs.uk/conditions/gout/'],
+ ['手足口病 · NHS','https://www.nhs.uk/conditions/hand-foot-mouth-disease/'],
+ ['热性惊厥 · NHS','https://www.nhs.uk/conditions/febrile-seizures/'],
+ ['注意缺陷多动障碍的诊断 · CDC','https://www.cdc.gov/adhd/diagnosis/index.html'],
+ ['儿童血细胞分析参考区间 WS/T 779—2021','https://caivd-org.cn/webfile/file/20230702/20230702130230503050.pdf']
 ];
