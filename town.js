@@ -54,9 +54,8 @@ function lunch(){
   const old=state.phase==='lunch';
   const from=state.now;
   state.afternoon='regular';if(!old)state.now=Math.max(750,state.now+45);
+  if(!old&&!practiceSave&&calendarDay()%3===0)extraPatient();
   state.phase='visit';state.visit=newVisit();
-  const day=calendarDay();
-  if(!old&&!practiceSave&&day%3===0)state.screen={id:(day/3-1)%screenings.length};
   resume();if(!old)afternoon(from);
 }
 const marked=k=>owns(3)&&current().key.includes(k);
@@ -65,17 +64,15 @@ function endDay(){
   const rows=today(),right=rows.filter(isRight).length,perfect=right===rows.length,play=state.phase!=='summary';
   const talk=state.lastTale?.day===calendarDay()?state.lastTale:null;
   if(play){
-    const screen=state.screenRecord;
-    state.reward=(screen&&screen.choice===screenings[screen.id][4]?50:0)+rows.reduce((sum,h)=>sum+income(h),0)+(perfect?40:0)+(talk?.fee||0)-late*overtimePay;
+    state.reward=rows.reduce((sum,h)=>sum+income(h),0)+(perfect?40:0)+(talk?.fee||0)-late*overtimePay;
     state.cash+=state.reward;if(!practiceSave)keepLedger();
     state.phase='summary';save();renderHud();
   }
-  const screen=state.screenRecord,line=(name,note,sum)=>`<div class="bill-line"><span><strong>${name}</strong><small>${note}</small></span><b>${sum}</b></div>`;
+  const line=(name,note,sum)=>`<div class="bill-line"><span><strong>${name}</strong><small>${note}</small></span><b>${sum}</b></div>`;
   const gains=tracks.map((t,i)=>[i,rows.filter(h=>trackOf(h.id)===i).reduce((sum,h)=>sum+(h.xp||0),0)+(talk?.track===i?talk.xp||0:0)]).filter(([,n])=>n);
   settlement({play,total:state.reward,balance:state.cash,rows:[
     ...rows.map(h=>btn('past:'+state.history.indexOf(h),`<span><strong>${recordPatient(h)[0]}</strong>　${caseView(h.id,h.mods).dx[0]}<small>${h.reply&&h.points[1]&&!h.unsafe?h.reply:comments[h.id][h.points[1]&&!h.unsafe?0:1]}</small></span><b>${isRight(h)?'✓':'✗'}　${h.income!=null?money(h.income):''}</b>`,'past')),
     ...(talk?.fee?[line('傍晚来访 · '+neighbours[stories[talk.key][0]][0],talk.right?'诊断正确':'诊断有出入','+¥'+talk.fee)]:[]),
-    ...(screen?[line('临时加号 · '+screenings[screen.id][0],screenings[screen.id][3],screen.choice===screenings[screen.id][4]?'+¥50':'未计收入')]:[]),
     ...(late?[line('加班费',`17:30 以后接诊 ${late} 人`,'−¥'+late*overtimePay)]:[]),
     ...(perfect?[line('全部诊断正确','今日 '+rows.length+' 例','+¥40')]:[])],
     notes:`<p>接诊 ${rows.length} 人　诊断正确 ${right} 人　声望 ${state.points}</p>${gains.length?'<div class="xp-list">'+gains.map(([i,n])=>xpBar(i,'　+'+n)).join('')+'</div>':''}${practiceSave?'':annual()}

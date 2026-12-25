@@ -2720,6 +2720,29 @@ addCases([
 for(const n of ['传染性单核细胞增多症'])dxChecks[n]='问病程、乏力程度和用过的抗生素，摸颈后淋巴结和脾，看血涂片。左上腹剧痛要警惕脾破裂。';
 dxChecks['慢性阻塞性肺疾病']='问吸烟和粉尘接触，听呼气是否延长，用肺功能确认。突然加重、口唇发紫或意识改变立即急诊。';
 dxChecks['良性阵发性位置性眩晕']='问诱发动作和持续时间，做位置试验。先排查言语、肢体和步态异常。';
+// 78、79：来做健康检查和量血压的人，和别的患者一样接诊。
+extraDx.push(
+ [1,'健康检查未见异常',0,1,'没有不适，问诊、体征和基本检查都在正常范围，不需要用药。','说明这次查了什么、没查什么，约好下次检查的时间。'],
+ [1,'高血压（初次发现）',1,1,'没有用降压药，不同日子多次测量，诊室血压达到 140/90，或家庭血压平均达到 135/85。','减盐、控制体重、少喝酒、规律运动，按血压水平和风险评估用药，复查心、肾和血糖血脂。']
+);
+addCases([
+ {t:0,l:1,who:['叶芳','女',34,'仓库管理员'],p:10,main:'单位要健康检查记录，无不适',say:'单位让带一张健康检查记录，我没有哪里不舒服。查完您给我写一张就行。',
+  alt:'我没病，是单位有病，非得让我来一趟。|哪儿都好，吃得香睡得着，上三楼不带喘的。|我爸血压高，五十多岁查出来的。别的没有。|不抽烟，酒一年喝一回。上个月量过一次血压，正常。|那我是不是可以拿去交差了？',
+  v:['36.5',72,'118/76',99],ask:[['最近有没有哪里不舒服？','没有。吃饭睡觉都好，搬东西上楼也不喘。'],['家里人有高血压、糖尿病或者心脏病吗？','我爸有高血压，五十多岁查出来的。我自己没查出过什么。'],['抽烟喝酒吗？平时活动多不多？','不抽烟，基本不喝酒。上班一直走动，晚上还跳操。']],
+  hist:'平素健康，去年体检无异常，无长期用药，无药物过敏。',ex:['心肺与腹部检查','心律齐，双肺清，腹软无压痛，双下肢无水肿。'],rows:'心脏|心律齐，无杂音;双肺|清;腹部|软，无压痛;双下肢|无水肿',
+  t1:['血常规','各项在参考范围内。','血常规 · 静脉全血;白细胞|5.9 ×10⁹/L|3.5–9.5;血红蛋白|131 g/L|115–150;血小板|238 ×10⁹/L|125–350'],t2:['空腹血糖','在参考范围内。','生化 · 静脉血;空腹血糖|4.9 mmol/L|3.9–6.1'],
+  key:[0,1,2,4],dx:'健康检查未见异常/高血压（初次发现）/缺铁性贫血/单纯焦虑',tx:['care'],adv:'每年量一次血压，保持运动，出现不适随时来',why:'没有不适，血压 118/76，查体、血常规和血糖都正常，不需要用药，也不用再加检查。父亲有高血压，她自己每年量一次就好。写记录时要说明查了哪些项目，正常不等于什么病都排除了。',
+  b:'无不适，活动不喘|父亲有高血压|不吸烟，少饮酒，规律活动|去年体检正常，无长期用药|血压 118/76，体征平稳|心肺腹正常，无水肿|血象正常|血糖正常',cm:'记录交上去了，人事说字写得真清楚。|我没毛病啊，怎么还给我开了一堆？',rep:'都正常？那我就放心去上班了。',job:'仓库管理员/超市理货员/食堂帮工/幼儿园保洁',mood:'',alias:'健康体检|体检正常|健康检查|无异常|健康',vague:['来做个检查','没什么事，就是来查一查。']},
+ {t:1,l:1,who:['冯斌','男',48,'货运调度'],p:6,main:'家里量血压偏高 2 周，无不适',say:'最近家里量了好几回都偏高，今天想再测一下。是不是我那血压计不准？',
+  alt:'我跟血压计杠上了，它说高，我说它瞎说，今天请您评评理。|两个礼拜，早晚都量，平均一百五十二、九十四。换了邻居那台也一样。|不头疼，胸口不闷，看东西清楚，手脚都好使。|我妈有高血压。我口重，天天喝二两，单位体检说过我血压偏高，我没当回事。|那我这是冤枉它了？',
+  v:['36.6',80,'162/98',98],ask:[['在家怎么量的？都是多少？','坐着歇五分钟再量，早晚各一回，量了两个礼拜。平均 152/94，借邻居的血压计也差不多。'],['有没有头痛、胸痛、气短、看不清或者手脚没劲？','都没有，该吃吃该睡睡，就是数字不好看。'],['家里有人血压高吗？平时吃得咸不咸，喝酒吗？','我妈血压高。我口味重，每天喝二两白酒。止痛药、感冒药最近都没吃。']],
+  hist:'两年前单位体检提示血压偏高，未复查，未用药。无药物过敏。',ex:['心肺及下肢检查','心律齐，双肺清，双臂血压相近，双下肢无水肿。'],rows:'心脏|心律齐，无杂音;双肺|清;双臂血压|左 160/96，右 162/98 mmHg;双下肢|无水肿',
+  t1:['家庭血压记录核验','两周平均 152/94 mmHg，测量方法正确。','家庭血压 · 近 14 天;早晨平均|154/95 mmHg ↑|＜ 135/85;晚间平均|150/93 mmHg ↑|＜ 135/85;测量方法|静坐 5 分钟，上臂式'],t2:['肾功能与电解质','在参考范围内。','生化 · 血清;肌酐|80 μmol/L|57–97;钾|4.1 mmol/L|3.5–5.3;钠|141 mmol/L|137–147'],
+  key:[0,1,2,3,4,6],dx:'高血压（初次发现）/高血压急症/高血压控制稳定/健康检查未见异常',tx:['amlodipine','review'],adv:'减盐，少喝酒，每天记录血压，两到四周后复诊，胸痛、说话含糊或手脚无力立即呼叫 120',why:'两周家庭血压平均 152/94，诊室 162/98，两年前就偏高过，可以诊断高血压。没有胸痛、气短和神经系统症状，不是急症。这个水平除了减盐、限酒，可以评估开始用降压药，并复查血糖、血脂和心电图。',drug:'amlodipine',
+  b:'家庭血压两周平均 152/94，方法正确|无头痛、胸痛、气短和神经系统症状|母亲高血压，口味重，每日饮酒|两年前血压偏高，未用药|诊室血压 162/98|心肺正常，双臂血压相近|家庭血压持续偏高|肾功能、电解质正常',cm:'酒停了，早上量是一百三十八，血压计我也不骂了。|我把血压计收起来了，不看就不高。',rep:'那这药是不是吃上就停不了？',job:'货运调度/出租车司机/工程监理/水产批发商',mood:'uneasy',alias:'新发高血压|初诊高血压|原发性高血压新诊断',vague:['来量个血压','没什么，就是想量量血压。']}
+]);
+dxChecks['健康检查未见异常']='问有没有不适、家族史、烟酒和活动，再看血压和基本检查。体检的人说起胸痛、消瘦或出血，要按症状来查。';
+dxChecks['高血压（初次发现）']='问家里怎么量、量了多久，核对止痛药和感冒药。先排除胸痛、气短、看不清和手脚无力。';
 
 </script>
 <script>
@@ -2823,7 +2846,7 @@ function startShift(){
   if(state.started&&state.phase!=='summary')return;
   if(state.started)state.day++;
   state.started=true;state.legacy=false;state.now=start;state.track=0;
-  closeStage();state.screenRecord=null;state.walkins=0;state.goHome=false;state.line=dayPlan();prepareCast();state.afternoon='';state.converted=false;state.lastTale=null;
+  closeStage();state.walkins=0;state.goHome=false;state.line=dayPlan();prepareCast();state.afternoon='';state.converted=false;state.lastTale=null;
   state.phase='visit';state.visit=newVisit();greetFestival();resume();morning();
 }
 function handleSchool(op,id){
@@ -3222,9 +3245,8 @@ function lunch(){
   const old=state.phase==='lunch';
   const from=state.now;
   state.afternoon='regular';if(!old)state.now=Math.max(750,state.now+45);
+  if(!old&&!practiceSave&&calendarDay()%3===0)extraPatient();
   state.phase='visit';state.visit=newVisit();
-  const day=calendarDay();
-  if(!old&&!practiceSave&&day%3===0)state.screen={id:(day/3-1)%screenings.length};
   resume();if(!old)afternoon(from);
 }
 const marked=k=>owns(3)&&current().key.includes(k);
@@ -3233,17 +3255,15 @@ function endDay(){
   const rows=today(),right=rows.filter(isRight).length,perfect=right===rows.length,play=state.phase!=='summary';
   const talk=state.lastTale?.day===calendarDay()?state.lastTale:null;
   if(play){
-    const screen=state.screenRecord;
-    state.reward=(screen&&screen.choice===screenings[screen.id][4]?50:0)+rows.reduce((sum,h)=>sum+income(h),0)+(perfect?40:0)+(talk?.fee||0)-late*overtimePay;
+    state.reward=rows.reduce((sum,h)=>sum+income(h),0)+(perfect?40:0)+(talk?.fee||0)-late*overtimePay;
     state.cash+=state.reward;if(!practiceSave)keepLedger();
     state.phase='summary';save();renderHud();
   }
-  const screen=state.screenRecord,line=(name,note,sum)=>`<div class="bill-line"><span><strong>${name}</strong><small>${note}</small></span><b>${sum}</b></div>`;
+  const line=(name,note,sum)=>`<div class="bill-line"><span><strong>${name}</strong><small>${note}</small></span><b>${sum}</b></div>`;
   const gains=tracks.map((t,i)=>[i,rows.filter(h=>trackOf(h.id)===i).reduce((sum,h)=>sum+(h.xp||0),0)+(talk?.track===i?talk.xp||0:0)]).filter(([,n])=>n);
   settlement({play,total:state.reward,balance:state.cash,rows:[
     ...rows.map(h=>btn('past:'+state.history.indexOf(h),`<span><strong>${recordPatient(h)[0]}</strong>　${caseView(h.id,h.mods).dx[0]}<small>${h.reply&&h.points[1]&&!h.unsafe?h.reply:comments[h.id][h.points[1]&&!h.unsafe?0:1]}</small></span><b>${isRight(h)?'✓':'✗'}　${h.income!=null?money(h.income):''}</b>`,'past')),
     ...(talk?.fee?[line('傍晚来访 · '+neighbours[stories[talk.key][0]][0],talk.right?'诊断正确':'诊断有出入','+¥'+talk.fee)]:[]),
-    ...(screen?[line('临时加号 · '+screenings[screen.id][0],screenings[screen.id][3],screen.choice===screenings[screen.id][4]?'+¥50':'未计收入')]:[]),
     ...(late?[line('加班费',`17:30 以后接诊 ${late} 人`,'−¥'+late*overtimePay)]:[]),
     ...(perfect?[line('全部诊断正确','今日 '+rows.length+' 例','+¥40')]:[])],
     notes:`<p>接诊 ${rows.length} 人　诊断正确 ${right} 人　声望 ${state.points}</p>${gains.length?'<div class="xp-list">'+gains.map(([i,n])=>xpBar(i,'　+'+n)).join('')+'</div>':''}${practiceSave?'':annual()}
@@ -3394,6 +3414,7 @@ const remedies={
  普通感冒:['paracetamol-for-adults','ibuprofen-for-adults','-不需要抗生素'],急性咽炎:['paracetamol-for-adults','ibuprofen-for-adults'],
  急性细菌性扁桃体炎:['amoxicillin','paracetamol-for-adults','-青霉素过敏者禁用阿莫西林'],肺炎:['120','*住院抗感染治疗','-轻症才考虑门诊口服阿莫西林'],
  过敏性鼻炎:['cetirizine','*鼻用激素'],细菌性鼻窦炎:['amoxicillin','*盐水冲洗'],流行性感冒:['paracetamol-for-adults','*奥司他韦'],
+ 健康检查未见异常:['-不需要用药'],'高血压（初次发现）':['amlodipine','*减盐、限酒、控制体重'],
  高血压控制稳定:['amlodipine','-维持原方案'],高血压急症:['120','*静脉降压药'],疑似急性冠脉综合征:['120','*急诊抗栓与再灌注'],
  心力衰竭:['furosemide','*专科调整用药'],胸壁肌肉拉伤:['diclofenac','paracetamol-for-adults'],药物相关血压升高:['-停用布洛芬等止痛药','amlodipine','-原降压药不变'],
  胃食管反流:['omeprazole'],急性胃肠炎:['*口服补液盐','-多数不用抗生素'],单纯胃肠炎:['*口服补液盐'],低血糖:['*葡萄糖或含糖饮料','-意识不清时呼叫 120'],
@@ -3688,7 +3709,7 @@ const stepSound=(name,lungs)=>lungs?'breath':stepSounds.find(([t])=>t.test(name)
 const buttonSounds={close:'back',cancel:'back',chart:'back',returnBook:'back',result:'back',archive:'back',home:'back',goHome:'back',career:'back',editDx:'back',
   book:'page',examBook:'page',examPage:'page',examBack:'back',ranges:'page',labGuide:'page',guideTab:'page',guidePick:'page',range:'page',read:'page',reread:'page',drug:'page',compareDrug:'page',filter:'page',dsm:'page',dsmItem:'page',chapter:'page',handbook:'page',journal:'page',log:'page',past:'page',nextLesson:'page',prevLesson:'page',lesson:'page',refs:'page',sources:'page',turnPage:'soft',story:'page',
   menu:'open',diagnose:'open',settings:'open',labs:'soft',office:'open',queue:'open',perk:'open',begin:'lock',shift:'lock',welcome:'lock',lockDx:'lock',choose:'lock',scaleDone:'tick',judge:'tick',treat:'tick',probe:'tick',aid:'tick',dsmTick:'tick',buyClear:'coin',buy:'coin',finishLesson:'soft',dial:'dial',ambulance:'startle',sendCar:'siren',
-  sensor:'',sign:'',screenRead:'beep'};
+  sensor:'',sign:''};
 document.addEventListener('click',e=>{
   const b=e.target.closest?.('[data-do],[data-dx],[data-group]');if(!b||b.disabled)return;
   const op=(b.dataset.do||'').split(':')[0];play(buttonSounds[op]??'tap');
@@ -4152,7 +4173,7 @@ const payNote=cost=>`<div class="lease"><strong>支付后余额 · ¥${state.cas
 function keepLedger(){
   const key=dateOf().year;
   state.ledger??={};const ledger=state.ledger[key]??={revenue:0,days:0,patients:0};
-  ledger.days++;ledger.patients+=state.line.length+Number(!!state.screenRecord);ledger.revenue+=state.reward;
+  ledger.days++;ledger.patients+=state.line.length;ledger.revenue+=state.reward;
 }
 function annual(){
   const {year}=dateOf(),r=state.ledger?.[year];
@@ -4842,7 +4863,9 @@ const looks={
 74:[['憋着尿却尿不畅，今天只有一点点|在外头找了三个厕所，站了半天就滴几滴。小肚子胀得裤腰都勒。|尿不痛快有一年了，尿线细，夜里四五趟。这两天更难，早上勉强尿了一点。|不疼，没血，不发烧，两条腿也有劲。大便正常。|前两天感冒，买了盒感冒药吃。您看看盒子，伪麻黄碱，还有个氯苯那敏。|排尿费力 1 年，近 2 天加重|无尿痛、血尿、发热、下肢无力|感冒药含伪麻黄碱和氯苯那敏']],
 75:[['孩子高烧不退 6 天，眼睛通红|退烧药一停就又烧上来。今天一看，两只眼睛红得像哭过，手也肿，鞋都穿不进去。|整六天了，天天三十九度。嘴唇裂得出血，舌头红得像草莓。|眼睛没有眼屎。前天身上起了一片红疹子，手背脚背鼓鼓的，没有水泡。|头孢喝了三天没用。水能喝，尿比平时少，谁抱都闹。|发热 6 天，眼红、唇裂、草莓舌|无眼分泌物，皮疹，手足肿，无水疱|头孢 3 天无效，易激惹']],
 76:[['孩子哭一阵睡一阵，吐了 4 回|哭起来谁都哄不住，脸煞白，过一会儿又软塌塌地睡了。我看他越来越没精神。|大概二十分钟来一次，腿往肚子上缩。早上到现在八个小时了。|吐了四次，刚才吐的发黄发绿。换尿布的时候有一摊红的，像果酱。|上礼拜感冒刚好。没摔着过。|阵发哭闹蜷腿，约 20 分钟一次，8 小时|呕吐 4 次，果酱样便|上周感冒，无外伤']],
-77:[['抬不起胳膊，尿色像浓茶 5 天|今早梳头，胳膊举到一半就掉下来了。大腿也酸，跟爬了一天山似的，可我没爬啊。|两条大腿、两个肩膀，都是靠身子这头没劲，五天，越来越厉害。|不发烧，关节也没肿。昨天起尿的颜色深，像浓茶。|降血脂的辛伐他汀，吃两年了。十天前牙疼，开了一个礼拜克拉霉素。|近端肌肉酸痛无力 5 天，加重|无发热，尿色变深|辛伐他汀 2 年，10 天前加用克拉霉素']]
+77:[['抬不起胳膊，尿色像浓茶 5 天|今早梳头，胳膊举到一半就掉下来了。大腿也酸，跟爬了一天山似的，可我没爬啊。|两条大腿、两个肩膀，都是靠身子这头没劲，五天，越来越厉害。|不发烧，关节也没肿。昨天起尿的颜色深，像浓茶。|降血脂的辛伐他汀，吃两年了。十天前牙疼，开了一个礼拜克拉霉素。|近端肌肉酸痛无力 5 天，加重|无发热，尿色变深|辛伐他汀 2 年，10 天前加用克拉霉素']],
+78:[['办入职，要查一下身体|刚换了工作，想做个基础体检。早上没敢吃饭，肚子一直叫。|没有不舒服，能吃能睡，爬楼搬箱子都行。|我爸血压高，五十来岁开始吃药。我妈挺好。|烟不抽，酒过年喝一点。每天走路上下班。|无不适，活动不喘|父亲有高血压|不吸烟，少饮酒，步行上下班']],
+79:[['单位量血压偏高，来复查|单位搞活动免费量血压，护士量完让我坐下歇会儿，又量了一回，还是高。|回家我天天量，早晚都记着，两个礼拜平均一百五十二、九十四。坐好了才量的。|没有哪儿不舒服，不头疼，胸口也不疼，手脚利索。|我妈有这个病。我吃饭爱蘸酱油，晚上二两酒。没吃别的药。|家庭血压两周平均 152/94，方法正确|无头痛、胸痛和神经系统症状|母亲高血压，口味重，每日饮酒']]
 };
 for(const [id,list] of Object.entries(looks))for(const [text,extra] of list){
   const [main,say,a,b,c,...brief]=text.split('|');
@@ -4933,7 +4956,9 @@ const tones={
 74:'小便费劲 1 年，这两天更难|这话我连老伴都没讲。……就是尿不痛快。这两天站那儿半天，光听水龙头响，它不响。|一年了，得等，出来也细，夜里起来四五趟。这两天更不行，今早勉强尿了点。|不疼，没血，没烧。大便正常，腿有劲，早上还走了两里路。|感冒了，自己买的感冒药，吃两天。盒子在这儿，伪……伪麻什么，后头还有个氯苯那敏。|一个感冒药，管到下头去了？这药，我回去就扔。',
 75:'孩子高烧 6 天，嘴唇裂了|第六天了。前面都说是病毒，让我回家等。我不想再等了，您再仔细看看她，好吗？|每天都烧到三十九度，吃了退烧药又上来。眼睛红，嘴唇裂得出血，舌头红得像草莓。|没有眼屎。前天身上起了红疹，手背脚背摸着肿肿的，没有水泡。|头孢吃了三天，一点用都没有。水能喝，尿少一些。一碰就哭，她平时不这样的。|……谢谢您没有让我再回家等。我们现在就去。',
 76:'孩子一阵阵哭闹、吐，8 小时|他不会说话，我也看不懂，我就把每次哭的时间都记手机上了，您看。|差不多二十分钟一回，腿缩起来，脸刷白。过去了就蔫着睡，叫他也不爱理人。|吐了四次，最后那次是黄绿的。刚换尿布，上面红红黏黏的，像果酱，照片我也拍了。|上周感冒，快好了。没摔过，我敢肯定。|好，我抱着，路上不喂东西。照片发给那边医生，对吧？',
-77:'大腿肩膀酸疼没劲，5 天|我又没去爬山，这腿怎么跟跑了马拉松似的？从椅子上站起来，得拿手撑。|两条大腿、两边肩膀，抬胳膊挂个衣服都费劲。五天，一天比一天重。|没烧，关节也不肿。昨天起，尿像泡久了的浓茶，我还以为水喝少了。|降脂的，辛伐他汀，吃两年了。十天前牙龈发炎，牙科给开了一礼拜克拉霉素。|一个治牙的，一个治血脂的，它俩还能打起来？长见识了，我这就去抽血。'
+77:'大腿肩膀酸疼没劲，5 天|我又没去爬山，这腿怎么跟跑了马拉松似的？从椅子上站起来，得拿手撑。|两条大腿、两边肩膀，抬胳膊挂个衣服都费劲。五天，一天比一天重。|没烧，关节也不肿。昨天起，尿像泡久了的浓茶，我还以为水喝少了。|降脂的，辛伐他汀，吃两年了。十天前牙龈发炎，牙科给开了一礼拜克拉霉素。|一个治牙的，一个治血脂的，它俩还能打起来？长见识了，我这就去抽血。',
+78:'想查查身体，心里踏实|同事上个月查出来个大病，才三十多。我回家一宿没睡好，今天请了假来的，您给我好好查查。|就那一宿没睡好。平时真没有不舒服，饭量也没变，没瘦。|我爸有高血压，别的亲戚我都打电话问过了，没有。|不抽烟不喝酒，晚上跟着视频跳操。您说我还差哪样没做到？|都正常……您能再说一遍吗？我想录下来给我妈听。',
+79:'家里量血压老是偏高 2 周|数我都记着呢，按表格排的，早上一列，晚上一列。您看看，我这个趋势不太妙。|十四天，二十八个数，平均一百五十二、九十四。每回都先坐五分钟，袖带跟心口一样高。|没症状，这才叫人不放心。不头疼，不胸闷，视力也没变。|母亲有高血压。我自己盐吃得多，酒每天二两，这两条我也画出来了。|明白了。那我再加一列，记吃药的时间。'
 };
 // 每种病的第二位。两组分开放，旧存档里记下的变体序号不受影响。
 const moreTones={
@@ -5014,7 +5039,9 @@ const moreTones={
 74:'尿线变细、排尿等很久，近两天加重|我儿子说我上厕所看完了半张报纸。我跟他说，你到我这岁数，你能看一张。|有一年了，站那儿得等，尿线细，夜里四五趟。这两天更难，今早使劲，才出来一点。|不疼，不带血，不烧。大便好，腿脚有劲。|着凉了，吃了两天感冒药。盒子我揣着呢，上头有伪麻黄碱，还有氯苯那敏。|感冒药先停。往后买药，我先给人家说，我这儿堵着呢。',
 75:'发烧 6 天，眼红、手脚肿|我把六天的体温都写在这张纸上了。我不是不信别的医生，我就是觉得，哪里不对。|第六天，天天三十九度。眼睛红，嘴唇干得裂开，舌头红红的，一粒一粒的。|眼睛没有分泌物。前天身上起红疹，手背脚背肿，鞋都紧了。没有水泡。|头孢三天，没退。能喝水，尿少了些。脾气特别大，抱着也闹。|我就知道不对。……谢谢您看完了那张纸。',
 76:'阵阵大哭、腿蜷着，吐了几回 8 小时|我爱人出差，家里就我和他。我什么都试了，奶、尿布、抱着走，都不是。他一定是哪里疼。|隔二十来分钟就来一阵，腿往上蜷，小脸煞白。过去了就没精神，软软地趴着睡。|吐了四回，最后吐的是黄绿色的水。刚才尿布上有红的，像果酱一样，黏的。|上星期感冒，差不多好了。没有摔过，一直在我眼前。|好，不喂东西，马上走。爸爸在呢，咱们去找能修肚子的医生。',
-77:'四肢酸软、起身费劲，尿色变深 5 天|我蹲下系鞋带，起不来了，在地上坐了五分钟，路过的人还以为我在歇凉。|大腿、肩膀，两边都酸，站起来和抬胳膊最费劲。五天了，越来越重。|没烧，关节不肿。尿从昨天起变深了，跟浓茶一样。|辛伐他汀，两年了。十天前牙龈发炎，牙科开了克拉霉素，吃了一个礼拜。|两个药不能碰面。那我以后看牙，把药盒一起带上。'
+77:'四肢酸软、起身费劲，尿色变深 5 天|我蹲下系鞋带，起不来了，在地上坐了五分钟，路过的人还以为我在歇凉。|大腿、肩膀，两边都酸，站起来和抬胳膊最费劲。五天了，越来越重。|没烧，关节不肿。尿从昨天起变深了，跟浓茶一样。|辛伐他汀，两年了。十天前牙龈发炎，牙科开了克拉霉素，吃了一个礼拜。|两个药不能碰面。那我以后看牙，把药盒一起带上。',
+78:'闺女让我来查个身体|我闺女在外地，天天打电话催，说再不来她就请假回来押着我来。我寻思，那多费车票。|哪儿都挺好，能吃能睡，广场舞一场不落。|我爸血压高。我自己每回量都不高。|烟酒都不沾。这回你们写清楚点，我拍照给她发过去。|行，正常，这下她没话说了。大夫，您再帮我念一遍，我发个语音。',
+79:'血压有点高，爱人非让我来 2 周|我爱人在门口坐着呢，您说话小点声。要是没事，您就大点声说。|她天天给我量，早上一回晚上一回，两个礼拜了，平均一百五十二、九十四。坐好了量的，做不了假。|真没感觉。头不疼，胸不闷，活照干，觉照睡。|我妈是高血压。咸菜我一顿一碟，酒二两，这个您别跟她说，她知道的是一两。|得，酒的事您还是替我说吧，我自己开不了口。'
 };
 for(const [id,text] of [...Object.entries(tones),...Object.entries(moreTones)]){
   const [main,say,a,b,c,reply]=text.split('|');
@@ -5182,6 +5209,7 @@ const dxTests={
  过敏性鼻炎:'靠发作规律和鼻腔查体。想找诱因再查「过敏原检测」。',细菌性鼻窦炎:'靠病程和面部压痛，超过 10 天不好或好转后又加重。一般不用拍片。',流行性感冒:'查「流感与新冠抗原」。刚起病几个小时可能是假阴性。',口腔溃疡:'靠看溃疡的样子和复发规律。',
  单纯疱疹:'靠看成簇的小水疱。',口腔念珠菌病:'看能否擦掉的白膜，必要时刮取镜检。',细菌性结膜炎:'先做「视力检查」。怕光或疼痛时加做「角膜荧光素染色」。',过敏性结膜炎:'靠双眼发痒和过敏史，先做「视力检查」。',急性闭角型青光眼:'测眼压才能确认。怀疑时立即转眼科。',麦粒肿:'靠看眼睑，先做「视力检查」。',霰粒肿:'靠摸到不痛的硬结。',眼眶蜂窝织炎:'需要眼眶 CT。怀疑时立即转诊。',
  耵聍栓塞:'体格检查里用耳镜看，再做「音叉检查」。',突发性耳聋:'「音叉检查」提示感音性，需当天做纯音测听。',传染性单核细胞增多症:'查「血常规与血涂片」，找异型淋巴细胞。',慢性阻塞性肺疾病:'查「肺功能（用药前后）」，用药后 FEV1/FVC 仍低于 0.70 才能确认。',
+ 健康检查未见异常:'量「生命体征」，查「血常规」和血糖就够。没有不适时不必一项项全查。','高血压（初次发现）':'看「家庭血压记录核验」，再查「肾功能与电解质」。家庭平均达到 135/85 就算高。',
  高血压控制稳定:'看「家庭血压记录核验」。每年查「肾功能与电解质」。',高血压急症:'看血压，同时找心、脑、肾、眼的急性损害。不等化验，直接转诊。',疑似急性冠脉综合征:'「静息心电图」最先做，不能为了肌钙蛋白结果耽误呼叫 120。',心力衰竭:'查「NT-proBNP」，再用心脏超声确认。',胸壁肌肉拉伤:'按压能引出同样的疼痛。有疑问先做「静息心电图」。',药物相关血压升高:'看「家庭血压记录」和用药时间能否对上。',心房颤动:'做「静息心电图」才能确认，再查「甲状腺功能」找诱因。',疑似肺栓塞:'需要肺动脉 CT。症状和危险因素都像时，不等「D-二聚体」，直接转诊。',
  胃食管反流:'靠餐后和平卧时发作的规律。胸口不适先用心电图排除心脏问题。',急性胃肠炎:'靠病史和脱水程度。有血便或高热再查「便常规」。',单纯胃肠炎:'靠病史，注意有没有脱水。',低血糖:'立刻测「指尖血糖」，低于 3.9。',甲状腺功能亢进:'查「甲状腺功能」：TSH 低、FT4 高。',
  '2 型糖尿病':'查「空腹血糖与糖化血红蛋白」，再看「肾功能与血酮」。',缺铁性贫血:'查「血常规」和「血清铁蛋白」：血红蛋白低、红细胞偏小、铁蛋白低。',疑似维生素B12缺乏:'查「血常规」和「血清维生素 B12」。',尿路感染:'查「尿常规」。',急性阑尾炎:'靠右下腹固定压痛，配合「血常规」和影像。怀疑时转外科。',功能性便秘:'靠病史，没有警报表现不必检查。怕冷、乏力时查「甲状腺功能」。',肠梗阻:'需要腹部影像。停止排气、呕吐时立即转诊。',消化性溃疡:'查「碳 13 呼气试验」，找幽门螺杆菌。溃疡本身要靠胃镜确认。',甲状腺功能减退:'查「甲状腺功能」：TSH 高、FT4 低。',
@@ -5603,28 +5631,18 @@ function ambulance(step=0){
   ${v.locked?`<p>会一并交接你的诊断：<b>${v.label}</b></p>`:''}`,'procedure ambulance-panel',btn('close','先不叫','text-btn')+(step===3?btn('sendCar','救护车已出发 · 完成转诊','primary'):''));
 }
 const hasScale=id=>!!fixedSheets[id];
-// Extra walk-ins have their own record and never count towards course completion.
-const screenings=[
- ['叶芳','单位让带一张血压记录，我没有哪里不舒服。','118/76','无不适。记录结果，说明定期监测。',0],
- ['冯斌','最近家里量了好几回都偏高，今天想再测一下。','162/98','反复明显升高，当前无急症表现。尽快就医评估，带上家庭记录。',1],
- ['孙林','我想量个血压……现在胸口突然压得难受，还直冒冷汗。','196/120　·　突发胸痛、冷汗','胸痛伴冷汗是急症警报。立即呼叫 120，安排陪护和交接，不等待复测。',2],
- ['何琴','刚换了工作，想做个基础体检。最近睡得还不错。','122/78','本次基础检查未见明显异常，说明检查范围并归档。',0]
-];
-function checkIn(){
-  const s=state.screen,[name,msg,bp,note,right]=screenings[s.id],urgent=right===2;
-  const fee=s.choice===right?50:0;
-  const methods=owns(1)||state.resupply===state.day-1;
-  const measured=s.measured;
-  const detail=`<div class="town-strip">${name}　·　${s.id===3?'基础体检':'血压测量'}<b>${partOfDay()}</b></div><p>“${msg}”</p>`+
-  (measured?`<section class="meter"><small>血压　mmHg</small><h2>${bp}</h2>${s.id===3?'心率 74 次/分　·　血氧 98%　·　体温 36.5 ℃':''}</section>`:'')+
-  (s.choice!=null?tipLine(fee?'处置妥当 · +¥50':'处置需要调整',note):urgent?'<p class="caution">出现急症信号可直接呼救，不要为了获得读数延误转运。</p>':'<p>本次无需处方。结合症状和读数，选择记录或转介。</p>');
-  const buttons=s.choice!=null?btn('screenEnd','继续下午门诊','primary'):(!measured?btn('screenRead',methods?'自动测量':s.ready?'测量并记录':'安放袖带','option'):btn('screenPick:0','记录并随访','option')+btn('screenPick:1','转医院评估','option'))+btn('screenPick:2','呼叫 120','primary');
-  panel(icon('heart')+'临时加号 · 健康检查',detail,'procedure',buttons,'');
-  save();
+// 每三天下午多来一位。一次是来体检或量血压的，一次是普通患者，都走正常接诊。
+const checkupIds=[78,79];
+function extraPatient(){
+  const last=id=>state.history.findLast(h=>h.id===id)?.day??-1;
+  const ready=checkupIds.filter(id=>known(trackOf(id))&&!state.line.some(x=>cases[x].p===cases[id].p)).sort((a,b)=>last(a)-last(b));
+  const id=calendarDay()/3%2&&ready.length?ready[0]:drawCase(state.line);
+  if(id==null)return;
+  const at=today().length;state.line.splice(at,0,id);state.cast.splice(at,0,castFor(id));state.walkins=(state.walkins||0)+1;
 }
 function procedureRoute(op,id){
   if(examRoute(op,id))return true;
-  const n=Number(id),s=state.screen;
+  const n=Number(id);
   switch(op){
     case 'sensor':{
       const k=Math.floor(n/10),i=n%10;
@@ -5657,17 +5675,6 @@ function procedureRoute(op,id){
     case 'dsmTick':tickDsm(n);break;
     case 'dsmItem':dsmPick=n;showDsm();break;
     case 'dsmOf':{const [a,b]=dsmFind(id);dsmTab=a;dsmPick=b;bookFrom='diagnose';showDsm();break;}
-    case 'screenRead':
-      if(!s||s.measured||s.choice!=null)return true;
-      if(!s.ready&&!owns(1)&&state.resupply!==state.day-1)s.ready=true;
-      else s.measured=true;
-      checkIn();break;
-    case 'screenPick':
-      if(!s||s.choice!=null)return true;
-      s.choice=n;checkIn();break;
-    case 'screenEnd':
-      if(!s||s.choice==null)return true;
-      state.screenRecord=s;state.screen=null;resume();break;
     default:return false;
   }return true;
 }
@@ -6177,6 +6184,8 @@ backfillXp();
 if(state.visit?.label&&dxRename[state.visit.label]){state.visit.label=renameDx(state.visit.label);state.visit.draft=state.visit.label;}
 // 房租已取消：旧存档的欠款清零。
 migrateScales(state);
+// 旧存档里没看完的加号弹窗已经取消。
+if(state){delete state.screen;delete state.screenRecord;}
 if(state.cash<0)state.cash=0;
 delete state.lastRent;
 const mobile=()=>matchMedia('(max-width:760px),(max-aspect-ratio:9/10)').matches;
@@ -6499,7 +6508,7 @@ function route(cmd){
   if(op==='queue')return state.phase==='summary'?(dialog.open&&dialog.classList.contains('review')&&stageOpen()?closePanel():endDay()):queue();
   if(op==='result')return resultPanel(state.history.at(-1));
   if(op==='archive')return resultPanel(selectedHistory,true);
-  if(op==='next'&&state.phase==='result'&&!state.screen){
+  if(op==='next'&&state.phase==='result'){
     if(townNews())return;
     if(index()===state.line.length-1)return canWalkIn()?walkIn():storyAfterClinic();
     if(midday())return lunch();
@@ -6541,7 +6550,6 @@ function resume(){
   closeStage();$('title').hidden=true;$('game').hidden=false;reportKey=null;closePanel();menu='';displaying='';animated=true;render();
   window.scrollTo(0,0);
   if(state.greet)return showGreeting();
-  if(state.screen)return checkIn();
   if(state.tale)return showTale();
   if(state.phase==='result')route('result');
   if(state.phase==='summary')endDay();
@@ -6575,7 +6583,7 @@ document.addEventListener('keydown',e=>{
 dialog.addEventListener('close',()=>{
   if(!$('title').hidden||dialog.open||stageOpen()||document.querySelector('.speech.news'))return;
   if(benchReady())return finishBench();
-  if(state.phase==='result'||state.phase==='lunch'||state.screen)resume();
+  if(state.phase==='result'||state.phase==='lunch')resume();
 });
 // 弹窗换内容后会变大变小，连点的第二下可能落到外面，不能当成要关掉。
 dialog.addEventListener('click',e=>{

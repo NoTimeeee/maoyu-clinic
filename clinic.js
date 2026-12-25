@@ -98,7 +98,7 @@ function startShift(){
   if(state.started&&state.phase!=='summary')return;
   if(state.started)state.day++;
   state.started=true;state.legacy=false;state.now=start;state.track=0;
-  closeStage();state.screenRecord=null;state.walkins=0;state.goHome=false;state.line=dayPlan();prepareCast();state.afternoon='';state.converted=false;state.lastTale=null;
+  closeStage();state.walkins=0;state.goHome=false;state.line=dayPlan();prepareCast();state.afternoon='';state.converted=false;state.lastTale=null;
   state.phase='visit';state.visit=newVisit();greetFestival();resume();morning();
 }
 function handleSchool(op,id){

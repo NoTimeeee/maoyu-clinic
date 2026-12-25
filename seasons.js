@@ -266,7 +266,7 @@ const payNote=cost=>`<div class="lease"><strong>支付后余额 · ¥${state.cas
 function keepLedger(){
   const key=dateOf().year;
   state.ledger??={};const ledger=state.ledger[key]??={revenue:0,days:0,patients:0};
-  ledger.days++;ledger.patients+=state.line.length+Number(!!state.screenRecord);ledger.revenue+=state.reward;
+  ledger.days++;ledger.patients+=state.line.length;ledger.revenue+=state.reward;
 }
 function annual(){
   const {year}=dateOf(),r=state.ledger?.[year];

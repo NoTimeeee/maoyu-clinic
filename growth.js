@@ -65,6 +65,7 @@ const remedies={
  普通感冒:['paracetamol-for-adults','ibuprofen-for-adults','-不需要抗生素'],急性咽炎:['paracetamol-for-adults','ibuprofen-for-adults'],
  急性细菌性扁桃体炎:['amoxicillin','paracetamol-for-adults','-青霉素过敏者禁用阿莫西林'],肺炎:['120','*住院抗感染治疗','-轻症才考虑门诊口服阿莫西林'],
  过敏性鼻炎:['cetirizine','*鼻用激素'],细菌性鼻窦炎:['amoxicillin','*盐水冲洗'],流行性感冒:['paracetamol-for-adults','*奥司他韦'],
+ 健康检查未见异常:['-不需要用药'],'高血压（初次发现）':['amlodipine','*减盐、限酒、控制体重'],
  高血压控制稳定:['amlodipine','-维持原方案'],高血压急症:['120','*静脉降压药'],疑似急性冠脉综合征:['120','*急诊抗栓与再灌注'],
  心力衰竭:['furosemide','*专科调整用药'],胸壁肌肉拉伤:['diclofenac','paracetamol-for-adults'],药物相关血压升高:['-停用布洛芬等止痛药','amlodipine','-原降压药不变'],
  胃食管反流:['omeprazole'],急性胃肠炎:['*口服补液盐','-多数不用抗生素'],单纯胃肠炎:['*口服补液盐'],低血糖:['*葡萄糖或含糖饮料','-意识不清时呼叫 120'],

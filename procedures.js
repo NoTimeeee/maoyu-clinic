@@ -106,28 +106,18 @@ function ambulance(step=0){
   ${v.locked?`<p>会一并交接你的诊断：<b>${v.label}</b></p>`:''}`,'procedure ambulance-panel',btn('close','先不叫','text-btn')+(step===3?btn('sendCar','救护车已出发 · 完成转诊','primary'):''));
 }
 const hasScale=id=>!!fixedSheets[id];
-// Extra walk-ins have their own record and never count towards course completion.
-const screenings=[
- ['叶芳','单位让带一张血压记录，我没有哪里不舒服。','118/76','无不适。记录结果，说明定期监测。',0],
- ['冯斌','最近家里量了好几回都偏高，今天想再测一下。','162/98','反复明显升高，当前无急症表现。尽快就医评估，带上家庭记录。',1],
- ['孙林','我想量个血压……现在胸口突然压得难受，还直冒冷汗。','196/120　·　突发胸痛、冷汗','胸痛伴冷汗是急症警报。立即呼叫 120，安排陪护和交接，不等待复测。',2],
- ['何琴','刚换了工作，想做个基础体检。最近睡得还不错。','122/78','本次基础检查未见明显异常，说明检查范围并归档。',0]
-];
-function checkIn(){
-  const s=state.screen,[name,msg,bp,note,right]=screenings[s.id],urgent=right===2;
-  const fee=s.choice===right?50:0;
-  const methods=owns(1)||state.resupply===state.day-1;
-  const measured=s.measured;
-  const detail=`<div class="town-strip">${name}　·　${s.id===3?'基础体检':'血压测量'}<b>${partOfDay()}</b></div><p>“${msg}”</p>`+
-  (measured?`<section class="meter"><small>血压　mmHg</small><h2>${bp}</h2>${s.id===3?'心率 74 次/分　·　血氧 98%　·　体温 36.5 ℃':''}</section>`:'')+
-  (s.choice!=null?tipLine(fee?'处置妥当 · +¥50':'处置需要调整',note):urgent?'<p class="caution">出现急症信号可直接呼救，不要为了获得读数延误转运。</p>':'<p>本次无需处方。结合症状和读数，选择记录或转介。</p>');
-  const buttons=s.choice!=null?btn('screenEnd','继续下午门诊','primary'):(!measured?btn('screenRead',methods?'自动测量':s.ready?'测量并记录':'安放袖带','option'):btn('screenPick:0','记录并随访','option')+btn('screenPick:1','转医院评估','option'))+btn('screenPick:2','呼叫 120','primary');
-  panel(icon('heart')+'临时加号 · 健康检查',detail,'procedure',buttons,'');
-  save();
+// 每三天下午多来一位。一次是来体检或量血压的，一次是普通患者，都走正常接诊。
+const checkupIds=[78,79];
+function extraPatient(){
+  const last=id=>state.history.findLast(h=>h.id===id)?.day??-1;
+  const ready=checkupIds.filter(id=>known(trackOf(id))&&!state.line.some(x=>cases[x].p===cases[id].p)).sort((a,b)=>last(a)-last(b));
+  const id=calendarDay()/3%2&&ready.length?ready[0]:drawCase(state.line);
+  if(id==null)return;
+  const at=today().length;state.line.splice(at,0,id);state.cast.splice(at,0,castFor(id));state.walkins=(state.walkins||0)+1;
 }
 function procedureRoute(op,id){
   if(examRoute(op,id))return true;
-  const n=Number(id),s=state.screen;
+  const n=Number(id);
   switch(op){
     case 'sensor':{
       const k=Math.floor(n/10),i=n%10;
@@ -160,17 +150,6 @@ function procedureRoute(op,id){
     case 'dsmTick':tickDsm(n);break;
     case 'dsmItem':dsmPick=n;showDsm();break;
     case 'dsmOf':{const [a,b]=dsmFind(id);dsmTab=a;dsmPick=b;bookFrom='diagnose';showDsm();break;}
-    case 'screenRead':
-      if(!s||s.measured||s.choice!=null)return true;
-      if(!s.ready&&!owns(1)&&state.resupply!==state.day-1)s.ready=true;
-      else s.measured=true;
-      checkIn();break;
-    case 'screenPick':
-      if(!s||s.choice!=null)return true;
-      s.choice=n;checkIn();break;
-    case 'screenEnd':
-      if(!s||s.choice==null)return true;
-      state.screenRecord=s;state.screen=null;resume();break;
     default:return false;
   }return true;
 }

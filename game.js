@@ -42,6 +42,8 @@ backfillXp();
 if(state.visit?.label&&dxRename[state.visit.label]){state.visit.label=renameDx(state.visit.label);state.visit.draft=state.visit.label;}
 // 房租已取消：旧存档的欠款清零。
 migrateScales(state);
+// 旧存档里没看完的加号弹窗已经取消。
+if(state){delete state.screen;delete state.screenRecord;}
 if(state.cash<0)state.cash=0;
 delete state.lastRent;
 const mobile=()=>matchMedia('(max-width:760px),(max-aspect-ratio:9/10)').matches;
@@ -364,7 +366,7 @@ function route(cmd){
   if(op==='queue')return state.phase==='summary'?(dialog.open&&dialog.classList.contains('review')&&stageOpen()?closePanel():endDay()):queue();
   if(op==='result')return resultPanel(state.history.at(-1));
   if(op==='archive')return resultPanel(selectedHistory,true);
-  if(op==='next'&&state.phase==='result'&&!state.screen){
+  if(op==='next'&&state.phase==='result'){
     if(townNews())return;
     if(index()===state.line.length-1)return canWalkIn()?walkIn():storyAfterClinic();
     if(midday())return lunch();
@@ -406,7 +408,6 @@ function resume(){
   closeStage();$('title').hidden=true;$('game').hidden=false;reportKey=null;closePanel();menu='';displaying='';animated=true;render();
   window.scrollTo(0,0);
   if(state.greet)return showGreeting();
-  if(state.screen)return checkIn();
   if(state.tale)return showTale();
   if(state.phase==='result')route('result');
   if(state.phase==='summary')endDay();
@@ -440,7 +441,7 @@ document.addEventListener('keydown',e=>{
 dialog.addEventListener('close',()=>{
   if(!$('title').hidden||dialog.open||stageOpen()||document.querySelector('.speech.news'))return;
   if(benchReady())return finishBench();
-  if(state.phase==='result'||state.phase==='lunch'||state.screen)resume();
+  if(state.phase==='result'||state.phase==='lunch')resume();
 });
 // 弹窗换内容后会变大变小，连点的第二下可能落到外面，不能当成要关掉。
 dialog.addEventListener('click',e=>{
