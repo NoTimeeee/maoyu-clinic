@@ -160,7 +160,10 @@ function procedureRoute(op,id){
     case 'spec':state.visit.spec=state.visit.spec===n?undefined:n;save();dxForm();break;
     case 'timeSpan':if(state.phase==='visit'){state.visit.span=state.visit.span===n?undefined:n;save();dxForm();}break;
     case 'dsm':if(id!==undefined){dsmTab=n;dsmPick=0;}else if(!dialog.classList.contains('book-modal'))bookFrom='';showDsm();break;
-    case 'dsmLab':bookFrom='labs';dsmTab=1;dsmPick=0;showDsm();break;
+    case 'side':if(canSide()){if(sideLast!==number()){sideLast=number();sideRow=null;}sideFor=id==='dsm'?number():0;reportKey=null;renderChart();}break;
+    case 'sideList':if(sideOpen()){sideRow=null;renderChart();sideTop();}break;
+    case 'sidePick':if(sideOpen()){sideRow=id.split('-').map(Number);renderChart();sideTop();}break;
+    case 'sideFacts':if(sideOpen()){sideFactsOn=!sideFactsOn;renderChart();}break;
     case 'dsmTick':tickDsm(n);break;
     case 'dsmItem':dsmPick=n;showDsm();break;
     case 'dsmOf':{const [a,b]=dsmFind(id);dsmTab=a;dsmPick=b;bookFrom='diagnose';showDsm();break;}

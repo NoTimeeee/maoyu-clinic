@@ -104,12 +104,14 @@ function renderHud(){
 function renderChart(){
   const c=current(),[name,sex,age,job]=patient(),a=actions(c);
   const seen=state.visit.seen.slice().reverse(),pen=owns(3);
+  const kept=$('clipboard').querySelector('.side-dsm')?.scrollTop||0;
   $('clipboard').innerHTML=`<div class="paper"><div class="clip"><i></i></div>
-    ${reportKey!==null?report(reportKey):normalChart()}
+    ${reportKey!==null?report(reportKey):sideOpen()?`<div class="chart-title">${sideTabs()}</div>${sideDsm()}`:normalChart()}
     <div class="chart-foot">${btn('diagnose',icon('pen')+'诊断与处置 <span class="arrow">❯</span>','primary diagnose')}${btn('ambulance',icon('siren')+'<span>呼叫 120</span>','ambulance','情况危急时立即呼叫救护车')}</div>
     </div>`;
+  const side=$('clipboard').querySelector('.side-dsm');if(side)side.scrollTop=kept;
   function normalChart(){
-    return `<div class="chart-title">${icon('cross')}门诊病历 <span>No. ${serial(number())}</span></div>
+    return `<div class="chart-title">${canSide()?sideTabs():icon('cross')+'门诊病历'} <span>No. ${serial(number())}</span></div>
     <div class="patient-line"><b>${name}</b><span>${sex}　${age} 岁　${job}</span></div>
     <div class="complaint"><strong>主诉</strong>${c.main}</div>
     ${btn('ranges',['体温','心率','血压','血氧'].map((label,i)=>`<span class="vital ${pen&&has(4)?vitalFlag(c,i):''}"><small>${label}</small><b>${has(4)?c.v[i]:'--'}</b></span>`).join(''),'vitals','对照指标范围')}

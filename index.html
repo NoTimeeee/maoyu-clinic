@@ -1317,6 +1317,44 @@ dialog:is(.seminar,.exam,.handbook) .inner{flex:1;min-height:0;overflow:auto}
  .dsm.with-facts{grid-template-columns:1fr;grid-auto-rows:max-content;flex:none}
  .dsm-facts{order:1;max-height:13rem}.dsm.with-facts article{order:2}
 }
+
+/* 窗边的小猫：点一下就能摸 */
+.cat.happy .cat-day{animation:none;opacity:0}.cat.happy .cat1{opacity:1}
+#catSpot{position:absolute;z-index:3;min-height:0;padding:0;border:0;background:none;box-shadow:none;cursor:pointer}
+#catSpot:focus-visible{outline:.2rem solid #ffd35a}
+#catSpot span{position:absolute;left:50%;bottom:calc(100% + .1rem);transform:translateX(-50%);padding:.1rem .5rem;white-space:nowrap;font-size:.95rem;color:#34405a;background:#fffaf0;border:.16rem solid var(--ink);opacity:0;pointer-events:none}
+#catSpot:is(:hover,:focus-visible,.petted) span{opacity:1}
+#stage:is(.story,.settle) #catSpot{display:none}
+.heart{position:fixed;z-index:50;width:1.65rem;height:1.5rem;margin:-.75rem 0 0 -.82rem;pointer-events:none;image-rendering:pixelated;animation:heartUp 1.3s steps(14) both}
+@keyframes heartUp{from{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:1;transform:translate(0,-.6rem)}to{opacity:0;transform:translate(var(--drift),-4.6rem)}}
+@media(prefers-reduced-motion:reduce){.heart{animation-timing-function:linear;transform:translate(var(--drift),-1.6rem)}}
+.cat-pic{display:block;width:6.9rem;height:4.2rem;image-rendering:pixelated;object-fit:contain}
+.cat-home{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}.cat-home>div{flex:1 1 12rem}
+button.cat-pet{padding:.3rem .6rem;background:#dce8ee;cursor:pointer}
+.cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem}
+.cat-grid button{display:grid;justify-items:center;gap:.15rem;padding:.6rem .3rem;text-align:center}
+.cat-grid button:disabled{opacity:.55}
+.cat-adopt{display:flex;align-items:center;justify-content:space-between;gap:1rem;width:100%;margin:0 0 .8rem;padding:.7rem 1rem;text-align:left}
+.cat-adopt small,.cat-grid small{display:block}
+.cat-meet{display:grid;justify-items:center;gap:.6rem;text-align:center}.cat-meet .cat-pic{width:13.8rem;height:8.4rem}
+.cat-meet input{width:min(100%,16rem);padding:.6rem .8rem;font:inherit;font-size:1.15rem;text-align:center;color:inherit;background:#fffdf6;border:.2rem solid var(--ink)}
+@media(max-width:760px),(max-aspect-ratio:9/10){.cat-grid{grid-template-columns:repeat(2,1fr)}}
+
+/* 病历夹里的诊断条件 */
+.side-tabs{display:flex;gap:.35rem;margin:-.2rem 0 -.3rem}
+.side-tabs button{display:flex;align-items:center;gap:.35rem;padding:.35rem .6rem;font-size:1.08rem;font-weight:bold;letter-spacing:0;white-space:nowrap;color:#5a4322;background:#efe0b8;border:.14rem solid #cbb688}
+.side-tabs button .ico{width:1.2rem;height:1.2rem}
+.side-tabs .current{color:#fff9e7;background:#2c7968;border-color:#1f5b4e}
+.side-dsm{flex:1;min-height:0;overflow:auto;margin-bottom:.8rem;padding-right:.3rem;scrollbar-width:thin;scrollbar-color:#b9ab8e transparent}
+.side-dsm>h4{margin:.8rem 0 .35rem;color:#775931}
+.side-list{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.side-list button{display:grid;align-content:center;min-height:2.8rem;padding:.4rem .6rem;text-align:left;background:#fffdf4;border:1px solid #d8c9a6}
+.side-list button:hover{background:#f6e7bf}.side-list small{color:#1f6352}
+.side-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.5rem 0;border-bottom:1px dashed #c8b896}
+.side-head b{text-align:center}.side-head .text-btn{white-space:nowrap}
+.paper>.dsm-facts{flex:none;max-height:38%;margin-top:.5rem}
+.side-dsm .dsm-check{padding-top:.5rem}.side-dsm .dsm-check p{margin:.2rem 0;line-height:1.6}
+@media(max-width:760px),(max-aspect-ratio:9/10){.side-dsm{flex:none;height:28rem}.paper>.dsm-facts{max-height:12rem}}
 </style>
   <link rel="icon" href="assets/cross.svg?v=42f77bfc49">
 </head>
@@ -2505,77 +2543,77 @@ function dsmFind(name){
 }
 // 每种诊断怎么算够数：[标题, 从第几条, 到第几条, 至少几条]，0 表示不单独要求。没写在这里的要全部符合。
 // total 是几组合起来的总数，either 表示任一组够数就行。
-const must='必须都有';
+const must='必要条件';
 const dsmRules={
- 注意缺陷多动障碍:{either:true,parts:[['注意缺陷',1,9,5],['多动和冲动',10,18,5]]},
- 精神分裂症:{total:[1,5,2],parts:[['最主要的三条',1,3,1],['其他表现',4,5,0],[must,6,6,1]]},
- 精神分裂症样障碍:{total:[1,5,2],parts:[['最主要的三条',1,3,1],['其他表现',4,5,0]]},
- 短暂精神病性障碍:{parts:[['最主要的三条',1,3,1],['其他表现',4,4,0]]},
- '双相Ⅰ型障碍':{parts:[[must,1,1,1],['同时有这些表现（只有易激惹时要 4 条）',2,8,3],[must,9,9,1]]},
- 重性抑郁障碍:{total:[1,9,5],parts:[['最主要的两条',1,2,1],['其他表现',3,9,0],[must,10,10,1]]},
- 持续性抑郁障碍:{parts:[[must,1,1,1],['同时有这些表现',2,7,2],[must,8,8,1]]},
- 经前期烦躁障碍:{total:[1,11,5],parts:[['最主要的四条',1,4,1],['其他表现',5,11,0]]},
- 广泛性焦虑障碍:{parts:[[must,1,2,2],['同时有这些表现',3,8,3],[must,9,9,1]]},
- 惊恐障碍:{parts:[['发作的时候',1,13,4],[must,14,15,2]]},
- 场所恐怖症:{parts:[['害怕的场合',1,5,2],[must,6,9,4]]},
- 强迫症:{parts:[['最主要的两条',1,2,1],[must,3,3,1]]},
- 创伤后应激障碍:{parts:[[must,1,1,1],['闯入',2,6,1],['回避',7,8,1],['想法和情绪',9,15,2],['警觉',16,21,2],[must,22,22,1]]},
- 急性应激障碍:{parts:[[must,1,1,1],['同时有这些表现',2,15,9]]},
- 延长哀伤障碍:{parts:[[must,1,1,1],['同时有这些表现',2,9,3],[must,10,10,1]]},
- 失眠障碍:{parts:[['最主要的三条',1,3,1],[must,4,5,2]]},
- 酒精使用障碍:{parts:[['过去 12 个月里（2 到 3 条轻度，4 到 5 条中度，6 条以上重度）',1,11,2]]}
+ 注意缺陷多动障碍:{either:true,parts:[['注意缺陷',1,9,5],['多动与冲动',10,18,5]]},
+ 精神分裂症:{total:[1,5,2],parts:[['核心症状',1,3,1],['其他症状',4,5,0],[must,6,6,1]]},
+ 精神分裂症样障碍:{total:[1,5,2],parts:[['核心症状',1,3,1],['其他症状',4,5,0]]},
+ 短暂精神病性障碍:{parts:[['核心症状',1,3,1],['其他症状',4,4,0]]},
+ '双相Ⅰ型障碍':{parts:[[must,1,1,1],['伴随症状（仅有易激惹时需 4 项）',2,8,3],[must,9,9,1]]},
+ 重性抑郁障碍:{total:[1,9,5],parts:[['核心症状',1,2,1],['其他症状',3,9,0],[must,10,10,1]]},
+ 持续性抑郁障碍:{parts:[[must,1,1,1],['伴随症状',2,7,2],[must,8,8,1]]},
+ 经前期烦躁障碍:{total:[1,11,5],parts:[['核心症状',1,4,1],['其他症状',5,11,0]]},
+ 广泛性焦虑障碍:{parts:[[must,1,2,2],['伴随症状',3,8,3],[must,9,9,1]]},
+ 惊恐障碍:{parts:[['发作期症状',1,13,4],[must,14,15,2]]},
+ 场所恐怖症:{parts:[['恐惧场合',1,5,2],[must,6,9,4]]},
+ 强迫症:{parts:[['核心症状',1,2,1],[must,3,3,1]]},
+ 创伤后应激障碍:{parts:[[must,1,1,1],['闯入性症状',2,6,1],['回避症状',7,8,1],['认知与心境的负性改变',9,15,2],['警觉性与反应性改变',16,21,2],[must,22,22,1]]},
+ 急性应激障碍:{parts:[[must,1,1,1],['伴随症状',2,15,9]]},
+ 延长哀伤障碍:{parts:[[must,1,1,1],['伴随症状',2,9,3],[must,10,10,1]]},
+ 失眠障碍:{parts:[['核心症状',1,3,1],[must,4,5,2]]},
+ 酒精使用障碍:{parts:[['近 12 个月内的表现（2 至 3 项轻度，4 至 5 项中度，6 项及以上重度）',1,11,2]]}
 };
 const dsmTicks=name=>state.phase==='visit'?(state.visit.dsm??={})[name]??=[]:null;
 function dsmParts(row){
   const items=dsmPoints[row[0]].slice(1),n=items.length,rule=dsmRules[row[0]]||{parts:[[must,1,n,n]]};
-  return {...rule,items:[...items,row[3],row[4]],parts:[...rule.parts,['时长也要对得上',n+1,n+1,1],['容易弄混的，已经排除',n+2,n+2,1]]};
+  return {...rule,items:[...items,row[3],row[4]],parts:[...rule.parts,['病程标准',n+1,n+1,1],['鉴别诊断（已排除）',n+2,n+2,1]]};
 }
 // 还缺哪些，写成一句话。
 function dsmVerdict(row,on){
   const {parts,total,either}=dsmParts(row),count=(a,b)=>on.filter(i=>i+1>=a&&i+1<=b).length,left=[];
   const core=either?parts.slice(0,-2):[],ok=core.some(([,a,b,n])=>count(a,b)>=n);
-  if(either&&!ok)left.push(core.map(([t,,,n])=>`${t}满 ${n} 条`).join('，或者'));
+  if(either&&!ok)left.push(core.map(([t,,,n])=>`${t}至少 ${n} 项`).join('，或'));
   let short=0;
   for(const [t,a,b,n] of parts.slice(core.length))if(count(a,b)<n){
     if(t===must)short+=n-count(a,b);
-    else left.push(t.startsWith('时长')?'时长':t.startsWith('容易')?'排除容易弄混的':`「${t.replace(/（.*/,'')}」再有 ${n-count(a,b)} 条`);
+    else left.push(t.startsWith('病程')?'病程标准':t.startsWith('鉴别')?'鉴别诊断':`${t.replace(/（.*/,'')}尚缺 ${n-count(a,b)} 项`);
   }
-  if(short)left.unshift(`必须有的 ${short} 条`);
-  if(total&&count(total[0],total[1])<total[2])left.push(`表现加起来满 ${total[2]} 条（现在 ${count(total[0],total[1])} 条）`);
-  const who=patient()[0];
-  return left.length?`<b>还不能诊断为${row[0]}</b><span>还差：${left.join('；')}。</span>`:`<b>条件都对上了</b><span>${who}可以考虑诊断为${row[0]}。</span>`;
+  if(short)left.unshift(`必要条件尚缺 ${short} 项`);
+  if(total&&count(total[0],total[1])<total[2])left.push(`症状合计至少 ${total[2]} 项（现有 ${count(total[0],total[1])} 项）`);
+  return left.length?`<b>尚未满足诊断条件</b><span>待确认：${left.join('；')}。</span>`:`<b>已满足诊断条件</b><span>可考虑诊断为${row[0]}，请结合临床综合判断。</span>`;
 }
 function dsmSheet(row){
   const name=row[0],on=dsmTicks(name),{parts,items,total,either}=dsmParts(row);
-  const rule=either?'下面两组，有一组够数就行。':total?`表现加起来至少要 ${total[2]} 条。`:'';
-  return `<section class="dsm-check"><b class="dsm-ask">${on?`${patient()[0]}符合哪几条？`:`怎样才算${name}`}</b>
-   <p>${on?'对照问到的情况，符合的就点一下打勾，下面会告诉你还差什么。':'每一组都要够数，才能下这个诊断。'}${rule}</p>
-   ${on?`<div class="dsm-verdict ${dsmVerdict(row,on).includes('都对上了')?'ok':''}" role="status">${dsmVerdict(row,on)}</div>`:''}
+  const rule=either?'以下两组症状，任一组达到所需项数即可。':total?`症状合计至少 ${total[2]} 项。`:'';
+  return `<section class="dsm-check"><b class="dsm-ask">精神障碍诊断条件</b>
+   <p>依据 DSM-5 归纳。诊断须综合症状、病程及功能损害，并排除物质、躯体疾病或其他精神障碍所致的可能。${rule}</p>
+   ${on?`<div class="dsm-verdict ${dsmVerdict(row,on).includes('已满足')?'ok':''}" role="status">${dsmVerdict(row,on)}</div>`:''}
    ${parts.map(([t,a,b,n])=>{
      const have=on?on.filter(i=>i+1>=a&&i+1<=b).length:0,all=n===b-a+1;
-     return `<h4 class="${on&&n&&have>=n?'ok':''}">${t}${!n||all?'':`<span>至少 ${n} 条${on?`，已勾 ${have} 条`:''}</span>`}</h4>`+items.slice(a-1,b).map((x,k)=>{
+     return `<h4 class="${on&&n&&have>=n?'ok':''}">${t}${!n||all?'':`<span>至少 ${n} 项${on?`，已符合 ${have} 项`:''}</span>`}</h4>`+items.slice(a-1,b).map((x,k)=>{
        const i=a-1+k,text=x.replace(/^(注意|多动|冲动|闯入|回避|认知情绪|警觉)：/,'');
        return on?`<button type="button" data-do="dsmTick:${i}" aria-pressed="${on.includes(i)}"><i></i><span>${text}</span></button>`:`<div><span>${text}</span></div>`;}).join('');}).join('')}</section>`;
 }
-// 右边一栏：这次问到和查到的，按问诊、病史、查体、检查排好。有重点标记笔才列。
-function dsmFacts(){
-  if(state.phase!=='visit')return '';
+// 右边一栏：本次就诊的临床资料，按问诊、病史、查体、检查排好。有重点标记笔才列。
+const factNames={问诊:'现病史',病史:'既往史',查体:'体格检查',辅助:'辅助检查',量表:'量表评估'};
+function factList(){
   const c=current(),pen=owns(3),groups={};
-  if(pen)for(const k of state.visit.seen.slice().sort((a,b)=>a-b))(groups[kindOf(k)==='辅助'?'辅助检查':kindOf(k)]??=[]).push(k);
-  const body=pen?`<h5>主诉</h5><p>${c.main}</p>`+(Object.entries(groups).map(([g,list])=>`<h5>${g}</h5>`+list.map(k=>`<p class="${marked(k)?'key':''}">${briefOf(c,k)}</p>`).join('')).join('')||'<p class="none">还没问诊，也没做检查。</p>')
-    :`<div class="locked">${icon('pen')}<b>需要重点标记笔</b><p>有了它，问到和查到的要点都会列在这里。下班后在「设备柜」购置，¥${equipment[3][2]}。</p></div>`;
-  return `<aside class="dsm-facts" aria-label="问到和查到的"><h4>问到和查到的</h4>${body}</aside>`;
+  if(pen)for(const k of state.visit.seen.slice().sort((a,b)=>a-b))(groups[factNames[kindOf(k)]]??=[]).push(k);
+  return pen?`<h5>主诉</h5><p>${c.main}</p>`+(Object.entries(groups).map(([g,list])=>`<h5>${g}</h5>`+list.map(k=>`<p class="${marked(k)?'key':''}">${briefOf(c,k)}</p>`).join('')).join('')||'<p class="none">暂无病史采集及检查记录。</p>')
+    :`<div class="locked">${icon('pen')}<b>需要重点标记笔</b><p>解锁后自动汇总本次病史采集、体格检查及辅助检查的要点。下班后可在「设备柜」购置，¥${equipment[3][2]}。</p></div>`;
 }
+const dsmFacts=()=>state.phase==='visit'?`<aside class="dsm-facts" aria-label="临床资料"><h4>临床资料</h4>${factList()}</aside>`:'';
 function dsmBody(row){
   const text=(label,t)=>t?`<section><b>${label}</b><p>${t}</p></section>`:'';
-  return `<h3>${row[0]}</h3><small lang="en">${row[1]}</small>`+(dsmTab===0?(row.labels||['怎么问','追问什么','还要排查','记录要点','下一步']).map((l,i)=>text(l,row[i+2])).join(''):dsmSheet(row)+text('诊断时还可以写明',row[5])+text('治疗方向',row[6]));
+  return `<h3>${row[0]}</h3><small lang="en">${row[1]}</small>`+(dsmTab===0?(row.labels||['怎么问','追问什么','还要排查','记录要点','下一步']).map((l,i)=>text(l,row[i+2])).join(''):dsmSheet(row)+text('标注说明',row[5])+text('治疗方向',row[6]));
 }
 function tickDsm(i){
-  const row=dsmGuide[dsmTab][2][dsmPick],list=dsmTicks(row[0]);if(!list)return;
+  // 弹窗开着勾的是手册里的条目，否则是病历旁边那一页。
+  const book=dialog.open,row=book?dsmGuide[dsmTab][2][dsmPick]:sideRow&&dsmGuide[sideRow[0]][2][sideRow[1]],list=row&&dsmTicks(row[0]);if(!list)return;
   const at=list.indexOf(i);at<0?list.push(i):list.splice(at,1);save();
-  // 只换右边的内容，滚动位置不动。
-  dialog.querySelector('.dsm article').innerHTML=dsmBody(row);
-  dialog.querySelector(`[data-do="dsmTick:${i}"]`)?.focus({preventScroll:true});
+  // 只换条目的内容，滚动位置不动。
+  if(book)dialog.querySelector('.dsm article').innerHTML=dsmBody(row);else renderChart();
+  (book?dialog:$('clipboard')).querySelector(`[data-do="dsmTick:${i}"]`)?.focus({preventScroll:true});
 }
 // 条目跟着诊断开放。没有对应病例的条目，精神心理到 2 级再出现。
 const dsmOpen=(i,j)=>i===0||(n=>n?availableDx(n):levelOf(2)>=2)(diagnoses.find(n=>n.replace(/（.*/,'')===dsmGuide[i][2][j][0]));
@@ -2587,6 +2625,21 @@ function showDsm(){
   panel(icon('book')+'手册',`${bookTabs(2)}<nav class="range-tabs" aria-label="诊断分类">${dsmGuide.map(([n],i)=>!dsmTabOpen(i)?'':`<button type="button" data-do="dsm:${i}" aria-pressed="${i===dsmTab}">${n}</button>`).join('')}</nav>
    <div class="dsm ${state.phase==='visit'?'with-facts':''}"><nav aria-label="条目">${dsmGuide[dsmTab][2].map(([n],i)=>!dsmOpen(dsmTab,i)?'':`<button type="button" data-do="dsmItem:${i}" aria-pressed="${i===dsmPick}">${n}</button>`).join('')}</nav>
    <article>${dsmBody(row)}</article>${dsmFacts()}</div>`,'book-modal dsm-book','<small>来源：DSM-5</small>',bookFrom||'close');
+}
+
+// 接诊时病历夹可以翻到「诊断条件」：先是目录，点开条目后逐条勾选，左边照常问诊。换一位患者就翻回病历。
+let sideFor=0,sideLast=0,sideRow=null,sideFactsOn=false;
+const canSide=()=>state.phase==='visit'&&known(2)&&dsmGuide.some((_,i)=>i&&dsmTabOpen(i));
+const sideOpen=()=>canSide()&&sideFor===number();
+const sideTop=()=>{const el=$('clipboard').querySelector('.side-dsm');if(el)el.scrollTop=0;};
+const sideTabs=()=>{const on=sideOpen();return `<nav class="side-tabs" aria-label="病历夹">${btn('side:chart',icon('cross')+'门诊病历',on?'':'current')}${btn('side:dsm',icon('ask')+'诊断条件',on?'current':'')}</nav>`;};
+function sideDsm(){
+  const row=sideRow&&dsmOpen(...sideRow)?dsmGuide[sideRow[0]][2][sideRow[1]]:null;
+  if(!row)return `<div class="side-dsm">${dsmGuide.map(([group,,list],i)=>!i||!dsmTabOpen(i)?'':`<h4>${group}</h4><div class="side-list">${list.map(([n],j)=>{
+    const got=state.visit.dsm?.[n]?.length;
+    return dsmOpen(i,j)?btn(`sidePick:${i}-${j}`,`<span>${n}</span>${got?`<small>已符合 ${got} 项</small>`:''}`):'';}).join('')}</div>`).join('')}</div>`;
+  return `<div class="side-head">${btn('sideList','‹ 目录','text-btn')}<b>${row[0]}</b>${btn('sideFacts','临床资料 '+(sideFactsOn?'▴':'▾'),'text-btn')}</div>
+    ${sideFactsOn?`<div class="dsm-facts">${factList()}</div>`:''}<div class="side-dsm">${dsmSheet(row)}</div>`;
 }
 
 </script>
@@ -3369,7 +3422,7 @@ const checks=['对照病程、接触史和咽肺检查。呼吸或吞咽困难�
  '问闯入的念头或创伤经历、回避、每天占用的时间和持续时间。直接询问安全。','问清总病程、心境发作、物质使用和躯体疾病。命令性幻听、戒断抽搐或迫切危险要紧急评估。','核对起病年龄、出现的场合和持续时间。进食障碍同时查电解质和心电图。','先把该问的问全、该查的查到。没有不适、检查正常，或反应和处境相称、生活照常，才下正常的结论。'];
 function dxDescription(name){
   const i=dxGroups.findIndex(g=>g[2].includes(name)),j=dxGroups[i][2].indexOf(name);
-  return '<small>'+dxGroups[i][0]+'</small><h3>'+name+'</h3><p>'+details[i][j]+'</p><b>问诊与鉴别</b><p>'+(dxChecks[name]||checks[i])+'</p>'+(dxTime[name]?'<b>时长标准</b><p>'+dxTime[name][0]+'</p>':'')+(testFor(name)?'<b>靠什么确认</b><p>'+testFor(name)+'</p>':'')+'<b>治疗与处置</b>'+remedyChips(name)+'<p>'+therapy[i][j]+'</p>'+(known(2)&&dsmFind(name)?btn('dsmOf:'+name,'逐条对照，看够不够诊断 ›','text-btn'):'');
+  return '<small>'+dxGroups[i][0]+'</small><h3>'+name+'</h3><p>'+details[i][j]+'</p><b>问诊与鉴别</b><p>'+(dxChecks[name]||checks[i])+'</p>'+(dxTime[name]?'<b>时长标准</b><p>'+dxTime[name][0]+'</p>':'')+(testFor(name)?'<b>靠什么确认</b><p>'+testFor(name)+'</p>':'')+'<b>治疗与处置</b>'+remedyChips(name)+'<p>'+therapy[i][j]+'</p>'+(known(2)&&dsmFind(name)?btn('dsmOf:'+name,'查看诊断条件 ›','text-btn'):'');
 }
 const midday=()=>!state.legacy&&!state.afternoon&&today().length===2&&state.line.length>2;
 function lunch(){
@@ -3385,8 +3438,8 @@ function endDay(){
   const rows=today(),right=rows.filter(isRight).length,perfect=right===rows.length,play=state.phase!=='summary';
   const talk=state.lastTale?.day===calendarDay()?state.lastTale:null;
   if(play){
-    state.reward=rows.reduce((sum,h)=>sum+income(h),0)+(perfect?40:0)+(talk?.fee||0)-late*overtimePay;
-    state.cash+=state.reward;if(!practiceSave)keepLedger();
+    state.reward=rows.reduce((sum,h)=>sum+income(h),0)+(perfect?40:0)+(talk?.fee||0)-late*overtimePay-(state.food=state.cat?catFood:0);
+    state.cash=Math.max(0,state.cash+state.reward);if(!practiceSave)keepLedger();
     state.phase='summary';save();renderHud();
   }
   const line=(name,note,sum)=>`<div class="bill-line"><span><strong>${name}</strong><small>${note}</small></span><b>${sum}</b></div>`;
@@ -3395,6 +3448,7 @@ function endDay(){
     ...rows.map(h=>btn('past:'+state.history.indexOf(h),`<span><strong>${recordPatient(h)[0]}</strong>　${caseView(h.id,h.mods).dx[0]}<small>${h.reply&&h.points[1]&&!h.unsafe?h.reply:comments[h.id][h.points[1]&&!h.unsafe?0:1]}</small></span><b>${isRight(h)?'✓':'✗'}　${h.income!=null?money(h.income):''}</b>`,'past')),
     ...(talk?.fee?[line('傍晚来访 · '+neighbours[stories[talk.key][0]][0],talk.right?'诊断正确':'诊断有出入','+¥'+talk.fee)]:[]),
     ...(late?[line('加班费',`17:30 以后接诊 ${late} 人`,'−¥'+late*overtimePay)]:[]),
+    ...(state.food?[line('猫粮',state.cat.name+'今天的口粮','−¥'+state.food)]:[]),
     ...(perfect?[line('全部诊断正确','今日 '+rows.length+' 例','+¥40')]:[])],
     notes:`<p>接诊 ${rows.length} 人　诊断正确 ${right} 人　声望 ${state.points}</p>${gains.length?'<div class="xp-list">'+gains.map(([i,n])=>xpBar(i,'　+'+n)).join('')+'</div>':''}${practiceSave?'':annual()}
     ${state.converted?'<p>旧版学分已按每分 ¥130 转入余额。</p>':''}${practiceSave?tipLine('练习完成','练习收入不计入正式账户。'):coaching()?tipLine('接手第一天','全科经验到 60 以后，可以进修慢病与急症或精神心理。'):''}`,
@@ -3424,7 +3478,7 @@ function career(tab=null){
     body='<div class="shop-list shelf-grid">'+equipment.map(([name,img,cost,desc,pre],i)=>{
       const lock=owns(i)?'✓ 已启用':i===4&&state.unlocked.length<2?'先学一门新科目':pre!=null&&!owns(pre)?'先扩建候诊区':cost>state.cash?'¥'+cost:'';
       return `<article class="${owns(i)?'read':lock?'shut':''}">${icon(img)}<div><b>${name}</b><p>${desc}</p></div>${lock?'<small>'+lock+'</small>':btn('perk:'+i,'购置 ¥'+cost,'option')}</article>`;
-    }).join('')+'<article>'+icon('heart')+'<div><b>便携监护仪 · 用一天</b><p>第二天的体征自动测好，含送货和耗材。</p></div>'+(state.resupply===state.day?'<small>✓ 已订购</small>':state.cash>=120?btn('restock','订购 ¥120','option'):'<small>¥120</small>')+'</article></div>'+keepsakes();
+    }).join('')+'<article>'+icon('heart')+'<div><b>便携监护仪 · 用一天</b><p>第二天的体征自动测好，含送货和耗材。</p></div>'+(state.resupply===state.day?'<small>✓ 已订购</small>':state.cash>=120?btn('restock','订购 ¥120','option'):'<small>¥120</small>')+'</article></div>'+catShelf()+keepsakes();
   }else{
     body=`<div class="town-strip"><b>${['见习医生','住院医生','全科医师','资深医师','带教医师','全科导师'][Math.min(5,total)]}</b><span>累计接诊 ${state.history.length} 人</span>${btn('queue','今日账单 ›','text-btn')}</div>${ledgerPages()}`;
   }
@@ -3695,12 +3749,42 @@ const pixels={
  fields:['assets/pixel/fields.png?v=7260b1a0ce',557,70],
  poles:['assets/pixel/poles.png?v=57c33abb2d',557,200],
  carriage:['assets/pixel/carriage.png?v=202de8456e',557,314],
- cat0:['assets/pixel/cat0.png?v=db67ca4574',46,28],
- cat1:['assets/pixel/cat1.png?v=fe3a3680e5',46,28],
- cat2:['assets/pixel/cat2.png?v=afc0e2adf6',46,28],
- cat3:['assets/pixel/cat3.png?v=4865d4a4a9',46,28],
  hesitate:['assets/pixel/hesitate.png?v=94558c0667',19,15],
- startle:['assets/pixel/startle.png?v=9853c150fe',19,15]
+ startle:['assets/pixel/startle.png?v=9853c150fe',19,15],
+ 'cat-orange0':['assets/pixel/cat-orange0.png?v=de78d9ef0f',46,28],
+ 'cat-orange1':['assets/pixel/cat-orange1.png?v=8564f33218',46,28],
+ 'cat-orange2':['assets/pixel/cat-orange2.png?v=dfaef8ded0',46,28],
+ 'cat-orange3':['assets/pixel/cat-orange3.png?v=a6f31d542f',46,28],
+ 'cat-tabby0':['assets/pixel/cat-tabby0.png?v=669cb2ed3a',46,28],
+ 'cat-tabby1':['assets/pixel/cat-tabby1.png?v=15f792ee3a',46,28],
+ 'cat-tabby2':['assets/pixel/cat-tabby2.png?v=2136c3c42b',46,28],
+ 'cat-tabby3':['assets/pixel/cat-tabby3.png?v=551c925b1d',46,28],
+ 'cat-calico0':['assets/pixel/cat-calico0.png?v=9ae8d7c9f9',46,28],
+ 'cat-calico1':['assets/pixel/cat-calico1.png?v=384818e0c4',46,28],
+ 'cat-calico2':['assets/pixel/cat-calico2.png?v=35c132b2cd',46,28],
+ 'cat-calico3':['assets/pixel/cat-calico3.png?v=74aaff855a',46,28],
+ 'cat-cow0':['assets/pixel/cat-cow0.png?v=e5bba45921',46,28],
+ 'cat-cow1':['assets/pixel/cat-cow1.png?v=6abc35a92e',46,28],
+ 'cat-cow2':['assets/pixel/cat-cow2.png?v=deda938f7e',46,28],
+ 'cat-cow3':['assets/pixel/cat-cow3.png?v=73a3f8fe44',46,28],
+ 'cat-black0':['assets/pixel/cat-black0.png?v=3e2eec0441',46,28],
+ 'cat-black1':['assets/pixel/cat-black1.png?v=7de0af5110',46,28],
+ 'cat-black2':['assets/pixel/cat-black2.png?v=b2926983ea',46,28],
+ 'cat-black3':['assets/pixel/cat-black3.png?v=9eff12a5d6',46,28],
+ 'cat-white0':['assets/pixel/cat-white0.png?v=b77aae4382',46,28],
+ 'cat-white1':['assets/pixel/cat-white1.png?v=d51bce8caf',46,28],
+ 'cat-white2':['assets/pixel/cat-white2.png?v=14cb4b78d8',46,28],
+ 'cat-white3':['assets/pixel/cat-white3.png?v=7fb15cfd58',46,28],
+ 'cat-blue0':['assets/pixel/cat-blue0.png?v=162112a41b',46,28],
+ 'cat-blue1':['assets/pixel/cat-blue1.png?v=018c15d5dc',46,28],
+ 'cat-blue2':['assets/pixel/cat-blue2.png?v=acb223057a',46,28],
+ 'cat-blue3':['assets/pixel/cat-blue3.png?v=70299bce57',46,28],
+ 'cat-ragdoll0':['assets/pixel/cat-ragdoll0.png?v=ea71306f57',46,28],
+ 'cat-ragdoll1':['assets/pixel/cat-ragdoll1.png?v=e2af46c8d5',46,28],
+ 'cat-ragdoll2':['assets/pixel/cat-ragdoll2.png?v=0663d6351c',46,28],
+ 'cat-ragdoll3':['assets/pixel/cat-ragdoll3.png?v=e049668751',46,28],
+ nest:['assets/pixel/nest.png?v=c7f01097a5',50,11],
+ heart:['assets/pixel/heart.png?v=cd04b61e62',11,10]
 };
 // 人物图集：[图集][0 原来的衣服，1、2 换了颜色]。换色由 outfits.py 生成。
 const peopleArt=[
@@ -3793,6 +3877,15 @@ function hiss(len,{at=0,from=2000,to=from,vol=.3,rise=.005}={}){
   s.connect(f).connect(g).connect(audio.out.fx);s.start(t);s.stop(t+len+.01);
 }
 const run=(notes,step,o={})=>notes.forEach((f,i)=>f&&tone(f,step*1.3,{at:i*step,...o}));
+// 猫叫：锯齿波先升后降，共鸣跟着嘴巴张开再合上。
+function mew(pitch){
+  const {ctx}=audio,t=ctx.currentTime,len=.52+Math.random()*.16,o=ctx.createOscillator(),f=ctx.createBiquadFilter(),g=ctx.createGain(),k=pitch*(.96+Math.random()*.08);
+  o.type='sawtooth';f.type='bandpass';f.Q.value=1.6;
+  o.frequency.setValueAtTime(520*k,t);o.frequency.linearRampToValueAtTime(790*k,t+len*.3);o.frequency.linearRampToValueAtTime(700*k,t+len*.6);o.frequency.linearRampToValueAtTime(430*k,t+len);
+  f.frequency.setValueAtTime(900,t);f.frequency.linearRampToValueAtTime(2500,t+len*.35);f.frequency.linearRampToValueAtTime(800,t+len);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.75,t+.07);g.gain.setValueAtTime(.75,t+len*.55);g.gain.linearRampToValueAtTime(0,t+len);
+  o.connect(f).connect(g).connect(audio.out.fx);o.start(t);o.stop(t+len+.02);
+}
 const sounds={
   tap:()=>tone(620,.05,{to:820,vol:.35}),
   soft:()=>tone(440,.04,{vol:.25,wave:.5}),
@@ -3826,7 +3919,9 @@ const sounds={
   spin:()=>{tone(160,.5,{to:420,vol:.25,wave:.5});},
   swab:()=>{hiss(.07,{from:2600,vol:.35});hiss(.07,{at:.1,from:3200,vol:.35});},
   ring:()=>{tone(1047,.7,{vol:.3,wave:'triangle'});tone(2093,.3,{vol:.12,wave:'triangle'});},
-  blow:()=>hiss(.5,{from:900,to:1900,vol:.55,rise:.05})
+  blow:()=>hiss(.5,{from:900,to:1900,vol:.55,rise:.05}),
+  meow:()=>mew(1),meowHigh:()=>mew(1.22),meowLow:()=>mew(.8),
+  purr:()=>{for(let i=0;i<14;i++)hiss(.05,{at:i*.065,from:i%7<4?190:240,to:130,vol:.75,rise:.012});}
 };
 const sinceLast={};
 function play(name){
@@ -3840,9 +3935,9 @@ const stepSounds=[[/充气/,'pump'],[/放气/,'release'],[/体温|血氧|读数|
 const stepSound=(name,lungs)=>lungs?'breath':stepSounds.find(([t])=>t.test(name))?.[1]||'tick';
 // 其余按钮按操作分类。检查、签字、救护车在各自的流程里出声。
 const buttonSounds={close:'back',cancel:'back',chart:'back',returnBook:'back',result:'back',archive:'back',home:'back',goHome:'back',career:'back',editDx:'back',
-  book:'page',examBook:'page',examPage:'page',examBack:'back',ranges:'page',labGuide:'page',guideTab:'page',guidePick:'page',range:'page',read:'page',reread:'page',drug:'page',compareDrug:'page',filter:'page',dsm:'page',dsmItem:'page',chapter:'page',handbook:'page',journal:'page',log:'page',past:'page',nextLesson:'page',prevLesson:'page',lesson:'page',refs:'page',sources:'page',turnPage:'soft',story:'page',
+  book:'page',examBook:'page',examPage:'page',examBack:'back',ranges:'page',labGuide:'page',guideTab:'page',guidePick:'page',range:'page',read:'page',reread:'page',drug:'page',compareDrug:'page',filter:'page',dsm:'page',dsmItem:'page',side:'page',sideList:'back',sidePick:'page',sideFacts:'soft',chapter:'page',handbook:'page',journal:'page',log:'page',past:'page',nextLesson:'page',prevLesson:'page',lesson:'page',refs:'page',sources:'page',turnPage:'soft',story:'page',
   menu:'open',diagnose:'open',settings:'open',labs:'soft',office:'open',queue:'open',perk:'open',begin:'lock',shift:'lock',welcome:'lock',lockDx:'lock',choose:'lock',scaleDone:'tick',judge:'tick',treat:'tick',probe:'tick',aid:'tick',dsmTick:'tick',buyClear:'coin',buy:'coin',finishLesson:'soft',dial:'dial',ambulance:'startle',sendCar:'siren',
-  sensor:'',sign:''};
+  sensor:'',sign:'',pet:'',getCat:'coin',getNest:'coin',nameCat:'lock'};
 document.addEventListener('click',e=>{
   const b=e.target.closest?.('[data-do],[data-dx],[data-group]');if(!b||b.disabled)return;
   const op=(b.dataset.do||'').split(':')[0];play(buttonSounds[op]??'tap');
@@ -4419,7 +4514,7 @@ function localRoute(op,id){
       if(closed()&&state.cash>=120&&state.resupply!==state.day){
         state.cash-=120;state.resupply=state.day;save();if(!delivery())career(2);
       }break;
-    default:return false;
+    default:return catRoute(op,id);
   }return true;
 }
 
@@ -4680,7 +4775,7 @@ function showLabs(tab=labTab){
   const row=(k,name)=>`<button type="button" class="lab-row ${has(k)?'done':''}" data-do="act:${k}"><span>${name}</span><small>${has(k)?'✓ 查看报告':'约 '+minutesOf(k)+' 分钟 ›'}</small></button>`;
   const rows=tab===3?
     (c.child?['<p>没有适合孩子的量表。</p>']:[...scaleIds.filter(scaleFits).map(id=>{const s=psyScales[id],r=state.visit.sheets?.[id];
-      return `<button type="button" class="lab-row ${r?.total!=null?'done':''}" data-do="scale:${id}"><span><b>${s.name}</b>${s.tag}</span><small>${r?.total!=null?`✓ ${r.total} 分`:s.items.length+' 项 · '+minutesOf(scaleKey(id))+' 分钟 ›'}</small></button>`;}),...(known(2)?['<button type="button" class="lab-row" data-do="dsmLab"><span><b>对照诊断条件</b>逐条打勾，看够不够诊断</span><small>手册 ›</small></button>']:[])]):
+      return `<button type="button" class="lab-row ${r?.total!=null?'done':''}" data-do="scale:${id}"><span><b>${s.name}</b>${s.tag}</span><small>${r?.total!=null?`✓ ${r.total} 分`:s.items.length+' 项 · '+minutesOf(scaleKey(id))+' 分钟 ›'}</small></button>`;})]):
     // 2 级以后按名称排，不把本例要做的检查摆在最前面。
     [...c.tests.flatMap(([name],i)=>tabOf(name)===tab?[[6+i,name]]:[]),...labCatalog.flatMap((l,i)=>l[2]===tab&&labOffered(l)?[[100+i,l[1]]]:[])]
       .sort((a,b)=>hardCase(c)?a[1].localeCompare(b[1],'zh-CN'):0).map(x=>row(...x));
@@ -4704,7 +4799,7 @@ const vagueTalk={
 // 患者口里的病名，对应目录里的干扰项。
 const layName={紧张性头痛:'神经性头痛',偏头痛:'偏头痛',过敏性结膜炎:'眼睛过敏',麦粒肿:'针眼',急性中耳炎:'中耳炎',口腔念珠菌病:'真菌感染',流行性感冒:'流感',过敏性鼻炎:'鼻炎',急性细菌性扁桃体炎:'扁桃体发炎',肺炎:'肺炎',广泛性焦虑障碍:'焦虑症',睡眠呼吸暂停:'睡眠呼吸暂停',心力衰竭:'心脏不好',惊恐发作:'心脏病',急性咽炎:'咽炎',普通感冒:'感冒',胃食管反流:'胃病',急性胃肠炎:'吃坏了肚子',低血糖:'低血糖',高血压急症:'血压太高了',单纯焦虑:'太焦虑了',甲状腺功能亢进:'甲亢',慢性失眠:'失眠症',尿路感染:'尿路感染',颈椎病:'颈椎病',重性抑郁障碍:'抑郁症',缺铁性贫血:'贫血',湿疹:'湿疹',体癣:'癣',急性荨麻疹:'过敏',接触性皮炎:'皮肤过敏',踝部骨折:'骨折',踝关节扭伤:'扭着了',糖尿病周围神经病变:'糖尿病引起的',肾结石:'肾结石',急性膀胱炎:'尿路感染',子宫内膜异位症:'子宫内膜异位',水痘:'水痘',外耳道炎:'外耳道发炎',创伤后应激障碍:'创伤后应激障碍',惊恐障碍:'惊恐障碍',适应障碍:'心情不好而已',流行性感冒:'流感',单纯睡眠不足:'没睡够',抑郁症复发:'抑郁症又犯了',蜂窝织炎:'皮肤感染'};
 const trapLines=[n=>`我上网查过了，说就是${n}，您直接按这个开药就行。`,n=>`我朋友跟我一模一样，人家就是${n}。`,n=>`上回在别处看，那边说像${n}。`,n=>`我自己觉得是${n}，应该错不了。`];
-const chatter=['对了，门口那只猫是你们养的吗？真胖。','我车停在路边，不要紧吧？','等会儿还得去趟菜市场，今天鱼便宜。','排我前面那位咳得可厉害了。','您这儿跟我小时候来的时候不太一样了。','外头风真大，头发都吹乱了。'];
+const chatter=['对了，窗台外头那盆花是谁养的？长得真好。','我车停在路边，不要紧吧？','等会儿还得去趟菜市场，今天鱼便宜。','排我前面那位咳得可厉害了。','您这儿跟我小时候来的时候不太一样了。','外头风真大，头发都吹乱了。'];
 const dodges=['嗯……怎么说呢。','这个跟我的病有关系吗？……行，我说。','您等等，我想想啊。','您不问，我都没往那上头想。'];
 const parentDodges=['这个我得想想……','平时不是我一个人带，我把知道的都告诉您。'];
 
@@ -4769,7 +4864,7 @@ function dealMods(id,say,age=baseOf(id)[2]){
   const take=bag.slice(0,pickOne(count));
   if(take.includes('vague'))[m.main,m.say]=vague;
   if(take.includes('trap'))m.say+=pickOne(trapLines)(pickOne(names)).replace('我自己觉得',c.child?'我们自己觉得':'我自己觉得');
-  if(take.includes('chat'))m.say+=pickOne([...chatter,...(age>=60?elderChat:age>=32&&age<=48?grownChat:[]),...seasonChat[dateOf().season],...seasonChat[dateOf().season]]);
+  if(take.includes('chat'))m.say+=pickOne([...chatter,...(state.cat?catChat():[]),...(age>=60?elderChat:age>=32&&age<=48?grownChat:[]),...seasonChat[dateOf().season],...seasonChat[dateOf().season]]);
   if(take.includes('dodge'))m.dodge=[Math.floor(Math.random()*3),pickOne(c.child?parentDodges:dodges)];
   if(!m.v&&(c.brief[4]||'')==='体征平稳'){
     const near=(n,d)=>n+Math.floor(Math.random()*(2*d+1))-d,[s,d]=c.v[2].split('/').map(Number);
@@ -5830,7 +5925,10 @@ function procedureRoute(op,id){
     case 'spec':state.visit.spec=state.visit.spec===n?undefined:n;save();dxForm();break;
     case 'timeSpan':if(state.phase==='visit'){state.visit.span=state.visit.span===n?undefined:n;save();dxForm();}break;
     case 'dsm':if(id!==undefined){dsmTab=n;dsmPick=0;}else if(!dialog.classList.contains('book-modal'))bookFrom='';showDsm();break;
-    case 'dsmLab':bookFrom='labs';dsmTab=1;dsmPick=0;showDsm();break;
+    case 'side':if(canSide()){if(sideLast!==number()){sideLast=number();sideRow=null;}sideFor=id==='dsm'?number():0;reportKey=null;renderChart();}break;
+    case 'sideList':if(sideOpen()){sideRow=null;renderChart();sideTop();}break;
+    case 'sidePick':if(sideOpen()){sideRow=id.split('-').map(Number);renderChart();sideTop();}break;
+    case 'sideFacts':if(sideOpen()){sideFactsOn=!sideFactsOn;renderChart();}break;
     case 'dsmTick':tickDsm(n);break;
     case 'dsmItem':dsmPick=n;showDsm();break;
     case 'dsmOf':{const [a,b]=dsmFind(id);dsmTab=a;dsmPick=b;bookFrom='diagnose';showDsm();break;}
@@ -5887,6 +5985,114 @@ for(const id of ['modal','clipboard']){
 
 </script>
 <script>
+// 窗边的小猫：先置办猫窝，再买或领养一只。花色定了就不能换，名字可以改。
+const nestCost=300,adoptCost=80,catFood=10;
+const catKinds={
+ tabby:['狸花猫',220,'机灵，爱盯着门口看。','meowLow'],orange:['橘猫',260,'胃口好，见谁都亲。','meow'],
+ cow:['奶牛猫',260,'精力旺，半夜爱跑酷。','meow'],black:['黑猫',260,'安静，喜欢待在高处。','meowLow'],
+ calico:['三花猫',320,'有主意，心情好才让抱。','meowHigh'],white:['白猫',320,'爱干净，一天舔八遍毛。','meowHigh'],
+ blue:['英短蓝猫',680,'圆脸，慢性子，能睡一下午。','meowLow'],ragdoll:['布偶猫',980,'黏人，抱起来就软成一团。','meowHigh']
+};
+const catNames=['年糕','豆包','芝麻','花卷','汤圆','土豆','可乐','小满','栗子','布丁'];
+const catChat=()=>[`窗台上那只猫是你们养的吧？真会挑地方。`,`刚才${state.cat.name}一直盯着我看，看得我都不紧张了。`,'这猫真乖，我在外头等的时候它动都没动。'];
+const catPic=(kind,i=0)=>`<img class="cat-pic" src="${pixels['cat-'+kind+i][0]}" alt="">`;
+
+// 三张图轮流显示，夜里睡着。没有猫的时候只有空猫窝，猫窝也没有就什么都不画。
+function windowCat(){
+  if(!state.nest)return '';
+  const bed=sprite('nest',0,549);
+  if(!state.cat)return bed;
+  const pic=i=>sprite('cat-'+state.cat.kind+i,6,486);
+  return bed+`<g class="cat">${[0,1,2].map(i=>`<g class="cat-day cat${i}">${pic(i)}</g>`).join('')}<g class="cat-night">${pic(3)}<text class="pixel" x="50" y="478">z</text><text class="pixel late" x="66" y="462">z</text></g></g>`;
+}
+// 画面铺在最底下，点不到，所以在猫的位置上盖一个透明按钮。
+function placeCat(room=[...document.querySelectorAll('.room')].find(r=>r.offsetWidth)){
+  const home=room?.closest('#stage')||room?.parentElement,cat=room?.querySelector('.cat');
+  if(!home)return;
+  let spot=home.querySelector('#catSpot');
+  if(!cat)return spot?.remove();
+  document.querySelectorAll('#catSpot').forEach(el=>el!==spot&&el.remove());
+  if(!spot){spot=document.createElement('button');spot.type='button';spot.id='catSpot';spot.dataset.do='pet';spot.innerHTML='<span></span>';home.append(spot);}
+  spot.setAttribute('aria-label','摸摸'+state.cat.name);spot.firstChild.textContent=state.cat.name;
+  // 按底图的 1672×941 换算位置，手机上底图会裁掉一部分。
+  const art=room.querySelector('.things').getBoundingClientRect(),box=home.getBoundingClientRect(),u=art.width/1672,h=art.height/941;
+  Object.assign(spot.style,{left:art.left-box.left+6*u+'px',top:art.top-box.top+489*h+'px',width:138*u+'px',height:84*h+'px'});
+}
+addEventListener('resize',()=>placeCat());
+
+let petted=0;
+function pet(){
+  if(!state.cat)return;
+  const from=document.activeElement?.closest?.('.cat-pet,#catSpot')||[...document.querySelectorAll('.cat-pet,#catSpot')].find(el=>el.offsetWidth);
+  if(!from)return;
+  const r=from.getBoundingClientRect(),asleep=from.id==='catSpot'&&document.querySelector(stageOpen()?'#stage .room.deep':'#game .room.deep');
+  play(catKinds[state.cat.kind][3]);if(asleep||Math.random()<.4)setTimeout(()=>play('purr'),620);
+  for(let i=0;i<4;i++)setTimeout(()=>{
+    const img=document.createElement('img');img.className='heart';img.src=pixels.heart[0];img.alt='';
+    img.style.cssText=`left:${r.left+r.width*(.2+.2*i)}px;top:${r.top+r.height*.3}px;--drift:${[-1.2,.5,-.4,1.1][i]}rem`;
+    // 弹窗在最顶层，爱心要放进弹窗里才看得见。
+    (dialog.open?dialog:document.body).append(img);setTimeout(()=>img.remove(),1300);
+  },i*110);
+  // 眯起眼睛享受一会儿。
+  clearTimeout(petted);from.classList.add('petted');
+  const art=[...document.querySelectorAll('.room .cat')].find(el=>el.getBoundingClientRect().width),pic=from.querySelector('.cat-pic');
+  art?.classList.add('happy');if(pic)pic.src=pixels['cat-'+state.cat.kind+1][0];
+  petted=setTimeout(()=>{from.classList.remove('petted');art?.classList.remove('happy');if(pic)pic.src=pixels['cat-'+state.cat.kind+0][0];},1600);
+}
+
+function catShelf(){
+  if(practiceSave)return '';
+  const cat=state.cat,short=state.cash<nestCost;
+  const body=cat?`<article>${btn('pet',catPic(cat.kind),'option cat-pet','摸摸'+cat.name)}<div><b>${cat.name}</b><p>${catKinds[cat.kind][0]}，${cat.from==='adopt'?'领养':'买'}来的。每天猫粮 ¥${catFood}。</p></div>${btn('renameCat','改名字','option')}</article>`
+    :state.nest?`<article>${icon('heart')}<div><b>小猫</b><p>猫窝还空着。可以买一只喜欢的，也可以领养。</p></div>${btn('cats','去看小猫','option')}</article>`
+    :`<article class="${short?'shut':''}">${icon('heart')}<div><b>窗边猫窝</b><p>在窗台上铺一个软垫，就可以养一只小猫了。</p></div>${short?'<small>¥'+nestCost+'</small>':btn('nest','购置 ¥'+nestCost,'option')}</article>`;
+  return `<h3>窗边</h3><div class="shop-list">${body}</div>`;
+}
+const canGetCat=()=>closed()&&!practiceSave&&state.nest&&!state.cat;
+function catShop(){
+  const poor=state.cash<adoptCost;
+  panel(icon('heart')+'挑一只小猫',`<p>余额 ¥${state.cash}。小猫到家后每天吃 ¥${catFood} 的猫粮，一直陪着诊所，不能再换。</p>
+  <button type="button" class="option cat-adopt" data-do="pickCat:adopt" ${poor?'disabled':''}><span><b>领养一只</b><small>救助站的小猫，见了面才知道是什么花色。</small></span><b>疫苗驱虫 ¥${adoptCost}</b></button>
+  <div class="cat-grid">${Object.entries(catKinds).map(([k,[name,cost,text]])=>`<button type="button" class="option" data-do="pickCat:${k}" ${state.cash<cost?'disabled':''}>${catPic(k)}<b>${name}</b><small>${text}</small><b>¥${cost}</b></button>`).join('')}</div>`,'cat-shop','','office:2');
+}
+function nameCat(fresh){
+  const {kind,name,from}=state.cat;
+  panel(icon('heart')+(fresh?'小猫到家了':'改名字'),`<div class="cat-meet">${catPic(kind)}<p>${fresh?(from==='adopt'?'救助站送来的是一只':'')+catKinds[kind][0]+'。'+catKinds[kind][2]:catKinds[kind][0]}</p><label for="catName">给它起个名字</label><input id="catName" maxlength="8" autocomplete="off" value="${name}"></div>`,'cat-name',btn('nameCat','就叫这个','primary'),'office:2');
+  const input=$('catName');input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();attempt('nameCat');}};
+  if(!mobile()){input.focus();input.select();}
+}
+function catRoute(op,id){
+  switch(op){
+    case 'pet':pet();break;
+    case 'nest':
+      if(closed()&&!practiceSave&&!state.nest&&state.cash>=nestCost)panel(icon('heart')+'窗边猫窝',`<p>在窗台上铺一个软垫，就可以买或领养一只小猫。以后每天的猫粮 ¥${catFood}，在晚上结算时扣。</p>${payNote(nestCost)}`,'fund',btn('getNest','确认支付 ¥'+nestCost,'primary'),'office:2');break;
+    case 'getNest':
+      if(closed()&&!practiceSave&&!state.nest&&state.cash>=nestCost){state.cash-=nestCost;state.nest=true;save();career(2);catShop();}break;
+    case 'cats':if(canGetCat())catShop();break;
+    case 'pickCat':{
+      const adopt=id==='adopt',kind=catKinds[id],cost=adopt?adoptCost:kind?.[1];
+      if(!canGetCat()||!cost||state.cash<cost)break;
+      panel(icon('heart')+(adopt?'领养一只小猫':kind[0]),`<div class="cat-meet">${adopt?'':catPic(id)}<p>${adopt?'花色随缘，见了面才知道。':kind[2]}</p></div><p><b>带回家以后就不能换了。</b></p>${payNote(cost)}`,'fund',btn('cats','再看看','text-btn')+btn('getCat:'+id,(adopt?'领养':'带回家')+' ¥'+cost,'primary'),'cats');break;
+    }
+    case 'getCat':{
+      const adopt=id==='adopt',cost=adopt?adoptCost:catKinds[id]?.[1];
+      if(!canGetCat()||!cost||state.cash<cost)break;
+      state.cash-=cost;
+      state.cat={kind:adopt?pickOne(Object.keys(catKinds)):id,name:pickOne(catNames),from:adopt?'adopt':'buy',day:state.day};
+      save();career(2);nameCat(true);play(catKinds[state.cat.kind][3]);break;
+    }
+    case 'renameCat':if(state.cat)nameCat();break;
+    case 'nameCat':{
+      const name=$('catName')?.value.replace(/[<>&"'`]/g,'').trim().slice(0,8);
+      if(state.cat&&name)state.cat.name=name;
+      save();career(2);break;
+    }
+    default:return false;
+  }return true;
+}
+
+</script>
+<script>
 // Full-screen scenes: the clinic by time of day, evening settlement, the office, story scenes,
 // and the first-shift spotlight. Small dialogs still use panel() in game.js.
 const still=()=>!state.motion||matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -5916,7 +6122,7 @@ function styleArt(cls,pseudo){
 }
 async function prepareArt(){
   const now=seasonClass[dateOf().season],room=s=>[styleArt('room '+s),styleArt('room '+s,'::before')];
-  const queue=[...room(now),...peopleArt.map(a=>a[0]),...Object.values(pixels).map(p=>p[0]),styleArt('town-face sheet0'),styleArt('town-face sheet1'),...peopleArt.flatMap(a=>a.slice(1)),...Object.values(seasonClass).flatMap(room),styleArt('dish-pic'),styleArt('morning')].filter(Boolean);
+  const queue=[...room(now),...peopleArt.map(a=>a[0]),...Object.entries(pixels).filter(([k])=>!k.startsWith('cat-')||k.slice(4,-1)===state.cat?.kind).map(([,p])=>p[0]),styleArt('town-face sheet0'),styleArt('town-face sheet1'),...peopleArt.flatMap(a=>a.slice(1)),...Object.values(seasonClass).flatMap(room),styleArt('dish-pic'),styleArt('morning')].filter(Boolean);
   // 四张四张地下载，先要用的排前面。
   for(let i=0;i<queue.length;i+=4)await Promise.all(queue.slice(i,i+4).map(src=>fetchArt(src).wait));
 }
@@ -5937,8 +6143,6 @@ function wallCalendar(){
 let roomCount=0;
 // 白天阳光里的浮尘，天黑后随光线淡掉。
 const sunDust=()=>`<svg class="room-art dust" viewBox="0 0 1672 941" preserveAspectRatio="none" shape-rendering="crispEdges">${Array.from({length:22},(_,i)=>`<rect width="${i%4?3:6}" height="${i%4?3:6}" x="${380+(i*173)%780}" y="${170+(i*97)%420}" style="animation-delay:-${(i*1.7%11).toFixed(1)}s;animation-duration:${9+i%6}s"/>`).join('')}</svg>`;
-// 窗台上的猫。三张图轮流显示，夜里睡着。
-const windowCat=()=>`<g class="cat">${[0,1,2].map(i=>`<g class="cat-day cat${i}">${sprite('cat'+i,6,492)}</g>`).join('')}<g class="cat-night">${sprite('cat3',6,492)}<text class="pixel" x="50" y="484">z</text><text class="pixel late" x="66" y="468">z</text></g></g>`;
 function roomArt(min,{calendar=false,rain=rainy()}={}){
   const marks=Array.from({length:12},(_,i)=>`<path d="M0 -61v${i%3?7:10}" transform="rotate(${i*30})" stroke-width="${i%3?2:4}"/>`).join('');
   const big=festival()?.moon,uid=++roomCount;
@@ -5964,13 +6168,13 @@ function setLight(room,min){
 }
 function drawRoom(room,min,options){
   // 屋里的陈设没变就只调光线，不重建画面，避免大图重新解码时闪烁。
-  const look=[calendarDay(),state.perks.join(),!!state.photo,!!options?.calendar,options?.rain??rainy()].join('|');
+  const look=[calendarDay(),state.perks.join(),!!state.photo,!!state.nest,state.cat?.kind,!!options?.calendar,options?.rain??rainy()].join('|');
   if(room.dataset.look!==look){
     room.dataset.look=look;
     room.classList.remove(...Object.values(seasonClass));room.classList.add(seasonClass[dateOf().season]);
     room.innerHTML=roomArt(min,options);
   }
-  setLight(room,min);
+  setLight(room,min);placeCat(room);
 }
 
 /* Scene switching */
@@ -6405,12 +6609,14 @@ function renderHud(){
 function renderChart(){
   const c=current(),[name,sex,age,job]=patient(),a=actions(c);
   const seen=state.visit.seen.slice().reverse(),pen=owns(3);
+  const kept=$('clipboard').querySelector('.side-dsm')?.scrollTop||0;
   $('clipboard').innerHTML=`<div class="paper"><div class="clip"><i></i></div>
-    ${reportKey!==null?report(reportKey):normalChart()}
+    ${reportKey!==null?report(reportKey):sideOpen()?`<div class="chart-title">${sideTabs()}</div>${sideDsm()}`:normalChart()}
     <div class="chart-foot">${btn('diagnose',icon('pen')+'诊断与处置 <span class="arrow">❯</span>','primary diagnose')}${btn('ambulance',icon('siren')+'<span>呼叫 120</span>','ambulance','情况危急时立即呼叫救护车')}</div>
     </div>`;
+  const side=$('clipboard').querySelector('.side-dsm');if(side)side.scrollTop=kept;
   function normalChart(){
-    return `<div class="chart-title">${icon('cross')}门诊病历 <span>No. ${serial(number())}</span></div>
+    return `<div class="chart-title">${canSide()?sideTabs():icon('cross')+'门诊病历'} <span>No. ${serial(number())}</span></div>
     <div class="patient-line"><b>${name}</b><span>${sex}　${age} 岁　${job}</span></div>
     <div class="complaint"><strong>主诉</strong>${c.main}</div>
     ${btn('ranges',['体温','心率','血压','血氧'].map((label,i)=>`<span class="vital ${pen&&has(4)?vitalFlag(c,i):''}"><small>${label}</small><b>${has(4)?c.v[i]:'--'}</b></span>`).join(''),'vitals','对照指标范围')}

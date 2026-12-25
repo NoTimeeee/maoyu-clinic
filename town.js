@@ -47,7 +47,7 @@ const checks=['对照病程、接触史和咽肺检查。呼吸或吞咽困难�
  '问闯入的念头或创伤经历、回避、每天占用的时间和持续时间。直接询问安全。','问清总病程、心境发作、物质使用和躯体疾病。命令性幻听、戒断抽搐或迫切危险要紧急评估。','核对起病年龄、出现的场合和持续时间。进食障碍同时查电解质和心电图。','先把该问的问全、该查的查到。没有不适、检查正常，或反应和处境相称、生活照常，才下正常的结论。'];
 function dxDescription(name){
   const i=dxGroups.findIndex(g=>g[2].includes(name)),j=dxGroups[i][2].indexOf(name);
-  return '<small>'+dxGroups[i][0]+'</small><h3>'+name+'</h3><p>'+details[i][j]+'</p><b>问诊与鉴别</b><p>'+(dxChecks[name]||checks[i])+'</p>'+(dxTime[name]?'<b>时长标准</b><p>'+dxTime[name][0]+'</p>':'')+(testFor(name)?'<b>靠什么确认</b><p>'+testFor(name)+'</p>':'')+'<b>治疗与处置</b>'+remedyChips(name)+'<p>'+therapy[i][j]+'</p>'+(known(2)&&dsmFind(name)?btn('dsmOf:'+name,'逐条对照，看够不够诊断 ›','text-btn'):'');
+  return '<small>'+dxGroups[i][0]+'</small><h3>'+name+'</h3><p>'+details[i][j]+'</p><b>问诊与鉴别</b><p>'+(dxChecks[name]||checks[i])+'</p>'+(dxTime[name]?'<b>时长标准</b><p>'+dxTime[name][0]+'</p>':'')+(testFor(name)?'<b>靠什么确认</b><p>'+testFor(name)+'</p>':'')+'<b>治疗与处置</b>'+remedyChips(name)+'<p>'+therapy[i][j]+'</p>'+(known(2)&&dsmFind(name)?btn('dsmOf:'+name,'查看诊断条件 ›','text-btn'):'');
 }
 const midday=()=>!state.legacy&&!state.afternoon&&today().length===2&&state.line.length>2;
 function lunch(){
@@ -63,8 +63,8 @@ function endDay(){
   const rows=today(),right=rows.filter(isRight).length,perfect=right===rows.length,play=state.phase!=='summary';
   const talk=state.lastTale?.day===calendarDay()?state.lastTale:null;
   if(play){
-    state.reward=rows.reduce((sum,h)=>sum+income(h),0)+(perfect?40:0)+(talk?.fee||0)-late*overtimePay;
-    state.cash+=state.reward;if(!practiceSave)keepLedger();
+    state.reward=rows.reduce((sum,h)=>sum+income(h),0)+(perfect?40:0)+(talk?.fee||0)-late*overtimePay-(state.food=state.cat?catFood:0);
+    state.cash=Math.max(0,state.cash+state.reward);if(!practiceSave)keepLedger();
     state.phase='summary';save();renderHud();
   }
   const line=(name,note,sum)=>`<div class="bill-line"><span><strong>${name}</strong><small>${note}</small></span><b>${sum}</b></div>`;
@@ -73,6 +73,7 @@ function endDay(){
     ...rows.map(h=>btn('past:'+state.history.indexOf(h),`<span><strong>${recordPatient(h)[0]}</strong>　${caseView(h.id,h.mods).dx[0]}<small>${h.reply&&h.points[1]&&!h.unsafe?h.reply:comments[h.id][h.points[1]&&!h.unsafe?0:1]}</small></span><b>${isRight(h)?'✓':'✗'}　${h.income!=null?money(h.income):''}</b>`,'past')),
     ...(talk?.fee?[line('傍晚来访 · '+neighbours[stories[talk.key][0]][0],talk.right?'诊断正确':'诊断有出入','+¥'+talk.fee)]:[]),
     ...(late?[line('加班费',`17:30 以后接诊 ${late} 人`,'−¥'+late*overtimePay)]:[]),
+    ...(state.food?[line('猫粮',state.cat.name+'今天的口粮','−¥'+state.food)]:[]),
     ...(perfect?[line('全部诊断正确','今日 '+rows.length+' 例','+¥40')]:[])],
     notes:`<p>接诊 ${rows.length} 人　诊断正确 ${right} 人　声望 ${state.points}</p>${gains.length?'<div class="xp-list">'+gains.map(([i,n])=>xpBar(i,'　+'+n)).join('')+'</div>':''}${practiceSave?'':annual()}
     ${state.converted?'<p>旧版学分已按每分 ¥130 转入余额。</p>':''}${practiceSave?tipLine('练习完成','练习收入不计入正式账户。'):coaching()?tipLine('接手第一天','全科经验到 60 以后，可以进修慢病与急症或精神心理。'):''}`,
@@ -102,7 +103,7 @@ function career(tab=null){
     body='<div class="shop-list shelf-grid">'+equipment.map(([name,img,cost,desc,pre],i)=>{
       const lock=owns(i)?'✓ 已启用':i===4&&state.unlocked.length<2?'先学一门新科目':pre!=null&&!owns(pre)?'先扩建候诊区':cost>state.cash?'¥'+cost:'';
       return `<article class="${owns(i)?'read':lock?'shut':''}">${icon(img)}<div><b>${name}</b><p>${desc}</p></div>${lock?'<small>'+lock+'</small>':btn('perk:'+i,'购置 ¥'+cost,'option')}</article>`;
-    }).join('')+'<article>'+icon('heart')+'<div><b>便携监护仪 · 用一天</b><p>第二天的体征自动测好，含送货和耗材。</p></div>'+(state.resupply===state.day?'<small>✓ 已订购</small>':state.cash>=120?btn('restock','订购 ¥120','option'):'<small>¥120</small>')+'</article></div>'+keepsakes();
+    }).join('')+'<article>'+icon('heart')+'<div><b>便携监护仪 · 用一天</b><p>第二天的体征自动测好，含送货和耗材。</p></div>'+(state.resupply===state.day?'<small>✓ 已订购</small>':state.cash>=120?btn('restock','订购 ¥120','option'):'<small>¥120</small>')+'</article></div>'+catShelf()+keepsakes();
   }else{
     body=`<div class="town-strip"><b>${['见习医生','住院医生','全科医师','资深医师','带教医师','全科导师'][Math.min(5,total)]}</b><span>累计接诊 ${state.history.length} 人</span>${btn('queue','今日账单 ›','text-btn')}</div>${ledgerPages()}`;
   }

@@ -368,77 +368,77 @@ function dsmFind(name){
 }
 // 每种诊断怎么算够数：[标题, 从第几条, 到第几条, 至少几条]，0 表示不单独要求。没写在这里的要全部符合。
 // total 是几组合起来的总数，either 表示任一组够数就行。
-const must='必须都有';
+const must='必要条件';
 const dsmRules={
- 注意缺陷多动障碍:{either:true,parts:[['注意缺陷',1,9,5],['多动和冲动',10,18,5]]},
- 精神分裂症:{total:[1,5,2],parts:[['最主要的三条',1,3,1],['其他表现',4,5,0],[must,6,6,1]]},
- 精神分裂症样障碍:{total:[1,5,2],parts:[['最主要的三条',1,3,1],['其他表现',4,5,0]]},
- 短暂精神病性障碍:{parts:[['最主要的三条',1,3,1],['其他表现',4,4,0]]},
- '双相Ⅰ型障碍':{parts:[[must,1,1,1],['同时有这些表现（只有易激惹时要 4 条）',2,8,3],[must,9,9,1]]},
- 重性抑郁障碍:{total:[1,9,5],parts:[['最主要的两条',1,2,1],['其他表现',3,9,0],[must,10,10,1]]},
- 持续性抑郁障碍:{parts:[[must,1,1,1],['同时有这些表现',2,7,2],[must,8,8,1]]},
- 经前期烦躁障碍:{total:[1,11,5],parts:[['最主要的四条',1,4,1],['其他表现',5,11,0]]},
- 广泛性焦虑障碍:{parts:[[must,1,2,2],['同时有这些表现',3,8,3],[must,9,9,1]]},
- 惊恐障碍:{parts:[['发作的时候',1,13,4],[must,14,15,2]]},
- 场所恐怖症:{parts:[['害怕的场合',1,5,2],[must,6,9,4]]},
- 强迫症:{parts:[['最主要的两条',1,2,1],[must,3,3,1]]},
- 创伤后应激障碍:{parts:[[must,1,1,1],['闯入',2,6,1],['回避',7,8,1],['想法和情绪',9,15,2],['警觉',16,21,2],[must,22,22,1]]},
- 急性应激障碍:{parts:[[must,1,1,1],['同时有这些表现',2,15,9]]},
- 延长哀伤障碍:{parts:[[must,1,1,1],['同时有这些表现',2,9,3],[must,10,10,1]]},
- 失眠障碍:{parts:[['最主要的三条',1,3,1],[must,4,5,2]]},
- 酒精使用障碍:{parts:[['过去 12 个月里（2 到 3 条轻度，4 到 5 条中度，6 条以上重度）',1,11,2]]}
+ 注意缺陷多动障碍:{either:true,parts:[['注意缺陷',1,9,5],['多动与冲动',10,18,5]]},
+ 精神分裂症:{total:[1,5,2],parts:[['核心症状',1,3,1],['其他症状',4,5,0],[must,6,6,1]]},
+ 精神分裂症样障碍:{total:[1,5,2],parts:[['核心症状',1,3,1],['其他症状',4,5,0]]},
+ 短暂精神病性障碍:{parts:[['核心症状',1,3,1],['其他症状',4,4,0]]},
+ '双相Ⅰ型障碍':{parts:[[must,1,1,1],['伴随症状（仅有易激惹时需 4 项）',2,8,3],[must,9,9,1]]},
+ 重性抑郁障碍:{total:[1,9,5],parts:[['核心症状',1,2,1],['其他症状',3,9,0],[must,10,10,1]]},
+ 持续性抑郁障碍:{parts:[[must,1,1,1],['伴随症状',2,7,2],[must,8,8,1]]},
+ 经前期烦躁障碍:{total:[1,11,5],parts:[['核心症状',1,4,1],['其他症状',5,11,0]]},
+ 广泛性焦虑障碍:{parts:[[must,1,2,2],['伴随症状',3,8,3],[must,9,9,1]]},
+ 惊恐障碍:{parts:[['发作期症状',1,13,4],[must,14,15,2]]},
+ 场所恐怖症:{parts:[['恐惧场合',1,5,2],[must,6,9,4]]},
+ 强迫症:{parts:[['核心症状',1,2,1],[must,3,3,1]]},
+ 创伤后应激障碍:{parts:[[must,1,1,1],['闯入性症状',2,6,1],['回避症状',7,8,1],['认知与心境的负性改变',9,15,2],['警觉性与反应性改变',16,21,2],[must,22,22,1]]},
+ 急性应激障碍:{parts:[[must,1,1,1],['伴随症状',2,15,9]]},
+ 延长哀伤障碍:{parts:[[must,1,1,1],['伴随症状',2,9,3],[must,10,10,1]]},
+ 失眠障碍:{parts:[['核心症状',1,3,1],[must,4,5,2]]},
+ 酒精使用障碍:{parts:[['近 12 个月内的表现（2 至 3 项轻度，4 至 5 项中度，6 项及以上重度）',1,11,2]]}
 };
 const dsmTicks=name=>state.phase==='visit'?(state.visit.dsm??={})[name]??=[]:null;
 function dsmParts(row){
   const items=dsmPoints[row[0]].slice(1),n=items.length,rule=dsmRules[row[0]]||{parts:[[must,1,n,n]]};
-  return {...rule,items:[...items,row[3],row[4]],parts:[...rule.parts,['时长也要对得上',n+1,n+1,1],['容易弄混的，已经排除',n+2,n+2,1]]};
+  return {...rule,items:[...items,row[3],row[4]],parts:[...rule.parts,['病程标准',n+1,n+1,1],['鉴别诊断（已排除）',n+2,n+2,1]]};
 }
 // 还缺哪些，写成一句话。
 function dsmVerdict(row,on){
   const {parts,total,either}=dsmParts(row),count=(a,b)=>on.filter(i=>i+1>=a&&i+1<=b).length,left=[];
   const core=either?parts.slice(0,-2):[],ok=core.some(([,a,b,n])=>count(a,b)>=n);
-  if(either&&!ok)left.push(core.map(([t,,,n])=>`${t}满 ${n} 条`).join('，或者'));
+  if(either&&!ok)left.push(core.map(([t,,,n])=>`${t}至少 ${n} 项`).join('，或'));
   let short=0;
   for(const [t,a,b,n] of parts.slice(core.length))if(count(a,b)<n){
     if(t===must)short+=n-count(a,b);
-    else left.push(t.startsWith('时长')?'时长':t.startsWith('容易')?'排除容易弄混的':`「${t.replace(/（.*/,'')}」再有 ${n-count(a,b)} 条`);
+    else left.push(t.startsWith('病程')?'病程标准':t.startsWith('鉴别')?'鉴别诊断':`${t.replace(/（.*/,'')}尚缺 ${n-count(a,b)} 项`);
   }
-  if(short)left.unshift(`必须有的 ${short} 条`);
-  if(total&&count(total[0],total[1])<total[2])left.push(`表现加起来满 ${total[2]} 条（现在 ${count(total[0],total[1])} 条）`);
-  const who=patient()[0];
-  return left.length?`<b>还不能诊断为${row[0]}</b><span>还差：${left.join('；')}。</span>`:`<b>条件都对上了</b><span>${who}可以考虑诊断为${row[0]}。</span>`;
+  if(short)left.unshift(`必要条件尚缺 ${short} 项`);
+  if(total&&count(total[0],total[1])<total[2])left.push(`症状合计至少 ${total[2]} 项（现有 ${count(total[0],total[1])} 项）`);
+  return left.length?`<b>尚未满足诊断条件</b><span>待确认：${left.join('；')}。</span>`:`<b>已满足诊断条件</b><span>可考虑诊断为${row[0]}，请结合临床综合判断。</span>`;
 }
 function dsmSheet(row){
   const name=row[0],on=dsmTicks(name),{parts,items,total,either}=dsmParts(row);
-  const rule=either?'下面两组，有一组够数就行。':total?`表现加起来至少要 ${total[2]} 条。`:'';
-  return `<section class="dsm-check"><b class="dsm-ask">${on?`${patient()[0]}符合哪几条？`:`怎样才算${name}`}</b>
-   <p>${on?'对照问到的情况，符合的就点一下打勾，下面会告诉你还差什么。':'每一组都要够数，才能下这个诊断。'}${rule}</p>
-   ${on?`<div class="dsm-verdict ${dsmVerdict(row,on).includes('都对上了')?'ok':''}" role="status">${dsmVerdict(row,on)}</div>`:''}
+  const rule=either?'以下两组症状，任一组达到所需项数即可。':total?`症状合计至少 ${total[2]} 项。`:'';
+  return `<section class="dsm-check"><b class="dsm-ask">精神障碍诊断条件</b>
+   <p>依据 DSM-5 归纳。诊断须综合症状、病程及功能损害，并排除物质、躯体疾病或其他精神障碍所致的可能。${rule}</p>
+   ${on?`<div class="dsm-verdict ${dsmVerdict(row,on).includes('已满足')?'ok':''}" role="status">${dsmVerdict(row,on)}</div>`:''}
    ${parts.map(([t,a,b,n])=>{
      const have=on?on.filter(i=>i+1>=a&&i+1<=b).length:0,all=n===b-a+1;
-     return `<h4 class="${on&&n&&have>=n?'ok':''}">${t}${!n||all?'':`<span>至少 ${n} 条${on?`，已勾 ${have} 条`:''}</span>`}</h4>`+items.slice(a-1,b).map((x,k)=>{
+     return `<h4 class="${on&&n&&have>=n?'ok':''}">${t}${!n||all?'':`<span>至少 ${n} 项${on?`，已符合 ${have} 项`:''}</span>`}</h4>`+items.slice(a-1,b).map((x,k)=>{
        const i=a-1+k,text=x.replace(/^(注意|多动|冲动|闯入|回避|认知情绪|警觉)：/,'');
        return on?`<button type="button" data-do="dsmTick:${i}" aria-pressed="${on.includes(i)}"><i></i><span>${text}</span></button>`:`<div><span>${text}</span></div>`;}).join('');}).join('')}</section>`;
 }
-// 右边一栏：这次问到和查到的，按问诊、病史、查体、检查排好。有重点标记笔才列。
-function dsmFacts(){
-  if(state.phase!=='visit')return '';
+// 右边一栏：本次就诊的临床资料，按问诊、病史、查体、检查排好。有重点标记笔才列。
+const factNames={问诊:'现病史',病史:'既往史',查体:'体格检查',辅助:'辅助检查',量表:'量表评估'};
+function factList(){
   const c=current(),pen=owns(3),groups={};
-  if(pen)for(const k of state.visit.seen.slice().sort((a,b)=>a-b))(groups[kindOf(k)==='辅助'?'辅助检查':kindOf(k)]??=[]).push(k);
-  const body=pen?`<h5>主诉</h5><p>${c.main}</p>`+(Object.entries(groups).map(([g,list])=>`<h5>${g}</h5>`+list.map(k=>`<p class="${marked(k)?'key':''}">${briefOf(c,k)}</p>`).join('')).join('')||'<p class="none">还没问诊，也没做检查。</p>')
-    :`<div class="locked">${icon('pen')}<b>需要重点标记笔</b><p>有了它，问到和查到的要点都会列在这里。下班后在「设备柜」购置，¥${equipment[3][2]}。</p></div>`;
-  return `<aside class="dsm-facts" aria-label="问到和查到的"><h4>问到和查到的</h4>${body}</aside>`;
+  if(pen)for(const k of state.visit.seen.slice().sort((a,b)=>a-b))(groups[factNames[kindOf(k)]]??=[]).push(k);
+  return pen?`<h5>主诉</h5><p>${c.main}</p>`+(Object.entries(groups).map(([g,list])=>`<h5>${g}</h5>`+list.map(k=>`<p class="${marked(k)?'key':''}">${briefOf(c,k)}</p>`).join('')).join('')||'<p class="none">暂无病史采集及检查记录。</p>')
+    :`<div class="locked">${icon('pen')}<b>需要重点标记笔</b><p>解锁后自动汇总本次病史采集、体格检查及辅助检查的要点。下班后可在「设备柜」购置，¥${equipment[3][2]}。</p></div>`;
 }
+const dsmFacts=()=>state.phase==='visit'?`<aside class="dsm-facts" aria-label="临床资料"><h4>临床资料</h4>${factList()}</aside>`:'';
 function dsmBody(row){
   const text=(label,t)=>t?`<section><b>${label}</b><p>${t}</p></section>`:'';
-  return `<h3>${row[0]}</h3><small lang="en">${row[1]}</small>`+(dsmTab===0?(row.labels||['怎么问','追问什么','还要排查','记录要点','下一步']).map((l,i)=>text(l,row[i+2])).join(''):dsmSheet(row)+text('诊断时还可以写明',row[5])+text('治疗方向',row[6]));
+  return `<h3>${row[0]}</h3><small lang="en">${row[1]}</small>`+(dsmTab===0?(row.labels||['怎么问','追问什么','还要排查','记录要点','下一步']).map((l,i)=>text(l,row[i+2])).join(''):dsmSheet(row)+text('标注说明',row[5])+text('治疗方向',row[6]));
 }
 function tickDsm(i){
-  const row=dsmGuide[dsmTab][2][dsmPick],list=dsmTicks(row[0]);if(!list)return;
+  // 弹窗开着勾的是手册里的条目，否则是病历旁边那一页。
+  const book=dialog.open,row=book?dsmGuide[dsmTab][2][dsmPick]:sideRow&&dsmGuide[sideRow[0]][2][sideRow[1]],list=row&&dsmTicks(row[0]);if(!list)return;
   const at=list.indexOf(i);at<0?list.push(i):list.splice(at,1);save();
-  // 只换右边的内容，滚动位置不动。
-  dialog.querySelector('.dsm article').innerHTML=dsmBody(row);
-  dialog.querySelector(`[data-do="dsmTick:${i}"]`)?.focus({preventScroll:true});
+  // 只换条目的内容，滚动位置不动。
+  if(book)dialog.querySelector('.dsm article').innerHTML=dsmBody(row);else renderChart();
+  (book?dialog:$('clipboard')).querySelector(`[data-do="dsmTick:${i}"]`)?.focus({preventScroll:true});
 }
 // 条目跟着诊断开放。没有对应病例的条目，精神心理到 2 级再出现。
 const dsmOpen=(i,j)=>i===0||(n=>n?availableDx(n):levelOf(2)>=2)(diagnoses.find(n=>n.replace(/（.*/,'')===dsmGuide[i][2][j][0]));
@@ -450,4 +450,19 @@ function showDsm(){
   panel(icon('book')+'手册',`${bookTabs(2)}<nav class="range-tabs" aria-label="诊断分类">${dsmGuide.map(([n],i)=>!dsmTabOpen(i)?'':`<button type="button" data-do="dsm:${i}" aria-pressed="${i===dsmTab}">${n}</button>`).join('')}</nav>
    <div class="dsm ${state.phase==='visit'?'with-facts':''}"><nav aria-label="条目">${dsmGuide[dsmTab][2].map(([n],i)=>!dsmOpen(dsmTab,i)?'':`<button type="button" data-do="dsmItem:${i}" aria-pressed="${i===dsmPick}">${n}</button>`).join('')}</nav>
    <article>${dsmBody(row)}</article>${dsmFacts()}</div>`,'book-modal dsm-book','<small>来源：DSM-5</small>',bookFrom||'close');
+}
+
+// 接诊时病历夹可以翻到「诊断条件」：先是目录，点开条目后逐条勾选，左边照常问诊。换一位患者就翻回病历。
+let sideFor=0,sideLast=0,sideRow=null,sideFactsOn=false;
+const canSide=()=>state.phase==='visit'&&known(2)&&dsmGuide.some((_,i)=>i&&dsmTabOpen(i));
+const sideOpen=()=>canSide()&&sideFor===number();
+const sideTop=()=>{const el=$('clipboard').querySelector('.side-dsm');if(el)el.scrollTop=0;};
+const sideTabs=()=>{const on=sideOpen();return `<nav class="side-tabs" aria-label="病历夹">${btn('side:chart',icon('cross')+'门诊病历',on?'':'current')}${btn('side:dsm',icon('ask')+'诊断条件',on?'current':'')}</nav>`;};
+function sideDsm(){
+  const row=sideRow&&dsmOpen(...sideRow)?dsmGuide[sideRow[0]][2][sideRow[1]]:null;
+  if(!row)return `<div class="side-dsm">${dsmGuide.map(([group,,list],i)=>!i||!dsmTabOpen(i)?'':`<h4>${group}</h4><div class="side-list">${list.map(([n],j)=>{
+    const got=state.visit.dsm?.[n]?.length;
+    return dsmOpen(i,j)?btn(`sidePick:${i}-${j}`,`<span>${n}</span>${got?`<small>已符合 ${got} 项</small>`:''}`):'';}).join('')}</div>`).join('')}</div>`;
+  return `<div class="side-head">${btn('sideList','‹ 目录','text-btn')}<b>${row[0]}</b>${btn('sideFacts','临床资料 '+(sideFactsOn?'▴':'▾'),'text-btn')}</div>
+    ${sideFactsOn?`<div class="dsm-facts">${factList()}</div>`:''}<div class="side-dsm">${dsmSheet(row)}</div>`;
 }

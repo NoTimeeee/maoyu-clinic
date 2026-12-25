@@ -12,7 +12,7 @@ const vagueTalk={
 // 患者口里的病名，对应目录里的干扰项。
 const layName={紧张性头痛:'神经性头痛',偏头痛:'偏头痛',过敏性结膜炎:'眼睛过敏',麦粒肿:'针眼',急性中耳炎:'中耳炎',口腔念珠菌病:'真菌感染',流行性感冒:'流感',过敏性鼻炎:'鼻炎',急性细菌性扁桃体炎:'扁桃体发炎',肺炎:'肺炎',广泛性焦虑障碍:'焦虑症',睡眠呼吸暂停:'睡眠呼吸暂停',心力衰竭:'心脏不好',惊恐发作:'心脏病',急性咽炎:'咽炎',普通感冒:'感冒',胃食管反流:'胃病',急性胃肠炎:'吃坏了肚子',低血糖:'低血糖',高血压急症:'血压太高了',单纯焦虑:'太焦虑了',甲状腺功能亢进:'甲亢',慢性失眠:'失眠症',尿路感染:'尿路感染',颈椎病:'颈椎病',重性抑郁障碍:'抑郁症',缺铁性贫血:'贫血',湿疹:'湿疹',体癣:'癣',急性荨麻疹:'过敏',接触性皮炎:'皮肤过敏',踝部骨折:'骨折',踝关节扭伤:'扭着了',糖尿病周围神经病变:'糖尿病引起的',肾结石:'肾结石',急性膀胱炎:'尿路感染',子宫内膜异位症:'子宫内膜异位',水痘:'水痘',外耳道炎:'外耳道发炎',创伤后应激障碍:'创伤后应激障碍',惊恐障碍:'惊恐障碍',适应障碍:'心情不好而已',流行性感冒:'流感',单纯睡眠不足:'没睡够',抑郁症复发:'抑郁症又犯了',蜂窝织炎:'皮肤感染'};
 const trapLines=[n=>`我上网查过了，说就是${n}，您直接按这个开药就行。`,n=>`我朋友跟我一模一样，人家就是${n}。`,n=>`上回在别处看，那边说像${n}。`,n=>`我自己觉得是${n}，应该错不了。`];
-const chatter=['对了，门口那只猫是你们养的吗？真胖。','我车停在路边，不要紧吧？','等会儿还得去趟菜市场，今天鱼便宜。','排我前面那位咳得可厉害了。','您这儿跟我小时候来的时候不太一样了。','外头风真大，头发都吹乱了。'];
+const chatter=['对了，窗台外头那盆花是谁养的？长得真好。','我车停在路边，不要紧吧？','等会儿还得去趟菜市场，今天鱼便宜。','排我前面那位咳得可厉害了。','您这儿跟我小时候来的时候不太一样了。','外头风真大，头发都吹乱了。'];
 const dodges=['嗯……怎么说呢。','这个跟我的病有关系吗？……行，我说。','您等等，我想想啊。','您不问，我都没往那上头想。'];
 const parentDodges=['这个我得想想……','平时不是我一个人带，我把知道的都告诉您。'];
 
@@ -77,7 +77,7 @@ function dealMods(id,say,age=baseOf(id)[2]){
   const take=bag.slice(0,pickOne(count));
   if(take.includes('vague'))[m.main,m.say]=vague;
   if(take.includes('trap'))m.say+=pickOne(trapLines)(pickOne(names)).replace('我自己觉得',c.child?'我们自己觉得':'我自己觉得');
-  if(take.includes('chat'))m.say+=pickOne([...chatter,...(age>=60?elderChat:age>=32&&age<=48?grownChat:[]),...seasonChat[dateOf().season],...seasonChat[dateOf().season]]);
+  if(take.includes('chat'))m.say+=pickOne([...chatter,...(state.cat?catChat():[]),...(age>=60?elderChat:age>=32&&age<=48?grownChat:[]),...seasonChat[dateOf().season],...seasonChat[dateOf().season]]);
   if(take.includes('dodge'))m.dodge=[Math.floor(Math.random()*3),pickOne(c.child?parentDodges:dodges)];
   if(!m.v&&(c.brief[4]||'')==='体征平稳'){
     const near=(n,d)=>n+Math.floor(Math.random()*(2*d+1))-d,[s,d]=c.v[2].split('/').map(Number);

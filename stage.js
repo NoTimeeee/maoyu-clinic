@@ -27,7 +27,7 @@ function styleArt(cls,pseudo){
 }
 async function prepareArt(){
   const now=seasonClass[dateOf().season],room=s=>[styleArt('room '+s),styleArt('room '+s,'::before')];
-  const queue=[...room(now),...peopleArt.map(a=>a[0]),...Object.values(pixels).map(p=>p[0]),styleArt('town-face sheet0'),styleArt('town-face sheet1'),...peopleArt.flatMap(a=>a.slice(1)),...Object.values(seasonClass).flatMap(room),styleArt('dish-pic'),styleArt('morning')].filter(Boolean);
+  const queue=[...room(now),...peopleArt.map(a=>a[0]),...Object.entries(pixels).filter(([k])=>!k.startsWith('cat-')||k.slice(4,-1)===state.cat?.kind).map(([,p])=>p[0]),styleArt('town-face sheet0'),styleArt('town-face sheet1'),...peopleArt.flatMap(a=>a.slice(1)),...Object.values(seasonClass).flatMap(room),styleArt('dish-pic'),styleArt('morning')].filter(Boolean);
   // 四张四张地下载，先要用的排前面。
   for(let i=0;i<queue.length;i+=4)await Promise.all(queue.slice(i,i+4).map(src=>fetchArt(src).wait));
 }
@@ -48,8 +48,6 @@ function wallCalendar(){
 let roomCount=0;
 // 白天阳光里的浮尘，天黑后随光线淡掉。
 const sunDust=()=>`<svg class="room-art dust" viewBox="0 0 1672 941" preserveAspectRatio="none" shape-rendering="crispEdges">${Array.from({length:22},(_,i)=>`<rect width="${i%4?3:6}" height="${i%4?3:6}" x="${380+(i*173)%780}" y="${170+(i*97)%420}" style="animation-delay:-${(i*1.7%11).toFixed(1)}s;animation-duration:${9+i%6}s"/>`).join('')}</svg>`;
-// 窗台上的猫。三张图轮流显示，夜里睡着。
-const windowCat=()=>`<g class="cat">${[0,1,2].map(i=>`<g class="cat-day cat${i}">${sprite('cat'+i,6,492)}</g>`).join('')}<g class="cat-night">${sprite('cat3',6,492)}<text class="pixel" x="50" y="484">z</text><text class="pixel late" x="66" y="468">z</text></g></g>`;
 function roomArt(min,{calendar=false,rain=rainy()}={}){
   const marks=Array.from({length:12},(_,i)=>`<path d="M0 -61v${i%3?7:10}" transform="rotate(${i*30})" stroke-width="${i%3?2:4}"/>`).join('');
   const big=festival()?.moon,uid=++roomCount;
@@ -75,13 +73,13 @@ function setLight(room,min){
 }
 function drawRoom(room,min,options){
   // 屋里的陈设没变就只调光线，不重建画面，避免大图重新解码时闪烁。
-  const look=[calendarDay(),state.perks.join(),!!state.photo,!!options?.calendar,options?.rain??rainy()].join('|');
+  const look=[calendarDay(),state.perks.join(),!!state.photo,!!state.nest,state.cat?.kind,!!options?.calendar,options?.rain??rainy()].join('|');
   if(room.dataset.look!==look){
     room.dataset.look=look;
     room.classList.remove(...Object.values(seasonClass));room.classList.add(seasonClass[dateOf().season]);
     room.innerHTML=roomArt(min,options);
   }
-  setLight(room,min);
+  setLight(room,min);placeCat(room);
 }
 
 /* Scene switching */

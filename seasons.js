@@ -379,7 +379,7 @@ function localRoute(op,id){
       if(closed()&&state.cash>=120&&state.resupply!==state.day){
         state.cash-=120;state.resupply=state.day;save();if(!delivery())career(2);
       }break;
-    default:return false;
+    default:return catRoute(op,id);
   }return true;
 }
 

@@ -83,6 +83,15 @@ function hiss(len,{at=0,from=2000,to=from,vol=.3,rise=.005}={}){
   s.connect(f).connect(g).connect(audio.out.fx);s.start(t);s.stop(t+len+.01);
 }
 const run=(notes,step,o={})=>notes.forEach((f,i)=>f&&tone(f,step*1.3,{at:i*step,...o}));
+// 猫叫：锯齿波先升后降，共鸣跟着嘴巴张开再合上。
+function mew(pitch){
+  const {ctx}=audio,t=ctx.currentTime,len=.52+Math.random()*.16,o=ctx.createOscillator(),f=ctx.createBiquadFilter(),g=ctx.createGain(),k=pitch*(.96+Math.random()*.08);
+  o.type='sawtooth';f.type='bandpass';f.Q.value=1.6;
+  o.frequency.setValueAtTime(520*k,t);o.frequency.linearRampToValueAtTime(790*k,t+len*.3);o.frequency.linearRampToValueAtTime(700*k,t+len*.6);o.frequency.linearRampToValueAtTime(430*k,t+len);
+  f.frequency.setValueAtTime(900,t);f.frequency.linearRampToValueAtTime(2500,t+len*.35);f.frequency.linearRampToValueAtTime(800,t+len);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.75,t+.07);g.gain.setValueAtTime(.75,t+len*.55);g.gain.linearRampToValueAtTime(0,t+len);
+  o.connect(f).connect(g).connect(audio.out.fx);o.start(t);o.stop(t+len+.02);
+}
 const sounds={
   tap:()=>tone(620,.05,{to:820,vol:.35}),
   soft:()=>tone(440,.04,{vol:.25,wave:.5}),
@@ -116,7 +125,9 @@ const sounds={
   spin:()=>{tone(160,.5,{to:420,vol:.25,wave:.5});},
   swab:()=>{hiss(.07,{from:2600,vol:.35});hiss(.07,{at:.1,from:3200,vol:.35});},
   ring:()=>{tone(1047,.7,{vol:.3,wave:'triangle'});tone(2093,.3,{vol:.12,wave:'triangle'});},
-  blow:()=>hiss(.5,{from:900,to:1900,vol:.55,rise:.05})
+  blow:()=>hiss(.5,{from:900,to:1900,vol:.55,rise:.05}),
+  meow:()=>mew(1),meowHigh:()=>mew(1.22),meowLow:()=>mew(.8),
+  purr:()=>{for(let i=0;i<14;i++)hiss(.05,{at:i*.065,from:i%7<4?190:240,to:130,vol:.75,rise:.012});}
 };
 const sinceLast={};
 function play(name){
@@ -130,9 +141,9 @@ const stepSounds=[[/充气/,'pump'],[/放气/,'release'],[/体温|血氧|读数|
 const stepSound=(name,lungs)=>lungs?'breath':stepSounds.find(([t])=>t.test(name))?.[1]||'tick';
 // 其余按钮按操作分类。检查、签字、救护车在各自的流程里出声。
 const buttonSounds={close:'back',cancel:'back',chart:'back',returnBook:'back',result:'back',archive:'back',home:'back',goHome:'back',career:'back',editDx:'back',
-  book:'page',examBook:'page',examPage:'page',examBack:'back',ranges:'page',labGuide:'page',guideTab:'page',guidePick:'page',range:'page',read:'page',reread:'page',drug:'page',compareDrug:'page',filter:'page',dsm:'page',dsmItem:'page',chapter:'page',handbook:'page',journal:'page',log:'page',past:'page',nextLesson:'page',prevLesson:'page',lesson:'page',refs:'page',sources:'page',turnPage:'soft',story:'page',
+  book:'page',examBook:'page',examPage:'page',examBack:'back',ranges:'page',labGuide:'page',guideTab:'page',guidePick:'page',range:'page',read:'page',reread:'page',drug:'page',compareDrug:'page',filter:'page',dsm:'page',dsmItem:'page',side:'page',sideList:'back',sidePick:'page',sideFacts:'soft',chapter:'page',handbook:'page',journal:'page',log:'page',past:'page',nextLesson:'page',prevLesson:'page',lesson:'page',refs:'page',sources:'page',turnPage:'soft',story:'page',
   menu:'open',diagnose:'open',settings:'open',labs:'soft',office:'open',queue:'open',perk:'open',begin:'lock',shift:'lock',welcome:'lock',lockDx:'lock',choose:'lock',scaleDone:'tick',judge:'tick',treat:'tick',probe:'tick',aid:'tick',dsmTick:'tick',buyClear:'coin',buy:'coin',finishLesson:'soft',dial:'dial',ambulance:'startle',sendCar:'siren',
-  sensor:'',sign:''};
+  sensor:'',sign:'',pet:'',getCat:'coin',getNest:'coin',nameCat:'lock'};
 document.addEventListener('click',e=>{
   const b=e.target.closest?.('[data-do],[data-dx],[data-group]');if(!b||b.disabled)return;
   const op=(b.dataset.do||'').split(':')[0];play(buttonSounds[op]??'tap');
