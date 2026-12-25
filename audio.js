@@ -130,7 +130,7 @@ const stepSounds=[[/充气/,'pump'],[/放气/,'release'],[/体温|血氧|读数|
 const stepSound=(name,lungs)=>lungs?'breath':stepSounds.find(([t])=>t.test(name))?.[1]||'tick';
 // 其余按钮按操作分类。检查、签字、救护车在各自的流程里出声。
 const buttonSounds={close:'back',cancel:'back',chart:'back',returnBook:'back',result:'back',archive:'back',home:'back',goHome:'back',career:'back',editDx:'back',
-  book:'page',ranges:'page',range:'page',read:'page',reread:'page',drug:'page',compareDrug:'page',filter:'page',dsm:'page',dsmItem:'page',chapter:'page',handbook:'page',journal:'page',log:'page',past:'page',nextLesson:'page',prevLesson:'page',lesson:'page',refs:'page',sources:'page',turnPage:'soft',story:'page',
+  book:'page',ranges:'page',labGuide:'page',guideTab:'page',guidePick:'page',range:'page',read:'page',reread:'page',drug:'page',compareDrug:'page',filter:'page',dsm:'page',dsmItem:'page',chapter:'page',handbook:'page',journal:'page',log:'page',past:'page',nextLesson:'page',prevLesson:'page',lesson:'page',refs:'page',sources:'page',turnPage:'soft',story:'page',
   menu:'open',diagnose:'open',settings:'open',labs:'soft',office:'open',queue:'open',perk:'open',begin:'lock',shift:'lock',welcome:'lock',lockDx:'lock',choose:'lock',scaleDone:'tick',judge:'tick',treat:'tick',probe:'tick',aid:'tick',dsmTick:'tick',buyClear:'coin',buy:'coin',finishLesson:'soft',dial:'dial',ambulance:'startle',sendCar:'siren',
   sensor:'',sign:'',screenRead:'beep'};
 document.addEventListener('click',e=>{

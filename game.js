@@ -350,6 +350,9 @@ function route(cmd){
   if(op==='motion'){state.motion=!state.motion;document.body.classList.toggle('still',!state.motion);save();return settings();}
   if(op==='ranges'){if(!dialog.open||!dialog.classList.contains('book-modal'))bookFrom='';return showRanges();}
   if(op==='range'){rangeTab=+id;return showRanges();}
+  if(op==='labGuide')return showLabGuide();
+  if(op==='guideTab'){guideTab=+id;return showLabGuide();}
+  if(op==='guidePick'){guidePick=id;return showLabGuide();}
   if(op==='sources'||op==='refs')return sources(op==='refs'?'returnBook':'settings');
   if(op==='returnBook')return showBook();
   if(op==='reset')return panel('重置游戏',`<p>将清除本浏览器中全部门诊记录、镇民故事、资金、课程和设施，回到第一年一月。此操作无法撤销。</p>`,'reset',btn('settings','保留进度','option')+btn('confirm','清除并重新开始','option danger'),'settings');

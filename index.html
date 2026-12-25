@@ -1259,6 +1259,21 @@ button.chip.drug:hover{background:#d9f0df}
  .order .grid{grid-template-columns:1fr}
  .diagnosis .foot .primary{min-width:0}
 }
+
+/* 手册里的检查介绍 */
+.lab-guide{display:grid;grid-template-columns:15rem minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:1.6rem;flex:1;min-height:0}
+.guide-list,.guide-card{overflow:auto;scrollbar-width:thin;scrollbar-color:#b2a17b transparent}
+.guide-list{border-right:1px solid #dcc9a0;padding-right:.8rem}
+.guide-list button{display:block;width:100%;text-align:left;padding:.55rem .7rem;border-bottom:1px solid #eadcb9;line-height:1.4}
+.guide-list button:hover{background:#f7ebcd}
+.guide-list [aria-pressed=true]{background:var(--teal);color:#fff9df;font-weight:bold}
+.guide-card h3{margin:.2rem 0;font-size:1.3rem}.guide-card small{color:#706247}
+.guide-card h4{margin:1.1rem 0 .2rem;color:#20655c}.guide-card p{margin:0;line-height:1.75}.guide-card .guide-from{margin-top:1.1rem;font-size:.92rem}
+@media(max-width:760px),(max-aspect-ratio:9/10){
+ .lab-guide{grid-template:auto minmax(0,1fr)/minmax(0,1fr);gap:.7rem}
+ .guide-list{display:flex;border-right:0;border-bottom:1px solid #dcc9a0;padding:0 0 .3rem}
+ .guide-list button{width:auto;flex:none;white-space:nowrap;border-bottom:0;min-height:2.7rem}
+}
 </style>
   <link rel="icon" href="assets/cross.svg?v=42f77bfc49">
 </head>
@@ -2960,7 +2975,7 @@ function report(k){
   if(k===4){
     kind='护理记录 · 静息测量';title='生命体征';
     rows=['体温|'+c.v[0]+' ℃','心率|'+c.v[1]+' 次/分','呼吸频率|'+resp[id]+' 次/分','血压|'+c.v[2]+' mmHg','血氧饱和度|'+c.v[3]+' %'];
-    summary=c.child?'孩子的心率和呼吸比大人快，按年龄对照。':'单次测量仅反映当前状态，请结合主诉与查体。拿不准时对照手册里的指标范围。';
+    summary=c.child?'孩子的心率和呼吸比大人快，按年龄对照。':'单次测量仅反映当前状态，请结合主诉与查体。';
   }else if(k===5){
     kind='门诊记录 · 专项查体';note=consultNotes[id];
     rows=c.examRows||examRows[id];summary=note;
@@ -3131,7 +3146,7 @@ const examRows=[
 examRows.push(...extraCases.map(c=>c.rows));
 function chartMessage(k,c){
   if(k===3)return ['病历已调取',c.history];
-  if(k===4)return ['体征已记录',`体温 ${c.v[0]} ℃，血压 ${c.v[2]} mmHg，心率 ${c.v[1]} 次/分。拿不准时对照手册里的指标范围。`];
+  if(k===4)return ['体征已记录',`体温 ${c.v[0]} ℃，血压 ${c.v[2]} mmHg，心率 ${c.v[1]} 次/分。`];
   if(k===5)return [c.child?'家长':patient()[0],castOf()?.mods?.reply||castOf()?.reply||replies[caseId()]];
   if(k>=6&&k<200&&c.hard&&!(k===6&&hasScale(caseId())))return ['报告已归档',testName(k)+'　报告出来了。'];
   const lab=labFor(k);if(lab){const x=labResult(lab);return ['报告已归档',x.name+'　'+x.note];}
@@ -3453,7 +3468,7 @@ function showRanges(){
   panel(icon('book')+'手册',`${bookTabs(1)}<nav class="range-tabs" aria-label="指标分类">${indicatorGroups.map(([n,img],i)=>!rangeOpen(i)?'':`<button type="button" data-do="range:${i}" aria-pressed="${i===rangeTab}">${icon(img)}${n}</button>`).join('')}</nav>
     <div class="ranges"><h3>${name}</h3>${rows.map(([label,value,tip])=>`<div class="range"><b>${label}</b><strong>${value}</strong>${mine[label]?`<em>${patient()[0]} ${mine[label]}</em>`:''}<p>${tip}</p></div>`).join('')}<small>${from}</small></div>`,'book-modal range-book','<small>成人一般参考，以实际检验单上的范围为准。仅供游戏学习。</small>',bookFrom||'close');
 }
-const bookTabs=i=>`<nav class="book-tabs" aria-label="手册">${btn('book',icon('pill')+'药品',i?'':'current')}${btn('ranges',icon('heart')+'指标范围',i===1?'current':'')}${known(2)?btn('dsm',icon('ask')+'精神诊断',i===2?'current':''):''}</nav>`;
+const bookTabs=i=>`<nav class="book-tabs" aria-label="手册">${btn('book',icon('pill')+'药品',i?'':'current')}${btn('ranges',icon('heart')+'指标范围',i===1?'current':'')}${btn('labGuide',icon('lab')+'检查介绍',i===3?'current':'')}${known(2)?btn('dsm',icon('ask')+'精神诊断',i===2?'current':''):''}</nav>`;
 
 </script>
 <script>
@@ -3657,7 +3672,7 @@ const stepSounds=[[/充气/,'pump'],[/放气/,'release'],[/体温|血氧|读数|
 const stepSound=(name,lungs)=>lungs?'breath':stepSounds.find(([t])=>t.test(name))?.[1]||'tick';
 // 其余按钮按操作分类。检查、签字、救护车在各自的流程里出声。
 const buttonSounds={close:'back',cancel:'back',chart:'back',returnBook:'back',result:'back',archive:'back',home:'back',goHome:'back',career:'back',editDx:'back',
-  book:'page',ranges:'page',range:'page',read:'page',reread:'page',drug:'page',compareDrug:'page',filter:'page',dsm:'page',dsmItem:'page',chapter:'page',handbook:'page',journal:'page',log:'page',past:'page',nextLesson:'page',prevLesson:'page',lesson:'page',refs:'page',sources:'page',turnPage:'soft',story:'page',
+  book:'page',ranges:'page',labGuide:'page',guideTab:'page',guidePick:'page',range:'page',read:'page',reread:'page',drug:'page',compareDrug:'page',filter:'page',dsm:'page',dsmItem:'page',chapter:'page',handbook:'page',journal:'page',log:'page',past:'page',nextLesson:'page',prevLesson:'page',lesson:'page',refs:'page',sources:'page',turnPage:'soft',story:'page',
   menu:'open',diagnose:'open',settings:'open',labs:'soft',office:'open',queue:'open',perk:'open',begin:'lock',shift:'lock',welcome:'lock',lockDx:'lock',choose:'lock',scaleDone:'tick',judge:'tick',treat:'tick',probe:'tick',aid:'tick',dsmTick:'tick',buyClear:'coin',buy:'coin',finishLesson:'soft',dial:'dial',ambulance:'startle',sendCar:'siren',
   sensor:'',sign:'',screenRead:'beep'};
 document.addEventListener('click',e=>{
@@ -4813,6 +4828,80 @@ for(const [id,list] of Object.entries(looks))for(const [text,extra] of list){
 }
 // 换了来法的人，结束时说的话不提原来那套经历。
 const plainThanks=['好，我记下了。有变化我再来。','那我心里有数了，谢谢您。','行，我照您说的做。','您这么一说，我就明白了。','好，我回去跟家里人也说一声。'];
+
+</script>
+<script>
+// 手册的「检查介绍」：[用途, 什么时候查, 怎么看结果]。编号与 labCatalog 相同，跟着科目和等级开放。
+const labGuide={
+ cbc:['数一数血里的白细胞、红细胞和血小板。','发热、乏力、面色苍白、容易淤青，或想分辨感染类型时。','白细胞和中性粒细胞升高偏向细菌感染，淋巴细胞比例升高偏向病毒感染。血红蛋白低是贫血，再看平均红细胞体积：偏小先查铁，偏大查维生素 B12 和叶酸。'],
+ crp:['反映身体里有没有炎症，以及大概有多重。','发热、咳嗽、关节红肿，需要估计炎症轻重时。','只升一点，病毒感染也常见。明显升高要找细菌感染或急性炎症。它说不出病灶在哪里，发病头几个小时也可能还没升上来。'],
+ renal:['看肾脏排废物的能力，以及钾、钠是否平衡。','高血压、糖尿病、脱水、乏力时，以及开二甲双胍、止痛药、锂盐这类药之前。','肌酐升高提示肾功能下降，要结合年龄、性别和以往结果。钾过高或过低都会影响心跳，应尽快处理。'],
+ liver:['看肝细胞有没有受损、胆红素排得顺不顺。','乏力、厌食、眼睛发黄、长期饮酒，或服用可能伤肝的药时。','谷丙转氨酶升高多半是肝细胞受损，剧烈运动和肌肉损伤也会让它升高。胆红素升高会出现黄疸。'],
+ glucose:['空腹血糖看当下，糖化血红蛋白看近两三个月的平均水平。','口渴、多尿、体重下降、手脚麻木，或随访糖尿病时。','空腹血糖 ≥ 7.0 或糖化血红蛋白 ≥ 6.5% 达到糖尿病界值，没有症状时要换一天再查。贫血会影响糖化血红蛋白的准确性。'],
+ lipid:['查胆固醇和甘油三酯，用来估计心血管风险。','高血压、糖尿病、吸烟，或家里有人早发心脏病时。','先看低密度脂蛋白，风险越高，目标值越低。甘油三酯受饮食影响大，偏高时空腹再查一次。'],
+ thyroid:['看甲状腺激素是多了还是少了。','心慌、手抖、怕热、体重变化、怕冷、乏力，或情绪低落找不到原因时。','TSH 低、FT4 高是甲亢，TSH 高、FT4 低是甲减。只有 TSH 稍高，多半过两三个月复查。'],
+ ferritin:['反映身体里存了多少铁。','血红蛋白低、红细胞偏小、月经量大，或夜里双腿不适时。','偏低就是缺铁，还要继续找失血的原因。有炎症时它会升高，正常也不能完全排除缺铁。'],
+ b12:['查维生素 B12 够不够。','手脚麻木、走路不稳、记性变差，长期吃素、服二甲双胍或做过胃手术时。','明显偏低可以确认缺乏，处在中间时要结合症状。神经症状出现时，血红蛋白可能还正常。'],
+ uric:['查血里的尿酸。','关节突然红肿热痛，或随访痛风时。','偏高支持痛风，但很多尿酸高的人从不发作。急性发作时尿酸也可能正常，过两周再查更可靠。'],
+ urine:['查尿里的白细胞、血、蛋白和糖。','尿频、尿痛、腰痛、浮肿，或随访高血压和糖尿病时。','白细胞阳性并有尿痛，支持尿路感染。蛋白或隐血阳性，先复查再找原因。留尿时取中段，经期会影响隐血。'],
+ hcg:['查尿里的妊娠激素。','育龄女性停经、腹痛、阴道出血，以及拍 X 线或开某些药之前。','阳性提示怀孕，位置要靠超声确认。月经推迟前查得太早可能是假阴性，隔几天再查。'],
+ flu:['从鼻拭子里查甲流、乙流和新冠病毒。','流行季突发高热、浑身酸痛，或刚接触过患者时。','阳性可以确认。阴性不能完全排除，发病头几个小时病毒量少，症状典型时仍按临床判断。'],
+ strep:['从咽部拭子查 A 组链球菌。','发热、咽痛、扁桃体有脓点、颈前淋巴结肿痛，又没有咳嗽时。','阳性支持链球菌感染，可以考虑抗生素。阴性时多半是病毒，孩子高度可疑时再做咽拭子培养。'],
+ hp:['吹气检查胃里有没有幽门螺杆菌。碳 13 没有放射性。','反复上腹痛、消化性溃疡，或确认除菌是否成功时。','DOB 达到或超过 4 为阳性。检查前要停抗生素、铋剂和抑酸药，具体停多久听医生安排，不然容易出现假阴性。'],
+ fob:['查粪便里肉眼看不见的血。','缺铁性贫血、大便习惯改变，或做肠癌筛查时。','阳性说明消化道可能在出血，需要进一步检查，常用肠镜。痔疮、溃疡和息肉也会阳性。一次阴性不能排除出血。'],
+ troponin:['查心肌有没有受损。','胸痛、胸闷、出冷汗，怀疑心肌梗死时。先做心电图，不要为了等结果耽误呼叫 120。','升高提示心肌损伤。发病头几个小时可能还正常，要隔一段时间再抽。肺栓塞和肾功能不全时也会升高。'],
+ bnp:['反映心脏承受的压力。','气促、下肢浮肿、夜里躺不平，怀疑心力衰竭时。','数值低，心衰的可能性就小。升高时还要考虑年龄、房颤和肾功能，再做心脏超声确认。'],
+ ddimer:['查身体里有没有血栓正在形成和溶解的痕迹。','怀疑肺栓塞或深静脉血栓，但可能性不高时，用来排除。','正常时血栓的可能性小。升高不等于有血栓，高龄、怀孕、感染、手术后都会升高，要再做影像。高度怀疑时直接送急诊做影像。'],
+ ck:['查肌肉有没有受损。','肌肉酸痛无力、尿色变深，或服他汀后肌痛时。','轻度升高常见于运动后。升到正常上限的 5 倍以上要想到横纹肌溶解，同时查肾功能和钾。'],
+ psa:['前列腺相关的指标。','50 岁以上男性排尿困难，或了解利弊后自愿筛查时。','升高不等于癌症，前列腺增生和炎症更常见。检查前 48 小时不要射精、骑车和剧烈运动，尿路感染好了 4 到 6 周后再查。'],
+ koh:['刮一点皮屑，在显微镜下找真菌。','边缘清楚的环形红斑、脚趾间脱屑发痒，或想用激素药膏又拿不准时。','看到菌丝就支持真菌感染。取样前涂过抗真菌药，可能查不到。'],
+ ecg:['记录心脏的电活动，几分钟就能出结果。','胸痛、心慌、晕倒，以及开可能影响心律的药之前。','胸痛伴 ST 段抬高要马上呼叫 120。节律完全不齐、看不到 P 波，想到房颤。一次正常不能排除心肌梗死，症状还在就要重做。'],
+ finger:['扎指尖，立刻知道当下的血糖。','意识模糊、出冷汗、手抖、口渴多尿时。','低于 3.9 按低血糖处理，清醒的人先吃糖。很高又伴呕吐、呼吸深快，要送急诊。它用来应急，不单独用来诊断糖尿病。'],
+ stand:['比较平躺和站起来以后的血压。','起身头晕、跌倒，或正在服降压药的老人。','站立 3 分钟内收缩压下降 20 或舒张压下降 10 以上，提示体位性低血压。再查有没有脱水、失血和药物影响。'],
+ vision:['分别检查两只眼睛看得清不清。','任何眼红、眼痛、看东西模糊的人，用药之前先查。','低于 5.0 或两眼差得多，要继续找原因。眼红又伴视力下降，要尽快转眼科。'],
+ spiro:['用力吹气，看气道是不是变窄，用药后能不能打开。','反复咳嗽、喘息、活动后气促，或长期吸烟时。','用药后 FEV1/FVC 仍低于 0.70，支持慢阻肺。用药后明显改善，偏向哮喘。没有发作时，哮喘患者的结果可以正常。'],
+ turn:['让患者转头躺下，看眩晕和眼震会不会被引出来。','翻身、抬头时天旋地转，每次不到一分钟的人。','转到某一侧时出现短暂的眩晕和眼震，支持耳石症。伴有言语不清、肢体无力，不要做，按急症处理。'],
+ chest:['看肺、心脏和胸腔的影子。','发热咳嗽伴气促、咯血、胸痛，或肺里听到湿啰音时。','片状实变影支持肺炎，肋膈角变钝想到积液。早期肺炎和肺栓塞的胸片可以正常。怀孕时先权衡。'],
+ sono:['用声波看肝、胆、肾、膀胱和子宫附件，没有辐射。','腹痛、黄疸、排尿困难，或怀孕后腹痛出血时。','能看到结石、积水和游离液体。怀孕后腹痛，宫内没有孕囊、盆腔有液体，要按宫外孕处理。肠气多时会看不清。'],
+ bone:['看骨头有没有断、关节间隙有没有变窄。','外伤后不能负重、按着骨头痛，或关节疼了很久时。','它看不清韧带、软骨和神经。上了年纪，片子上的退变很常见，不一定就是疼痛的原因。']
+};
+// 病例自带、不在常规目录里的检查：[名称, 分类, 需要的科目, 介绍]
+const caseGuide=[
+ ['过敏原检测',0,[0],['查对哪些东西过敏，常用皮肤点刺或抽血。','鼻炎、荨麻疹、哮喘反复发作，想找出诱因时。','阳性只说明身体对它敏感，要和发作经过对得上才算诱因。']],
+ ['便常规',0,[0],['看大便里的白细胞、红细胞和寄生虫。','腹泻带血、发热，或拉肚子一直不好时。','白细胞和红细胞增多，想到细菌性肠炎。普通水样腹泻多半正常，重点是补水。']],
+ ['分泌物镜检',0,[7],['取阴道分泌物，在显微镜下看。','分泌物增多、瘙痒、有异味时。','看到菌丝和芽孢是念珠菌，看到线索细胞想到细菌性阴道病，看到活动的滴虫就能确认滴虫感染。']],
+ ['梅毒血清学筛查',0,[5],['抽血查梅毒抗体。','手掌脚底出疹、生殖器溃疡，或有过不安全性行为时。','通常要两类抗体一起看：一类看是否感染过，另一类看现在是否活动，也用来随访疗效。刚感染时可能查不到。']],
+ ['尿液药物筛查',0,[3],['查尿里有没有某些药物或毒品。','突然兴奋、幻觉、意识改变，分不清是疾病还是物质引起时。','阴性不能排除所有物质，阳性也可能有交叉反应。先征得同意，再结合经过判断。']],
+ ['角膜荧光素染色',1,[0],['滴一点染料，用蓝光看角膜表面有没有破损。','眼红伴疼痛、怕光、异物感，或戴隐形眼镜的人。','有染色的地方就是破损。结膜炎一般不着色，角膜着色要尽快转眼科，不要自行用激素眼药。']],
+ ['音叉检查',1,[0],['用音叉分辨听力下降出在哪一段。','突然听不清、耳朵发闷时。','声音偏向坏耳，多是耳垢、积液这类传导问题。声音偏向好耳，想到神经性耳聋，突然发生的要当天转耳鼻喉科。']],
+ ['睡眠日记',4,[2,3,4],['每天记下上床、入睡、醒来和午睡的时间。','睡不好、白天犯困、作息乱时，记一到两周。','看躺着的时间和真正睡着的时间差多少，再找咖啡、午睡和晚睡的规律。']],
+ ['家庭血压记录',4,[1,4],['在家安静坐着量血压，早晚各一次，连续记几天。','诊室里血压偏高、调整降压药后，或怀疑只在诊室里高时。','平均值 ≥ 135/85 就算高。先确认袖带大小和测量姿势，再谈换药。']],
+ ['头痛日记',4,[0],['记下每次头痛的时间、部位、诱因和吃过的药。','头痛反复发作时。','看是不是搏动、怕光、恶心，也看止痛药每月吃了几天。吃得太勤，药本身也会引起头痛。']]
+];
+const scaleGuide={
+ phq9:['问最近两周的情绪、睡眠、精力等九项。','情绪低落、没兴趣、睡不好、总是累时。','分数看轻重，不能单靠它诊断。第九题只要不是 0 分，就要当面问清安全。'],
+ gad7:['问最近两周的紧张和担心。','总是担心、坐立不安、心慌又查不出原因时。','10 分以上值得进一步评估，还要排除甲亢、咖啡因和药物的影响。'],
+ pcl5:['问创伤事件之后一个月内的二十种反应。','经历事故、暴力或灾难后反复回想、回避、易惊时。','31 到 33 分以上提示可能是创伤后应激障碍，要由面谈确认。'],
+ audit:['问喝酒的频率、数量和带来的麻烦。','失眠、肝功能异常、情绪问题，或家人担心喝酒时。','8 分以上提示饮酒有风险。长期大量喝酒的人不要突然停，先评估戒断风险。'],
+ epds:['问孕期或产后最近七天的心情。','怀孕和产后一年内，情绪低落、爱哭、担心照顾不好孩子时。','分数越高越需要评估。最后一题涉及伤害自己，不是 0 分就要当天问清安全。'],
+ asrs:['用六个问题筛查成年人的注意力和多动表现。','从小就粗心、坐不住，工作和生活一直受影响时。','四项以上落在阴影格提示要进一步评估，还要确认十二岁前就有表现。'],
+ bprs:['由医生根据面谈，给十八类精神症状打分。','出现幻觉、妄想、思维混乱，或随访治疗效果时。','总分看整体轻重，前后两次对比最有用。它不能用来确定是哪一种病。']
+};
+// 核对过原文的条目附上出处。
+const guideFrom={hp:['MedlinePlus 幽门螺杆菌检查','https://medlineplus.gov/ency/article/007501.htm'],fob:['MedlinePlus 便潜血','https://medlineplus.gov/lab-tests/fecal-occult-blood-test-fobt'],ddimer:['MedlinePlus D-二聚体','https://medlineplus.gov/lab-tests/d-dimer-test'],psa:['NHS PSA 检查','https://www.nhs.uk/tests-and-treatments/psa-test/']};
+let guideTab=0,guidePick='';
+const guideRows=tab=>tab===3?Object.keys(scaleGuide).filter(id=>known(2)&&availableDx(scaleFor[id])).map(id=>[id,psyScales[id].name,scaleGuide[id],psyScales[id].tag]):
+  [...labCatalog.filter(l=>l[2]===tab&&labOpen(l[0])).map(l=>[l[0],l[1],labGuide[l[0]],l[3]]),...caseGuide.filter(g=>g[1]===tab&&g[2].some(known)).map(g=>[g[0],g[0],g[3],''])];
+function showLabGuide(){
+  if(!guideRows(guideTab).length)guideTab=0;
+  const rows=guideRows(guideTab),one=rows.find(r=>r[0]===guidePick)||rows[0],[id,name,[use,when,read],kind]=one;
+  const top=dialog.querySelector('.guide-list')?.scrollTop||0,same=dialog.querySelector('.lab-guide')?.dataset.tab===String(guideTab);
+  panel(icon('book')+'手册',`${bookTabs(3)}<nav class="range-tabs" aria-label="检查分类">${labTabs.map(([n,img],i)=>guideRows(i).length?`<button type="button" data-do="guideTab:${i}" aria-pressed="${i===guideTab}">${icon(img)}${n}</button>`:'').join('')}</nav>
+    <div class="lab-guide" data-tab="${guideTab}"><div class="guide-list">${rows.map(r=>`<button type="button" data-do="guidePick:${r[0]}" aria-pressed="${r[0]===id}">${r[1]}</button>`).join('')}</div>
+    <article class="guide-card"><h3>${name}</h3>${kind?`<small>${kind}</small>`:''}<h4>有什么用</h4><p>${use}</p><h4>什么时候查</h4><p>${when}</p><h4>怎么看结果</h4><p>${read}</p>${guideFrom[id]?`<p class="guide-from">${link(guideFrom[id][1],guideFrom[id][0])}</p>`:''}</article></div>`,
+    'book-modal range-book',`<small>参考范围见「指标范围」。内容经过简化，仅供游戏学习，真实情况请咨询医生。</small>`,bookFrom||'close');
+  if(same)dialog.querySelector('.guide-list').scrollTop=top;
+}
 
 </script>
 <script>
@@ -6046,6 +6135,9 @@ function route(cmd){
   if(op==='motion'){state.motion=!state.motion;document.body.classList.toggle('still',!state.motion);save();return settings();}
   if(op==='ranges'){if(!dialog.open||!dialog.classList.contains('book-modal'))bookFrom='';return showRanges();}
   if(op==='range'){rangeTab=+id;return showRanges();}
+  if(op==='labGuide')return showLabGuide();
+  if(op==='guideTab'){guideTab=+id;return showLabGuide();}
+  if(op==='guidePick'){guidePick=id;return showLabGuide();}
   if(op==='sources'||op==='refs')return sources(op==='refs'?'returnBook':'settings');
   if(op==='returnBook')return showBook();
   if(op==='reset')return panel('重置游戏',`<p>将清除本浏览器中全部门诊记录、镇民故事、资金、课程和设施，回到第一年一月。此操作无法撤销。</p>`,'reset',btn('settings','保留进度','option')+btn('confirm','清除并重新开始','option danger'),'settings');

@@ -261,7 +261,7 @@ function report(k){
   if(k===4){
     kind='护理记录 · 静息测量';title='生命体征';
     rows=['体温|'+c.v[0]+' ℃','心率|'+c.v[1]+' 次/分','呼吸频率|'+resp[id]+' 次/分','血压|'+c.v[2]+' mmHg','血氧饱和度|'+c.v[3]+' %'];
-    summary=c.child?'孩子的心率和呼吸比大人快，按年龄对照。':'单次测量仅反映当前状态，请结合主诉与查体。拿不准时对照手册里的指标范围。';
+    summary=c.child?'孩子的心率和呼吸比大人快，按年龄对照。':'单次测量仅反映当前状态，请结合主诉与查体。';
   }else if(k===5){
     kind='门诊记录 · 专项查体';note=consultNotes[id];
     rows=c.examRows||examRows[id];summary=note;
@@ -432,7 +432,7 @@ const examRows=[
 examRows.push(...extraCases.map(c=>c.rows));
 function chartMessage(k,c){
   if(k===3)return ['病历已调取',c.history];
-  if(k===4)return ['体征已记录',`体温 ${c.v[0]} ℃，血压 ${c.v[2]} mmHg，心率 ${c.v[1]} 次/分。拿不准时对照手册里的指标范围。`];
+  if(k===4)return ['体征已记录',`体温 ${c.v[0]} ℃，血压 ${c.v[2]} mmHg，心率 ${c.v[1]} 次/分。`];
   if(k===5)return [c.child?'家长':patient()[0],castOf()?.mods?.reply||castOf()?.reply||replies[caseId()]];
   if(k>=6&&k<200&&c.hard&&!(k===6&&hasScale(caseId())))return ['报告已归档',testName(k)+'　报告出来了。'];
   const lab=labFor(k);if(lab){const x=labResult(lab);return ['报告已归档',x.name+'　'+x.note];}

@@ -645,3 +645,18 @@ button.chip.drug:hover{background:#d9f0df}
  .order .grid{grid-template-columns:1fr}
  .diagnosis .foot .primary{min-width:0}
 }
+
+/* 手册里的检查介绍 */
+.lab-guide{display:grid;grid-template-columns:15rem minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:1.6rem;flex:1;min-height:0}
+.guide-list,.guide-card{overflow:auto;scrollbar-width:thin;scrollbar-color:#b2a17b transparent}
+.guide-list{border-right:1px solid #dcc9a0;padding-right:.8rem}
+.guide-list button{display:block;width:100%;text-align:left;padding:.55rem .7rem;border-bottom:1px solid #eadcb9;line-height:1.4}
+.guide-list button:hover{background:#f7ebcd}
+.guide-list [aria-pressed=true]{background:var(--teal);color:#fff9df;font-weight:bold}
+.guide-card h3{margin:.2rem 0;font-size:1.3rem}.guide-card small{color:#706247}
+.guide-card h4{margin:1.1rem 0 .2rem;color:#20655c}.guide-card p{margin:0;line-height:1.75}.guide-card .guide-from{margin-top:1.1rem;font-size:.92rem}
+@media(max-width:760px),(max-aspect-ratio:9/10){
+ .lab-guide{grid-template:auto minmax(0,1fr)/minmax(0,1fr);gap:.7rem}
+ .guide-list{display:flex;border-right:0;border-bottom:1px solid #dcc9a0;padding:0 0 .3rem}
+ .guide-list button{width:auto;flex:none;white-space:nowrap;border-bottom:0;min-height:2.7rem}
+}
