@@ -1355,6 +1355,7 @@ button.cat-pet{padding:.3rem .6rem;background:#dce8ee;cursor:pointer}
 .paper>.dsm-facts{flex:none;max-height:38%;margin-top:.5rem}
 .side-dsm .dsm-check{padding-top:.5rem}.side-dsm .dsm-check p{margin:.2rem 0;line-height:1.6}
 @media(max-width:760px),(max-aspect-ratio:9/10){.side-dsm{flex:none;height:28rem}.paper>.dsm-facts{max-height:12rem}}
+@media(max-width:400px){.side-tabs .ico{display:none}}
 </style>
   <link rel="icon" href="assets/cross.svg?v=42f77bfc49">
 </head>
@@ -2632,7 +2633,7 @@ let sideFor=0,sideLast=0,sideRow=null,sideFactsOn=false;
 const canSide=()=>state.phase==='visit'&&known(2)&&dsmGuide.some((_,i)=>i&&dsmTabOpen(i));
 const sideOpen=()=>canSide()&&sideFor===number();
 const sideTop=()=>{const el=$('clipboard').querySelector('.side-dsm');if(el)el.scrollTop=0;};
-const sideTabs=()=>{const on=sideOpen();return `<nav class="side-tabs" aria-label="病历夹">${btn('side:chart',icon('cross')+'门诊病历',on?'':'current')}${btn('side:dsm',icon('ask')+'诊断条件',on?'current':'')}</nav>`;};
+const sideTabs=()=>{const on=sideOpen();return `<nav class="side-tabs" aria-label="病历夹">${btn('side:chart',icon('cross')+'门诊病历',on?'':'current')}${btn('side:dsm',icon('ask')+'精神诊断条件',on?'current':'')}</nav>`;};
 function sideDsm(){
   const row=sideRow&&dsmOpen(...sideRow)?dsmGuide[sideRow[0]][2][sideRow[1]]:null;
   if(!row)return `<div class="side-dsm">${dsmGuide.map(([group,,list],i)=>!i||!dsmTabOpen(i)?'':`<h4>${group}</h4><div class="side-list">${list.map(([n],j)=>{
@@ -3422,7 +3423,7 @@ const checks=['对照病程、接触史和咽肺检查。呼吸或吞咽困难�
  '问闯入的念头或创伤经历、回避、每天占用的时间和持续时间。直接询问安全。','问清总病程、心境发作、物质使用和躯体疾病。命令性幻听、戒断抽搐或迫切危险要紧急评估。','核对起病年龄、出现的场合和持续时间。进食障碍同时查电解质和心电图。','先把该问的问全、该查的查到。没有不适、检查正常，或反应和处境相称、生活照常，才下正常的结论。'];
 function dxDescription(name){
   const i=dxGroups.findIndex(g=>g[2].includes(name)),j=dxGroups[i][2].indexOf(name);
-  return '<small>'+dxGroups[i][0]+'</small><h3>'+name+'</h3><p>'+details[i][j]+'</p><b>问诊与鉴别</b><p>'+(dxChecks[name]||checks[i])+'</p>'+(dxTime[name]?'<b>时长标准</b><p>'+dxTime[name][0]+'</p>':'')+(testFor(name)?'<b>靠什么确认</b><p>'+testFor(name)+'</p>':'')+'<b>治疗与处置</b>'+remedyChips(name)+'<p>'+therapy[i][j]+'</p>'+(known(2)&&dsmFind(name)?btn('dsmOf:'+name,'查看诊断条件 ›','text-btn'):'');
+  return '<small>'+dxGroups[i][0]+'</small><h3>'+name+'</h3><p>'+details[i][j]+'</p><b>问诊与鉴别</b><p>'+(dxChecks[name]||checks[i])+'</p>'+(dxTime[name]?'<b>时长标准</b><p>'+dxTime[name][0]+'</p>':'')+(testFor(name)?'<b>靠什么确认</b><p>'+testFor(name)+'</p>':'')+'<b>治疗与处置</b>'+remedyChips(name)+'<p>'+therapy[i][j]+'</p>'+(known(2)&&dsmFind(name)?btn('dsmOf:'+name,'查看精神诊断条件 ›','text-btn'):'');
 }
 const midday=()=>!state.legacy&&!state.afternoon&&today().length===2&&state.line.length>2;
 function lunch(){

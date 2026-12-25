@@ -457,7 +457,7 @@ let sideFor=0,sideLast=0,sideRow=null,sideFactsOn=false;
 const canSide=()=>state.phase==='visit'&&known(2)&&dsmGuide.some((_,i)=>i&&dsmTabOpen(i));
 const sideOpen=()=>canSide()&&sideFor===number();
 const sideTop=()=>{const el=$('clipboard').querySelector('.side-dsm');if(el)el.scrollTop=0;};
-const sideTabs=()=>{const on=sideOpen();return `<nav class="side-tabs" aria-label="病历夹">${btn('side:chart',icon('cross')+'门诊病历',on?'':'current')}${btn('side:dsm',icon('ask')+'诊断条件',on?'current':'')}</nav>`;};
+const sideTabs=()=>{const on=sideOpen();return `<nav class="side-tabs" aria-label="病历夹">${btn('side:chart',icon('cross')+'门诊病历',on?'':'current')}${btn('side:dsm',icon('ask')+'精神诊断条件',on?'current':'')}</nav>`;};
 function sideDsm(){
   const row=sideRow&&dsmOpen(...sideRow)?dsmGuide[sideRow[0]][2][sideRow[1]]:null;
   if(!row)return `<div class="side-dsm">${dsmGuide.map(([group,,list],i)=>!i||!dsmTabOpen(i)?'':`<h4>${group}</h4><div class="side-list">${list.map(([n],j)=>{

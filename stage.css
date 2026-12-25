@@ -741,3 +741,4 @@ button.cat-pet{padding:.3rem .6rem;background:#dce8ee;cursor:pointer}
 .paper>.dsm-facts{flex:none;max-height:38%;margin-top:.5rem}
 .side-dsm .dsm-check{padding-top:.5rem}.side-dsm .dsm-check p{margin:.2rem 0;line-height:1.6}
 @media(max-width:760px),(max-aspect-ratio:9/10){.side-dsm{flex:none;height:28rem}.paper>.dsm-facts{max-height:12rem}}
+@media(max-width:400px){.side-tabs .ico{display:none}}
