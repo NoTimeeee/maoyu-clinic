@@ -12,9 +12,9 @@ const shuffle = list => {
   return a;
 };
 const storageKey = 'qingchuan.save.2';
-const start=510;
+const start=720;
 const emptyVisit=()=>({seen:[],stamps:{},label:'',draft:'',tx:null,med:null});
-const newGame=()=>({epoch:0,gearV:1,day:0,now:start,points:80,phase:'visit',visit:emptyVisit(),line:firstLine(),history:[],quick:false,motion:true,unlocked:[0],cleared:[],cash:0,afternoon:'',perks:[],track:0,xp:tracks.map(()=>0),started:false,coach:true,scaleSet:2});
+const newGame=()=>({epoch:0,gearV:1,hoursV:1,day:0,now:start,points:80,phase:'visit',visit:emptyVisit(),line:firstLine(),history:[],quick:false,motion:true,unlocked:[0],cleared:[],cash:0,afternoon:'',perks:[],track:0,xp:tracks.map(()=>0),started:false,coach:true,scaleSet:2});
 let state,reportKey=null;
 try {
   state=JSON.parse(localStorage.getItem(storageKey));
@@ -43,6 +43,7 @@ if(state.visit?.label&&dxRename[state.visit.label]){state.visit.label=renameDx(s
 // 房租已取消：旧存档的欠款清零。
 migrateScales(state);
 migrateGear(state);
+migrateHours(state);
 // 旧存档里没看完的加号弹窗已经取消。
 if(state){delete state.screen;delete state.screenRecord;}
 if(state.cash<0)state.cash=0;
@@ -291,8 +292,9 @@ function sign(){
   const n=Math.min(100,Math.max(0,state.points+delta));
   const h={id:caseId(),person:patient(),face:castOf()?.face,reply:castOf()?.mods?.reply||castOf()?.reply,intro:castOf()?.intro,mods:modsOf(castOf()),manner:castOf()?.manner,v,day:state.day,...result,right,delta:n-state.points,took:elapsed(),over:(v.began||0)>=closing};
   if(v.tx==='rx')h.needLabs=rxNames(rxMissing(c,v.med,v));
+  const fees=gearFees(c,v,right);h.gear=fees.list;h.idle=fees.idle;
   h.income=income(h);h.extra=result.full?Math.max(2,Math.round(xpBase[tier-1]*.1)):0;h.xp=Math.round(xpBase[tier-1]*result.score/100)+h.extra+bonusOf(v,c);h.up=gainXp(track,h.xp);
-  state.history.push(h);state.points=n;state.phase='result';state.now+=8;
+  state.history.push(h);state.points=n;state.phase='result';state.now+=recordTime();
   render();resultPanel(h);
   play('stamp');play(right?'right':'wrong');
   if(state.motion&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
@@ -336,7 +338,7 @@ function updateBook(){
 }
 function queue(){
   panel(icon('people')+'今日候诊',`<h3>${dateOf().short} · 第 ${dayNum()} 班</h3>
-    <p>今天接诊 ${state.line.length} 人，现在 ${clock(state.now)}，17:30 关门。</p>
+    <p>今天接诊 ${state.line.length} 人，现在 ${clock(state.now)}，17:00 关门。</p>
     ${state.line.map((id,i)=>{const c=cases[id],h=today()[i],who=castOf(i)?.person||baseOf(id);return `<div class="queue-row"><b>${pad(i+1)}　${who[0]}</b><span>${castOf(i)?.mods?.main||c.main}</span>${h?btn('past:'+state.history.indexOf(h),(isRight(h)?'✓':'✗')+' 复盘 ›','text-btn'):i===index()?'<b>接诊中</b>':'候诊中'}</div>`;}).join('')}
     ${state.history.length>today().length?'<h3>以往接诊</h3>'+state.history.filter(h=>h.day!==state.day).reverse().map(h=>btn('past:'+state.history.indexOf(h),`${recordPatient(h)[0]}　${h.mods?.main||cases[h.id].main}<b>${isRight(h)?'✓':'✗'} ›</b>`,'past')).join(''):''}`,'queue');
 }
@@ -382,8 +384,8 @@ function route(cmd){
     const last=index()===state.line.length-1;
     if(walkInDue(last))return walkIn(last);
     if(last)return storyAfterClinic();
-    if(midday())return lunch();
-    state.phase='visit';state.now+=5;state.visit=newVisit();return resume();
+    if(closingDue())return closingTime();
+    state.phase='visit';state.now+=turnover;state.visit=newVisit();return resume();
   }
   if(['read','book','pick'].includes(op)){
     const inBook=op==='book'&&dialog.open&&dialog.classList.contains('book-modal');
@@ -426,10 +428,29 @@ function resume(){
   if(state.phase==='summary')endDay();
   if(state.phase==='lunch')lunch();
 }
+// 目录滚到哪里就记到哪里：点进一项再退出来，还停在原来的位置。
+const spots=new Map();
+function scrollers(){
+  const list=[],add=(root,sel,key)=>root.querySelectorAll(sel).forEach(el=>list.push([key+sel,el,sel]));
+  const tab=root=>root.querySelector('.range-tabs [aria-pressed=true]')?.textContent||'';
+  if(dialog.open){const key='d'+dialog.querySelector('#heading')?.textContent+tab(dialog);add(dialog,'.inner',key);add(dialog,'.dsm>nav',key);add(dialog,'.lab-list',key);}
+  if(stageOpen()&&stage.dataset.tab){const key='s'+[stage.dataset.tab,shelfTab,journalTab].join('-');add(stage,'.page-body',key);add(stage,'.shelf-list',key);}
+  else if(!stageOpen())add($('clipboard'),'.side-dsm','c'+number()+'-'+(sideRow||''));
+  return list;
+}
+const keepSpots=()=>scrollers().forEach(([key,el])=>spots.set(key,el.scrollTop));
+const backOps=/^(queue|office|settings|archive|returnBook|book|journal)\b/;
+function returnSpots(cmd,wasOpen){
+  for(const [key,el,sel] of scrollers()){
+    if(sel==='.inner'&&!(wasOpen&&backOps.test(cmd))||sel==='.side-dsm'&&sideRow)continue;
+    if(spots.get(key))el.scrollTop=spots.get(key);
+  }
+}
 // 每次操作前留一份进度。中途出错就退回去重新画，按钮不会卡住。
 function attempt(cmd){
   const before=JSON.stringify(state);
-  try{route(cmd);}catch(e){
+  const wasOpen=dialog.open;keepSpots();
+  try{route(cmd);returnSpots(cmd,wasOpen);}catch(e){
     console.error(e);
     state=JSON.parse(before);actorId=-1;bench=null;
     try{if($('title').hidden)resume();else titleScreen();}catch(again){console.error(again);titleScreen();}

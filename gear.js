@@ -5,6 +5,9 @@ const gearNo={slit:8,abpm:9,holter:10,colorEcho:11,cuff:12,ecg:13,dr:14,radio:15
 const shelfTabs=[['基础设备','heart',[12,1,7,2,13,14]],['专科设备','exam',[8,9,10,11]],['病案文具','pen',[0,3]],['宣传与服务','people',[4,15,5,6]],['小猫与摆件','bag',[]]];
 // 旧设备 › 新设备，以及用时，显示在设备柜里。
 const gearFrom={12:['汞柱血压计',12,5],1:['电子血压计',5,0],7:['普通听诊器',8,3],2:['手工化验和显微镜',26,10],13:['单道手动心电图机',10,4],14:['胶片 X 线机和观片灯',33,13]};
+// 器材的 [配置分, 检测费, 诊断奖励]。能计分的加起来正好 100 分，数值在大纲「器材表」里定。
+const gearWorth={12:[4,0,0],1:[7,0,0],0:[5,0,0],7:[7,5,0],13:[6,40,30],2:[8,15,10],8:[9,60,40],9:[9,80,50],10:[12,100,60],14:[14,80,60],11:[19,120,80]};
+const gearScore=()=>Object.keys(gearWorth).reduce((s,i)=>s+(owns(+i)?gearWorth[i][0]:0),0);
 // 转走的理由，写在晚间账单上。
 const gearAway={8:['眼睛磨得睁不开，看不清角膜','裂隙灯'],9:['血压时高时低，一直没弄明白','动态血压监测仪'],10:['心慌一阵一阵，到诊所时已经好了','动态心电监测仪'],11:['一侧小腿肿痛，要看血管','彩超']};
 // 新设备自带的检查，一键出结果，不用手动操作。
@@ -20,19 +23,19 @@ extraDx.push(
 const gearBase=cases.length;
 addCases([
  {t:0,l:1,who:['贺明','男',29,'瓷砖工'],p:3,main:'右眼磨痛、流泪 1 天',say:'昨天切瓷砖蹦了点灰进眼睛，冲了半天水还是磨。您帮我翻开眼皮看看？',
-  alt:'我这眼睛里像住了颗沙子，眨一下它就动一下。|昨天下午切瓷砖，没戴护目镜，蹦进去的。|看东西还清楚，就是怕光，老流泪。|没有脓，早上眼皮也不粘。水冲过三回，滴了瓶眼药水，没用。|那我明天戴上护目镜还能干活不？',
-  v:['36.5',76,'122/78',99],ask:[['怎么弄的？当时在干什么？','昨天下午切瓷砖，灰蹦进去的。没戴护目镜。不是敲钉子，没有铁屑。'],['看东西清楚吗？眼睛里有没有热泪涌出来的感觉？','看得清楚，就是磨，怕光，眨眼更厉害。没有突然涌出东西。'],['有没有脓性分泌物？自己处理过吗？','没有脓，早上也不粘。清水冲了三回，还揉了两下。']],
+  alt:'我这眼睛里像住了颗沙子，眨一下它就动一下。|昨天切瓷砖，没戴护目镜，蹦进去的。|看东西还清楚，就是怕光，老流泪。|没有脓，早上眼皮也不粘。水冲过三回，滴了瓶眼药水，没用。|那我明天戴上护目镜还能干活不？',
+  v:['36.5',76,'122/78',99],ask:[['怎么弄的？当时在干什么？','昨天切瓷砖，灰蹦进去的。没戴护目镜。不是敲钉子，没有铁屑。'],['看东西清楚吗？眼睛里有没有热泪涌出来的感觉？','看得清楚，就是磨，怕光，眨眼更厉害。没有突然涌出东西。'],['有没有脓性分泌物？自己处理过吗？','没有脓，早上也不粘。清水冲了三回，还揉了两下。']],
   hist:'平素健康，不戴隐形眼镜，两年前打过破伤风疫苗。无药物过敏。',ex:['眼部检查','右眼结膜充血，翻开上下眼睑未见异物，瞳孔圆，对光反射正常。'],rows:'视力|右 4.9，左 5.0;结膜|右眼充血;眼睑内面|未见异物;瞳孔|圆，对光反射正常',
   t1:['裂隙灯检查','右眼角膜表面有一粒异物。','裂隙灯显微镜 · 荧光素染色后;右眼角膜|3 点位浅层灰白颗粒，周围着色 ↑;左眼角膜|透明;前房|清，深度正常'],t2:['眼压测量','双眼在参考范围内。','非接触眼压计;右眼|14 mmHg|10–21;左眼|15 mmHg|10–21'],
   key:[0,1,2,5,6],dx:'角膜异物/细菌性结膜炎/过敏性结膜炎/急性闭角型青光眼',tx:['review'],adv:'当天到眼科取出异物，不要揉眼，不自己用棉签擦。视力下降、疼痛加重立即急诊，以后切割戴护目镜',why:'切瓷砖后立刻出现磨痛、流泪、怕光，眼皮里没找到东西，裂隙灯下看到角膜浅层有一粒异物。没有脓性分泌物，不像细菌性结膜炎；眼压正常，不是青光眼。异物嵌在角膜上，冲洗冲不掉，要由眼科在表面麻醉下取出。',drug:null,
   b:'切瓷砖时粉尘入眼，未戴护目镜，无金属敲击|视力大致正常，怕光、异物感，眨眼加重|无脓性分泌物，冲洗无效，揉过眼|无隐形眼镜，破伤风疫苗 2 年内|体征平稳|右眼充血，眼睑内面无异物|右角膜 3 点位浅层异物|双眼眼压正常',cm:'眼科两分钟就夹出来了，护目镜我也买了。|我自己拿棉签擦了擦，更睁不开了。',rep:'这么小一粒，怎么跟石头似的。',job:'瓷砖工/木工/装修工',mood:'pain',alias:'眼内异物|角膜异物伤|眼睛进东西',vague:['眼睛不舒服','眼睛有点红，滴点眼药水就行吧？']},
  {t:0,l:1,who:['宋桂英','女',67,'退休裁缝'],p:2,main:'右眼胀痛、头痛伴呕吐 5 小时',say:'头疼得厉害，还吐了两回，是不是吃坏了？右边这眼睛也胀，看灯一圈一圈的。',
-  alt:'我寻思是中午那碗凉粉闹的，可肚子一点不疼。|下午在屋里关着灯听戏，听着听着右眼就胀起来了。|右眼看东西像隔着毛玻璃，灯泡外头有彩圈。|吐了两回，没拉肚子，手脚都有劲，说话也利索。|那戏还能听吧？我不看，光听。',
-  v:['36.6',88,'156/90',98],ask:[['怎么开始的？哪里最疼？','下午关着灯听戏，右眼先胀，后来半边头都疼。五个钟头了，越来越重。'],['看东西怎么样？','右眼模糊，像隔着毛玻璃，看灯有一圈彩虹。左眼还行。'],['拉肚子吗？手脚有没有没劲、说话含糊？','不拉，肚子也不疼。手脚有劲，说话没事。']],
-  hist:'远视，戴老花镜多年。平时血压正常，今晚吃过一片感冒药。无药物过敏。',ex:['眼部与神经系统检查','右眼明显充血，角膜发雾，瞳孔中等散大，对光反射迟钝，指压眼球坚硬。四肢肌力正常。'],rows:'右眼视力|眼前数指;右眼瞳孔|中等散大，对光迟钝;指测眼压|右眼坚硬，左眼正常;四肢肌力|正常;言语|清楚',
+  alt:'我寻思是昨晚那碗凉粉闹的，可肚子一点不疼。|早上在屋里关着灯听戏，听着听着右眼就胀起来了。|右眼看东西像隔着毛玻璃，灯泡外头有彩圈。|吐了两回，没拉肚子，手脚都有劲，说话也利索。|那戏还能听吧？我不看，光听。',
+  v:['36.6',88,'156/90',98],ask:[['怎么开始的？哪里最疼？','早上关着灯听戏，右眼先胀，后来半边头都疼。五个钟头了，越来越重。'],['看东西怎么样？','右眼模糊，像隔着毛玻璃，看灯有一圈彩虹。左眼还行。'],['拉肚子吗？手脚有没有没劲、说话含糊？','不拉，肚子也不疼。手脚有劲，说话没事。']],
+  hist:'远视，戴老花镜多年。平时血压正常，刚才吃过一片感冒药。无药物过敏。',ex:['眼部与神经系统检查','右眼明显充血，角膜发雾，瞳孔中等散大，对光反射迟钝，指压眼球坚硬。四肢肌力正常。'],rows:'右眼视力|眼前数指;右眼瞳孔|中等散大，对光迟钝;指测眼压|右眼坚硬，左眼正常;四肢肌力|正常;言语|清楚',
   t1:['眼压测量','右眼眼压明显升高。','非接触眼压计;右眼|54 mmHg ↑|10–21;左眼|17 mmHg|10–21'],t2:['裂隙灯检查','右眼角膜水肿，前房很浅。','裂隙灯显微镜;右眼角膜|雾状水肿 ↑;右眼前房|很浅 ↑;左眼前房|偏浅'],
   key:[0,1,2,5,6],dx:'急性闭角型青光眼/偏头痛/急性胃肠炎/细菌性结膜炎',tx:['urgent'],quick:[6,7],adv:'立即转有眼科的医院降眼压，途中平卧，不要捂眼睛，不待在暗处',why:'暗处待久后突然单眼胀痛、视物模糊、看灯有彩圈，伴头痛呕吐，瞳孔散大，眼压 54 mmHg，是急性闭角型青光眼。只看头痛和呕吐，容易当成肠胃炎或偏头痛。高眼压几个小时就会伤到视神经，必须立即转诊。',drug:null,
-  b:'暗处久坐后右眼胀痛，5 小时，加重|右眼模糊，看灯有彩圈|无腹泻腹痛，无肢体无力|远视，服过感冒药|血压 156/90|右眼充血，瞳孔散大，眼球坚硬|右眼眼压 54|角膜水肿，前房很浅',cm:'家属留言　当晚眼压就降下来了，医生说再晚半天就难讲了。|家属留言　先当肠胃炎挂了一晚水，右眼现在只剩光影。',rep:'眼睛的毛病，怎么会吐呢？',job:'退休裁缝/退休会计/退休教师',mood:'pain',alias:'青光眼|闭角型青光眼急性发作|急性青光眼',vague:['头疼，想吐','头疼，吐了两回，准是吃坏了。']},
+  b:'暗处久坐后右眼胀痛，5 小时，加重|右眼模糊，看灯有彩圈|无腹泻腹痛，无肢体无力|远视，服过感冒药|血压 156/90|右眼充血，瞳孔散大，眼球坚硬|右眼眼压 54|角膜水肿，前房很浅',cm:'家属留言　当晚眼压就降下来了，医生说再晚半天就难讲了。|家属留言　先当肠胃炎挂了一天水，右眼现在只剩光影。',rep:'眼睛的毛病，怎么会吐呢？',job:'退休裁缝/退休会计/退休教师',mood:'pain',alias:'青光眼|闭角型青光眼急性发作|急性青光眼',vague:['头疼，想吐','头疼，吐了两回，准是吃坏了。']},
  {t:1,l:2,who:['傅志刚','男',44,'乡镇会计'],p:6,main:'诊室量血压总偏高 3 个月',say:'一到医院就一百五六，回家量又正常。三个大夫给了我两种说法，我到底要不要吃药？',
   alt:'那袖带一绑上，我这心就往嗓子眼跑。|三个月，去了四回，回回一百五十多。在家都是一百二出头。|不头疼，胸口不闷，看东西清楚。|不抽烟，酒很少喝，止痛药也没吃。昨天在您这儿戴了一天那个仪器，夜里还给我勒醒两回。|合着我是怕您，不是血压高？',
   v:['36.5',88,'158/94',99],ask:[['在哪里量高，在哪里量正常？','医院四回都是一百五十多，家里早晚量，都是一百二十出头。'],['有没有头痛、胸闷、看不清？家里人呢？','都没有。我爸六十多岁才查出高血压。'],['抽烟喝酒吗？最近吃过什么药？','不抽烟，过年才喝一点。没吃药，也没吃止痛药。昨天戴仪器那天照常上班。']],
@@ -87,6 +90,37 @@ const gearList=g=>Object.keys(gearCases).filter(id=>gearCases[id]===g).map(Numbe
 const gearFits=g=>gearList(g).filter(id=>tierOpen(trackOf(id),tierOf(id)));
 // 每项检查由哪台设备做：升级后一键出结果。
 const toolOf=name=>/心电图/.test(name)?gearNo.ecg:/超声/.test(name)?gearNo.colorEcho:/X 线/.test(name)?gearNo.dr:2;
+// 某项检查用的是哪台器材。只看病历和旧报告的不算。
+function gearOf(k,c=current()){
+  if(k===5)return 7;
+  const name=labFor(k)?.[1]||(k===6||k===7?c.tests[k-6]?.[0]:'');
+  if(!name||paperwork.test(name))return null;
+  return /裂隙灯|眼压/.test(name)?gearNo.slit:/动态血压/.test(name)?gearNo.abpm:/动态心电/.test(name)?gearNo.holter:toolOf(name)!==2?toolOf(name):labTests.test(name)?2:null;
+}
+// 血球与生化分析仪能做的化验，抗原、试纸和听力视力检查不算。
+const labTests=/血常规|血涂片|C 反应|肾功能|电解质|肝功能|血糖与|空腹血糖|血酮|糖脂|血脂|甲状腺|铁蛋白|B12|尿酸|肌钙蛋白|proBNP|二聚体|肌酸激酶|前列腺特异|尿常规|便常规/;
+// 和病情有关的检查：病例的关键检查、急症也该先做的，还有这位患者确实查出问题的项目。顺带查出的无关异常不算。
+const gearRelated=(c,k)=>{
+  if(c.key.includes(k)||(c.quick||{6:[6]}[c.source]||[]).includes(k)||(gearAlso[c.source]||[]).includes(k))return true;
+  const lab=labFor(k)?.[0],fact=lab&&(c.labPatch?.[lab]||labFacts[c.source]?.[lab]);
+  return !!fact&&!fact.refuse&&/[↑↓]|影|液体|肿胀|变窄/.test(Object.values(fact).join());
+};
+// 鉴别时也该做、但不算关键线索的检查：病例编号 → 检查编号。
+const gearAlso={21:[7],22:[6],23:[7],67:[7],69:[7],87:[7],90:[7]};
+// 本例的检测费和诊断奖励：每台器材一例只算一次，诊断正确才有奖励。
+function gearFees(c,v,right){
+  const list=new Map();let idle=0;
+  for(const k of v.seen){
+    if(k<5||k>=200||k>7&&k<100)continue;
+    const g=gearOf(k,c);if(g==null||!owns(g)||!gearWorth[g]?.[1])continue;
+    if(gearRelated(c,k))list.set(g,[g,gearWorth[g][1],right?gearWorth[g][2]:0]);else if(k!==5)idle++;
+  }
+  return {list:[...list.values()],idle};
+}
+const feeSum=(h,i)=>(h.gear||[]).reduce((s,x)=>s+x[i],0);
+// 买了器材，用得上它的患者会多来一些。
+const gearUses=id=>{const c=cases[id];return [6,7].filter(k=>c.key.includes(k)||c.quick?.includes(k)||gearAlso[id]?.includes(k)).map(k=>/动态血压/.test(c.tests[k-6][0])?gearNo.abpm:/动态心电/.test(c.tests[k-6][0])?gearNo.holter:/裂隙灯|眼压/.test(c.tests[k-6][0])?gearNo.slit:toolOf(c.tests[k-6][0]));};
+const gearPull=id=>gearUses(id).some(g=>g!==2&&owns(g))?1.5:1;
 // 刚买的设备，第二天先来一位用得上的患者。
 function gearFirst(){
   const g=state.gearDue?.shift();if(g==null)return null;
@@ -117,10 +151,13 @@ function shelfPage(){
     const [name,img,cost,desc,pre,track]=equipment[i],from=gearFrom[i],own=owns(i);
     const lock=own?'✓ 在用':pre!=null&&!owns(pre)?'先买'+equipment[pre][0]:track!=null&&!known(track)?'先学'+tracks[track].name:cost>state.cash?'¥'+cost:'';
     const news=gearAway[i]?`<p class="gear-news">可以接诊　${gearList(i).map(id=>`<span>${cases[id].dx[0]}</span>`).join('')}</p>${!own&&state.awayCount?.[i]?`<small class="gear-away">已经转走 ${state.awayCount[i]} 位</small>`:''}`:'';
-    return `<article class="${own?'read':lock?'shut':''}">${icon(img)}<div><b>${name}</b>${from?`<small class="gear-from">${own?'':`现在用 ${from[0]}　`}用时 ${from[1]} › ${from[2]||'自动'}${from[2]?' 分钟':''}</small>`:''}<p>${desc}</p>${news}</div>${lock?'<small>'+lock+'</small>':btn('perk:'+i,'购置 ¥'+cost,'option')}</article>`;
+    const worth=gearWorth[i],score=worth?`<p class="gear-worth"><b>配置分 ${worth[0]}</b>${worth[1]?`<span>检测费 ¥${worth[1]}</span>`:''}${worth[2]?`<span>诊断奖励 ¥${worth[2]}</span>`:''}</p>`:'';
+    return `<article class="${own?'read':lock?'shut':''}">${icon(img)}<div><b>${name}</b>${from?`<small class="gear-from">${own?'':`现在用 ${from[0]}　`}用时 ${from[1]} › ${from[2]||'自动'}${from[2]?' 分钟':''}</small>`:''}<p>${desc}</p>${score}${news}</div>${lock?'<small>'+lock+'</small>':btn('perk:'+i,'购置 ¥'+cost,'option')}</article>`;
   };
   const rent=shelfTab===0&&!owns(1)?'<article>'+icon('heart')+'<div><b>租用监护仪 · 一天</b><p>第二天的体征自动测好，含送货和耗材。</p></div>'+(state.resupply===state.day?'<small>✓ 已订购</small>':state.cash>=120?btn('restock','订购 ¥120','option'):'<small>¥120</small>')+'</article>':'';
+  const total=gearScore();
   return `<div class="shelf-book"><div class="ledger-tabs shelf-tabs">${shelfTabs.map(([t,img],i)=>practiceSave&&i===4?'':btn('shelf:'+i,icon(img)+`<span>${t}</span>`,i===shelfTab?'current':'')).join('')}</div>
+    ${shelfTab<3?`<div class="gear-total"><b>诊所配置分　${total} / 100</b><i><b style="width:${total}%"></b></i><small>和病情有关的检查才收检测费，诊断正确另有奖励。</small></div>`:''}
     <div class="shelf-list">${shelfTab===4?catShelf()+keepsakes():`<div class="shop-list shelf-grid">${shelfTabs[shelfTab][2].map(card).join('')}${rent}</div>`}</div></div>`;
 }
 // 买到能接新病例的设备时，庆祝一下。

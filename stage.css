@@ -840,3 +840,9 @@ dialog.journal-town{width:54rem;height:min(42rem,90dvh)}
  .shelf-tabs button:not(.current) span{display:none}
  .shelf-tabs .current{flex:1;justify-content:center}
 }
+.gear-worth{display:flex;flex-wrap:wrap;gap:.2rem .7rem;margin:.2rem 0!important;font-size:.95rem}
+.gear-worth b{background:var(--navy);color:#fff7e1;padding:.05rem .5rem}
+.gear-total{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .9rem;padding:.55rem .2rem .35rem}
+.gear-total>i{flex:1;min-width:8rem;height:.8rem;background:#dcc08a;border:.15rem solid var(--ink)}
+.gear-total>i b{display:block;height:100%;background:#2f8577}
+.fee-note{background:#eef3dc;border:1px solid #a9b98a;padding:.35rem .7rem}

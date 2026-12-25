@@ -25,7 +25,7 @@ const labCatalog=[
  ['stand','卧立位血压',1,'平卧 5 分钟，站立 3 分钟',()=>{const [s,d]=current().v[2].split('/').map(Number);return [`卧位|${s+2}/${d} mmHg`,`立位 3 分钟|${s-4}/${d+2} mmHg`,'收缩压下降|6 mmHg|＜ 20'];},/卧立位/,'adult'],
  ['chest','胸部 X 线',2,'后前位',()=>['双肺|未见实变影','心影|大小正常','胸腔|未见积液'],/胸部/],
  ['sono','腹部与盆腔超声',2,'床旁超声',()=>['肝胆胰脾|未见明显异常','双肾|无积水','腹盆腔|未见游离液体'],/超声/],
- ['bone','疼痛部位 X 线',2,'正侧位',()=>['骨皮质|连续，未见骨折','关节间隙|未见明显狭窄'],/骨.*X/,'bone']
+ ['bone','疼痛部位 X 线',2,'正侧位',()=>['骨皮质|连续，未见骨折','关节间隙|未见明显狭窄'],/[骨腕椎肩膝踝] X/,'bone']
 ];
 // 编号对应 cases 的下标：{检查: {行名: 值, note: 提示}}
 const labFacts={
@@ -80,6 +80,6 @@ function showLabs(tab=labTab){
     // 2 级以后按名称排，不把本例要做的检查摆在最前面。
     [...c.tests.flatMap(([name],i)=>tabOf(name)===tab?[[6+i,name]]:[]),...labCatalog.flatMap((l,i)=>l[2]===tab&&labOffered(l)?[[100+i,l[1]]]:[])]
       .sort((a,b)=>hardCase(c)?a[1].localeCompare(b[1],'zh-CN'):0).map(x=>row(...x));
-  panel(icon('lab')+'辅助检查',`<div class="town-strip">现在 ${clock(state.now)}　17:30 关门<b>候诊 ${state.line.length-1-index()} 人</b></div><nav class="range-tabs" aria-label="检查分类">${labTabs.map(([n,img],i)=>!labTabOpen(i)?'':`<button type="button" data-do="labs:${i}" aria-pressed="${i===tab}">${icon(img)}${n}</button>`).join('')}</nav>
+  panel(icon('lab')+'辅助检查',`<div class="town-strip">现在 ${clock(state.now)}　17:00 关门<b>候诊 ${state.line.length-1-index()} 人</b></div><nav class="range-tabs" aria-label="检查分类">${labTabs.map(([n,img],i)=>!labTabOpen(i)?'':`<button type="button" data-do="labs:${i}" aria-pressed="${i===tab}">${icon(img)}${n}</button>`).join('')}</nav>
     <div class="lab-list">${rows.join('')||'<p>这位患者没有带来这类资料。</p>'}</div>`,'labs');
 }

@@ -29,8 +29,8 @@ const pumpGoals={3:8,4:4};
 const labTime=[[/动态/,6],[/裂隙灯|眼压/,5],[/呼气试验/,35],[/肺功能（/,20],[/位置诱发/,5],[/潜血/,10],[/视力|荧光素|音叉/,5],[/心电图/,8],[/抗原|拭子/,15],[/卧立位/,12],[/峰流速/,20],[/指尖|随机血糖/,3],[/X 线/,25],[/超声/,20],[/皮屑|分泌物|便常规/,15],[/尿/,10],[/./,20]];
 const isBlood=k=>(k===6||k===7||k>=100&&k<200)&&!paperwork.test(testName(k))&&labTime.find(([t])=>t.test(testName(k)))[1]===20&&!/峰流速|超声/.test(testName(k));
 function minutesOf(k){
-  if(isAsk(k))return 2;
-  if(k===3)return 2;
+  if(isAsk(k))return 3;
+  if(k===3)return 5;
   if(k===4)return owns(gearNo.cuff)?5:12;
   if(k===5)return owns(7)?3:8;
   if(k>=200)return psyScales[scaleIds[k-200]].items.length>=9?10:5;
@@ -41,25 +41,50 @@ function minutesOf(k){
   const tool=toolOf(name);
   return owns(tool)?Math.ceil(n/2):Math.round(n*1.3);
 }
-// 诊所 17:30 关门。来得及就能再看几位没预约的，过了点还有人就要付加班费。
-const closing=1050,overtimePay=30,urgentLimit=40;
+// 诊所 12:00 开诊，17:00 关门。关门时正在看的那位看完，后面没轮到的改约。
+const closing=1020,urgentLimit=45;
+// 写病历的时间，病案电子化以后减半。
+const recordTime=()=>owns(0)?8:20;
+// 送走一位、请进下一位。
+const turnover=8;
+// 首班和练习不赶时间。
+const closingDue=()=>!!state.day&&!practiceSave&&!state.legacy&&state.now+turnover>=closing&&index()<state.line.length-1;
+function closingTime(){
+  renderHud();
+  const rest=state.line.slice(index()+1).map((id,i)=>castOf(index()+1+i)?.person?.[0]||baseOf(id)[0]);
+  panel(icon('people')+'关门时间',`<p>现在 ${clock(state.now)}，诊所 17:00 关门。</p><p>${rest.join('、')}今天没轮到，周岚会帮着改约。</p>`,'fund',btn('rebook','知道了 ›','primary'),'');
+}
+function rebook(){
+  if(state.phase!=='result'||!closingDue())return;
+  const seen=index()+1;
+  state.missed=state.line.length-seen;state.line=state.line.slice(0,seen);state.cast=state.cast.slice(0,seen);
+  save();storyAfterClinic();
+}
+// 旧存档按 8:30 到 17:30 记的时间，换算到新的营业时间里。
+function migrateHours(s){
+  if(!s||s.hoursV)return;
+  s.hoursV=1;
+  if(!s.started||s.phase==='summary')return;
+  const now=Math.round(720+Math.max(0,Math.min(540,(s.now||510)-510))*300/540),move=now-(s.now||510),v=s.visit;
+  s.now=now;delete s.drops;
+  if(v){if(v.began!=null)v.began+=move;for(const k in v.stamps||{})v.stamps[k]+=move;}
+}
 const elapsed=()=>state.now-(state.visit.began??state.now);
-const canWalkIn=()=>!!state.day&&!practiceSave&&!state.legacy&&!state.goHome&&(state.walkins||0)<2+owns(4)+owns(gearNo.radio)&&state.now<=closing-45;
+const canWalkIn=()=>!!state.day&&!practiceSave&&!state.legacy&&!state.goHome&&(state.walkins||0)<2+owns(4)+owns(gearNo.radio)&&state.now<=closing-30;
 // 没预约的人一天里随时可能来：[从, 到, 机会]，具体时间开诊时抽好。
-const dropHours=[[515,580,.3],[580,750,.35],[770,870,.25],[870,closing-50,.25]];
+const dropHours=[[725,790,.3],[790,860,.35],[860,930,.25],[930,closing-35,.25]];
 // 宣传栏和村广播各多五成机会。
 const rollDrops=()=>dropHours.flatMap(([a,b,p])=>Math.random()<Math.min(.85,p*(1+.5*owns(4)+.5*owns(gearNo.radio)))?[a+Math.floor(Math.random()*(b-a))]:[]);
 // 时钟走过谁的到达时间，谁就到门口。约好的都看完了就守在诊室，等下一位来，没人来就下班。
 function walkInDue(last){
   if(!canWalkIn())return false;
   state.drops??=rollDrops().filter(t=>t>state.now);
-  // 午休前后来的人，下午开诊时一起问。
-  const t=state.drops[0],until=midday()?750:state.now;if(t==null||t>until&&!last)return false;
+  const t=state.drops[0];if(t==null||t>state.now&&!last)return false;
   state.now=Math.max(state.now,t);return true;
 }
 function walkIn(last){
   const wait=state.line.length-1-index();renderHud();
-  panel(icon('people')+'门口来人了',`<p>现在 ${clock(state.now)}，离 17:30 关门还有 ${closing-state.now} 分钟。周岚探头进来：“外面来了位没预约的，${last?'现在看吗？':`前面还有 ${wait} 位，要排在后面吗？`}”</p>`,'fund',btn('goHome',last?'今天就到这儿':'请改天再来','text-btn')+btn('walkIn',last?'请进来 ›':'排在后面 ›','primary'),'');
+  panel(icon('people')+'门口来人了',`<p>现在 ${clock(state.now)}，离 17:00 关门还有 ${closing-state.now} 分钟。周岚探头进来：“外面来了位没预约的，${last?'现在看吗？':`前面还有 ${wait} 位，要排在后面吗？`}”</p>`,'fund',btn('goHome',last?'今天就到这儿':'请改天再来','text-btn')+btn('walkIn',last?'请进来 ›':'排在后面 ›','primary'),'');
 }
 let bench=null;
 const testName=k=>labFor(k)?.[1]||current().tests[k-6][0];
@@ -151,6 +176,7 @@ function procedureRoute(op,id){
       if(!v.locked){v.label='';v.draft='';}
       state.now+=3;v.tx='urgent';v.med=null;sign();break;
     }
+    case 'rebook':rebook();break;
     case 'walkIn':case 'goHome':{
       if(state.phase!=='result'||!canWalkIn()||!(state.drops?.[0]<=state.now))break;
       const last=index()===state.line.length-1;state.drops.shift();
@@ -169,7 +195,7 @@ function procedureRoute(op,id){
     case 'timeSpan':if(state.phase==='visit'){state.visit.span=state.visit.span===n?undefined:n;save();dxForm();}break;
     case 'dsm':if(id!==undefined){dsmTab=n;dsmPick=0;}else if(!dialog.classList.contains('book-modal'))bookFrom='';showDsm();break;
     case 'side':if(canSide()){if(sideLast!==number()){sideLast=number();sideRow=null;}sideFor=id==='dsm'?number():0;reportKey=null;renderChart();}break;
-    case 'sideList':if(sideOpen()){sideRow=null;renderChart();sideTop();}break;
+    case 'sideList':if(sideOpen()){sideRow=null;renderChart();}break;
     case 'sidePick':if(sideOpen()){sideRow=id.split('-').map(Number);renderChart();sideTop();}break;
     case 'sideFacts':if(sideOpen()){sideFactsOn=!sideFactsOn;renderChart();}break;
     case 'dsmTick':tickDsm(n);break;

@@ -108,10 +108,6 @@ function morning(){
   const line=f?f.lead:day%60===1&&day>1?'换上新日历，诊所照常开门。':day===1||dateOf(day-1).season!==d.season?{春:'门前的花开了。',夏:'蝉鸣从窗外传进来。',秋:'院子里落了第一片黄叶。',冬:'窗台上攒起薄薄的雪。'}[d.season]:rainy()?'外面下着雨。':'';
   passing(`<div class="pad-calendar"><div class="leaf next">${sheet(day)}</div>${day>1?`<div class="leaf old">${sheet(day-1)}</div>`:''}</div>${line?`<p>${line}</p>`:''}`,'morning',2700);
 }
-function afternoon(from){
-  const el=passing(`<div class="dial"><svg viewBox="-80 -80 160 160" shape-rendering="crispEdges">${`<image href="${pixels.clockface[0]}" x="-80" y="-80" width="160" height="160"/>`}<path class="hour" d="M0 6V-34" stroke="#2e211b" stroke-width="8"/><path class="minute" d="M0 6V-50" stroke="#2e211b" stroke-width="5"/><path fill="#cf482d" d="M-5-5H5V5H-5z"/></svg></div><p>午休过后 · 下午门诊</p>`,'noon',2000);
-  if(el)tween(1400,t=>setLight(el,from+(state.now-from)*t));
-}
 function tween(ms,step,done){
   const run=stageRun,t0=performance.now();
   requestAnimationFrame(function frame(now){
@@ -296,7 +292,7 @@ function townIntro(step=0){
   const pages=[
     ['22:47　写字楼','又一个星期六',['我原本是医学生。毕业后做过全科医生，后来阴差阳错进了互联网公司，成了程序员。每天维护数据库，早九晚九，一周六天。','明天又要维护数据库。手机亮了，周岚医生发来一张照片。爷爷诊所门口的猫，还是喜欢趴在那只旧药箱上。'],'读周医生的消息'],
     ['次日　返乡列车','一把黄铜钥匙',['周岚在消息里说：“我是周岚，以前跟着你爷爷学徒的。老爷子留给你的那间诊所，屋顶修好了。镇上的人还常来问，什么时候能再开门？”','我辞了职，补完返岗培训和执业手续，把白大褂装进了行李。窗外的高架慢慢变成稻田，爷爷留的那把钥匙就在我口袋里。'],'推开诊所的门'],
-    ['08:15　猫鱼镇','爷爷的门诊簿',['“你可算到了。”周岚把门诊簿递给我，扉页上是爷爷的字：先问问人家，今天最难受的是什么。“这支钢笔也是他的，你接着用。”','“今天挂了三个号，头两位我陪着你看，后面就靠你自己了。街坊听说你回来，傍晚说不定还会来串门。”'],'叫第一位患者']
+    ['11:40　猫鱼镇','爷爷的门诊簿',['“你可算到了。”周岚把门诊簿递给我，扉页上是爷爷的字：先问问人家，今天最难受的是什么。“这支钢笔也是他的，你接着用。”','“今天挂了三个号，头两位我陪着你看，后面就靠你自己了。街坊听说你回来，傍晚说不定还会来串门。”'],'叫第一位患者']
   ];
   const [time,title,paragraphs,action]=pages[step],again=state.started;
   if(!stage.classList.contains('intro'))introFrom=!$('game').hidden?'game':stageOpen()?'office':'title';

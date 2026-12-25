@@ -40,7 +40,7 @@ function drawCase(line){
     const over=tierOf(id)-levelOf(i),gap=last.has(id)?state.day-last.get(id):99,fresh=gap>=99?6:Math.min(4,.02+gap*gap/12);
     // 不让同一天挤满同一科。全科基础刚开始只来容易分辨的病。
     const same=line.filter(x=>trackOf(x)===i||mindCase(x)&&mindCase(id)).length;
-    return [id,(!tierOpen(i,tierOf(id))||!gearReady(id)?0:over===1?fresh*.3:fresh)*(i===0?1.4:mindCase(id)?.75:1)/(1+(i===0?1.4:2)*same)];
+    return [id,(!tierOpen(i,tierOf(id))||!gearReady(id)?0:over===1?fresh*.3:fresh)*(i===0?1.4:mindCase(id)?.75:1)*gearPull(id)/(1+(i===0?1.4:2)*same)];
   }):[]).filter(([id,w])=>w>0&&!line.includes(id));
   const apart=all.filter(([id])=>!faces.has(cases[id].p)),list=apart.length?apart:all;
   let roll=Math.random()*list.reduce((s,[,w])=>s+w,0);
@@ -52,7 +52,7 @@ function dayPlan(){
   while(line.length<capacity()){const id=drawCase(line);if(id==null)break;line.push(id);}
   return line;
 }
-// 上午两位，其余在下午。问诊、检查和写病历都会让时钟往前走。
+// 12:00 开诊，17:00 关门。问诊、检查和写病历都会让时钟往前走。
 const partOfDay=()=>state.now<720?'上午':state.now<1080?'下午':'晚间';
 // 病案电子化与监护仪会在患者坐下前把资料备好。
 function newVisit(){
@@ -70,6 +70,7 @@ const remedies={
  普通感冒:['paracetamol-for-adults','ibuprofen-for-adults','-不需要抗生素'],急性咽炎:['paracetamol-for-adults','ibuprofen-for-adults'],
  急性细菌性扁桃体炎:['amoxicillin','paracetamol-for-adults','-青霉素过敏者禁用阿莫西林'],肺炎:['120','*住院抗感染治疗','-轻症才考虑门诊口服阿莫西林'],
  过敏性鼻炎:['cetirizine','*鼻用激素'],细菌性鼻窦炎:['amoxicillin','*盐水冲洗'],流行性感冒:['paracetamol-for-adults','*奥司他韦'],
+ 肺结核:['*定点医疗机构规范抗结核治疗','-不在诊所先试用抗生素'],自发性气胸:['*当天到医院吸氧或抽气','-治好前不坐飞机'],桡骨远端骨折:['*夹板固定后转骨科','paracetamol-for-adults'],腰椎压缩性骨折:['*骨科评估，治疗骨质疏松','paracetamol-for-adults','-不推拿'],高度房室传导阻滞:['120','*起搏治疗','-停用减慢心率的药'],稳定型心绞痛:['*心内科评估冠脉','-控制血压和血脂，戒烟'],低钾血症:['*心电监护下补钾','-停用不需要的利尿剂'],隐匿性高血压:['-先戒烟、减盐、规律作息','*按风险评估降压药'],夜间高血压:['*睡眠监测，先治病因','-睡前不饮酒'],降压药过量:['*联系开方医生减量','-停掉重复的药'],
  角膜异物:['*眼科取出异物','-不自己用棉签擦'],白大衣高血压:['-先不用降压药','*每年复查动态血压'],阵发性室上性心动过速:['*心内科评估用药或消融'],室性早搏:['-少量单个早搏不需要用药'],下肢深静脉血栓:['*当天抗凝治疗','-不按摩患肢'],
  健康检查未见异常:['-不需要用药'],未见精神障碍:['-不需要用药','*解释和随访'],'高血压（初次发现）':['amlodipine','*减盐、限酒、控制体重'],
  高血压控制稳定:['amlodipine','-维持原方案'],高血压急症:['120','*静脉降压药'],疑似急性冠脉综合征:['120','*急诊抗栓与再灌注'],

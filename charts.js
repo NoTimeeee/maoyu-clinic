@@ -21,17 +21,20 @@ function ecgPicture(kind,rate){
     for(let y=4;y<h;y+=2)if(y%10===4||y%4===0){g.fillStyle=y%10===4?'#f2b9a6':'#fbdfd2';g.fillRect(0,y,w,1);}
     const base=48,bump=(t,at,width,size)=>size*Math.exp(-(((t-at)/width)**2)),beats=[];
     for(let t=.18;t<w*.02+1;){beats.push(t);t+=kind==='af'?60/rate*(.62+rnd()*.85):60/rate;}
+    // 房室传导阻滞：P 波按自己的节奏走，和 QRS 波无关。
+    const waves=[];if(kind==='block')for(let t=.05;t<w*.02+1;t+=60/84)waves.push(t);
     let last=null;g.fillStyle='#2b2433';
     for(let x=0;x<w;x++){
       const t=x*.02;let mv=0;
       for(const r of beats){
         const d=t-r;if(d<-.4||d>.7)continue;
         const st=kind==='st',long=Math.min(1,Math.sqrt(60/rate));
-        if(kind!=='af')mv+=bump(d,-.16,.026,.14);
+        if(!['af','block'].includes(kind))mv+=bump(d,-.16,.026,.14);
         mv+=bump(d,-.03,.012,st?-.2:-.09)+bump(d,0,.013,st?.75:1.05)+bump(d,.035,.013,st?-.05:-.24);
-        mv+=bump(d,.27*long,.05,st?.42:.27);
+        mv+=bump(d,.27*long,.05,st?.42:kind==='lowk'?.05:.27);if(kind==='lowk')mv+=bump(d,.4*long,.05,.17)-.05*bump(d,.16,.06,1);
         if(st&&d>.03&&d<.3)mv+=.34*Math.min(1,(d-.03)/.03)*Math.min(1,(.3-d)/.08);
       }
+      for(const q of waves)if(Math.abs(t-q)<.2)mv+=bump(t-q,0,.026,.14);
       if(kind==='af')mv+=.045*Math.sin(t*38+Math.sin(t*9)*2)+.03*Math.sin(t*61);
       if(kind==='noise')mv+=(rnd()-.5)*.75+.3*Math.sin(t*2.4);
       const y=Math.max(2,Math.min(h-3,Math.round(base-mv*32)));
@@ -56,6 +59,8 @@ function chestPicture(kind){
         v=flat?34:54;
         const rib=Math.sin((y+ax*(ax>20?-.36:.24))*.82);if(rib>.45)v+=flat?18:22;
         const hilum=Math.max(0,1-Math.hypot(ax-11,(y-42)*.8)/13);v+=hilum*46;
+        if(kind==='apex'&&side<0){const p=Math.hypot((ax-21)*.9,y-27)+rnd()*4;if(p<11)v+=p<4?8:66*(1-p/16);}
+        if(kind==='ptx'&&side>0){const edge=ax-(25-Math.abs(y-46)*.16);if(edge>1.2)v=30+(rib>.45?16:0);else if(edge>-.6)v=132;else v+=16;}
         if(kind==='patch'&&side<0){const p=Math.hypot((ax-22)*.85,y-60)+rnd()*4;if(p<14)v+=74*(1-p/19);}
       }
       if(ax<5)v=158-(Math.floor(y/5)%2)*11;
@@ -117,10 +122,10 @@ function chartArt(k,rows){
     return kind?artFigure(skinPicture(kind),'皮肤特写','skin'):'';
   }
   if(/心电图/.test(name)&&!/既往|动态/.test(name)){
-    const rate=+(text.match(/率\|(\d+)/)?.[1]||c.v[1]),kind=/抬高/.test(text)&&!/无 ?ST|未见 ?ST/.test(text)?'st':/绝对不齐/.test(text)?'af':'sinus';
+    const rate=+(text.match(/(?:^|,)心室?率\|(\d+)/)?.[1]||c.v[1]),kind=/抬高/.test(text)&&!/无 ?ST|未见 ?ST/.test(text)?'st':/绝对不齐/.test(text)?'af':/无固定关系/.test(text)?'block':/U 波\|明显/.test(text)?'lowk':'sinus';
     return artFigure(ecgPicture(kind,rate),'Ⅱ 导联　25 mm/s　10 mm/mV','ecg')+tipOnce('ecg','看心电图','先看快慢，再看间距齐不齐，每个波前面有没有小小的 P 波，最后看 ST 段有没有抬高。');
   }
-  if(/胸部 X/.test(name))return artFigure(chestPicture(/斑片|实变(?!影)/.test(text)&&!/未见实变/.test(text)?'patch':/透亮|过度充气/.test(text)?'copd':'clear'),'后前位　R 为患者右侧','film')+tipOnce('film','看胸片','先看两侧肺野一样不一样黑，再看心影大小和膈肌的位置。片子的左边是患者的右边。');
+  if(/胸部 X/.test(name))return artFigure(chestPicture(/气胸线/.test(text)?'ptx':/右上肺\|斑片/.test(text)?'apex':/斑片|实变(?!影)/.test(text)&&!/未见实变/.test(text)?'patch':/透亮|过度充气/.test(text)?'copd':'clear'),'后前位　R 为患者右侧','film')+tipOnce('film','看胸片','先看两侧肺野一样不一样黑，再看心影大小和膈肌的位置。片子的左边是患者的右边。');
   if(id===72&&k===6)return artFigure(kneePicture(),'双膝负重正位','film knee');
   return '';
 }

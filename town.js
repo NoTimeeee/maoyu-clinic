@@ -3,19 +3,19 @@ const fees=[0,180,420,760,880,360,380,440,460];
 const equipment=[
  ['病案电子化','folder',480,'患者坐下前，既往病历已经调好。'],
  ['多参数监护仪','heart',640,'患者坐下就夹上，血压、心率、血氧和体温自动记进病历。',12],
- ['血球与生化分析仪','lab',560,'抽血、拭子和尿便化验上机自动出结果。'],
+ ['血球与生化分析仪','lab',960,'抽血、拭子和尿便化验上机自动出结果。'],
  ['重点标记笔','pen',360,'在病历上把有效信息列成简短的要点，标出关键线索和异常体征。'],
  ['健康宣传栏','people',420,'门口立一块，诊室里挂一块，每月换一期。没预约的人更容易进来看看。'],
- ['日间观察室','cross',1900,'每日预约增加 1 人，诊断正确时每例增加 ¥15 护理补贴。'],
+ ['日间观察室','cross',4200,'每日预约增加 1 人，诊断正确时每例增加 ¥15 护理补贴。'],
  ['社区签约站','bag',1400,'接入镇卫生中心的随访服务，诊断正确时每例增加 ¥20 签约补贴。'],
  ['电子听诊器','exam',780,'滤掉杂音，听诊和专项查体自动记录。'],
- ['裂隙灯与眼压计','exam',680,'看清角膜和前房，量眼压。'],
- ['动态血压监测仪','heart',760,'戴一天一夜，白天和夜里都自动量。',,1],
- ['动态心电监测仪','heart',980,'戴一天一夜，抓住来去匆匆的心慌。',13,1],
- ['彩色超声诊断仪','lab',1500,'换下黑白 B 超，血管和肌腱也看得清，扫查自动出图。',,1],
+ ['裂隙灯与眼压计','exam',1100,'看清角膜和前房，量眼压。'],
+ ['动态血压监测仪','heart',1200,'戴一天一夜，白天和夜里都自动量。',,1],
+ ['动态心电监测仪','heart',1500,'戴一天一夜，抓住来去匆匆的心慌。',13,1],
+ ['彩色超声诊断仪','lab',2600,'换下黑白 B 超，血管和肌腱也看得清，扫查自动出图。',,1],
  ['电子血压计','heart',320,'上臂式，绑好袖带按一下，血压和脉搏一起出来。'],
- ['十二导联心电图机','heart',420,'十二个导联同步记录，自动走纸。'],
- ['数字化 X 线机（DR）','lab',720,'拍完直接在屏幕上看，不用暗室洗片。'],
+ ['十二导联心电图机','heart',680,'十二个导联同步记录，自动走纸。'],
+ ['数字化 X 线机（DR）','lab',1800,'拍完直接在屏幕上看，不用暗室洗片。'],
  ['村广播和义诊通知','people',680,'大喇叭每周播一次，赶集日贴义诊通知，来的人更多。',4]
 ];
 const owns=i=>state.perks.includes(i);
@@ -27,7 +27,7 @@ const known=i=>state.unlocked.includes(i);
 const money=n=>'¥'+n;
 const subsidy=()=>15*owns(5)+20*owns(6);
 // 收入只看诊断是否正确，疑难病例另加。
-const income=h=>h.income??(isRight(h)?110+[0,20,45][tierOf(h.id)-1]+subsidy():50);
+const income=h=>h.income??(isRight(h)?110+[0,20,45][tierOf(h.id)-1]+subsidy():50)+feeSum(h,1)+feeSum(h,2);
 const newDrugs={aciclovir:[5],'hydrocortisone-for-skin':[5],clotrimazole:[5,7],colchicine:[6],nitrofurantoin:[7],'salbutamol-inhaler':[8],'paracetamol-for-children':[8]};
 const drugTracks=d=>newDrugs[d.id]||[drugTrack(d)];
 const drugTrack=d=>newDrugs[d.id]?newDrugs[d.id][0]:d.group===5?(['amlodipine','metformin','ferrous-sulfate','furosemide'].includes(d.id)?1:0):
@@ -60,21 +60,16 @@ function dxDescription(name){
   const i=dxGroups.findIndex(g=>g[2].includes(name)),j=dxGroups[i][2].indexOf(name);
   return '<small>'+dxGroups[i][0]+'</small><h3>'+name+'</h3><p>'+details[i][j]+'</p><b>问诊与鉴别</b><p>'+(dxChecks[name]||checks[i])+'</p>'+(dxTime[name]?'<b>时长标准</b><p>'+dxTime[name][0]+'</p>':'')+(testFor(name)?'<b>靠什么确认</b><p>'+testFor(name)+'</p>':'')+'<b>治疗与处置</b>'+remedyChips(name)+'<p>'+therapy[i][j]+'</p>'+(known(2)&&dsmFind(name)?btn('dsmOf:'+name,'查看精神诊断条件 ›','text-btn'):'');
 }
-const midday=()=>!state.legacy&&!state.afternoon&&today().length===2&&state.line.length>2;
+// 午休已经取消。旧存档停在午休时，直接接着看下一位。
 function lunch(){
-  const old=state.phase==='lunch';
-  const from=state.now;
-  state.afternoon='regular';if(!old)state.now=Math.max(750,state.now+45);
-  state.phase='visit';state.visit=newVisit();
-  resume();if(!old)afternoon(from);
+  state.phase='visit';state.visit=newVisit();resume();
 }
 const marked=k=>owns(3)&&current().key.includes(k);
 function endDay(){
-  const late=today().filter(h=>h.over).length;
   const rows=today(),right=rows.filter(isRight).length,perfect=right===rows.length,play=state.phase!=='summary';
   const talk=state.lastTale?.day===calendarDay()?state.lastTale:null;
   if(play){
-    state.reward=rows.reduce((sum,h)=>sum+income(h),0)+(perfect?40:0)+(talk?.fee||0)-late*overtimePay-(state.food=state.cat?catFood:0);
+    state.reward=rows.reduce((sum,h)=>sum+income(h),0)+(perfect?40:0)+(talk?.fee||0)-(state.food=state.cat?catFood:0);
     state.cash=Math.max(0,state.cash+state.reward);if(!practiceSave)keepLedger();
     sendAway();state.phase='summary';save();renderHud();
   }
@@ -84,10 +79,10 @@ function endDay(){
     ...rows.map(h=>btn('past:'+state.history.indexOf(h),`<span><strong>${recordPatient(h)[0]}</strong>　${caseView(h.id,h.mods).dx[0]}<small>${patientWord(h)}</small></span><b>${isRight(h)?'✓':'✗'}　${h.income!=null?money(h.income):''}</b>`,'past')),
     ...(talk?.fee?[line('傍晚来访 · '+neighbours[stories[talk.key][0]][0],talk.right?'诊断正确':'诊断有出入','+¥'+talk.fee)]:[]),
     ...(state.away!=null?[line('转去县医院',gearAway[state.away][0]+'，诊所没有'+gearAway[state.away][1],'未接诊')]:[]),
-    ...(late?[line('加班费',`17:30 以后接诊 ${late} 人`,'−¥'+late*overtimePay)]:[]),
+    ...(state.missed?[line('改约',`17:00 关门前没轮到 ${state.missed} 人`,'未接诊')]:[]),
     ...(state.food?[line('猫粮',state.cat.name+'今天的口粮','−¥'+state.food)]:[]),
     ...(perfect?[line('全部诊断正确','今日 '+rows.length+' 例','+¥40')]:[])],
-    notes:`<p>接诊 ${rows.length} 人　诊断正确 ${right} 人　声望 ${state.points}</p>${gains.length?'<div class="xp-list">'+gains.map(([i,n])=>xpBar(i,'　+'+n)).join('')+'</div>':''}${practiceSave?'':annual()}
+    notes:`<p>接诊 ${rows.length} 人　诊断正确 ${right} 人　声望 ${state.points}${rows.some(h=>h.gear?.length)?`　检测费 ¥${rows.reduce((s,h)=>s+feeSum(h,1),0)}　诊断奖励 ¥${rows.reduce((s,h)=>s+feeSum(h,2),0)}`:''}</p>${gains.length?'<div class="xp-list">'+gains.map(([i,n])=>xpBar(i,'　+'+n)).join('')+'</div>':''}${practiceSave?'':annual()}
     ${state.converted?'<p>旧版学分已按每分 ¥130 转入余额。</p>':''}${practiceSave?tipLine('练习完成','练习收入不计入正式账户。'):coaching()?tipLine('接手第一天','全科经验到 60 以后，可以进修慢病与急症或精神心理。'):''}`,
     foot:practiceSave?btn('exitPractice','结束练习，回到首页','primary'):btn('career','经营诊所','primary')});
 }
@@ -155,11 +150,12 @@ function review(h,archived){
   ${h.xp!=null&&!archived?`<div class="xp-list">${xpBar(track)}</div>${h.up?`<div class="level-up">${icon('star')}<b>${tracks[track].name}升到 ${h.up} 级</b></div>`:''}`:''}
   <div class="scores">${bars}</div>
   <div class="compare-record"><section><small>你的记录</small><h3>${renameDx(v.label)||c.dx[v.dx]||'诊断待查'}</h3>${applied==='urgent'?'呼叫 120':planName(applied)||'待查'}</section><section><small>参考判断 · 可选方案</small><h3>${c.dx[0]}</h3>${c.tx.map(planName).join(' / ')}</section></div>
+  ${h.gear?.length||h.idle?`<p class="fee-note"><b>检测收入　</b>${(h.gear||[]).map(([g,a,b])=>`${equipment[g][0]} ¥${a}${b?` + 奖励 ¥${b}`:''}`).join('，')}${h.idle?`${h.gear?.length?'。':''}有 ${h.idle} 项检查和病情无关，不收费`:''}</p>`:''}
   ${notes.length?'<div class="caution"><b>下次注意</b><p>'+notes.join('</p><p>')+'</p></div>':tipLine('本例完成',h.fast&&!c.probes?'及时呼叫了 120。':gaps.length?'诊断和处置都正确。':'诊断和处置都正确，关键线索也问全了。')}
   ${gaps.length?`<p><b>还可以了解　</b>${gaps.map(k=>actions(c)[k][0].replace(/？$/,'')).join('、')}</p>`:''}
   ${hiddenReview(h,c)}<h3>解析</h3><p>${c.why}</p>
   <p><b>随访与交代　</b>${c.advice}</p>${strayReview(h,c)}${timeReview(h,c)}${specReview(h,c)}${scaleReview(h)}
   ${v.tx==='rx'&&!h.points[1]&&medicine(applied)?'<div class="caution">'+medicine(applied).cn+'　'+medicine(applied).risk+'</div>':''}
-  <div class="related">${[...new Set([c.drug,v.tx==='rx'&&v.med].filter(Boolean))].map(id=>btn('read:'+id,icon('pill')+medicine(id).cn+' 用药指导','text-btn')).join('')}</div>`,'result review',archived?'':btn('next',index()===state.line.length-1?canWalkIn()?'守到下班':(!practiceSave&&storyDue()?([65,73,76,79].includes(storyDue())?'查看来信与电话':'傍晚来访'):'晚间结算'):midday()?'进入下午门诊':'接诊下一位','primary'),archived?'queue':'');
+  <div class="related">${[...new Set([c.drug,v.tx==='rx'&&v.med].filter(Boolean))].map(id=>btn('read:'+id,icon('pill')+medicine(id).cn+' 用药指导','text-btn')).join('')}</div>`,'result review',archived?'':btn('next',index()===state.line.length-1?canWalkIn()?'守到下班':(!practiceSave&&storyDue()?([65,73,76,79].includes(storyDue())?'查看来信与电话':'傍晚来访'):'晚间结算'):closingDue()?'关门':'接诊下一位','primary'),archived?'queue':'');
 }
 
