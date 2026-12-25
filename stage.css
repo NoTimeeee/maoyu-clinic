@@ -910,3 +910,8 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
 
 .fame{margin:.7rem 0 .9rem}
 .fame p{margin:.35rem 0 0;font-size:.95rem;color:#6b5f4c}
+
+/* 儿科：家长站在后面说话，孩子站在前面，小一号。 */
+.with-kid>.sprite{translate:-13% 0}
+.kid{position:absolute;right:-9%;bottom:0;width:66%;height:66%;filter:drop-shadow(-.2rem .15rem 0 #33213438)}
+.with-kid .emote{left:52%}

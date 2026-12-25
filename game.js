@@ -133,7 +133,8 @@ function vitalFlag(c,i){
 }
 const menus={ask:['询问病情',[0,1,2]],exam:['体格检查',[4,5]],lab:['辅助检查',[6,7]]};
 function renderSpeech(){
-  const c=current(),[name,,age,job]=patient(),a=actions(c),last=state.visit.seen.at(-1);
+  // 儿科由陪着来的家长说话，名牌写「某某妈妈」，声音也用家长的。
+  const c=current(),[child,,age,job]=patient(),elder=c.child?job.replace('陪同',''):'',name=child+elder,teller=elder?[name,/妈|奶|姥|姑|姨/.test(elder)?'女':'男',patients[c.p][2]]:patient(),a=actions(c),last=state.visit.seen.at(-1);
   const k=typeof displaying==='number'&&isAsk(displaying)?displaying:state.visit.seen.filter(isAsk).at(-1);
   const [label,msg]=reportKey===null?[name,k===undefined?c.say:a[k][1]]:chartMessage(reportKey,c);
   const voice=label===name;
@@ -152,7 +153,7 @@ function renderSpeech(){
   }else{
     box.innerHTML=`<div class="speech frame"><div class="tag ${voice?'':'result-tag'}">${label}</div>
       <div aria-live="polite" id="words"></div></div>`;
-    if(animated){speakAs(name,voice?patient():null);typeInto($('words'),msg);}else{finishTyping();$('words').textContent=msg;}
+    if(animated){speakAs(name,voice?teller:null);typeInto($('words'),msg);}else{finishTyping();$('words').textContent=msg;}
   }
   animated=false;
   $('tools').innerHTML=[...Object.keys(menus),'folder'].map((key,i)=>{
@@ -163,21 +164,21 @@ function renderSpeech(){
   document.querySelectorAll('.hinted').forEach(el=>el.classList.remove('hinted'));
   $('coach').innerHTML=guidance();
 }
-const faceArt=(p,outfit=0)=>peopleArt[Math.floor(p/4)][outfit];
+const faceArt=(p,outfit=0)=>peopleArt[Math.floor(p/4)][outfit]||peopleArt[Math.floor(p/4)][0];
 const faceStyle=(p,outfit)=>`background-image:url('${faceArt(p,outfit)}');background-position:${['0% 0%','100% 0%','0% 100%','100% 100%'][p%4]}`;
 // Movement hints at the condition. The diagnosis is still the player's to make.
 const patientMood={...Object.fromEntries(extraCases.map((c,i)=>[firstExtra+i,c.mood])),1:'tired',3:'low',5:'uneasy',6:'pain',7:'restless',9:'tremble',12:'low',15:'tired'};
 function render(){
   document.body.classList.toggle('still',!state.motion);
   const p=castOf()?.face??current().p;
-  const outfit=castOf()?.outfit||0,look=p+'-'+outfit;
+  const outfit=castOf()?.outfit||0,kid=kidFace(current(),caseId()),look=p+'-'+outfit+(kid?'-'+caseId():'');
   if(actorId!==look){
     actorId=look;
     const before=$('actor').querySelector('.person:not(.leaving)');
-    $('actor').innerHTML=`<div class="person"><div class="sprite" style="${faceStyle(p,outfit)}"></div><img class="sweat" src="${pixels.drop[0]}" alt=""><img class="emote" id="emote" alt="" hidden></div>`;
+    $('actor').innerHTML=`<div class="person${kid?' with-kid':''}"><div class="sprite" style="${faceStyle(p,outfit)}"></div>${kid?`<div class="kid"><div class="sprite" style="${faceStyle(...kid)}"></div></div>`:''}<img class="sweat" src="${pixels.drop[0]}" alt=""><img class="emote" id="emote" alt="" hidden></div>`;
     if(state.phase==='visit'&&$('title').hidden)play('arrive');
     // 画像没下载完就先等着，到了再走进来，不会走到一半才显出人。
-    whenReady(faceArt(p,outfit),$('actor').querySelector('.person'));
+    whenReady(faceArt(...(kid||[p,outfit])),$('actor').querySelector('.person'));
     if(before&&!still()){before.classList.add('leaving');$('actor').append(before);before.onanimationend=e=>e.target===before&&before.remove();}
   }
   $('actor').dataset.mood=patientMood[caseId()]||'';

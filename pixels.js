@@ -93,4 +93,6 @@ const pixels={
 };
 // 人物图集：[图集][0 原来的衣服，1、2 换了颜色]。换色由 outfits.py 生成。
 const peopleArt=[
- ['assets/people0.webp','assets/people0-b.webp','assets/people0-c.webp'],['assets/people1.webp','assets/people1-b.webp','assets/people1-c.webp'],['assets/people2.webp','assets/people2-b.webp','assets/people2-c.webp']];
+ ['assets/people0.webp','assets/people0-b.webp','assets/people0-c.webp'],['assets/people1.webp','assets/people1-b.webp','assets/people1-c.webp'],['assets/people2.webp','assets/people2-b.webp','assets/people2-c.webp'],
+ // 按年龄段分的四张，由 ages.py 切格。儿童的第二张去掉了退烧贴。
+ ['assets/faces-young.webp'],['assets/faces-middle.webp'],['assets/faces-elder.webp'],['assets/faces-child.webp','assets/faces-child-b.webp']];

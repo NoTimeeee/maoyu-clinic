@@ -1524,6 +1524,11 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
 
 .fame{margin:.7rem 0 .9rem}
 .fame p{margin:.35rem 0 0;font-size:.95rem;color:#6b5f4c}
+
+/* 儿科：家长站在后面说话，孩子站在前面，小一号。 */
+.with-kid>.sprite{translate:-13% 0}
+.kid{position:absolute;right:-9%;bottom:0;width:66%;height:66%;filter:drop-shadow(-.2rem .15rem 0 #33213438)}
+.with-kid .emote{left:52%}
 </style>
   <link rel="icon" href="assets/cross.svg?v=42f77bfc49">
 </head>
@@ -4016,6 +4021,27 @@ function fameBar(){
 
 </script>
 <script>
+// 患者画像的年龄、性别和动作。0 到 11 是最早的十二位，12 起按年龄段分，编号和 peopleArt 的图集顺序对应。
+// [性别, 最小年龄, 最大年龄, 动作对得上的病情]。没有第四项的可以看任何病。
+const faceBook=[
+ ['女',18,33],['男',30,47],['女',54,72],['男',18,30],['男',47,66],['女',24,42],['男',36,54],['女',16,29],['女',38,56],['男',62,82],['女',26,43],['男',18,35],
+ ['男',17,29],['女',19,36,/头|晕|睡|失眠|乏力|没精神|低落|心慌|发热|高热|焦|紧张|恶心/],['男',18,35,/咳|咽|嗓|喷嚏|流涕|发热|高热/],['女',17,33],
+ ['男',34,52],['女',34,53],['男',37,59],['女',32,51],
+ ['女',56,78,/腰|背|腹|便|尿|膝|腿|站|走|摔/],['男',66,90],['女',63,90,/胸|心|气短|闷|咳|胃|反酸|哭|头晕|乏力/],['男',53,74,/肩|颈|背|臂|手|酸痛/]
+];
+const poseFits=(f,c)=>!faceBook[f][3]||faceBook[f][3].test(c.main+' '+c.dx[0]);
+// 年龄、性别、病情都对得上的画像。
+const facesFor=(sex,age,c,taken=new Set())=>faceBook.flatMap((x,i)=>x[0]===sex&&age>=x[1]&&age<=x[2]&&!taken.has(i)&&poseFits(i,c)?[i]:[]);
+// 儿科：孩子的画像按年龄和性别定，三岁以内用上排。退烧贴只给发热的孩子，其余用去掉退烧贴的那张。
+const kidSheet=6;
+function kidFace(c,id){
+  if(!c.child)return null;
+  const [,sex,age]=baseOf(id),q=(age>3?2:0)+Number(sex==='男');
+  return [kidSheet*4+q,q===3&&!/热|烧/.test(c.main)?1:0];
+}
+
+</script>
+<script>
 // 各科经验、混合排班，以及诊断对应的用药提示。
 // 诊断决定声望和收入（声望的算法在 fame.js）；处置影响经验；线索不齐不扣，问全了略有加成。
 // 首班三位：普通感冒、过敏性鼻炎、急性胃肠炎。
@@ -4279,7 +4305,9 @@ const pixels={
 };
 // 人物图集：[图集][0 原来的衣服，1、2 换了颜色]。换色由 outfits.py 生成。
 const peopleArt=[
- ['assets/people0.webp?v=b4ba048805','assets/people0-b.webp?v=6086c6073c','assets/people0-c.webp?v=06d4f984dc'],['assets/people1.webp?v=4c48a8d9ca','assets/people1-b.webp?v=7fd179c482','assets/people1-c.webp?v=ebb83cf668'],['assets/people2.webp?v=d282decbff','assets/people2-b.webp?v=5867ec81ae','assets/people2-c.webp?v=d7001c20ab']];
+ ['assets/people0.webp?v=b4ba048805','assets/people0-b.webp?v=6086c6073c','assets/people0-c.webp?v=06d4f984dc'],['assets/people1.webp?v=4c48a8d9ca','assets/people1-b.webp?v=7fd179c482','assets/people1-c.webp?v=ebb83cf668'],['assets/people2.webp?v=d282decbff','assets/people2-b.webp?v=5867ec81ae','assets/people2-c.webp?v=d7001c20ab'],
+ // 按年龄段分的四张，由 ages.py 切格。儿童的第二张去掉了退烧贴。
+ ['assets/faces-young.webp?v=1d4eac168f'],['assets/faces-middle.webp?v=6b02e09696'],['assets/faces-elder.webp?v=71e86322c0'],['assets/faces-child.webp?v=95948603f9','assets/faces-child-b.webp?v=0eb985b48a']];
 
 </script>
 <script>
@@ -5112,13 +5140,21 @@ function castFor(id){
     // 首班按教程走，之后每个人都抽一些变化。
     if(!state.day)return null;
     const prior=state.history.filter(h=>h.id===id),c=cases[id],base=baseOf(id);
-    if(!prior.length||c.child)return dressed({person:base,face:c.p,ask:c.ask,order:shuffle([0,1,2]),mods:dealMods(id,c.say)});
+    // 儿科站在后面的是家长，按原来那位的年龄和性别挑。
+    if(c.child){
+      const [,sex,age]=patients[c.p],face=pick(facesFor(sex,age,c,portraits))??c.p;portraits.add(face);
+      return dressed({person:base,face,ask:c.ask,order:shuffle([0,1,2]),mods:dealMods(id,c.say)});
+    }
+    // 最早的十二位第一次来用自己的画像，其他人按年龄挑。
+    if(!prior.length){
+      const face=c.who?pick(facesFor(base[1],base[2],c,portraits))??c.p:c.p;portraits.add(face);
+      return dressed({person:base,face,ask:c.ask,order:shuffle([0,1,2]),mods:dealMods(id,c.say)});
+    }
     portraits.delete(c.p);
     const previous=prior.at(-1).face??c.p;
-    const fits=patients.flatMap((p,i)=>p[1]===base[1]&&Math.abs(p[2]-base[2])<=10&&!portraits.has(i)&&i!==previous?[i]:[]);
-    const face=pick(fits)??c.p;
+    const age=Math.max(Math.min(18,base[2]),base[2]+Math.floor(Math.random()*13)-6);
+    const face=pick(facesFor(base[1],age,c,new Set([...portraits,previous])))??c.p;
     portraits.add(face);
-    const age=Math.round((base[2]+patients[face][2])/2)+Math.floor(Math.random()*7)-3;
     let name;
     do{
       name=freshName(base[1],age);
@@ -8975,7 +9011,8 @@ function vitalFlag(c,i){
 }
 const menus={ask:['询问病情',[0,1,2]],exam:['体格检查',[4,5]],lab:['辅助检查',[6,7]]};
 function renderSpeech(){
-  const c=current(),[name,,age,job]=patient(),a=actions(c),last=state.visit.seen.at(-1);
+  // 儿科由陪着来的家长说话，名牌写「某某妈妈」，声音也用家长的。
+  const c=current(),[child,,age,job]=patient(),elder=c.child?job.replace('陪同',''):'',name=child+elder,teller=elder?[name,/妈|奶|姥|姑|姨/.test(elder)?'女':'男',patients[c.p][2]]:patient(),a=actions(c),last=state.visit.seen.at(-1);
   const k=typeof displaying==='number'&&isAsk(displaying)?displaying:state.visit.seen.filter(isAsk).at(-1);
   const [label,msg]=reportKey===null?[name,k===undefined?c.say:a[k][1]]:chartMessage(reportKey,c);
   const voice=label===name;
@@ -8994,7 +9031,7 @@ function renderSpeech(){
   }else{
     box.innerHTML=`<div class="speech frame"><div class="tag ${voice?'':'result-tag'}">${label}</div>
       <div aria-live="polite" id="words"></div></div>`;
-    if(animated){speakAs(name,voice?patient():null);typeInto($('words'),msg);}else{finishTyping();$('words').textContent=msg;}
+    if(animated){speakAs(name,voice?teller:null);typeInto($('words'),msg);}else{finishTyping();$('words').textContent=msg;}
   }
   animated=false;
   $('tools').innerHTML=[...Object.keys(menus),'folder'].map((key,i)=>{
@@ -9005,21 +9042,21 @@ function renderSpeech(){
   document.querySelectorAll('.hinted').forEach(el=>el.classList.remove('hinted'));
   $('coach').innerHTML=guidance();
 }
-const faceArt=(p,outfit=0)=>peopleArt[Math.floor(p/4)][outfit];
+const faceArt=(p,outfit=0)=>peopleArt[Math.floor(p/4)][outfit]||peopleArt[Math.floor(p/4)][0];
 const faceStyle=(p,outfit)=>`background-image:url('${faceArt(p,outfit)}');background-position:${['0% 0%','100% 0%','0% 100%','100% 100%'][p%4]}`;
 // Movement hints at the condition. The diagnosis is still the player's to make.
 const patientMood={...Object.fromEntries(extraCases.map((c,i)=>[firstExtra+i,c.mood])),1:'tired',3:'low',5:'uneasy',6:'pain',7:'restless',9:'tremble',12:'low',15:'tired'};
 function render(){
   document.body.classList.toggle('still',!state.motion);
   const p=castOf()?.face??current().p;
-  const outfit=castOf()?.outfit||0,look=p+'-'+outfit;
+  const outfit=castOf()?.outfit||0,kid=kidFace(current(),caseId()),look=p+'-'+outfit+(kid?'-'+caseId():'');
   if(actorId!==look){
     actorId=look;
     const before=$('actor').querySelector('.person:not(.leaving)');
-    $('actor').innerHTML=`<div class="person"><div class="sprite" style="${faceStyle(p,outfit)}"></div><img class="sweat" src="${pixels.drop[0]}" alt=""><img class="emote" id="emote" alt="" hidden></div>`;
+    $('actor').innerHTML=`<div class="person${kid?' with-kid':''}"><div class="sprite" style="${faceStyle(p,outfit)}"></div>${kid?`<div class="kid"><div class="sprite" style="${faceStyle(...kid)}"></div></div>`:''}<img class="sweat" src="${pixels.drop[0]}" alt=""><img class="emote" id="emote" alt="" hidden></div>`;
     if(state.phase==='visit'&&$('title').hidden)play('arrive');
     // 画像没下载完就先等着，到了再走进来，不会走到一半才显出人。
-    whenReady(faceArt(p,outfit),$('actor').querySelector('.person'));
+    whenReady(faceArt(...(kid||[p,outfit])),$('actor').querySelector('.person'));
     if(before&&!still()){before.classList.add('leaving');$('actor').append(before);before.onanimationend=e=>e.target===before&&before.remove();}
   }
   $('actor').dataset.mood=patientMood[caseId()]||'';
