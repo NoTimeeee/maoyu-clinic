@@ -67,7 +67,7 @@ function labResult(l){
   return {name,kind:name+' · '+kind,rows,note:fact.note||'未见明显异常。'};
 }
 // 病例自带的检查归到哪一类。
-const tabOf=name=>/量表/.test(name)?3:/糖脂/.test(name)?0:/记录|日记|日志|核验|随身|既往|评估/.test(name)?4:/X 线|超声/.test(name)?2:/视力|荧光素|音叉|心电|指尖|卧立位|峰流速|肺功能（|位置诱发/.test(name)?1:0;
+const tabOf=name=>/量表/.test(name)?3:/糖脂/.test(name)?0:/记录|日记|日志|核验|随身|既往|评估/.test(name)?4:/动态|裂隙灯|眼压/.test(name)?1:/X 线|超声/.test(name)?2:/视力|荧光素|音叉|心电|指尖|卧立位|峰流速|肺功能（|位置诱发/.test(name)?1:0;
 const labTabOpen=i=>i!==3||known(2)||hasScale(caseId());
 function showLabs(tab=labTab){
   if(!labTabOpen(tab))tab=0;

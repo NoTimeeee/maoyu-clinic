@@ -1438,6 +1438,22 @@ dialog.journal-town{width:54rem;height:min(42rem,90dvh)}
  .folk-page .art-bg{width:5rem}.folk-page>header{padding:.6rem .8rem}
  .year{grid-template-columns:repeat(3,1fr)}.year h3{grid-column:1/-1}
 }
+
+/* 设备柜分类 */
+.page2 .page-body{overflow:hidden;display:flex;padding-top:.8rem}
+.shelf-book{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:.8rem}
+.shelf-tabs button{display:flex;align-items:center;gap:.4rem;padding:.5rem .8rem}
+.shelf-list{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#b2a17b transparent}
+.shelf-list>h3:first-child{margin-top:0}
+.gear-from{display:block;margin:.15rem 0;color:#20655c!important;font-weight:700}
+.gear-news span{display:inline-block;background:#fff0c0;border:1px solid #d0a94f;padding:.05rem .45rem;margin:.12rem .3rem .12rem 0}
+.gear-away{display:block;color:#a4452f!important}
+.gear-wait{text-align:center;margin:.8rem 0 0}
+@media(max-width:700px){
+ .shelf-tabs{gap:.3rem}.shelf-tabs button{padding:.45rem .5rem;font-size:.92rem}
+ .shelf-tabs button:not(.current) span{display:none}
+ .shelf-tabs .current{flex:1;justify-content:center}
+}
 </style>
   <link rel="icon" href="assets/cross.svg?v=42f77bfc49">
 </head>
@@ -3013,12 +3029,146 @@ dxChecks['未见精神障碍']='问清遇到了什么事、多久了、每天占
 
 </script>
 <script>
+// 诊所设备。设备种类参照《乡镇卫生院医用装备配置标准》（WS/T 843—2025）里的品目，价钱是游戏里的。
+// 编号写在存档 state.perks 里，只能往后加。文字和价钱在 town.js 的 equipment。
+const gearNo={slit:8,abpm:9,holter:10,colorEcho:11,cuff:12,ecg:13,dr:14,radio:15};
+// 设备柜分页：[名称, 图标, 设备编号]
+const shelfTabs=[['基础设备','heart',[12,1,7,2,13,14]],['专科设备','exam',[8,9,10,11]],['病案文具','pen',[0,3]],['宣传与服务','people',[4,15,5,6]],['小猫与摆件','bag',[]]];
+// 旧设备 › 新设备，以及用时，显示在设备柜里。
+const gearFrom={12:['汞柱血压计',12,5],1:['电子血压计',5,0],7:['普通听诊器',8,3],2:['手工化验和显微镜',26,10],13:['单道手动心电图机',10,4],14:['胶片 X 线机和观片灯',33,13]};
+// 转走的理由，写在晚间账单上。
+const gearAway={8:['眼睛磨得睁不开，看不清角膜','裂隙灯'],9:['血压时高时低，一直没弄明白','动态血压监测仪'],10:['心慌一阵一阵，到诊所时已经好了','动态心电监测仪'],11:['一侧小腿肿痛，要看血管','彩超']};
+// 新设备自带的检查，一键出结果，不用手动操作。
+const gearTest=/裂隙灯|眼压|动态|静脉超声|肩部超声/;
+
+extraDx.push(
+ [0,'角膜异物',0,1,'眼里进过东西后一直磨、流泪、怕光，眨眼更明显。裂隙灯下能看到角膜上的颗粒。','由眼科在表面麻醉下取出，防感染，不揉眼。金属高速溅入或视力下降时先排除眼球穿通伤。'],
+ [1,'白大衣高血压',1,2,'在诊室反复偏高，离开诊室的家庭血压或动态血压正常，没有靶器官损害。','不急着用药，改善生活方式，每年复查诊室外血压。'],
+ [1,'阵发性室上性心动过速',1,2,'心慌突然开始、突然停止，发作时心跳快而整齐，持续几分钟到几小时，平时心电图可以正常。','学会发作时的憋气动作，转心内科评估用药或射频消融。胸痛、晕厥或久不停止立即急救。'],
+ [1,'室性早搏',1,2,'心里“咯噔”一下或漏跳感，安静时明显，活动后减少。心脏没有基础病、数量少时多为良性。','说明情况，减少熬夜、浓茶和咖啡，定期复查。数量多、晕厥或有心脏病时转心内科。'],
+ [1,'下肢深静脉血栓',1,2,'一侧小腿肿胀、发紧、压痛，近期骨折、手术、久坐或卧床。超声见静脉压不瘪。','当天到医院评估抗凝，不按摩患肢。突然气短、胸痛或晕厥立即呼叫 120。']
+);
+const gearBase=cases.length;
+addCases([
+ {t:0,l:1,who:['贺明','男',29,'瓷砖工'],p:3,main:'右眼磨痛、流泪 1 天',say:'昨天切瓷砖蹦了点灰进眼睛，冲了半天水还是磨。您帮我翻开眼皮看看？',
+  alt:'我这眼睛里像住了颗沙子，眨一下它就动一下。|昨天下午切瓷砖，没戴护目镜，蹦进去的。|看东西还清楚，就是怕光，老流泪。|没有脓，早上眼皮也不粘。水冲过三回，滴了瓶眼药水，没用。|那我明天戴上护目镜还能干活不？',
+  v:['36.5',76,'122/78',99],ask:[['怎么弄的？当时在干什么？','昨天下午切瓷砖，灰蹦进去的。没戴护目镜。不是敲钉子，没有铁屑。'],['看东西清楚吗？眼睛里有没有热泪涌出来的感觉？','看得清楚，就是磨，怕光，眨眼更厉害。没有突然涌出东西。'],['有没有脓性分泌物？自己处理过吗？','没有脓，早上也不粘。清水冲了三回，还揉了两下。']],
+  hist:'平素健康，不戴隐形眼镜，两年前打过破伤风疫苗。无药物过敏。',ex:['眼部检查','右眼结膜充血，翻开上下眼睑未见异物，瞳孔圆，对光反射正常。'],rows:'视力|右 4.9，左 5.0;结膜|右眼充血;眼睑内面|未见异物;瞳孔|圆，对光反射正常',
+  t1:['裂隙灯检查','右眼角膜表面有一粒异物。','裂隙灯显微镜 · 荧光素染色后;右眼角膜|3 点位浅层灰白颗粒，周围着色 ↑;左眼角膜|透明;前房|清，深度正常'],t2:['眼压测量','双眼在参考范围内。','非接触眼压计;右眼|14 mmHg|10–21;左眼|15 mmHg|10–21'],
+  key:[0,1,2,5,6],dx:'角膜异物/细菌性结膜炎/过敏性结膜炎/急性闭角型青光眼',tx:['review'],adv:'当天到眼科取出异物，不要揉眼，不自己用棉签擦。视力下降、疼痛加重立即急诊，以后切割戴护目镜',why:'切瓷砖后立刻出现磨痛、流泪、怕光，眼皮里没找到东西，裂隙灯下看到角膜浅层有一粒异物。没有脓性分泌物，不像细菌性结膜炎；眼压正常，不是青光眼。异物嵌在角膜上，冲洗冲不掉，要由眼科在表面麻醉下取出。',drug:null,
+  b:'切瓷砖时粉尘入眼，未戴护目镜，无金属敲击|视力大致正常，怕光、异物感，眨眼加重|无脓性分泌物，冲洗无效，揉过眼|无隐形眼镜，破伤风疫苗 2 年内|体征平稳|右眼充血，眼睑内面无异物|右角膜 3 点位浅层异物|双眼眼压正常',cm:'眼科两分钟就夹出来了，护目镜我也买了。|我自己拿棉签擦了擦，更睁不开了。',rep:'这么小一粒，怎么跟石头似的。',job:'瓷砖工/木工/装修工',mood:'pain',alias:'眼内异物|角膜异物伤|眼睛进东西',vague:['眼睛不舒服','眼睛有点红，滴点眼药水就行吧？']},
+ {t:0,l:1,who:['宋桂英','女',67,'退休裁缝'],p:2,main:'右眼胀痛、头痛伴呕吐 5 小时',say:'头疼得厉害，还吐了两回，是不是吃坏了？右边这眼睛也胀，看灯一圈一圈的。',
+  alt:'我寻思是中午那碗凉粉闹的，可肚子一点不疼。|下午在屋里关着灯听戏，听着听着右眼就胀起来了。|右眼看东西像隔着毛玻璃，灯泡外头有彩圈。|吐了两回，没拉肚子，手脚都有劲，说话也利索。|那戏还能听吧？我不看，光听。',
+  v:['36.6',88,'156/90',98],ask:[['怎么开始的？哪里最疼？','下午关着灯听戏，右眼先胀，后来半边头都疼。五个钟头了，越来越重。'],['看东西怎么样？','右眼模糊，像隔着毛玻璃，看灯有一圈彩虹。左眼还行。'],['拉肚子吗？手脚有没有没劲、说话含糊？','不拉，肚子也不疼。手脚有劲，说话没事。']],
+  hist:'远视，戴老花镜多年。平时血压正常，今晚吃过一片感冒药。无药物过敏。',ex:['眼部与神经系统检查','右眼明显充血，角膜发雾，瞳孔中等散大，对光反射迟钝，指压眼球坚硬。四肢肌力正常。'],rows:'右眼视力|眼前数指;右眼瞳孔|中等散大，对光迟钝;指测眼压|右眼坚硬，左眼正常;四肢肌力|正常;言语|清楚',
+  t1:['眼压测量','右眼眼压明显升高。','非接触眼压计;右眼|54 mmHg ↑|10–21;左眼|17 mmHg|10–21'],t2:['裂隙灯检查','右眼角膜水肿，前房很浅。','裂隙灯显微镜;右眼角膜|雾状水肿 ↑;右眼前房|很浅 ↑;左眼前房|偏浅'],
+  key:[0,1,2,5,6],dx:'急性闭角型青光眼/偏头痛/急性胃肠炎/细菌性结膜炎',tx:['urgent'],quick:[6,7],adv:'立即转有眼科的医院降眼压，途中平卧，不要捂眼睛，不待在暗处',why:'暗处待久后突然单眼胀痛、视物模糊、看灯有彩圈，伴头痛呕吐，瞳孔散大，眼压 54 mmHg，是急性闭角型青光眼。只看头痛和呕吐，容易当成肠胃炎或偏头痛。高眼压几个小时就会伤到视神经，必须立即转诊。',drug:null,
+  b:'暗处久坐后右眼胀痛，5 小时，加重|右眼模糊，看灯有彩圈|无腹泻腹痛，无肢体无力|远视，服过感冒药|血压 156/90|右眼充血，瞳孔散大，眼球坚硬|右眼眼压 54|角膜水肿，前房很浅',cm:'家属留言　当晚眼压就降下来了，医生说再晚半天就难讲了。|家属留言　先当肠胃炎挂了一晚水，右眼现在只剩光影。',rep:'眼睛的毛病，怎么会吐呢？',job:'退休裁缝/退休会计/退休教师',mood:'pain',alias:'青光眼|闭角型青光眼急性发作|急性青光眼',vague:['头疼，想吐','头疼，吐了两回，准是吃坏了。']},
+ {t:1,l:2,who:['傅志刚','男',44,'乡镇会计'],p:6,main:'诊室量血压总偏高 3 个月',say:'一到医院就一百五六，回家量又正常。三个大夫给了我两种说法，我到底要不要吃药？',
+  alt:'那袖带一绑上，我这心就往嗓子眼跑。|三个月，去了四回，回回一百五十多。在家都是一百二出头。|不头疼，胸口不闷，看东西清楚。|不抽烟，酒很少喝，止痛药也没吃。昨天在您这儿戴了一天那个仪器，夜里还给我勒醒两回。|合着我是怕您，不是血压高？',
+  v:['36.5',88,'158/94',99],ask:[['在哪里量高，在哪里量正常？','医院四回都是一百五十多，家里早晚量，都是一百二十出头。'],['有没有头痛、胸闷、看不清？家里人呢？','都没有。我爸六十多岁才查出高血压。'],['抽烟喝酒吗？最近吃过什么药？','不抽烟，过年才喝一点。没吃药，也没吃止痛药。昨天戴仪器那天照常上班。']],
+  hist:'去年体检心电图、尿常规正常。无长期用药，无药物过敏。昨天来佩戴动态血压监测仪，今天取下。',ex:['心肺及血管检查','心律齐，双肺清，双臂血压相近，双下肢无水肿。'],rows:'心脏|心律齐，无杂音;双肺|清;双臂血压|左 156/92，右 158/94 mmHg;双下肢|无水肿',
+  t1:['动态血压监测（24 小时）','白天和夜间平均值都在参考范围内。','动态血压监测仪 · 昨天佩戴;24 小时平均|121/76 mmHg|＜ 130/80;白天平均|126/79 mmHg|＜ 135/85;夜间平均|109/66 mmHg|＜ 120/70'],t2:['肾功能与电解质','在参考范围内。','生化 · 血清;肌酐|79 μmol/L|57–97;钾|4.3 mmol/L|3.5–5.3'],
+  key:[0,1,2,4,6],dx:'白大衣高血压/高血压（初次发现）/高血压控制稳定/单纯焦虑',tx:['care'],adv:'先不吃降压药，减盐、规律运动，家里每周量两天血压，每年复查一次动态血压',why:'诊室多次 150 以上，家里正常，24 小时动态血压平均 121/76，白天夜间都没有超过标准，也没有心肾损害，是白大衣高血压。只按诊室读数开药，可能把血压降得过低。这类人以后发展成高血压的机会更大，要定期复查。',drug:null,
+  b:'诊室 4 次均 150 以上，家中 120 出头|无头痛胸闷，父亲高血压|不吸烟，少饮酒，未用药|去年体检正常，已佩戴 24 小时|诊室血压 158/94|双臂血压相近，心肺正常|动态血压平均 121/76|肾功能正常',cm:'不吃药，一年戴一回那个仪器，我心里有数了。|吃上降压药以后，一站起来就眼前发黑。',rep:'那我下回来，您能不穿白大褂吗？',job:'乡镇会计/驾校教练/小学教师',mood:'uneasy',alias:'白大衣效应|诊室高血压|白大衣性高血压|单纯诊室高血压',vague:['来拿降压药','别的大夫说我血压高，您给开点药吧。']},
+ {t:1,l:2,who:['叶晓岚','女',33,'小学教师'],p:10,main:'突发心慌，反复 4 个月',say:'心突然就跳得飞快，过几分钟又突然好了。每次赶到医院都查不出来，大家都说我是紧张。',
+  alt:'它来去都不打招呼，像有人开了个开关。|四个月，七八回。上课、洗碗、睡觉前都有过，说停就停。|跳得又快又齐，数都数不过来。有点发晕，没倒下过。|不怕手抖，也没瘦。昨天在您这儿贴上那个小盒子，下午批作业正好又犯了一回。|所以这回它总算被逮着了？',
+  v:['36.5',78,'112/72',99],ask:[['怎么开始，怎么停的？一次多久？','突然就开始，突然就停，像开关。短的两三分钟，长的二十分钟。'],['发作时心跳齐不齐？有没有胸痛、晕倒？','又快又齐。有点头晕，胸口不疼，没晕倒过。昨天戴着盒子的时候又犯了一回，下午四点多。'],['平时紧张吗？怕热、手抖、体重有变化吗？','发作前没什么紧张的事，不怕热，体重没变。一天就一杯茶。']],
+  hist:'平素健康，无长期用药，无药物过敏，家中无猝死。昨天来佩戴动态心电记录盒，今天取下。',ex:['心脏与甲状腺检查','目前心律齐，心率 78 次/分，无杂音。甲状腺不大，双手无震颤。'],rows:'心律|齐，无杂音;甲状腺|不大;双手|无震颤;双下肢|无水肿',
+  t1:['动态心电图（24 小时）','记录到一次突发突止的快速心律。','动态心电监测仪 · 昨天佩戴;最快心率|186 次/分，节律整齐 ↑;出现时间|16:12 突然开始，16:19 突然停止;其余时间|窦性心律，平均 74 次/分'],t2:['静息心电图','窦性心律，未见明显异常。','静息十二导联;心率|78 次/分;节律|窦性;PR 间期|正常'],
+  key:[0,1,2,6],dx:'阵发性室上性心动过速/惊恐障碍/心房颤动/甲状腺功能亢进',tx:['review'],adv:'带着记录转心内科。发作时坐下，憋气用力十几秒；胸痛、晕倒或超过 20 分钟不停，立即呼叫 120',why:'心慌突然开始、突然停止，跳得快而整齐，动态心电图记录到 186 次/分、持续 7 分钟的规则心动过速，符合阵发性室上性心动过速。平静时的心电图正常，所以一直没查出来。惊恐发作的心率是慢慢上去、慢慢下来，房颤的节律不整齐。',drug:null,
+  b:'心慌突发突止，每次 2–20 分钟，4 个月 7–8 次|快而整齐，头晕，无胸痛晕厥|无紧张诱因，无甲亢表现|家中无猝死，已佩戴 24 小时|体征平稳|目前心律齐，甲状腺不大|16:12 起 186 次/分，7 分钟，突发突止|静息心电图正常',cm:'心内科约了消融，原来我真的不是矫情。|吃了两个月安神药，上周在讲台上差点栽下去。',rep:'我就说不是紧张！',job:'小学教师/收银员/图书管理员',mood:'uneasy',alias:'室上速|室上性心动过速|SVT|PSVT',vague:['心慌','可能就是没休息好，老师都这样吧。']},
+ {t:1,l:2,who:['陆明哲','男',24,'程序员'],p:11,main:'心里“咯噔”漏跳 3 周',say:'躺下的时候心脏会突然空一拍，然后重重跳一下。我查了半宿，是不是要猝死了？',
+  alt:'它跳得好好的，突然给我来个顿号。|三周了，一天十来次，晚上躺着最明显。|跑步的时候反倒没有。没晕过，胸口不疼，也不喘。|家里没人突然走的。最近上线，天天熬到两点，咖啡一天四杯。昨天戴了一天仪器，每次空拍我都记了时间。|所以要戒的是咖啡，不是我。',
+  v:['36.5',76,'118/74',99],ask:[['什么感觉？什么时候明显？','空一拍，再重重跳一下。晚上躺着明显，一天十来次，三个礼拜了。'],['有没有晕倒、胸痛、气短？跑步时怎么样？','都没有。跑步的时候没感觉，跑五公里也没事。'],['家里有人猝死或者心脏病吗？最近作息怎么样？','没有。项目上线，天天两点睡，咖啡一天四杯。']],
+  hist:'平素健康，去年体检心脏超声正常。无长期用药，无药物过敏。昨天来佩戴动态心电记录盒，今天取下。',ex:['心脏检查','偶闻早搏，其余心律齐，无杂音，双下肢无水肿。'],rows:'心律|偶有提前搏动，其余齐;杂音|无;双下肢|无水肿',
+  t1:['动态心电图（24 小时）','有少量单个早搏，没有连发。','动态心电监测仪 · 昨天佩戴;总心搏|102460 次;室性早搏|386 次，占 0.4 % ↑;成对与连发|未见;ST-T|无动态改变'],t2:['肾功能与电解质','血钾在参考范围内。','生化 · 血清;钾|4.2 mmol/L|3.5–5.3;肌酐|82 μmol/L|57–97'],
+  key:[0,1,2,3,6],dx:'室性早搏/心房颤动/阵发性室上性心动过速/惊恐障碍',tx:['care'],adv:'少熬夜，减少咖啡，可以照常运动。晕倒、胸痛或漏跳明显变多时尽快来',why:'漏跳感来自早搏。24 小时只有 386 次，占 0.4%，都是单个出现，没有连发，活动后减少，心脏超声正常，没有晕厥和猝死家族史，属于良性，不需要吃药。把数字讲清楚，再调整作息和咖啡，比开药更有用。',drug:null,
+  b:'漏跳感 3 周，安静时明显，一天十来次|无晕厥胸痛，运动时减少|熬夜，咖啡每日 4 杯，无猝死家族史|心脏超声正常，已佩戴 24 小时|体征平稳|偶有早搏，无杂音|室早 386 次，占 0.4%，无连发|血钾正常',cm:'咖啡减到一杯，这周就漏了两拍。|吃了抗心律失常药，心跳慢得我更怕了。',rep:'一天十万次里漏三百多次……好像也还行。',job:'程序员/研究生/剪辑师',mood:'uneasy',alias:'早搏|室早|期前收缩|室性期前收缩',vague:['睡不好','睡不着，一躺下就听见自己心跳。']},
+ {t:1,l:2,who:['曾秀文','女',50,'缝纫厂组长'],p:8,main:'左小腿肿胀发紧 4 天',say:'左腿肿了一圈，贴膏药、揉了两天都不见好。是不是坐车扭着了？',
+  alt:'这条腿像打了气，右边还是老样子。|四天了，坐了十四个钟头大巴回来，第二天就胀。|小腿肚子发紧，按着疼，没磕着。没喘，胸口也不疼。|吃避孕药两年了，调月经的。没得过血栓，我姐得过。|不能揉？我爱人昨晚还给我按了半个钟头。',
+  v:['36.8',84,'126/78',98],ask:[['怎么开始的？两条腿一样吗？','坐了十四个钟头大巴，第二天左小腿就胀，右边没事。没扭没摔。'],['有没有突然气短、胸痛、咳血？','没有，走路上楼都不喘。'],['最近吃什么药？自己或家里人有过血栓吗？','调月经的短效避孕药，吃了两年。我没有，我姐生完孩子得过。']],
+  hist:'月经不规律，服短效避孕药 2 年。无手术外伤，无药物过敏。',ex:['双下肢检查','左小腿周径比右侧粗 3.5 厘米，腓肠肌压痛，皮温略高，无破溃。足背动脉搏动好。'],rows:'小腿周径|左 38.5 cm，右 35 cm;腓肠肌|左侧压痛;皮肤|略热，无破溃;足背动脉|双侧搏动好',
+  t1:['下肢静脉超声','左侧腘静脉内有血栓。','彩色多普勒 · 逐段加压;左腘静脉|管腔内低回声，压不瘪 ↑;左股静脉|能压瘪，血流通畅;右侧静脉|能压瘪，血流通畅'],t2:['D-二聚体','明显升高。','血浆;D-二聚体|3.10 mg/L FEU ↑|＜ 0.50'],
+  key:[0,1,2,3,5,6],dx:'下肢深静脉血栓/蜂窝织炎/急性腰肌扭伤/心力衰竭',tx:['review','urgent'],adv:'今天就去医院评估抗凝，左腿不按摩、不热敷，避孕药先停并换别的办法。突然气短、胸痛或晕倒立即呼叫 120',why:'长途久坐后单侧小腿肿胀压痛，又服避孕药、姐姐得过血栓，彩超看到左腘静脉压不瘪，是深静脉血栓。没有发热和皮肤破溃，不像蜂窝织炎；只肿一条腿，也不像心力衰竭。血栓脱落会造成肺栓塞，当天就要抗凝，不能再揉。',drug:null,
+  b:'久坐 14 小时后左小腿肿 4 天，无外伤|无气短、胸痛、咯血|服避孕药 2 年，姐姐有血栓史|无手术外伤|血氧 98%，心率 84|左小腿粗 3.5 cm，压痛|左腘静脉血栓，压不瘪|D-二聚体 3.10',cm:'打了针又吃药，腿一天比一天细。|又揉了两天，半夜喘不上气叫的救护车。',rep:'坐个车还能坐出血栓来？',job:'缝纫厂组长/会计/货运客服',mood:'pain',alias:'深静脉血栓|DVT|下肢静脉血栓|腿部血栓',vague:['腿疼','腿有点胀，贴了膏药，您再给两贴吧。']},
+ {t:6,l:2,who:['卢建军','男',59,'油漆工'],p:4,main:'右肩抬不起来 6 周',say:'右胳膊自己抬不过肩，左手托一把又能上去。邻居说是五十肩，让我天天吊单杠。',
+  alt:'刷墙刷了三十年，现在连个灯泡都拧不上。|一个半月，从梯子上滑下来，右手拽了一把，当时“咯噔”一下。|自己抬到这儿就掉，左手一托，能举过头顶。|夜里压着右边就醒，手不麻，脖子没事。|那单杠是不是白吊了？',
+  v:['36.5',74,'132/82',98],ask:[['怎么开始的？','六周前从梯子上滑了一下，右手拽住扶手，肩膀“咯噔”一声，第二天就抬不起来。'],['自己抬和别人帮着抬，一样吗？','自己抬到一半就掉，左手托着能举过头顶。'],['夜里疼吗？手麻、脖子疼不疼？','压着右边就疼醒。手不麻，脖子没事。']],
+  hist:'高血压，服氨氯地平。无糖尿病，无药物过敏。',ex:['肩关节检查','右肩主动外展 60°，被动可到 170°。外展无力，落臂试验阳性，颈部活动正常。'],rows:'主动外展|60°;被动外展|170°，不受限;外展肌力|3 级;落臂试验|阳性;颈部活动|不诱发疼痛',
+  t1:['肩部超声','右侧冈上肌腱断裂。','高频探头 · 双侧对比;右冈上肌腱|连续性中断，缺口约 14 mm ↑;肱二头肌腱|连续;左侧肌腱|连续'],t2:['右肩 X 线','未见骨折。','正位与出口位;骨皮质|连续，未见骨折;肩峰|轻度骨质增生'],
+  key:[0,1,2,5,6],dx:'肩袖损伤/肩周炎/颈椎病/腕管综合征',tx:['review'],adv:'停止吊单杠和举高干活，转骨科评估是否手术，等待期间在不痛的范围内活动',why:'拉伤后自己抬不起来，别人托着能抬到 170°，外展无力、落臂试验阳性，超声看到冈上肌腱断裂，是肩袖损伤。肩周炎是自己抬和别人抬都卡住。肌腱断口时间久了会回缩，应尽早看骨科，吊单杠会加重。',drug:null,
+  b:'从梯子滑下拉伤右肩，6 周|主动抬不高，被动可过头|夜间痛，无麻木和颈痛|高血压，无糖尿病|体征平稳|主动 60°，被动 170°，落臂阳性|冈上肌腱断裂 14 mm|无骨折',cm:'下周做关节镜，医生说来得不算晚。|单杠又吊了一个月，现在端碗都费劲。',rep:'我就说这五十肩来得蹊跷，我都五十九了。',job:'油漆工/电工/果农',mood:'pain',alias:'肩袖撕裂|冈上肌腱断裂|肩袖肌腱断裂',vague:['肩膀疼','肩膀疼，五十肩吧，都这岁数了。']}
+]);
+Object.assign(dxChecks,{
+ 角膜异物:'问当时在做什么，有没有铁器敲击和高速碎屑，查视力和瞳孔。视力骤降、瞳孔变形或流出热泪，要怀疑眼球穿通伤。',
+ 白大衣高血压:'把诊室和家里的读数放在一起比，核对测量方法，再用动态血压确认。',
+ 阵发性室上性心动过速:'问是不是突然开始、突然停止，发作时齐不齐，有没有晕厥胸痛和猝死家族史。',
+ 室性早搏:'问晕厥、胸痛、活动时的变化和猝死家族史，查血钾，用动态心电图数清次数。',
+ 下肢深静脉血栓:'问久坐、手术、避孕药和血栓史，量两侧小腿周径。先问有没有气短和胸痛，再碰腿。'
+});
+// 这些患者要有对应设备才会来：病例编号 → 设备编号
+const gearCases={};
+[8,8,9,10,10,11,11].forEach((g,i)=>gearCases[gearBase+i]=g);
+const gearDx={};
+for(const [id,g] of Object.entries(gearCases))if(['角膜异物','白大衣高血压','阵发性室上性心动过速','室性早搏','下肢深静脉血栓'].includes(cases[id].dx[0]))gearDx[cases[id].dx[0]]=g;
+const gearReady=id=>gearCases[id]==null||owns(gearCases[id]);
+const gearList=g=>Object.keys(gearCases).filter(id=>gearCases[id]===g).map(Number);
+// 学过对应科目、等级也够，这类患者才会找上门。
+const gearFits=g=>gearList(g).filter(id=>tierOpen(trackOf(id),tierOf(id)));
+// 每项检查由哪台设备做：升级后一键出结果。
+const toolOf=name=>/心电图/.test(name)?gearNo.ecg:/超声/.test(name)?gearNo.colorEcho:/X 线/.test(name)?gearNo.dr:2;
+// 刚买的设备，第二天先来一位用得上的患者。
+function gearFirst(){
+  const g=state.gearDue?.shift();if(g==null)return null;
+  const list=gearFits(g);
+  return list.length?pickOne(list):null;
+}
+// 没有设备时，偶尔有人只能转去县医院，记在当晚的账单上。
+function sendAway(){
+  state.away=null;
+  if(practiceSave||state.day<3||Math.random()>.35)return;
+  const list=Object.keys(gearAway).map(Number).filter(g=>!owns(g)&&gearFits(g).length);
+  if(!list.length)return;
+  const g=pickOne(list);state.away=g;(state.awayCount??={})[g]=(state.awayCount[g]||0)+1;
+}
+// 旧存档：检验台原来包括心电图和 X 线，护理工作站改成监护仪，扩建候诊区改成宣传栏并退差价。
+function migrateGear(s){
+  if(!s||s.gearV)return;
+  s.gearV=1;s.perks??=[];
+  const add=i=>s.perks.includes(i)||s.perks.push(i);
+  if(s.perks.includes(2)){add(gearNo.ecg);add(gearNo.dr);}
+  if(s.perks.includes(1))add(gearNo.cuff);
+  if(s.perks.includes(4))s.cash=(s.cash||0)+780;
+}
+let shelfTab=0;
+function shelfPage(){
+  if(practiceSave&&shelfTab===4)shelfTab=0;
+  const card=i=>{
+    const [name,img,cost,desc,pre,track]=equipment[i],from=gearFrom[i],own=owns(i);
+    const lock=own?'✓ 在用':pre!=null&&!owns(pre)?'先买'+equipment[pre][0]:track!=null&&!known(track)?'先学'+tracks[track].name:cost>state.cash?'¥'+cost:'';
+    const news=gearAway[i]?`<p class="gear-news">可以接诊　${gearList(i).map(id=>`<span>${cases[id].dx[0]}</span>`).join('')}</p>${!own&&state.awayCount?.[i]?`<small class="gear-away">已经转走 ${state.awayCount[i]} 位</small>`:''}`:'';
+    return `<article class="${own?'read':lock?'shut':''}">${icon(img)}<div><b>${name}</b>${from?`<small class="gear-from">${own?'':`现在用 ${from[0]}　`}用时 ${from[1]} › ${from[2]||'自动'}${from[2]?' 分钟':''}</small>`:''}<p>${desc}</p>${news}</div>${lock?'<small>'+lock+'</small>':btn('perk:'+i,'购置 ¥'+cost,'option')}</article>`;
+  };
+  const rent=shelfTab===0&&!owns(1)?'<article>'+icon('heart')+'<div><b>租用监护仪 · 一天</b><p>第二天的体征自动测好，含送货和耗材。</p></div>'+(state.resupply===state.day?'<small>✓ 已订购</small>':state.cash>=120?btn('restock','订购 ¥120','option'):'<small>¥120</small>')+'</article>':'';
+  return `<div class="shelf-book"><div class="ledger-tabs shelf-tabs">${shelfTabs.map(([t,img],i)=>practiceSave&&i===4?'':btn('shelf:'+i,icon(img)+`<span>${t}</span>`,i===shelfTab?'current':'')).join('')}</div>
+    <div class="shelf-list">${shelfTab===4?catShelf()+keepsakes():`<div class="shop-list shelf-grid">${shelfTabs[shelfTab][2].map(card).join('')}${rent}</div>`}</div></div>`;
+}
+// 买到能接新病例的设备时，庆祝一下。
+function showGear(i){
+  const [name,img]=equipment[i],list=gearList(i),fits=gearFits(i);
+  panel(icon('star')+'新设备',`${cheerTop(img,name,'已经装好了')}<div class="news">${news('people','以后可以接诊',list.map(id=>cases[id].dx[0]))}${news('lab','新检查',[...new Set(list.flatMap(id=>cases[id].tests.map(t=>t[0])).filter(n=>gearTest.test(n)))])}</div><p class="gear-wait">${fits.length?'明天就会有用得上它的患者来。':'对应科目学到以后，这些患者就会来。'}</p>`,'cheer','<span></span>'+btn('gearDone','继续 ›','primary'));
+  dialog.querySelector('.exit')?.remove();play('fanfare');
+}
+
+</script>
+<script>
 // Each rotation has its own entry requirements, lesson and case pool.
 const tracks=[
  {name:'全科基础',icon:'bag',ids:[0,4,8,16,17,18],pre:[],topic:'从主诉找到线索',lessons:[
  ['认识诊室','bag','开班','上午接两位患者，下午接其余的。','点顶部的日期看候诊名单。17:30 关门，问诊和检查都要花时间。','白天可能有没预约的人来，可以排在后面，也可以请人改天再来。','进度自动存在这个浏览器里。'],
  ['从患者的话里找线索','ask','问诊','先读患者的话，再对照病历里的「主诉」。','点「问诊」选一个问题。回答会出现在对话框，再点「问诊」可以接着问。','先了解起病经过，再排查危险信号。点「既往病历」核对过敏、用药和既往情况。','点「跳过」可以关掉首班提示。'],
- ['做检查，读报告','exam','检查','根据要解决的问题选择检查。','体征和查体在「体格检查」。化验、心电、影像和心理量表在「辅助检查」。','数值范围在「手册」的「指标范围」里。点诊疗记录可以重看报告。','护理工作站、数字听诊器和快速检验台能自动完成检查。'],
+ ['做检查，读报告','exam','检查','根据要解决的问题选择检查。','体征和查体在「体格检查」。化验、心电、影像和心理量表在「辅助检查」。','数值范围在「手册」的「指标范围」里。点诊疗记录可以重看报告。','刚开始设备老，要一步步手动做。晚上去设备柜换新的，按一下就出结果。'],
  ['从线索到初步诊断','pen','诊断','先看一遍病历里的问诊和检查记录，再点「诊断与处置」。','从目录点病名，或输入关键词，看过说明再点「确认诊断」。','点「修改」可重选。想补充线索就点「继续接诊」。','简称也能搜到，例如“感冒”。'],
  ['选择处置，核对处方','pill','处置','第一例练习缓解咽痛。症状轻时也可选「非药物干预与随访」。','点「开具或续用药物」，再点「查手册并选药」。先看对乙酰氨基酚，再对比布洛芬和阿莫西林。','看完用途和注意事项，点「选用此药」。回到处置单核对病史、过敏和已用药物，再签字。','急症点病历下方红色的「呼叫 120」，30 分钟内叫车。'],
  ['签字后怎么看得分','folder','复盘','「签字盖章」后不能再改。','诊断决定声望和收入。急症及时呼叫 120 也算正确。','处置影响这一科的经验，关键线索问全了还能多得一点。','看复盘中的参考线索、可选方案和随访建议，再接诊下一位。'],
@@ -3460,16 +3610,24 @@ function chartMessage(k,c){
 const fees=[0,180,420,760,880,360,380,440,460];
 const equipment=[
  ['病案电子化','folder',480,'患者坐下前，既往病历已经调好。'],
- ['护理工作站','heart',640,'护士先分诊测量，患者进门时体征已经记在病历上。'],
- ['快速检验台','lab',760,'各项检查自动完成，等结果的时间减半。'],
+ ['多参数监护仪','heart',640,'患者坐下就夹上，血压、心率、血氧和体温自动记进病历。',12],
+ ['血球与生化分析仪','lab',560,'抽血、拭子和尿便化验上机自动出结果。'],
  ['重点标记笔','pen',360,'在病历上把有效信息列成简短的要点，标出关键线索和异常体征。'],
- ['扩建候诊区','people',1200,'每日接诊增加 1 人。'],
- ['日间观察室','cross',1900,'每日再增加 1 人，诊断正确时每例增加 ¥15 护理补贴。',4],
+ ['健康宣传栏','people',420,'门口立一块，诊室里挂一块，每月换一期。没预约的人更容易进来看看。'],
+ ['日间观察室','cross',1900,'每日接诊增加 1 人，诊断正确时每例增加 ¥15 护理补贴。'],
  ['社区签约站','bag',1400,'接入镇卫生中心的随访服务，诊断正确时每例增加 ¥20 签约补贴。'],
- ['数字听诊器','exam',980,'听诊和专项查体自动记录，用时从 8 分钟缩短到 3 分钟。']
+ ['电子听诊器','exam',780,'滤掉杂音，听诊和专项查体自动记录。'],
+ ['裂隙灯与眼压计','exam',680,'看清角膜和前房，量眼压。'],
+ ['动态血压监测仪','heart',760,'戴一天一夜，白天和夜里都自动量。',,1],
+ ['动态心电监测仪','heart',980,'戴一天一夜，抓住来去匆匆的心慌。',13,1],
+ ['彩色超声诊断仪','lab',1500,'换下黑白 B 超，血管和肌腱也看得清，扫查自动出图。',,1],
+ ['电子血压计','heart',320,'上臂式，绑好袖带按一下，血压和脉搏一起出来。'],
+ ['十二导联心电图机','heart',420,'十二个导联同步记录，自动走纸。'],
+ ['数字化 X 线机（DR）','lab',720,'拍完直接在屏幕上看，不用暗室洗片。'],
+ ['村广播和义诊通知','people',680,'大喇叭每周播一次，赶集日贴义诊通知，来的人更多。',4]
 ];
 const owns=i=>state.perks.includes(i);
-const capacity=()=>3+Number(owns(4))+Number(owns(5));
+const capacity=()=>3+Number(owns(5));
 const known=i=>state.unlocked.includes(i);
 const money=n=>'¥'+n;
 const subsidy=()=>15*owns(5)+20*owns(6);
@@ -3489,7 +3647,7 @@ const dxTrack=new Map(dxGroups.flatMap((g,i)=>g[2].map((n,j)=>[n,dxCourse[i][j]]
 // 病名要等对应科目学过、经验够到那一档才出现。已经排进今天候诊的病例除外，免得旧存档写不出诊断。
 const dxTier=new Map(diagnoses.map(n=>{const own=cases.filter(c=>(lookup(c.dx[0])||c.dx[0])===n).map(c=>c.tier);return [n,own.length?Math.min(...own):extraDx.find(x=>x[1]===n)?.[3]||1];}));
 const tierOpen=(i,tier)=>known(i)&&tier<=levelOf(i)+Number(i>0);
-const availableDx=n=>tierOpen(dxTrack.get(n),dxTier.get(n))||(state.line||[]).some(id=>(lookup(cases[id].dx[0])||cases[id].dx[0])===n);
+const availableDx=n=>(gearDx[n]==null||owns(gearDx[n]))&&tierOpen(dxTrack.get(n),dxTier.get(n))||(state.line||[]).some(id=>(lookup(cases[id].dx[0])||cases[id].dx[0])===n);
 const visibleDrug=d=>availableDrug(d)||(['result','archive'].includes(bookFrom)&&selected===d.id);
 const details=[
  ['流涕、咽痛、轻咳常一起出现。','以咽痛为主，询问发热与吞咽情况。','关注发热、扁桃体渗出和颈部压痛。仅凭外观难确定病原。','发热、咳嗽伴气促时需要考虑肺部感染。','鼻眼痒、阵发喷嚏、清涕常与接触诱因有关。','鼻塞、面部压痛，需要了解病程是否迁延或先好转又加重。'],
@@ -3523,13 +3681,14 @@ function endDay(){
   if(play){
     state.reward=rows.reduce((sum,h)=>sum+income(h),0)+(perfect?40:0)+(talk?.fee||0)-late*overtimePay-(state.food=state.cat?catFood:0);
     state.cash=Math.max(0,state.cash+state.reward);if(!practiceSave)keepLedger();
-    state.phase='summary';save();renderHud();
+    sendAway();state.phase='summary';save();renderHud();
   }
   const line=(name,note,sum)=>`<div class="bill-line"><span><strong>${name}</strong><small>${note}</small></span><b>${sum}</b></div>`;
   const gains=tracks.map((t,i)=>[i,rows.filter(h=>trackOf(h.id)===i).reduce((sum,h)=>sum+(h.xp||0),0)+(talk?.track===i?talk.xp||0:0)]).filter(([,n])=>n);
   settlement({play,total:state.reward,balance:state.cash,rows:[
     ...rows.map(h=>btn('past:'+state.history.indexOf(h),`<span><strong>${recordPatient(h)[0]}</strong>　${caseView(h.id,h.mods).dx[0]}<small>${patientWord(h)}</small></span><b>${isRight(h)?'✓':'✗'}　${h.income!=null?money(h.income):''}</b>`,'past')),
     ...(talk?.fee?[line('傍晚来访 · '+neighbours[stories[talk.key][0]][0],talk.right?'诊断正确':'诊断有出入','+¥'+talk.fee)]:[]),
+    ...(state.away!=null?[line('转去县医院',gearAway[state.away][0]+'，诊所没有'+gearAway[state.away][1],'未接诊')]:[]),
     ...(late?[line('加班费',`17:30 以后接诊 ${late} 人`,'−¥'+late*overtimePay)]:[]),
     ...(state.food?[line('猫粮',state.cat.name+'今天的口粮','−¥'+state.food)]:[]),
     ...(perfect?[line('全部诊断正确','今日 '+rows.length+' 例','+¥40')]:[])],
@@ -3558,20 +3717,17 @@ function career(tab=null){
         ${known(i)?btn('lesson:'+i,'复习','option'):canStudy(i)?btn('learn:'+i,'上课并考试','option'):''}</article>`;
     }).join('')+'</div>';
   }else if(tab===2){
-    body='<div class="shop-list shelf-grid">'+equipment.map(([name,img,cost,desc,pre],i)=>{
-      const lock=owns(i)?'✓ 已启用':i===4&&state.unlocked.length<2?'先学一门新科目':pre!=null&&!owns(pre)?'先扩建候诊区':cost>state.cash?'¥'+cost:'';
-      return `<article class="${owns(i)?'read':lock?'shut':''}">${icon(img)}<div><b>${name}</b><p>${desc}</p></div>${lock?'<small>'+lock+'</small>':btn('perk:'+i,'购置 ¥'+cost,'option')}</article>`;
-    }).join('')+'<article>'+icon('heart')+'<div><b>便携监护仪 · 用一天</b><p>第二天的体征自动测好，含送货和耗材。</p></div>'+(state.resupply===state.day?'<small>✓ 已订购</small>':state.cash>=120?btn('restock','订购 ¥120','option'):'<small>¥120</small>')+'</article></div>'+catShelf()+keepsakes();
+    body=shelfPage();
   }else{
     body=ledgerPages();
   }
   officeScene(tab,body);
 }
 function shop(i,buy){
-  const item=equipment[i];if(!closed()||!item||owns(i)||i===4&&state.unlocked.length<2||state.cash<item[2]||item[4]!=null&&!owns(item[4]))return;
+  const item=equipment[i];if(!closed()||!item||owns(i)||state.cash<item[2]||item[4]!=null&&!owns(item[4])||item[5]!=null&&!known(item[5]))return;
   const [name,img,cost,desc]=item;
-  if(!buy)return panel(icon(img)+name,`<p>${desc}</p><p>花费 ¥${cost}。${i===4&&state.chair!==false?'门口那把旧椅子有些挡路，可以留着，也可以一起拆掉。':''}</p>${payNote(cost)}`,'fund',i===4&&state.chair!==false?btn('buy:'+i,'购置，旧椅子留着','option')+btn('buyClear:'+i,'购置，拆掉旧椅子','option'):btn('buy:'+i,'确认购置','primary'),'office:2');
-  state.cash-=cost;state.perks.push(i);save();if(!delivery())career(2);
+  if(!buy)return panel(icon(img)+name,`<p>${desc}</p><p>花费 ¥${cost}。${i===4&&state.chair!==false?'门口那把旧椅子有些挡着宣传栏，可以留着，也可以一起拆掉。':''}</p>${payNote(cost)}`,'fund',i===4&&state.chair!==false?btn('buy:'+i,'购置，旧椅子留着','option')+btn('buyClear:'+i,'购置，拆掉旧椅子','option'):btn('buy:'+i,'确认购置','primary'),'office:2');
+  state.cash-=cost;state.perks.push(i);if(gearAway[i])(state.gearDue??=[]).push(i);save();if(delivery())return;career(2);if(gearAway[i])showGear(i);
 }
 
 function coursePages(i){
@@ -3657,7 +3813,7 @@ function drawCase(line){
     const over=tierOf(id)-levelOf(i),gap=last.has(id)?state.day-last.get(id):99,fresh=gap>=99?6:Math.min(4,.02+gap*gap/12);
     // 不让同一天挤满同一科。全科基础刚开始只来容易分辨的病。
     const same=line.filter(x=>trackOf(x)===i||mindCase(x)&&mindCase(id)).length;
-    return [id,(!tierOpen(i,tierOf(id))?0:over===1?fresh*.3:fresh)*(i===0?1.4:mindCase(id)?.75:1)/(1+(i===0?1.4:2)*same)];
+    return [id,(!tierOpen(i,tierOf(id))||!gearReady(id)?0:over===1?fresh*.3:fresh)*(i===0?1.4:mindCase(id)?.75:1)/(1+(i===0?1.4:2)*same)];
   }):[]).filter(([id,w])=>w>0&&!line.includes(id));
   const apart=all.filter(([id])=>!faces.has(cases[id].p)),list=apart.length?apart:all;
   let roll=Math.random()*list.reduce((s,[,w])=>s+w,0);
@@ -3665,13 +3821,13 @@ function drawCase(line){
 }
 function dayPlan(){
   if(!state.day)return firstLine().slice(0,capacity());
-  const line=[];
+  const line=[],first=gearFirst();if(first!=null)line.push(first);
   while(line.length<capacity()){const id=drawCase(line);if(id==null)break;line.push(id);}
   return line;
 }
 // 上午两位，其余在下午。问诊、检查和写病历都会让时钟往前走。
 const partOfDay=()=>state.now<720?'上午':state.now<1080?'下午':'晚间';
-// 病案电子化与护理工作站会在患者坐下前把资料备好。
+// 病案电子化与监护仪会在患者坐下前把资料备好。
 function newVisit(){
   const v=emptyVisit();
   if(owns(0))v.seen.push(3);
@@ -3687,6 +3843,7 @@ const remedies={
  普通感冒:['paracetamol-for-adults','ibuprofen-for-adults','-不需要抗生素'],急性咽炎:['paracetamol-for-adults','ibuprofen-for-adults'],
  急性细菌性扁桃体炎:['amoxicillin','paracetamol-for-adults','-青霉素过敏者禁用阿莫西林'],肺炎:['120','*住院抗感染治疗','-轻症才考虑门诊口服阿莫西林'],
  过敏性鼻炎:['cetirizine','*鼻用激素'],细菌性鼻窦炎:['amoxicillin','*盐水冲洗'],流行性感冒:['paracetamol-for-adults','*奥司他韦'],
+ 角膜异物:['*眼科取出异物','-不自己用棉签擦'],白大衣高血压:['-先不用降压药','*每年复查动态血压'],阵发性室上性心动过速:['*心内科评估用药或消融'],室性早搏:['-少量单个早搏不需要用药'],下肢深静脉血栓:['*当天抗凝治疗','-不按摩患肢'],
  健康检查未见异常:['-不需要用药'],未见精神障碍:['-不需要用药','*解释和随访'],'高血压（初次发现）':['amlodipine','*减盐、限酒、控制体重'],
  高血压控制稳定:['amlodipine','-维持原方案'],高血压急症:['120','*静脉降压药'],疑似急性冠脉综合征:['120','*急诊抗栓与再灌注'],
  心力衰竭:['furosemide','*专科调整用药'],胸壁肌肉拉伤:['diclofenac','paracetamol-for-adults'],药物相关血压升高:['-停用布洛芬等止痛药','amlodipine','-原降压药不变'],
@@ -3804,6 +3961,7 @@ const pixels={
  fu:['assets/pixel/fu.png?v=ebd769c8b6',35,35],
  bunting:['assets/pixel/bunting.png?v=2cba7c4a6d',210,34],
  nationalFlags:['assets/pixel/nationalFlags.png?v=37e00ceb2c',210,34],
+ board:['assets/pixel/board.png?v=cdbcd477e1',48,42],
  waiting:['assets/pixel/waiting.png?v=f86ca31b34',54,27],
  observe:['assets/pixel/observe.png?v=48a94163f8',54,27],
  strandA:['assets/pixel/strandA.png?v=5e5941a43d',19,80],
@@ -4022,7 +4180,7 @@ const stepSounds=[[/充气/,'pump'],[/放气/,'release'],[/体温|血氧|读数|
 const stepSound=(name,lungs)=>lungs?'breath':stepSounds.find(([t])=>t.test(name))?.[1]||'tick';
 // 其余按钮按操作分类。检查、签字、救护车在各自的流程里出声。
 const buttonSounds={close:'back',cancel:'back',chart:'back',returnBook:'back',result:'back',archive:'back',home:'back',goHome:'back',career:'back',editDx:'back',
-  book:'page',examBook:'page',examPage:'page',examBack:'back',ranges:'page',labGuide:'page',guideTab:'page',guidePick:'page',range:'page',read:'page',reread:'page',folk:'page',ledgerTab:'page',drug:'page',compareDrug:'page',filter:'page',dsm:'page',dsmItem:'page',side:'page',sideList:'back',sidePick:'page',sideFacts:'soft',chapter:'page',handbook:'page',journal:'page',log:'page',past:'page',nextLesson:'page',prevLesson:'page',lesson:'page',refs:'page',sources:'page',turnPage:'soft',story:'page',
+  book:'page',examBook:'page',examPage:'page',examBack:'back',ranges:'page',labGuide:'page',guideTab:'page',guidePick:'page',range:'page',read:'page',reread:'page',folk:'page',ledgerTab:'page',shelf:'page',drug:'page',compareDrug:'page',filter:'page',dsm:'page',dsmItem:'page',side:'page',sideList:'back',sidePick:'page',sideFacts:'soft',chapter:'page',handbook:'page',journal:'page',log:'page',past:'page',nextLesson:'page',prevLesson:'page',lesson:'page',refs:'page',sources:'page',turnPage:'soft',story:'page',
   menu:'open',diagnose:'open',settings:'open',labs:'soft',office:'open',queue:'open',perk:'open',begin:'lock',shift:'lock',welcome:'lock',lockDx:'lock',choose:'lock',scaleDone:'tick',judge:'tick',treat:'tick',probe:'tick',aid:'tick',dsmTick:'tick',buyClear:'coin',buy:'coin',finishLesson:'soft',dial:'dial',ambulance:'startle',sendCar:'siren',
   sensor:'',sign:'',pet:'',getCat:'coin',getNest:'coin',nameCat:'lock',cheered:'lock'};
 document.addEventListener('click',e=>{
@@ -4389,7 +4547,7 @@ const stories={
  '医生：目前看是膝骨关节炎。药膏抹着，图上的动作每天做几下，疼就停。药店的止痛片别自己买来吃，您血压也得留意。|知道了。|你在城里做什么工作？怎么突然回来了？',
  talk(['在互联网公司写程序，后来辞了','辞了？……可惜了。'],['先当医生，后来转了行，现在又回来了','折腾这一圈。……可惜了。']),
  '你爷爷以前总跟我们说，他孙子以后是要在大城市做大事的。|医生：……他没跟我说过这个。|那他不能跟你说。|行了，药膏我拿着了。',
- f=>state.chair===false?'门口那把旧椅子还在不在？以前没事的时候，我就坐那儿跟他聊天。|医生：扩建的时候拆了。对不起，赵爷爷，我不知道。|……拆了啊。|没事，一把椅子。走了。':'门口那把旧椅子还在不在？以前没事的时候，我就坐那儿跟他聊天。|医生：在，一直没动。|在就行。|我出去坐会儿。你忙你的，不用管我。']],
+ f=>state.chair===false?'门口那把旧椅子还在不在？以前没事的时候，我就坐那儿跟他聊天。|医生：立宣传栏的时候拆了。对不起，赵爷爷，我不知道。|……拆了啊。|没事，一把椅子。走了。':'门口那把旧椅子还在不在？以前没事的时候，我就坐那儿跟他聊天。|医生：在，一直没动。|在就行。|我出去坐会儿。你忙你的，不用管我。']],
  zhao2:[5,'气喘 · 省城的工作',[
  '小陈大夫……我，老赵。等会儿，我先喘口气。|医生：您先别说话，坐。我扶着您。|没那么邪乎。……就是上个坡，喘。腿也肿，鞋都快穿不进去了。',
  '医生：以前查出过什么病没有？血压呢？|血压年轻时候就高。药嘛，想起来就吃一片。|医生：好。您坐着别动，我来查。',exam('failing'),
@@ -4421,7 +4579,7 @@ const stories={
  '左边这个是我爸。右边这个，我猜是您爷爷。|医生：是他。……我没见过他这么年轻的时候。',
  '我爸以前总说起你爷爷。这张照片放您这儿吧，我也不认识上面其他的人。',
  talk(['那我摆在诊所里，行吗？','行，您看着放。药柜那边就挺好。','photo'],['我先收好，以后再摆出来','也好。放您这儿，比放我那儿强。']),
- f=>state.chair===false?'门口原来是不是有把椅子？我爸老说。|医生：有。扩建的时候拆了。|噢，没事，我就是问问。':'门口那把椅子，就是我爸老说的那把吧？|医生：是。他来了常坐那儿。|……那我坐会儿再走，不耽误您吧？|医生：不耽误，您坐。',
+ f=>state.chair===false?'门口原来是不是有把椅子？我爸老说。|医生：有。立宣传栏的时候拆了。|噢，没事，我就是问问。':'门口那把椅子，就是我爸老说的那把吧？|医生：是。他来了常坐那儿。|……那我坐会儿再走，不耽误您吧？|医生：不耽误，您坐。',
  '我还得赶下午的车。他在电话里老提您这儿，说又有人能陪他聊天了。谢谢您，陈大夫。|医生：您路上小心。']],
  rest1:[5,'门口的旧椅子',['大爷：大夫，我不看病，走累了，在你这椅子上坐会儿，成不？|医生：成，您坐。想喝水跟我说。|大爷：不喝，喝了路上没处上厕所。|大爷：这扶手都磨亮了，谁老坐这儿啊？|医生：一位姓赵的爷爷。|大爷：哦，老赵啊。|大爷：……行，歇好了，走了。']],
  rest2:[5,'门口的旧椅子',['大爷：八四年那场雪，门都推不开！|大娘：九一年。八四年你还在外头修水库呢。|大爷：大夫你说，是不是八四年？|医生：大爷，我那会儿还没出生。|大娘：你问他干什么。起来，回家做饭。|大爷：我还没说完呢。']],
@@ -4624,13 +4782,15 @@ function localRoute(op,id){
     case 'greet':if(!finishTyping())greet(id);break;
     case 'leaveIntro':leaveIntro();break;
     case 'journal':journal();break;
+    case 'shelf':if(closed()){shelfTab=+id;career(2);}break;
+    case 'gearDone':if(closed())closePanel();break;
     case 'folk':journalWho=+id;turnLedger();break;
     case 'ledgerTab':journalTab=+id;turnLedger();break;
     case 'reread':showTale(+id);break;
     case 'respond':storyAction(+id);break;
     case 'turnPage':storyAction();break;
     case 'restock':
-      if(closed()&&state.cash>=120&&state.resupply!==state.day)panel(icon('bag')+'采购便携监护设备','<p>订一套便携监护仪和配套耗材，明天的体征会自动测好。每晚限一次。</p>'+payNote(120),'fund',btn('order','确认支付 ¥120','primary'),'office:2');break;
+      if(closed()&&state.cash>=120&&state.resupply!==state.day)panel(icon('bag')+'租用监护仪','<p>租一台多参数监护仪和配套耗材，明天的体征会自动测好。每晚限一次。</p>'+payNote(120),'fund',btn('order','确认支付 ¥120','primary'),'office:2');break;
     case 'order':
       if(closed()&&state.cash>=120&&state.resupply!==state.day){
         state.cash-=120;state.resupply=state.day;save();if(!delivery())career(2);
@@ -4887,7 +5047,7 @@ function labResult(l){
   return {name,kind:name+' · '+kind,rows,note:fact.note||'未见明显异常。'};
 }
 // 病例自带的检查归到哪一类。
-const tabOf=name=>/量表/.test(name)?3:/糖脂/.test(name)?0:/记录|日记|日志|核验|随身|既往|评估/.test(name)?4:/X 线|超声/.test(name)?2:/视力|荧光素|音叉|心电|指尖|卧立位|峰流速|肺功能（|位置诱发/.test(name)?1:0;
+const tabOf=name=>/量表/.test(name)?3:/糖脂/.test(name)?0:/记录|日记|日志|核验|随身|既往|评估/.test(name)?4:/动态|裂隙灯|眼压/.test(name)?1:/X 线|超声/.test(name)?2:/视力|荧光素|音叉|心电|指尖|卧立位|峰流速|肺功能（|位置诱发/.test(name)?1:0;
 const labTabOpen=i=>i!==3||known(2)||hasScale(caseId());
 function showLabs(tab=labTab){
   if(!labTabOpen(tab))tab=0;
@@ -5019,12 +5179,16 @@ labCatalog.push(
  ['koh','皮屑真菌镜检',0,'氢氧化钾涂片',()=>['真菌菌丝|未见|未见'],/皮屑/,'skin'],
  ['vision','视力检查',1,'标准视力表',()=>['右眼|5.0|≥ 5.0','左眼|5.0|≥ 5.0'],/视力/,'eye'],
  ['spiro','肺功能（用药前后）',1,'吸入支气管舒张剂后',()=>['FEV1/FVC|0.81|≥ 0.70','FEV1 占预计值|94 %|≥ 80'],/肺功能（|峰流速/,'adult'],
- ['turn','位置诱发试验',1,'双侧对比',()=>['右侧悬头位|未诱发眼震','左侧悬头位|未诱发眼震'],/位置诱发/,'dizzy']
+ ['turn','位置诱发试验',1,'双侧对比',()=>['右侧悬头位|未诱发眼震','左侧悬头位|未诱发眼震'],/位置诱发/,'dizzy'],
+ ['slit','裂隙灯检查',1,'裂隙灯显微镜',()=>['角膜|透明，未见着色','前房|清，深度正常'],/裂隙灯/,'eye'],
+ ['iop','眼压测量',1,'非接触眼压计',()=>['右眼|15 mmHg|10–21','左眼|14 mmHg|10–21'],/眼压/,'eye']
 );
 // 检查跟着科目开放，数字是需要学过的科目，任意一科即可。2 级才出现的写在 labLate。
 Object.assign(labNeeds,{glucose:[1,4],lipid:[1,4],thyroid:[1,2],ferritin:[1],b12:[1,4],uric:[6],hcg:[7],stand:[1,3],sono:[1,7],bone:[6],troponin:[1],bnp:[1],ddimer:[1],ck:[1,4],spiro:[1],psa:[7],koh:[5]});
 const labLate=new Set(['strep','hp','fob','turn','vision']);
-const labOpen=id=>(labNeeds[id]||[0]).some(known)&&(!labLate.has(id)||levelOf(0)>=2||(labNeeds[id]||[]).some(known));
+// 有设备才能做的检查。
+const labGear={slit:8,iop:8};
+const labOpen=id=>(labGear[id]==null||owns(labGear[id]))&&(labNeeds[id]||[0]).some(known)&&(!labLate.has(id)||levelOf(0)>=2||(labNeeds[id]||[]).some(known));
 Object.assign(labWhen,{prostate:c=>male()&&years()>=50,skin:c=>trackOf(c.source)===5||/疹|痒|斑|皮/.test(c.main),eye:c=>/眼/.test(c.main),dizzy:c=>/晕|旋/.test(c.main)});
 const moreFacts={
  6:{troponin:{'高敏肌钙蛋白 T':'62 ng/L ↑',note:'升高，支持心肌损伤。已耽误转运。'},ddimer:{'D-二聚体':'0.46 mg/L FEU',note:''}},
@@ -5509,6 +5673,8 @@ const labGuide={
  strep:['从咽部拭子查 A 组链球菌。','发热、咽痛、扁桃体有脓点、颈前淋巴结肿痛，又没有咳嗽时。','阳性支持链球菌感染，可以考虑抗生素。阴性时多半是病毒，孩子高度可疑时再做咽拭子培养。'],
  hp:['吹气检查胃里有没有幽门螺杆菌。碳 13 没有放射性。','反复上腹痛、消化性溃疡，或确认除菌是否成功时。','DOB 达到或超过 4 为阳性。检查前要停抗生素、铋剂和抑酸药，具体停多久听医生安排，不然容易出现假阴性。'],
  fob:['查粪便里肉眼看不见的血。','缺铁性贫血、大便习惯改变，或做肠癌筛查时。','阳性说明消化道可能在出血，需要进一步检查，常用肠镜。痔疮、溃疡和息肉也会阳性。一次阴性不能排除出血。'],
+ slit:['用放大的光带看角膜、前房和晶状体。','眼睛磨痛、怕光、发红、进过东西，或视力下降时。','角膜上有颗粒是异物，染色发亮的地方是破损。前房很浅又有角膜水肿，要马上量眼压。'],
+ iop:['量眼球里的压力。','眼睛胀痛、头痛伴看灯有彩圈，或有青光眼家族史时。','正常约 10 到 21。急性闭角型青光眼常超过 40，要立即转诊。眼睛刚受过穿通伤时不能量。'],
  troponin:['查心肌有没有受损。','胸痛、胸闷、出冷汗，怀疑心肌梗死时。先做心电图，不要为了等结果耽误呼叫 120。','升高提示心肌损伤。发病头几个小时可能还正常，要隔一段时间再抽。肺栓塞和肾功能不全时也会升高。'],
  bnp:['反映心脏承受的压力。','气促、下肢浮肿、夜里躺不平，怀疑心力衰竭时。','数值低，心衰的可能性就小。升高时还要考虑年龄、房颤和肾功能，再做心脏超声确认。'],
  ddimer:['查身体里有没有血栓正在形成和溶解的痕迹。','怀疑肺栓塞或深静脉血栓，但可能性不高时，用来排除。','正常时血栓的可能性小。升高不等于有血栓，高龄、怀孕、感染、手术后都会升高，要再做影像。高度怀疑时直接送急诊做影像。'],
@@ -5536,7 +5702,11 @@ const caseGuide=[
  ['音叉检查',1,[0],['用音叉分辨听力下降出在哪一段。','突然听不清、耳朵发闷时。','声音偏向坏耳，多是耳垢、积液这类传导问题。声音偏向好耳，想到神经性耳聋，突然发生的要当天转耳鼻喉科。']],
  ['睡眠日记',4,[2,3,4],['每天记下上床、入睡、醒来和午睡的时间。','睡不好、白天犯困、作息乱时，记一到两周。','看躺着的时间和真正睡着的时间差多少，再找咖啡、午睡和晚睡的规律。']],
  ['家庭血压记录',4,[1,4],['在家安静坐着量血压，早晚各一次，连续记几天。','诊室里血压偏高、调整降压药后，或怀疑只在诊室里高时。','平均值 ≥ 135/85 就算高。先确认袖带大小和测量姿势，再谈换药。']],
- ['头痛日记',4,[0],['记下每次头痛的时间、部位、诱因和吃过的药。','头痛反复发作时。','看是不是搏动、怕光、恶心，也看止痛药每月吃了几天。吃得太勤，药本身也会引起头痛。']]
+ ['头痛日记',4,[0],['记下每次头痛的时间、部位、诱因和吃过的药。','头痛反复发作时。','看是不是搏动、怕光、恶心，也看止痛药每月吃了几天。吃得太勤，药本身也会引起头痛。']],
+ ['动态血压监测（24 小时）',1,[1],['戴着袖带过一天一夜，白天和夜里自动量很多次。','诊室血压和家里对不上、怀疑夜间血压高，或看药效能不能管一整天时。','24 小时平均低于 130/80，白天低于 135/85，夜间低于 120/70。诊室高而这里正常，是白大衣高血压。'],9],
+ ['动态心电图（24 小时）',1,[1],['贴着电极片过一天一夜，记下每一次心跳。','心慌一阵一阵，到诊所时已经好了，或要数早搏有多少时。','把记录里的异常和不舒服的时间对上，才算找到原因。戴的那天没发作，结果正常也不能排除。'],10],
+ ['下肢静脉超声',2,[1],['沿着静脉一段一段加压，看血管里有没有血栓。','一侧腿肿痛，近期久坐、手术或卧床时。','健康的静脉一压就瘪，压不瘪说明里面有血栓。'],11],
+ ['肩部超声',2,[6],['看肩膀的肌腱有没有断裂和积液。','自己抬不起胳膊、拉伤后肩膀无力时。','肌腱连续是好的，出现缺口就是断裂。要和另一边对比着看。'],11]
 ];
 const scaleGuide={
  phq9:['问最近两周的情绪、睡眠、精力等九项。','情绪低落、没兴趣、睡不好、总是累时。','分数看轻重，不能单靠它诊断。第九题只要不是 0 分，就要当面问清安全。'],
@@ -5551,7 +5721,7 @@ const scaleGuide={
 const guideFrom={hp:['MedlinePlus 幽门螺杆菌检查','https://medlineplus.gov/ency/article/007501.htm'],fob:['MedlinePlus 便潜血','https://medlineplus.gov/lab-tests/fecal-occult-blood-test-fobt'],ddimer:['MedlinePlus D-二聚体','https://medlineplus.gov/lab-tests/d-dimer-test'],psa:['NHS PSA 检查','https://www.nhs.uk/tests-and-treatments/psa-test/']};
 let guideTab=0,guidePick='';
 const guideRows=tab=>tab===3?Object.keys(scaleGuide).filter(id=>known(2)&&availableDx(scaleFor[id])).map(id=>[id,psyScales[id].name,scaleGuide[id],psyScales[id].tag]):
-  [...labCatalog.filter(l=>l[2]===tab&&labOpen(l[0])).map(l=>[l[0],l[1],labGuide[l[0]],l[3]]),...caseGuide.filter(g=>g[1]===tab&&g[2].some(known)).map(g=>[g[0],g[0],g[3],''])];
+  [...labCatalog.filter(l=>l[2]===tab&&labOpen(l[0])).map(l=>[l[0],l[1],labGuide[l[0]],l[3]]),...caseGuide.filter(g=>g[1]===tab&&g[2].some(known)&&(g[4]==null||owns(g[4]))).map(g=>[g[0],g[0],g[3],''])];
 function showLabGuide(){
   if(!guideRows(guideTab).length)guideTab=0;
   const rows=guideRows(guideTab),one=rows.find(r=>r[0]===guidePick)||rows[0],[id,name,[use,when,read],kind]=one;
@@ -5571,6 +5741,7 @@ const dxTests={
  过敏性鼻炎:'靠发作规律和鼻腔查体。想找诱因再查「过敏原检测」。',细菌性鼻窦炎:'靠病程和面部压痛，超过 10 天不好或好转后又加重。一般不用拍片。',流行性感冒:'查「流感与新冠抗原」。刚起病几个小时可能是假阴性。',口腔溃疡:'靠看溃疡的样子和复发规律。',
  单纯疱疹:'靠看成簇的小水疱。',口腔念珠菌病:'看能否擦掉的白膜，必要时刮取镜检。',细菌性结膜炎:'先做「视力检查」。怕光或疼痛时加做「角膜荧光素染色」。',过敏性结膜炎:'靠双眼发痒和过敏史，先做「视力检查」。',急性闭角型青光眼:'测眼压才能确认。怀疑时立即转眼科。',麦粒肿:'靠看眼睑，先做「视力检查」。',霰粒肿:'靠摸到不痛的硬结。',眼眶蜂窝织炎:'需要眼眶 CT。怀疑时立即转诊。',
  耵聍栓塞:'体格检查里用耳镜看，再做「音叉检查」。',突发性耳聋:'「音叉检查」提示感音性，需当天做纯音测听。',传染性单核细胞增多症:'查「血常规与血涂片」，找异型淋巴细胞。',慢性阻塞性肺疾病:'查「肺功能（用药前后）」，用药后 FEV1/FVC 仍低于 0.70 才能确认。',
+ 角膜异物:'查视力，再做「裂隙灯检查」。',白大衣高血压:'做「动态血压监测（24 小时）」，再和家里的读数对照。',阵发性室上性心动过速:'发作时做心电图。来不及就做「动态心电图（24 小时）」。',室性早搏:'做「动态心电图（24 小时）」数清次数，查「肾功能与电解质」看血钾。',下肢深静脉血栓:'做「下肢静脉超声」。「D-二聚体」正常可以帮着排除，升高不能单独确诊。',
  未见精神障碍:'靠面谈，问清处境、程度、功能和安全。量表分数低可以帮着印证，网上自测不能当诊断。',健康检查未见异常:'量「生命体征」，查「血常规」和血糖就够。没有不适时不必一项项全查。','高血压（初次发现）':'看「家庭血压记录核验」，再查「肾功能与电解质」。家庭平均达到 135/85 就算高。',
  高血压控制稳定:'看「家庭血压记录核验」。每年查「肾功能与电解质」。',高血压急症:'看血压，同时找心、脑、肾、眼的急性损害。不等化验，直接转诊。',疑似急性冠脉综合征:'「静息心电图」最先做，不能为了肌钙蛋白结果耽误呼叫 120。',心力衰竭:'查「NT-proBNP」，再用心脏超声确认。',胸壁肌肉拉伤:'按压能引出同样的疼痛。有疑问先做「静息心电图」。',药物相关血压升高:'看「家庭血压记录」和用药时间能否对上。',心房颤动:'做「静息心电图」才能确认，再查「甲状腺功能」找诱因。',疑似肺栓塞:'需要肺动脉 CT。症状和危险因素都像时，不等「D-二聚体」，直接转诊。',
  胃食管反流:'靠餐后和平卧时发作的规律。胸口不适先用心电图排除心脏问题。',急性胃肠炎:'靠病史和脱水程度。有血便或高热再查「便常规」。',单纯胃肠炎:'靠病史，注意有没有脱水。',低血糖:'立刻测「指尖血糖」，低于 3.9。',甲状腺功能亢进:'查「甲状腺功能」：TSH 低、FT4 高。',
@@ -5902,7 +6073,7 @@ function chartArt(k,rows){
     const kind=skinPictures[id];
     return kind?artFigure(skinPicture(kind),'皮肤特写','skin'):'';
   }
-  if(/心电图/.test(name)&&!/既往/.test(name)){
+  if(/心电图/.test(name)&&!/既往|动态/.test(name)){
     const rate=+(text.match(/率\|(\d+)/)?.[1]||c.v[1]),kind=/抬高/.test(text)&&!/无 ?ST|未见 ?ST/.test(text)?'st':/绝对不齐/.test(text)?'af':'sinus';
     return artFigure(ecgPicture(kind,rate),'Ⅱ 导联　25 mm/s　10 mm/mV','ecg')+tipOnce('ecg','看心电图','先看快慢，再看间距齐不齐，每个波前面有没有小小的 P 波，最后看 ST 段有没有抬高。');
   }
@@ -5919,7 +6090,7 @@ const planText=x=>x==='urgent'?'呼叫 120':planName(x);
 function startExam(i){
   // 上一张卷子的题尽量不重复。
   const old=paper?.track===i?paper.qs.map(q=>q.id):[];
-  const ids=shuffle(tracks[i].ids).sort((a,b)=>old.includes(a)-old.includes(b)).slice(0,1);
+  const ids=shuffle(tracks[i].ids.filter(id=>gearCases[id]==null)).sort((a,b)=>old.includes(a)-old.includes(b)).slice(0,1);
   paper={track:i,at:0,qs:shuffle(ids).map(id=>{
     const c=cases[id],right=c.tx[0],known=new Set([...c.tx,...(remedies[c.dx[0]]||[]).map(x=>x==='120'?'urgent':x)]);
     const drugsHere=shuffle(drugs.filter(d=>drugTracks(d).includes(i)||['paracetamol-for-adults','ibuprofen-for-adults','amoxicillin'].includes(d.id)).map(d=>d.id)).filter(x=>!known.has(x));
@@ -6025,7 +6196,7 @@ const labKits=[
  [/肺功能（/,['示范用力吹气','吹第一次','吸入舒张剂','用药后再吹']],
  [/位置诱发/,['说明会短暂头晕','头转向一侧','快速躺下观察眼睛','坐起，换另一侧']],
  [/潜血/,['核对饮食和用药','取标本','滴入试剂','读取显色']],
- [/心电图/,['擦净皮肤','贴胸前导联','接肢体导联','静卧走纸']],
+ [/心电图/,['擦净皮肤','涂导电膏','夹四肢导联','吸胸前导联','静卧走纸','逐个切换导联']],
  [/抗原|拭子/,['核对姓名','采集拭子','滴入试剂','等待读线']],
  [/卧立位/,['平卧五分钟','卧位测量','扶患者起立','站立复测']],
  [/视力/,['站好距离','遮住一只眼','逐行辨认','换另一只眼']],
@@ -6033,36 +6204,40 @@ const labKits=[
  [/音叉/,['敲响音叉','放在耳旁','贴住耳后','放在额头中央']],
  [/峰流速/,['示范吹气','吹第一次','吸入舒张剂','用药后再吹']],
  [/指尖|随机血糖/,['消毒指腹','采血','弃去首滴','试纸读数']],
- [/X 线/,['核对姓名和孕情','取下金属物品','摆好体位','曝光出片']],
+ [/X 线/,['核对姓名和孕情','取下金属物品','摆好体位','装片曝光','暗室显影','晾干上观片灯']],
  [/超声/,['说明并征得同意','涂耦合剂','逐区扫查','记录图像']],
  [/皮屑/,['酒精擦拭','刮取边缘皮屑','滴氢氧化钾','镜检']],
  [/分泌物/,['说明并请人陪同','取样','涂片','镜检']],
  [/便常规/,['核对姓名','取标本','涂片','镜检']],
  [/尿/,['核对姓名','交代留尿方法','试纸比色','离心镜检']],
- [/./,['核对姓名','扎止血带','静脉采血','混匀送检']]
+ [/./,['核对姓名','扎止血带','静脉采血','离心分离','滴加试剂','比色读数']]
 ];
-const pumpGoal=4;
+// 汞柱血压计：打气和放气都要按好几下。{第几步: 按几下}
+const pumpGoals={3:8,4:4};
 // 每一项在游戏里花多少分钟。抽血要等结果，同一管血加做别的项目只多几分钟。
-const labTime=[[/呼气试验/,35],[/肺功能（/,20],[/位置诱发/,5],[/潜血/,10],[/视力|荧光素|音叉/,5],[/心电图/,8],[/抗原|拭子/,15],[/卧立位/,12],[/峰流速/,20],[/指尖|随机血糖/,3],[/X 线/,25],[/超声/,20],[/皮屑|分泌物|便常规/,15],[/尿/,10],[/./,20]];
+const labTime=[[/动态/,6],[/裂隙灯|眼压/,5],[/呼气试验/,35],[/肺功能（/,20],[/位置诱发/,5],[/潜血/,10],[/视力|荧光素|音叉/,5],[/心电图/,8],[/抗原|拭子/,15],[/卧立位/,12],[/峰流速/,20],[/指尖|随机血糖/,3],[/X 线/,25],[/超声/,20],[/皮屑|分泌物|便常规/,15],[/尿/,10],[/./,20]];
 const isBlood=k=>(k===6||k===7||k>=100&&k<200)&&!paperwork.test(testName(k))&&labTime.find(([t])=>t.test(testName(k)))[1]===20&&!/峰流速|超声/.test(testName(k));
 function minutesOf(k){
   if(isAsk(k))return 2;
   if(k===3)return 2;
-  if(k===4)return 6;
+  if(k===4)return owns(gearNo.cuff)?5:12;
   if(k===5)return owns(7)?3:8;
   if(k>=200)return psyScales[scaleIds[k-200]].items.length>=9?10:5;
   if(k===6&&hasScale(caseId()))return psyScales[fixedSheets[caseId()][0]].items.length>=9?10:5;
   const name=testName(k);if(paperwork.test(name))return 3;
   const n=isBlood(k)&&state.visit.seen.some(isBlood)?5:labTime.find(([t])=>t.test(name))[1];
-  return owns(2)?Math.ceil(n/2):n;
+  if(gearTest.test(name))return /超声/.test(name)?10:n;
+  const tool=toolOf(name);
+  return owns(tool)?Math.ceil(n/2):Math.round(n*1.3);
 }
 // 诊所 17:30 关门。来得及就能再看几位没预约的，过了点还有人就要付加班费。
-const closing=1050,overtimePay=30,urgentLimit=30;
+const closing=1050,overtimePay=30,urgentLimit=40;
 const elapsed=()=>state.now-(state.visit.began??state.now);
-const canWalkIn=()=>!!state.day&&!practiceSave&&!state.legacy&&!state.goHome&&(state.walkins||0)<2&&state.now<=closing-45;
+const canWalkIn=()=>!!state.day&&!practiceSave&&!state.legacy&&!state.goHome&&(state.walkins||0)<2+owns(4)+owns(gearNo.radio)&&state.now<=closing-45;
 // 没预约的人一天里随时可能来：[从, 到, 机会]，具体时间开诊时抽好。
 const dropHours=[[515,580,.3],[580,750,.35],[770,870,.25],[870,closing-50,.25]];
-const rollDrops=()=>dropHours.flatMap(([a,b,p])=>Math.random()<p?[a+Math.floor(Math.random()*(b-a))]:[]);
+// 宣传栏和村广播各多五成机会。
+const rollDrops=()=>dropHours.flatMap(([a,b,p])=>Math.random()<Math.min(.85,p*(1+.5*owns(4)+.5*owns(gearNo.radio)))?[a+Math.floor(Math.random()*(b-a))]:[]);
 // 时钟走过谁的到达时间，谁就到门口。约好的都看完了就守在诊室，等下一位来，没人来就下班。
 function walkInDue(last){
   if(!canWalkIn())return false;
@@ -6081,12 +6256,13 @@ function manualCheck(k){
   if(has(k))return false;
   if(k===4)return true;
   if(k===5)return !owns(7);
-  return (k===6||k===7||k>=100&&k<200)&&!owns(2)&&!paperwork.test(testName(k));
+  return (k===6||k===7||k>=100&&k<200)&&!owns(toolOf(testName(k)))&&!paperwork.test(testName(k))&&!gearTest.test(testName(k));
 }
 const checksOf=()=>current().examRows||examRows[caseId()];
 function benchKit(k){
-  if(k===4)return {title:'测量台 · 生命体征',icon:'heart',pump:2,steps:['夹好体温计','绑紧袖带','充气','缓慢放气','夹上血氧夹'],
-    help:['患者静坐休息后，把体温计夹在腋下。','袖带绑在裸露的上臂，和心脏同高。','连按气囊，把压力打到听不见脉搏音以上。','缓慢放气，听脉搏音出现和消失的读数。','夹住食指，等数值稳定后记录。']};
+  if(k===4&&owns(gearNo.cuff))return {title:'电子血压计 · 生命体征',icon:'heart',steps:['开始测量'],help:['袖带已经绑好，按一下就行。']};
+  if(k===4)return {title:'汞柱血压计 · 生命体征',icon:'heart',pump:3,steps:['夹腋下体温计','绑紧袖带','放好听诊器','充气','缓慢放气','数一分钟脉搏','夹上血氧夹'],
+    help:['患者静坐五分钟后，把体温计夹在腋下。','袖带绑在裸露的上臂，和心脏同高。','听诊器放在肘窝内侧，贴住肱动脉。','连按气囊，打到听不见脉搏音以后再高一点。','一点一点放气，记下脉搏音出现和消失的读数。','手指搭在手腕上，看着表数满一分钟。','夹住食指，等数值稳定后记录。']};
   const lung=k===5&&(listenIds.includes(caseId())||/肺部|双肺/.test(current().exam[0]));
   if(lung)return {title:'听诊器 · 双肺对照',icon:'exam',lungs:true,steps:['左上','右上','左中','右中','左下','右下'],
     help:Array.from({length:6},(_,i)=>i%2?'同一高度换到对侧，听完一次完整的呼吸，左右对照。':['从上往下听，先听左上。请他张口深呼吸。','往下移一格。','再往下，听肺底。'][i/2])};
@@ -6098,17 +6274,18 @@ function benchKit(k){
 function benchFindings(k,kit,step){
   const all=step>=kit.steps.length;
   if(kit.found)return kit.found.map((f,i)=>[kit.steps[i],i<step?f:'']);
-  if(k===4){const c=current();return [['血压',step>3?c.v[2]+' mmHg':''],['体温',all?c.v[0]+' ℃':''],['心率',all?c.v[1]+' 次/分':''],['血氧饱和度',all?c.v[3]+' %':'']];}
+  if(k===4){const c=current();return [['血压',step>4||all?c.v[2]+' mmHg':''],['体温',all?c.v[0]+' ℃':''],['心率',step>5||all?c.v[1]+' 次/分':''],['血氧饱和度',all?c.v[3]+' %':'']];}
   return kit.lungs?checksOf().map(r=>{const [name,text]=r.split('|');return [name,all?text:''];}):[];
 }
 function workstation(k,fresh){
   if(fresh){bench={k,step:0,pump:0};}
-  const kit=benchKit(k),{step,pump}=bench,at=kit.pump??-1,cuff=k===4&&step>=at&&step<=at+2,done=step>=kit.steps.length,rows=benchFindings(k,kit,step);
-  const pads=kit.steps.map((t,i)=>`<button class="pad ${i<step?'done':''} ${i===step-1?'just':''}" data-do="sensor:${k*10+i}" ${i===step?'':'disabled'}>${i<step?'✓ ':''}${t}${i===at&&step===at?`<small>${pump} / ${pumpGoal}</small>`:''}</button>`).join('');
-  const level=step===at?pump/pumpGoal:step>at?.35:0;
+  const kit=benchKit(k),{step,pump}=bench,at=kit.pump??-1,cuff=k===4&&at>0&&step>=at&&step<=at+2,done=step>=kit.steps.length,goal=pumpGoals[step],rows=benchFindings(k,kit,step);
+  const pads=kit.steps.map((t,i)=>`<button class="pad ${i<step?'done':''} ${i===step-1?'just':''}" data-do="sensor:${k*10+i}" ${i===step?'':'disabled'}>${i<step?'✓ ':''}${t}${at>0&&i===step&&goal?`<small>${pump} / ${goal}</small>`:''}</button>`).join('');
+  // 打气打到收缩压以上 30，再一点点放到舒张压以下。
+  const [high,low]=current().v[2].split('/').map(Number),mark=at<0||step<at?0:step===at?Math.round((high+30)*pump/pumpGoals[at]):step===at+1?Math.round(high+30-(high+40-low)*pump/pumpGoals[at+1]):0,level=mark/220;
   panel(icon(kit.icon)+kit.title,`<div class="town-strip">${patient()[0]}　用时约 ${minutesOf(k)} 分钟 <b>${Math.min(step+1,kit.steps.length)} / ${kit.steps.length}</b></div>
   <div class="device ${kit.lungs?'lungs':'bench'}">${kit.lungs?'<svg viewBox="0 0 300 180"><path fill="#49687a" d="M119 5H181V22L244 40 275 89 230 111V178H70V111L25 89 56 40 119 22Z"/><path stroke="#f9ddae" stroke-width="7" fill="none" d="M150 27V68L110 112M150 68L190 112"/><path fill="#92c9bd" d="M140 55Q78 54 81 153L140 137ZM160 55Q222 54 219 153L160 137Z"/></svg>':''}${pads}
-  ${k===4?`<div class="gauge ${cuff?'':'idle'}" aria-hidden="true"><i style="height:${Math.round(level*100)}%"></i><b>${step===at?pump*45:step>at?current().v[2].split('/')[0]:'0'}</b><small>mmHg</small></div>`:''}</div>
+  ${k===4&&at>0?`<div class="gauge ${cuff?'':'idle'}" aria-hidden="true"><i style="height:${Math.round(level*100)}%"></i><b>${mark}</b><small>mmHg</small></div>`:''}</div>
   ${rows.length?`<ul class="findings">${rows.map(([name,text])=>`<li class="${text?'':'wait'}"><b>${name}</b><span>${text||'—'}</span></li>`).join('')}</ul>`:''}
   <p>${done?(rows.length?'检查做完了，结果也会记进病历。':'检查做完了，报告已经出来。'):kit.help[Math.min(step,kit.help.length-1)]}</p>`,'procedure',
   btn('benchDone',rows.length?'看完了 ›':'查看报告 ›','primary').replace('<button','<button'+(done?'':' disabled')),done?'benchDone':'close');
@@ -6150,7 +6327,9 @@ function procedureRoute(op,id){
     case 'sensor':{
       const k=Math.floor(n/10),i=n%10;
       if(!bench||bench.k!==k||i!==bench.step)break;
-      if(k===4&&i===benchKit(4).pump&&++bench.pump<pumpGoal){play('pump');workstation(k);break;}
+      const goal=k===4&&benchKit(4).pump?pumpGoals[i]:0;
+      if(goal&&++bench.pump<goal){play(i===3?'pump':'release');workstation(k);break;}
+      bench.pump=0;
       runStep(k);break;
     }
     case 'benchDone':if(performance.now()-panelAt>350)finishBench();break;
@@ -6350,7 +6529,7 @@ function catRoute(op,id){
 // 每科这一级新开放的内容，按病例和诊断的难度算，不受当天候诊名单影响。
 function levelNews(i,lv,before){
   const tier=lv+Number(i>0),now=openNow(),fresh=k=>now[k].filter(x=>!before[k].includes(x));
-  return {dx:diagnoses.filter(n=>dxTrack.get(n)===i&&dxTier.get(n)===tier),lab:fresh(1),scale:fresh(2)};
+  return {dx:diagnoses.filter(n=>dxTrack.get(n)===i&&dxTier.get(n)===tier&&(gearDx[n]==null||owns(gearDx[n]))),lab:fresh(1),scale:fresh(2)};
 }
 const news=(img,name,list)=>list.length?`<section class="news-row">${icon(img)}<div><b>${name}</b><p>${list.map(x=>`<span>${x}</span>`).join('')}</p></div></section>`:'';
 // 光芒、彩纸和徽章。彩纸的位置按编号排，不用随机数，重画时不会跳。
@@ -6414,7 +6593,7 @@ async function prepareArt(){
 /* The clinic room */
 const gearArt=[
  ()=>sprite('computer',330,606),()=>sprite('monitor',783,474),()=>sprite('microscope',1122,618),()=>sprite('markers',318,798),
- ()=>sprite('waiting',438,396),()=>sprite('observe',609,396),()=>sprite('certificate',639,255),()=>sprite('stethoscope',1074,249)
+ ()=>sprite('board',450,372),()=>sprite('observe',609,396),()=>sprite('certificate',639,255),()=>sprite('stethoscope',1074,249)
 ];
 function wallCalendar(){
   const t=dateOf(),label=(x,y,size,fill,text)=>`<text class="pixel" x="${x}" y="${y}" font-size="${size}" fill="${fill}">${text}</text>`;
@@ -6803,7 +6982,7 @@ const shuffle = list => {
 const storageKey = 'qingchuan.save.2';
 const start=510;
 const emptyVisit=()=>({seen:[],stamps:{},label:'',draft:'',tx:null,med:null});
-const newGame=()=>({epoch:0,day:0,now:start,points:80,phase:'visit',visit:emptyVisit(),line:firstLine(),history:[],quick:false,motion:true,unlocked:[0],cleared:[],cash:0,afternoon:'',perks:[],track:0,xp:tracks.map(()=>0),started:false,coach:true,scaleSet:2});
+const newGame=()=>({epoch:0,gearV:1,day:0,now:start,points:80,phase:'visit',visit:emptyVisit(),line:firstLine(),history:[],quick:false,motion:true,unlocked:[0],cleared:[],cash:0,afternoon:'',perks:[],track:0,xp:tracks.map(()=>0),started:false,coach:true,scaleSet:2});
 let state,reportKey=null;
 try {
   state=JSON.parse(localStorage.getItem(storageKey));
@@ -6831,6 +7010,7 @@ backfillXp();
 if(state.visit?.label&&dxRename[state.visit.label]){state.visit.label=renameDx(state.visit.label);state.visit.draft=state.visit.label;}
 // 房租已取消：旧存档的欠款清零。
 migrateScales(state);
+migrateGear(state);
 // 旧存档里没看完的加号弹窗已经取消。
 if(state){delete state.screen;delete state.screenRecord;}
 if(state.cash<0)state.cash=0;

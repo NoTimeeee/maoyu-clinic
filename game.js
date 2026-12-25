@@ -14,7 +14,7 @@ const shuffle = list => {
 const storageKey = 'qingchuan.save.2';
 const start=510;
 const emptyVisit=()=>({seen:[],stamps:{},label:'',draft:'',tx:null,med:null});
-const newGame=()=>({epoch:0,day:0,now:start,points:80,phase:'visit',visit:emptyVisit(),line:firstLine(),history:[],quick:false,motion:true,unlocked:[0],cleared:[],cash:0,afternoon:'',perks:[],track:0,xp:tracks.map(()=>0),started:false,coach:true,scaleSet:2});
+const newGame=()=>({epoch:0,gearV:1,day:0,now:start,points:80,phase:'visit',visit:emptyVisit(),line:firstLine(),history:[],quick:false,motion:true,unlocked:[0],cleared:[],cash:0,afternoon:'',perks:[],track:0,xp:tracks.map(()=>0),started:false,coach:true,scaleSet:2});
 let state,reportKey=null;
 try {
   state=JSON.parse(localStorage.getItem(storageKey));
@@ -42,6 +42,7 @@ backfillXp();
 if(state.visit?.label&&dxRename[state.visit.label]){state.visit.label=renameDx(state.visit.label);state.visit.draft=state.visit.label;}
 // 房租已取消：旧存档的欠款清零。
 migrateScales(state);
+migrateGear(state);
 // 旧存档里没看完的加号弹窗已经取消。
 if(state){delete state.screen;delete state.screenRecord;}
 if(state.cash<0)state.cash=0;

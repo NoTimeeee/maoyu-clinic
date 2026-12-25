@@ -22,6 +22,7 @@ const pixels={
  fu:['assets/pixel/fu.png',35,35],
  bunting:['assets/pixel/bunting.png',210,34],
  nationalFlags:['assets/pixel/nationalFlags.png',210,34],
+ board:['assets/pixel/board.png',48,42],
  waiting:['assets/pixel/waiting.png',54,27],
  observe:['assets/pixel/observe.png',54,27],
  strandA:['assets/pixel/strandA.png',19,80],

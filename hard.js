@@ -20,12 +20,16 @@ labCatalog.push(
  ['koh','皮屑真菌镜检',0,'氢氧化钾涂片',()=>['真菌菌丝|未见|未见'],/皮屑/,'skin'],
  ['vision','视力检查',1,'标准视力表',()=>['右眼|5.0|≥ 5.0','左眼|5.0|≥ 5.0'],/视力/,'eye'],
  ['spiro','肺功能（用药前后）',1,'吸入支气管舒张剂后',()=>['FEV1/FVC|0.81|≥ 0.70','FEV1 占预计值|94 %|≥ 80'],/肺功能（|峰流速/,'adult'],
- ['turn','位置诱发试验',1,'双侧对比',()=>['右侧悬头位|未诱发眼震','左侧悬头位|未诱发眼震'],/位置诱发/,'dizzy']
+ ['turn','位置诱发试验',1,'双侧对比',()=>['右侧悬头位|未诱发眼震','左侧悬头位|未诱发眼震'],/位置诱发/,'dizzy'],
+ ['slit','裂隙灯检查',1,'裂隙灯显微镜',()=>['角膜|透明，未见着色','前房|清，深度正常'],/裂隙灯/,'eye'],
+ ['iop','眼压测量',1,'非接触眼压计',()=>['右眼|15 mmHg|10–21','左眼|14 mmHg|10–21'],/眼压/,'eye']
 );
 // 检查跟着科目开放，数字是需要学过的科目，任意一科即可。2 级才出现的写在 labLate。
 Object.assign(labNeeds,{glucose:[1,4],lipid:[1,4],thyroid:[1,2],ferritin:[1],b12:[1,4],uric:[6],hcg:[7],stand:[1,3],sono:[1,7],bone:[6],troponin:[1],bnp:[1],ddimer:[1],ck:[1,4],spiro:[1],psa:[7],koh:[5]});
 const labLate=new Set(['strep','hp','fob','turn','vision']);
-const labOpen=id=>(labNeeds[id]||[0]).some(known)&&(!labLate.has(id)||levelOf(0)>=2||(labNeeds[id]||[]).some(known));
+// 有设备才能做的检查。
+const labGear={slit:8,iop:8};
+const labOpen=id=>(labGear[id]==null||owns(labGear[id]))&&(labNeeds[id]||[0]).some(known)&&(!labLate.has(id)||levelOf(0)>=2||(labNeeds[id]||[]).some(known));
 Object.assign(labWhen,{prostate:c=>male()&&years()>=50,skin:c=>trackOf(c.source)===5||/疹|痒|斑|皮/.test(c.main),eye:c=>/眼/.test(c.main),dizzy:c=>/晕|旋/.test(c.main)});
 const moreFacts={
  6:{troponin:{'高敏肌钙蛋白 T':'62 ng/L ↑',note:'升高，支持心肌损伤。已耽误转运。'},ddimer:{'D-二聚体':'0.46 mg/L FEU',note:''}},

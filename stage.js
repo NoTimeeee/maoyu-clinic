@@ -35,7 +35,7 @@ async function prepareArt(){
 /* The clinic room */
 const gearArt=[
  ()=>sprite('computer',330,606),()=>sprite('monitor',783,474),()=>sprite('microscope',1122,618),()=>sprite('markers',318,798),
- ()=>sprite('waiting',438,396),()=>sprite('observe',609,396),()=>sprite('certificate',639,255),()=>sprite('stethoscope',1074,249)
+ ()=>sprite('board',450,372),()=>sprite('observe',609,396),()=>sprite('certificate',639,255),()=>sprite('stethoscope',1074,249)
 ];
 function wallCalendar(){
   const t=dateOf(),label=(x,y,size,fill,text)=>`<text class="pixel" x="${x}" y="${y}" font-size="${size}" fill="${fill}">${text}</text>`;

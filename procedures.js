@@ -7,7 +7,7 @@ const labKits=[
  [/肺功能（/,['示范用力吹气','吹第一次','吸入舒张剂','用药后再吹']],
  [/位置诱发/,['说明会短暂头晕','头转向一侧','快速躺下观察眼睛','坐起，换另一侧']],
  [/潜血/,['核对饮食和用药','取标本','滴入试剂','读取显色']],
- [/心电图/,['擦净皮肤','贴胸前导联','接肢体导联','静卧走纸']],
+ [/心电图/,['擦净皮肤','涂导电膏','夹四肢导联','吸胸前导联','静卧走纸','逐个切换导联']],
  [/抗原|拭子/,['核对姓名','采集拭子','滴入试剂','等待读线']],
  [/卧立位/,['平卧五分钟','卧位测量','扶患者起立','站立复测']],
  [/视力/,['站好距离','遮住一只眼','逐行辨认','换另一只眼']],
@@ -15,36 +15,40 @@ const labKits=[
  [/音叉/,['敲响音叉','放在耳旁','贴住耳后','放在额头中央']],
  [/峰流速/,['示范吹气','吹第一次','吸入舒张剂','用药后再吹']],
  [/指尖|随机血糖/,['消毒指腹','采血','弃去首滴','试纸读数']],
- [/X 线/,['核对姓名和孕情','取下金属物品','摆好体位','曝光出片']],
+ [/X 线/,['核对姓名和孕情','取下金属物品','摆好体位','装片曝光','暗室显影','晾干上观片灯']],
  [/超声/,['说明并征得同意','涂耦合剂','逐区扫查','记录图像']],
  [/皮屑/,['酒精擦拭','刮取边缘皮屑','滴氢氧化钾','镜检']],
  [/分泌物/,['说明并请人陪同','取样','涂片','镜检']],
  [/便常规/,['核对姓名','取标本','涂片','镜检']],
  [/尿/,['核对姓名','交代留尿方法','试纸比色','离心镜检']],
- [/./,['核对姓名','扎止血带','静脉采血','混匀送检']]
+ [/./,['核对姓名','扎止血带','静脉采血','离心分离','滴加试剂','比色读数']]
 ];
-const pumpGoal=4;
+// 汞柱血压计：打气和放气都要按好几下。{第几步: 按几下}
+const pumpGoals={3:8,4:4};
 // 每一项在游戏里花多少分钟。抽血要等结果，同一管血加做别的项目只多几分钟。
-const labTime=[[/呼气试验/,35],[/肺功能（/,20],[/位置诱发/,5],[/潜血/,10],[/视力|荧光素|音叉/,5],[/心电图/,8],[/抗原|拭子/,15],[/卧立位/,12],[/峰流速/,20],[/指尖|随机血糖/,3],[/X 线/,25],[/超声/,20],[/皮屑|分泌物|便常规/,15],[/尿/,10],[/./,20]];
+const labTime=[[/动态/,6],[/裂隙灯|眼压/,5],[/呼气试验/,35],[/肺功能（/,20],[/位置诱发/,5],[/潜血/,10],[/视力|荧光素|音叉/,5],[/心电图/,8],[/抗原|拭子/,15],[/卧立位/,12],[/峰流速/,20],[/指尖|随机血糖/,3],[/X 线/,25],[/超声/,20],[/皮屑|分泌物|便常规/,15],[/尿/,10],[/./,20]];
 const isBlood=k=>(k===6||k===7||k>=100&&k<200)&&!paperwork.test(testName(k))&&labTime.find(([t])=>t.test(testName(k)))[1]===20&&!/峰流速|超声/.test(testName(k));
 function minutesOf(k){
   if(isAsk(k))return 2;
   if(k===3)return 2;
-  if(k===4)return 6;
+  if(k===4)return owns(gearNo.cuff)?5:12;
   if(k===5)return owns(7)?3:8;
   if(k>=200)return psyScales[scaleIds[k-200]].items.length>=9?10:5;
   if(k===6&&hasScale(caseId()))return psyScales[fixedSheets[caseId()][0]].items.length>=9?10:5;
   const name=testName(k);if(paperwork.test(name))return 3;
   const n=isBlood(k)&&state.visit.seen.some(isBlood)?5:labTime.find(([t])=>t.test(name))[1];
-  return owns(2)?Math.ceil(n/2):n;
+  if(gearTest.test(name))return /超声/.test(name)?10:n;
+  const tool=toolOf(name);
+  return owns(tool)?Math.ceil(n/2):Math.round(n*1.3);
 }
 // 诊所 17:30 关门。来得及就能再看几位没预约的，过了点还有人就要付加班费。
-const closing=1050,overtimePay=30,urgentLimit=30;
+const closing=1050,overtimePay=30,urgentLimit=40;
 const elapsed=()=>state.now-(state.visit.began??state.now);
-const canWalkIn=()=>!!state.day&&!practiceSave&&!state.legacy&&!state.goHome&&(state.walkins||0)<2&&state.now<=closing-45;
+const canWalkIn=()=>!!state.day&&!practiceSave&&!state.legacy&&!state.goHome&&(state.walkins||0)<2+owns(4)+owns(gearNo.radio)&&state.now<=closing-45;
 // 没预约的人一天里随时可能来：[从, 到, 机会]，具体时间开诊时抽好。
 const dropHours=[[515,580,.3],[580,750,.35],[770,870,.25],[870,closing-50,.25]];
-const rollDrops=()=>dropHours.flatMap(([a,b,p])=>Math.random()<p?[a+Math.floor(Math.random()*(b-a))]:[]);
+// 宣传栏和村广播各多五成机会。
+const rollDrops=()=>dropHours.flatMap(([a,b,p])=>Math.random()<Math.min(.85,p*(1+.5*owns(4)+.5*owns(gearNo.radio)))?[a+Math.floor(Math.random()*(b-a))]:[]);
 // 时钟走过谁的到达时间，谁就到门口。约好的都看完了就守在诊室，等下一位来，没人来就下班。
 function walkInDue(last){
   if(!canWalkIn())return false;
@@ -63,12 +67,13 @@ function manualCheck(k){
   if(has(k))return false;
   if(k===4)return true;
   if(k===5)return !owns(7);
-  return (k===6||k===7||k>=100&&k<200)&&!owns(2)&&!paperwork.test(testName(k));
+  return (k===6||k===7||k>=100&&k<200)&&!owns(toolOf(testName(k)))&&!paperwork.test(testName(k))&&!gearTest.test(testName(k));
 }
 const checksOf=()=>current().examRows||examRows[caseId()];
 function benchKit(k){
-  if(k===4)return {title:'测量台 · 生命体征',icon:'heart',pump:2,steps:['夹好体温计','绑紧袖带','充气','缓慢放气','夹上血氧夹'],
-    help:['患者静坐休息后，把体温计夹在腋下。','袖带绑在裸露的上臂，和心脏同高。','连按气囊，把压力打到听不见脉搏音以上。','缓慢放气，听脉搏音出现和消失的读数。','夹住食指，等数值稳定后记录。']};
+  if(k===4&&owns(gearNo.cuff))return {title:'电子血压计 · 生命体征',icon:'heart',steps:['开始测量'],help:['袖带已经绑好，按一下就行。']};
+  if(k===4)return {title:'汞柱血压计 · 生命体征',icon:'heart',pump:3,steps:['夹腋下体温计','绑紧袖带','放好听诊器','充气','缓慢放气','数一分钟脉搏','夹上血氧夹'],
+    help:['患者静坐五分钟后，把体温计夹在腋下。','袖带绑在裸露的上臂，和心脏同高。','听诊器放在肘窝内侧，贴住肱动脉。','连按气囊，打到听不见脉搏音以后再高一点。','一点一点放气，记下脉搏音出现和消失的读数。','手指搭在手腕上，看着表数满一分钟。','夹住食指，等数值稳定后记录。']};
   const lung=k===5&&(listenIds.includes(caseId())||/肺部|双肺/.test(current().exam[0]));
   if(lung)return {title:'听诊器 · 双肺对照',icon:'exam',lungs:true,steps:['左上','右上','左中','右中','左下','右下'],
     help:Array.from({length:6},(_,i)=>i%2?'同一高度换到对侧，听完一次完整的呼吸，左右对照。':['从上往下听，先听左上。请他张口深呼吸。','往下移一格。','再往下，听肺底。'][i/2])};
@@ -80,17 +85,18 @@ function benchKit(k){
 function benchFindings(k,kit,step){
   const all=step>=kit.steps.length;
   if(kit.found)return kit.found.map((f,i)=>[kit.steps[i],i<step?f:'']);
-  if(k===4){const c=current();return [['血压',step>3?c.v[2]+' mmHg':''],['体温',all?c.v[0]+' ℃':''],['心率',all?c.v[1]+' 次/分':''],['血氧饱和度',all?c.v[3]+' %':'']];}
+  if(k===4){const c=current();return [['血压',step>4||all?c.v[2]+' mmHg':''],['体温',all?c.v[0]+' ℃':''],['心率',step>5||all?c.v[1]+' 次/分':''],['血氧饱和度',all?c.v[3]+' %':'']];}
   return kit.lungs?checksOf().map(r=>{const [name,text]=r.split('|');return [name,all?text:''];}):[];
 }
 function workstation(k,fresh){
   if(fresh){bench={k,step:0,pump:0};}
-  const kit=benchKit(k),{step,pump}=bench,at=kit.pump??-1,cuff=k===4&&step>=at&&step<=at+2,done=step>=kit.steps.length,rows=benchFindings(k,kit,step);
-  const pads=kit.steps.map((t,i)=>`<button class="pad ${i<step?'done':''} ${i===step-1?'just':''}" data-do="sensor:${k*10+i}" ${i===step?'':'disabled'}>${i<step?'✓ ':''}${t}${i===at&&step===at?`<small>${pump} / ${pumpGoal}</small>`:''}</button>`).join('');
-  const level=step===at?pump/pumpGoal:step>at?.35:0;
+  const kit=benchKit(k),{step,pump}=bench,at=kit.pump??-1,cuff=k===4&&at>0&&step>=at&&step<=at+2,done=step>=kit.steps.length,goal=pumpGoals[step],rows=benchFindings(k,kit,step);
+  const pads=kit.steps.map((t,i)=>`<button class="pad ${i<step?'done':''} ${i===step-1?'just':''}" data-do="sensor:${k*10+i}" ${i===step?'':'disabled'}>${i<step?'✓ ':''}${t}${at>0&&i===step&&goal?`<small>${pump} / ${goal}</small>`:''}</button>`).join('');
+  // 打气打到收缩压以上 30，再一点点放到舒张压以下。
+  const [high,low]=current().v[2].split('/').map(Number),mark=at<0||step<at?0:step===at?Math.round((high+30)*pump/pumpGoals[at]):step===at+1?Math.round(high+30-(high+40-low)*pump/pumpGoals[at+1]):0,level=mark/220;
   panel(icon(kit.icon)+kit.title,`<div class="town-strip">${patient()[0]}　用时约 ${minutesOf(k)} 分钟 <b>${Math.min(step+1,kit.steps.length)} / ${kit.steps.length}</b></div>
   <div class="device ${kit.lungs?'lungs':'bench'}">${kit.lungs?'<svg viewBox="0 0 300 180"><path fill="#49687a" d="M119 5H181V22L244 40 275 89 230 111V178H70V111L25 89 56 40 119 22Z"/><path stroke="#f9ddae" stroke-width="7" fill="none" d="M150 27V68L110 112M150 68L190 112"/><path fill="#92c9bd" d="M140 55Q78 54 81 153L140 137ZM160 55Q222 54 219 153L160 137Z"/></svg>':''}${pads}
-  ${k===4?`<div class="gauge ${cuff?'':'idle'}" aria-hidden="true"><i style="height:${Math.round(level*100)}%"></i><b>${step===at?pump*45:step>at?current().v[2].split('/')[0]:'0'}</b><small>mmHg</small></div>`:''}</div>
+  ${k===4&&at>0?`<div class="gauge ${cuff?'':'idle'}" aria-hidden="true"><i style="height:${Math.round(level*100)}%"></i><b>${mark}</b><small>mmHg</small></div>`:''}</div>
   ${rows.length?`<ul class="findings">${rows.map(([name,text])=>`<li class="${text?'':'wait'}"><b>${name}</b><span>${text||'—'}</span></li>`).join('')}</ul>`:''}
   <p>${done?(rows.length?'检查做完了，结果也会记进病历。':'检查做完了，报告已经出来。'):kit.help[Math.min(step,kit.help.length-1)]}</p>`,'procedure',
   btn('benchDone',rows.length?'看完了 ›':'查看报告 ›','primary').replace('<button','<button'+(done?'':' disabled')),done?'benchDone':'close');
@@ -132,7 +138,9 @@ function procedureRoute(op,id){
     case 'sensor':{
       const k=Math.floor(n/10),i=n%10;
       if(!bench||bench.k!==k||i!==bench.step)break;
-      if(k===4&&i===benchKit(4).pump&&++bench.pump<pumpGoal){play('pump');workstation(k);break;}
+      const goal=k===4&&benchKit(4).pump?pumpGoals[i]:0;
+      if(goal&&++bench.pump<goal){play(i===3?'pump':'release');workstation(k);break;}
+      bench.pump=0;
       runStep(k);break;
     }
     case 'benchDone':if(performance.now()-panelAt>350)finishBench();break;

@@ -2,16 +2,24 @@
 const fees=[0,180,420,760,880,360,380,440,460];
 const equipment=[
  ['病案电子化','folder',480,'患者坐下前，既往病历已经调好。'],
- ['护理工作站','heart',640,'护士先分诊测量，患者进门时体征已经记在病历上。'],
- ['快速检验台','lab',760,'各项检查自动完成，等结果的时间减半。'],
+ ['多参数监护仪','heart',640,'患者坐下就夹上，血压、心率、血氧和体温自动记进病历。',12],
+ ['血球与生化分析仪','lab',560,'抽血、拭子和尿便化验上机自动出结果。'],
  ['重点标记笔','pen',360,'在病历上把有效信息列成简短的要点，标出关键线索和异常体征。'],
- ['扩建候诊区','people',1200,'每日接诊增加 1 人。'],
- ['日间观察室','cross',1900,'每日再增加 1 人，诊断正确时每例增加 ¥15 护理补贴。',4],
+ ['健康宣传栏','people',420,'门口立一块，诊室里挂一块，每月换一期。没预约的人更容易进来看看。'],
+ ['日间观察室','cross',1900,'每日接诊增加 1 人，诊断正确时每例增加 ¥15 护理补贴。'],
  ['社区签约站','bag',1400,'接入镇卫生中心的随访服务，诊断正确时每例增加 ¥20 签约补贴。'],
- ['数字听诊器','exam',980,'听诊和专项查体自动记录，用时从 8 分钟缩短到 3 分钟。']
+ ['电子听诊器','exam',780,'滤掉杂音，听诊和专项查体自动记录。'],
+ ['裂隙灯与眼压计','exam',680,'看清角膜和前房，量眼压。'],
+ ['动态血压监测仪','heart',760,'戴一天一夜，白天和夜里都自动量。',,1],
+ ['动态心电监测仪','heart',980,'戴一天一夜，抓住来去匆匆的心慌。',13,1],
+ ['彩色超声诊断仪','lab',1500,'换下黑白 B 超，血管和肌腱也看得清，扫查自动出图。',,1],
+ ['电子血压计','heart',320,'上臂式，绑好袖带按一下，血压和脉搏一起出来。'],
+ ['十二导联心电图机','heart',420,'十二个导联同步记录，自动走纸。'],
+ ['数字化 X 线机（DR）','lab',720,'拍完直接在屏幕上看，不用暗室洗片。'],
+ ['村广播和义诊通知','people',680,'大喇叭每周播一次，赶集日贴义诊通知，来的人更多。',4]
 ];
 const owns=i=>state.perks.includes(i);
-const capacity=()=>3+Number(owns(4))+Number(owns(5));
+const capacity=()=>3+Number(owns(5));
 const known=i=>state.unlocked.includes(i);
 const money=n=>'¥'+n;
 const subsidy=()=>15*owns(5)+20*owns(6);
@@ -31,7 +39,7 @@ const dxTrack=new Map(dxGroups.flatMap((g,i)=>g[2].map((n,j)=>[n,dxCourse[i][j]]
 // 病名要等对应科目学过、经验够到那一档才出现。已经排进今天候诊的病例除外，免得旧存档写不出诊断。
 const dxTier=new Map(diagnoses.map(n=>{const own=cases.filter(c=>(lookup(c.dx[0])||c.dx[0])===n).map(c=>c.tier);return [n,own.length?Math.min(...own):extraDx.find(x=>x[1]===n)?.[3]||1];}));
 const tierOpen=(i,tier)=>known(i)&&tier<=levelOf(i)+Number(i>0);
-const availableDx=n=>tierOpen(dxTrack.get(n),dxTier.get(n))||(state.line||[]).some(id=>(lookup(cases[id].dx[0])||cases[id].dx[0])===n);
+const availableDx=n=>(gearDx[n]==null||owns(gearDx[n]))&&tierOpen(dxTrack.get(n),dxTier.get(n))||(state.line||[]).some(id=>(lookup(cases[id].dx[0])||cases[id].dx[0])===n);
 const visibleDrug=d=>availableDrug(d)||(['result','archive'].includes(bookFrom)&&selected===d.id);
 const details=[
  ['流涕、咽痛、轻咳常一起出现。','以咽痛为主，询问发热与吞咽情况。','关注发热、扁桃体渗出和颈部压痛。仅凭外观难确定病原。','发热、咳嗽伴气促时需要考虑肺部感染。','鼻眼痒、阵发喷嚏、清涕常与接触诱因有关。','鼻塞、面部压痛，需要了解病程是否迁延或先好转又加重。'],
@@ -65,13 +73,14 @@ function endDay(){
   if(play){
     state.reward=rows.reduce((sum,h)=>sum+income(h),0)+(perfect?40:0)+(talk?.fee||0)-late*overtimePay-(state.food=state.cat?catFood:0);
     state.cash=Math.max(0,state.cash+state.reward);if(!practiceSave)keepLedger();
-    state.phase='summary';save();renderHud();
+    sendAway();state.phase='summary';save();renderHud();
   }
   const line=(name,note,sum)=>`<div class="bill-line"><span><strong>${name}</strong><small>${note}</small></span><b>${sum}</b></div>`;
   const gains=tracks.map((t,i)=>[i,rows.filter(h=>trackOf(h.id)===i).reduce((sum,h)=>sum+(h.xp||0),0)+(talk?.track===i?talk.xp||0:0)]).filter(([,n])=>n);
   settlement({play,total:state.reward,balance:state.cash,rows:[
     ...rows.map(h=>btn('past:'+state.history.indexOf(h),`<span><strong>${recordPatient(h)[0]}</strong>　${caseView(h.id,h.mods).dx[0]}<small>${patientWord(h)}</small></span><b>${isRight(h)?'✓':'✗'}　${h.income!=null?money(h.income):''}</b>`,'past')),
     ...(talk?.fee?[line('傍晚来访 · '+neighbours[stories[talk.key][0]][0],talk.right?'诊断正确':'诊断有出入','+¥'+talk.fee)]:[]),
+    ...(state.away!=null?[line('转去县医院',gearAway[state.away][0]+'，诊所没有'+gearAway[state.away][1],'未接诊')]:[]),
     ...(late?[line('加班费',`17:30 以后接诊 ${late} 人`,'−¥'+late*overtimePay)]:[]),
     ...(state.food?[line('猫粮',state.cat.name+'今天的口粮','−¥'+state.food)]:[]),
     ...(perfect?[line('全部诊断正确','今日 '+rows.length+' 例','+¥40')]:[])],
@@ -100,20 +109,17 @@ function career(tab=null){
         ${known(i)?btn('lesson:'+i,'复习','option'):canStudy(i)?btn('learn:'+i,'上课并考试','option'):''}</article>`;
     }).join('')+'</div>';
   }else if(tab===2){
-    body='<div class="shop-list shelf-grid">'+equipment.map(([name,img,cost,desc,pre],i)=>{
-      const lock=owns(i)?'✓ 已启用':i===4&&state.unlocked.length<2?'先学一门新科目':pre!=null&&!owns(pre)?'先扩建候诊区':cost>state.cash?'¥'+cost:'';
-      return `<article class="${owns(i)?'read':lock?'shut':''}">${icon(img)}<div><b>${name}</b><p>${desc}</p></div>${lock?'<small>'+lock+'</small>':btn('perk:'+i,'购置 ¥'+cost,'option')}</article>`;
-    }).join('')+'<article>'+icon('heart')+'<div><b>便携监护仪 · 用一天</b><p>第二天的体征自动测好，含送货和耗材。</p></div>'+(state.resupply===state.day?'<small>✓ 已订购</small>':state.cash>=120?btn('restock','订购 ¥120','option'):'<small>¥120</small>')+'</article></div>'+catShelf()+keepsakes();
+    body=shelfPage();
   }else{
     body=ledgerPages();
   }
   officeScene(tab,body);
 }
 function shop(i,buy){
-  const item=equipment[i];if(!closed()||!item||owns(i)||i===4&&state.unlocked.length<2||state.cash<item[2]||item[4]!=null&&!owns(item[4]))return;
+  const item=equipment[i];if(!closed()||!item||owns(i)||state.cash<item[2]||item[4]!=null&&!owns(item[4])||item[5]!=null&&!known(item[5]))return;
   const [name,img,cost,desc]=item;
-  if(!buy)return panel(icon(img)+name,`<p>${desc}</p><p>花费 ¥${cost}。${i===4&&state.chair!==false?'门口那把旧椅子有些挡路，可以留着，也可以一起拆掉。':''}</p>${payNote(cost)}`,'fund',i===4&&state.chair!==false?btn('buy:'+i,'购置，旧椅子留着','option')+btn('buyClear:'+i,'购置，拆掉旧椅子','option'):btn('buy:'+i,'确认购置','primary'),'office:2');
-  state.cash-=cost;state.perks.push(i);save();if(!delivery())career(2);
+  if(!buy)return panel(icon(img)+name,`<p>${desc}</p><p>花费 ¥${cost}。${i===4&&state.chair!==false?'门口那把旧椅子有些挡着宣传栏，可以留着，也可以一起拆掉。':''}</p>${payNote(cost)}`,'fund',i===4&&state.chair!==false?btn('buy:'+i,'购置，旧椅子留着','option')+btn('buyClear:'+i,'购置，拆掉旧椅子','option'):btn('buy:'+i,'确认购置','primary'),'office:2');
+  state.cash-=cost;state.perks.push(i);if(gearAway[i])(state.gearDue??=[]).push(i);save();if(delivery())return;career(2);if(gearAway[i])showGear(i);
 }
 
 function coursePages(i){

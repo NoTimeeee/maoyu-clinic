@@ -4,7 +4,7 @@ const planText=x=>x==='urgent'?'呼叫 120':planName(x);
 function startExam(i){
   // 上一张卷子的题尽量不重复。
   const old=paper?.track===i?paper.qs.map(q=>q.id):[];
-  const ids=shuffle(tracks[i].ids).sort((a,b)=>old.includes(a)-old.includes(b)).slice(0,1);
+  const ids=shuffle(tracks[i].ids.filter(id=>gearCases[id]==null)).sort((a,b)=>old.includes(a)-old.includes(b)).slice(0,1);
   paper={track:i,at:0,qs:shuffle(ids).map(id=>{
     const c=cases[id],right=c.tx[0],known=new Set([...c.tx,...(remedies[c.dx[0]]||[]).map(x=>x==='120'?'urgent':x)]);
     const drugsHere=shuffle(drugs.filter(d=>drugTracks(d).includes(i)||['paracetamol-for-adults','ibuprofen-for-adults','amoxicillin'].includes(d.id)).map(d=>d.id)).filter(x=>!known.has(x));

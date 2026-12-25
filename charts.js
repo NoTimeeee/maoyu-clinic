@@ -116,7 +116,7 @@ function chartArt(k,rows){
     const kind=skinPictures[id];
     return kind?artFigure(skinPicture(kind),'皮肤特写','skin'):'';
   }
-  if(/心电图/.test(name)&&!/既往/.test(name)){
+  if(/心电图/.test(name)&&!/既往|动态/.test(name)){
     const rate=+(text.match(/率\|(\d+)/)?.[1]||c.v[1]),kind=/抬高/.test(text)&&!/无 ?ST|未见 ?ST/.test(text)?'st':/绝对不齐/.test(text)?'af':'sinus';
     return artFigure(ecgPicture(kind,rate),'Ⅱ 导联　25 mm/s　10 mm/mV','ecg')+tipOnce('ecg','看心电图','先看快慢，再看间距齐不齐，每个波前面有没有小小的 P 波，最后看 ST 段有没有抬高。');
   }

@@ -824,3 +824,19 @@ dialog.journal-town{width:54rem;height:min(42rem,90dvh)}
  .folk-page .art-bg{width:5rem}.folk-page>header{padding:.6rem .8rem}
  .year{grid-template-columns:repeat(3,1fr)}.year h3{grid-column:1/-1}
 }
+
+/* 设备柜分类 */
+.page2 .page-body{overflow:hidden;display:flex;padding-top:.8rem}
+.shelf-book{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:.8rem}
+.shelf-tabs button{display:flex;align-items:center;gap:.4rem;padding:.5rem .8rem}
+.shelf-list{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#b2a17b transparent}
+.shelf-list>h3:first-child{margin-top:0}
+.gear-from{display:block;margin:.15rem 0;color:#20655c!important;font-weight:700}
+.gear-news span{display:inline-block;background:#fff0c0;border:1px solid #d0a94f;padding:.05rem .45rem;margin:.12rem .3rem .12rem 0}
+.gear-away{display:block;color:#a4452f!important}
+.gear-wait{text-align:center;margin:.8rem 0 0}
+@media(max-width:700px){
+ .shelf-tabs{gap:.3rem}.shelf-tabs button{padding:.45rem .5rem;font-size:.92rem}
+ .shelf-tabs button:not(.current) span{display:none}
+ .shelf-tabs .current{flex:1;justify-content:center}
+}

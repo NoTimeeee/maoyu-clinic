@@ -2,7 +2,7 @@
 // 每科这一级新开放的内容，按病例和诊断的难度算，不受当天候诊名单影响。
 function levelNews(i,lv,before){
   const tier=lv+Number(i>0),now=openNow(),fresh=k=>now[k].filter(x=>!before[k].includes(x));
-  return {dx:diagnoses.filter(n=>dxTrack.get(n)===i&&dxTier.get(n)===tier),lab:fresh(1),scale:fresh(2)};
+  return {dx:diagnoses.filter(n=>dxTrack.get(n)===i&&dxTier.get(n)===tier&&(gearDx[n]==null||owns(gearDx[n]))),lab:fresh(1),scale:fresh(2)};
 }
 const news=(img,name,list)=>list.length?`<section class="news-row">${icon(img)}<div><b>${name}</b><p>${list.map(x=>`<span>${x}</span>`).join('')}</p></div></section>`:'';
 // 光芒、彩纸和徽章。彩纸的位置按编号排，不用随机数，重画时不会跳。
