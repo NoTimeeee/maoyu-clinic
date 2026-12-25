@@ -269,13 +269,15 @@ function grade(c,v){
   // 藏着的急症要细问才问得出来，不算耽误。
   const delay=!c.probes&&(fast&&(elapsed()>urgentLimit)||fast&&v.seen.some(k=>(k===6||k===7||k>=100)&&!(c.quick||{6:[6],9:[7]}[c.source??cases.indexOf(c)]||[]).includes(k)));
   const found=c.key.filter(i=>v.seen.includes(i)).length;
-  const clues=fast&&!c.probes?(delay?10:25):c.key.length?Math.round(25*found/c.key.length):0;
-  const danger=c.tx[0]==='urgent'&&!correct;
+  // 线索不齐不扣分。问全了，或急症及时呼叫 120，另有少量经验。
+  const full=fast&&!c.probes?!delay:c.key.length>0&&found===c.key.length;
+  // 隐情没问出来时，只按诊断和处置的对错算，不算漏掉急症。
+  const danger=c.tx[0]==='urgent'&&!correct&&!probesMissed(c,v.seen).length;
   const dx=v.label===c.dx[0]||(!v.label&&fast);
   const unsafe=v.tx==='rx'&&(!v.seen.includes(3)||needAsk(c).some(k=>!v.seen.includes(k))||rxMissing(c,v.med,v).length>0);
-  const points=[dx?35:0,correct?(unsafe?10:40):0,clues];
+  const points=[dx?45:0,correct?(unsafe?15:delay?40:55):0];
   const score=Math.min(danger?25:100,points.reduce((a,b)=>a+b,0));
-  return {score,danger,points,found,fast,delay,unsafe};
+  return {score,danger,points,found,full,fast,delay,unsafe};
 }
 function sign(){
   const c=current(),v=state.visit;
@@ -288,7 +290,7 @@ function sign(){
   const n=Math.min(100,Math.max(0,state.points+delta));
   const h={id:caseId(),person:patient(),face:castOf()?.face,reply:castOf()?.mods?.reply||castOf()?.reply,intro:castOf()?.intro,mods:modsOf(castOf()),manner:castOf()?.manner,v,day:state.day,...result,right,delta:n-state.points,took:elapsed(),over:(v.began||0)>=closing};
   if(v.tx==='rx')h.needLabs=rxNames(rxMissing(c,v.med,v));
-  h.income=income(h);h.xp=Math.round(xpBase[tier-1]*result.score/100)+bonusOf(v,c);h.up=gainXp(track,h.xp);
+  h.income=income(h);h.extra=result.full?Math.max(2,Math.round(xpBase[tier-1]*.1)):0;h.xp=Math.round(xpBase[tier-1]*result.score/100)+h.extra+bonusOf(v,c);h.up=gainXp(track,h.xp);
   state.history.push(h);state.points=n;state.phase='result';state.now+=8;
   render();resultPanel(h);
   play('stamp');play(right?'right':'wrong');

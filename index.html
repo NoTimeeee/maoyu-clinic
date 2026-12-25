@@ -2971,7 +2971,7 @@ const tracks=[
  ['做检查，读报告','exam','检查','根据要解决的问题选择检查。','体征和查体在「体格检查」。化验、心电、影像和心理量表在「辅助检查」。','数值范围在「手册」的「指标范围」里。点诊疗记录可以重看报告。','护理工作站、数字听诊器和快速检验台能自动完成检查。'],
  ['从线索到初步诊断','pen','诊断','先看一遍病历里的问诊和检查记录，再点「诊断与处置」。','从目录点病名，或输入关键词，看过说明再点「确认诊断」。','点「修改」可重选。想补充线索就点「继续接诊」。','简称也能搜到，例如“感冒”。'],
  ['选择处置，核对处方','pill','处置','第一例练习缓解咽痛。症状轻时也可选「非药物干预与随访」。','点「开具或续用药物」，再点「查手册并选药」。先看对乙酰氨基酚，再对比布洛芬和阿莫西林。','看完用途和注意事项，点「选用此药」。回到处置单核对病史、过敏和已用药物，再签字。','急症点病历下方红色的「呼叫 120」，30 分钟内叫车。'],
- ['签字后怎么看得分','folder','复盘','「签字盖章」后不能再改。','诊断决定声望和收入。急症及时呼叫 120 也算正确。','处置和关键线索影响这一科的经验。','看复盘中的遗漏线索、可选方案和随访建议，再接诊下一位。'],
+ ['签字后怎么看得分','folder','复盘','「签字盖章」后不能再改。','诊断决定声望和收入。急症及时呼叫 120 也算正确。','处置影响这一科的经验，关键线索问全了还能多得一点。','看复盘中的参考线索、可选方案和随访建议，再接诊下一位。'],
  ['下班后，经营诊所','star','进修','最后一例看完是晚间结算，再点「经营诊所」。','每科单独累积经验，经验够了可以进修新科目。','课后考一道题，可以翻书，答对就能入科，没过可以重考。','收入用来交学费和添置设备。']]},
  {name:'慢病与急症',icon:'heart',ids:[2,6,19,20,21],pre:[0],topic:'分清常规复诊和紧急转运',lessons:[
  ['稳定期复诊','比对家庭记录和诊室血压，了解依从性、用药和水肿等不良反应。控制良好可能正是治疗有效。'],
@@ -3546,15 +3546,16 @@ function training(i,from,step){
 function review(h,archived){
   const c=caseView(h.id,h.mods),v=h.v,applied=v.tx==='rx'?v.med:v.tx;
   const legacy=h.points.length===4,labels=legacy?['诊断','处置','指导','线索']:['诊断','处置',h.fast&&!c.probes?'时效':'线索'];
-  const max=legacy?[25,35,15,25]:[35,40,25],right=isRight(h),track=trackOf(h.id);
+  const free=h.points.length===2,max=legacy?[25,35,15,25]:free?[45,55]:[35,40,25],right=isRight(h),track=trackOf(h.id);
   const gaps=h.fast&&!c.probes?[]:c.key.filter(k=>!v.seen.includes(k));
-  const bars=h.points.map((p,i)=>i===0?`<div class="${right?'hit':'miss'}"><small>诊断</small><b>${right?'✓ 正确':'✗ 有出入'}</b></div>`:`<div><small>${labels[i]}</small><b>${p} / ${max[i]}</b><progress max="${max[i]}" value="${p}"></progress></div>`).join('');
-  const notes=[h.danger?(c.probes?'有需要立即转急诊的情况，没有处理，经验大幅减少。':'这是急症，需要立即呼叫 120。处置延误，经验大幅减少。'):'',h.delay?`从坐下到叫救护车用了 ${h.took??'较长'} 分钟。急症超过 ${urgentLimit} 分钟，或者先做了不必要的检查，都算延误。`:'',h.unsafe?'处方核对遗漏了'+[...[3,...needAsk(c)].filter(k=>!v.seen.includes(k)).map(k=>actions(c)[k][0]),h.needLabs].filter(Boolean).join('、'):'',gaps.length?'遗漏线索　'+gaps.map(k=>actions(c)[k][0]).join('、'):'',!h.points[0]?'对照下方依据，重新判断病名。':'',!h.points[1]?'处置不符合本例，复习可选方案。':''].filter(Boolean);
+  const bars=h.points.map((p,i)=>i===0?`<div class="${right?'hit':'miss'}"><small>诊断</small><b>${right?'✓ 正确':'✗ 有出入'}</b></div>`:`<div><small>${labels[i]}</small><b>${p} / ${max[i]}</b><progress max="${max[i]}" value="${p}"></progress></div>`).join('')+(free&&(h.fast&&!c.probes||c.key.length)?`<div class="${h.full?'hit':''}"><small>${labels[2]}</small><b>${h.fast&&!c.probes?(h.delay?'延误':'及时'):c.key.length-gaps.length+' / '+c.key.length}${h.extra?`　经验 +${h.extra}`:''}</b></div>`:'');
+  const notes=[h.danger?(c.probes?'有需要立即转急诊的情况，没有处理，经验大幅减少。':'这是急症，需要立即呼叫 120。处置延误，经验大幅减少。'):'',h.delay?`从坐下到叫救护车用了 ${h.took??'较长'} 分钟。急症超过 ${urgentLimit} 分钟，或者先做了不必要的检查，都算延误。`:'',h.unsafe?'处方核对遗漏了'+[...[3,...needAsk(c)].filter(k=>!v.seen.includes(k)).map(k=>actions(c)[k][0]),h.needLabs].filter(Boolean).join('、'):'',!h.points[0]?'对照下方依据，重新判断病名。':'',!h.points[1]?'处置不符合本例，复习可选方案。':''].filter(Boolean);
   panel(icon('folder')+(archived?'病历回顾':'接诊复盘'),`<div class="receipt"><div><b>${recordPatient(h)[0]}　·　${c.dx[0]}</b><p>声望 ${addSign(h.delta)}　${h.income!=null?'本例收入 ¥'+h.income:''}</p></div>${h.xp!=null?`<strong>+${h.xp} <small>经验</small></strong>`:`<strong>${h.score} <small>/ 100</small></strong>`}</div>
   ${h.xp!=null&&!archived?`<div class="xp-list">${xpBar(track)}</div>${h.up?`<div class="level-up">${icon('star')}<b>${tracks[track].name}升到 ${h.up} 级</b></div>`:''}`:''}
   <div class="scores">${bars}</div>
   <div class="compare-record"><section><small>你的记录</small><h3>${renameDx(v.label)||c.dx[v.dx]||'诊断待查'}</h3>${applied==='urgent'?'呼叫 120':planName(applied)||'待查'}</section><section><small>参考判断 · 可选方案</small><h3>${c.dx[0]}</h3>${c.tx.map(planName).join(' / ')}</section></div>
-  ${notes.length?'<div class="caution"><b>下次注意</b><p>'+notes.join('</p><p>')+'</p></div>':tipLine('本例完成',h.fast&&!c.probes?'及时呼叫了 120。':'诊断、处置与关键线索均已覆盖。')}
+  ${notes.length?'<div class="caution"><b>下次注意</b><p>'+notes.join('</p><p>')+'</p></div>':tipLine('本例完成',h.fast&&!c.probes?'及时呼叫了 120。':gaps.length?'诊断和处置都正确。':'诊断和处置都正确，关键线索也问全了。')}
+  ${gaps.length?`<p><b>还可以了解　</b>${gaps.map(k=>actions(c)[k][0].replace(/？$/,'')).join('、')}</p>`:''}
   ${hiddenReview(h,c)}<h3>解析</h3><p>${c.why}</p>
   <p><b>随访与交代　</b>${c.advice}</p>${strayReview(h,c)}${timeReview(h,c)}${specReview(h,c)}${scaleReview(h)}
   ${v.tx==='rx'&&!h.points[1]&&medicine(applied)?'<div class="caution">'+medicine(applied).cn+'　'+medicine(applied).risk+'</div>':''}
@@ -3565,7 +3566,7 @@ function review(h,archived){
 </script>
 <script>
 // 各科经验、混合排班，以及诊断对应的用药提示。
-// 诊断决定声望和收入；处置与线索只影响经验。
+// 诊断决定声望和收入；处置影响经验；线索不齐不扣，问全了略有加成。
 // 首班三位：普通感冒、过敏性鼻炎、急性胃肠炎。
 const firstLine=()=>[0,4,16];
 const xpNeed=[0,80,220];
@@ -6973,13 +6974,15 @@ function grade(c,v){
   // 藏着的急症要细问才问得出来，不算耽误。
   const delay=!c.probes&&(fast&&(elapsed()>urgentLimit)||fast&&v.seen.some(k=>(k===6||k===7||k>=100)&&!(c.quick||{6:[6],9:[7]}[c.source??cases.indexOf(c)]||[]).includes(k)));
   const found=c.key.filter(i=>v.seen.includes(i)).length;
-  const clues=fast&&!c.probes?(delay?10:25):c.key.length?Math.round(25*found/c.key.length):0;
-  const danger=c.tx[0]==='urgent'&&!correct;
+  // 线索不齐不扣分。问全了，或急症及时呼叫 120，另有少量经验。
+  const full=fast&&!c.probes?!delay:c.key.length>0&&found===c.key.length;
+  // 隐情没问出来时，只按诊断和处置的对错算，不算漏掉急症。
+  const danger=c.tx[0]==='urgent'&&!correct&&!probesMissed(c,v.seen).length;
   const dx=v.label===c.dx[0]||(!v.label&&fast);
   const unsafe=v.tx==='rx'&&(!v.seen.includes(3)||needAsk(c).some(k=>!v.seen.includes(k))||rxMissing(c,v.med,v).length>0);
-  const points=[dx?35:0,correct?(unsafe?10:40):0,clues];
+  const points=[dx?45:0,correct?(unsafe?15:delay?40:55):0];
   const score=Math.min(danger?25:100,points.reduce((a,b)=>a+b,0));
-  return {score,danger,points,found,fast,delay,unsafe};
+  return {score,danger,points,found,full,fast,delay,unsafe};
 }
 function sign(){
   const c=current(),v=state.visit;
@@ -6992,7 +6995,7 @@ function sign(){
   const n=Math.min(100,Math.max(0,state.points+delta));
   const h={id:caseId(),person:patient(),face:castOf()?.face,reply:castOf()?.mods?.reply||castOf()?.reply,intro:castOf()?.intro,mods:modsOf(castOf()),manner:castOf()?.manner,v,day:state.day,...result,right,delta:n-state.points,took:elapsed(),over:(v.began||0)>=closing};
   if(v.tx==='rx')h.needLabs=rxNames(rxMissing(c,v.med,v));
-  h.income=income(h);h.xp=Math.round(xpBase[tier-1]*result.score/100)+bonusOf(v,c);h.up=gainXp(track,h.xp);
+  h.income=income(h);h.extra=result.full?Math.max(2,Math.round(xpBase[tier-1]*.1)):0;h.xp=Math.round(xpBase[tier-1]*result.score/100)+h.extra+bonusOf(v,c);h.up=gainXp(track,h.xp);
   state.history.push(h);state.points=n;state.phase='result';state.now+=8;
   render();resultPanel(h);
   play('stamp');play(right?'right':'wrong');
