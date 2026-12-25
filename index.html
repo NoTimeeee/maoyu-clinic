@@ -6458,8 +6458,8 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-do]');
   if(b&&!b.disabled)attempt(b.dataset.do);
 });
-// 量表填到一半时，点外面和 Esc 都不关，只有返回才退出。
-const keepOpen=()=>dialog.classList.contains('psych');
+// 量表和考试做到一半时，点外面和 Esc 都不关，只有返回才退出。上课时点外面也不关。
+const keepOpen=()=>['psych','exam'].some(c=>dialog.classList.contains(c));
 const leaveDialog=()=>{if(!keepOpen())dialog.querySelector('.exit')?.click();};
 dialog.addEventListener('cancel',e=>{e.preventDefault();leaveDialog();});
 // 浏览器在连按两次 Esc 时会强行关掉弹窗，cancel 拦不住，所以在按键时就接管。
@@ -6476,7 +6476,7 @@ dialog.addEventListener('close',()=>{
 dialog.addEventListener('click',e=>{
   if(e.detail>1||performance.now()-panelAt<500)return;
   const r=dialog.getBoundingClientRect();
-  if(e.target===dialog&&!keepOpen()&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.querySelector('.exit')?.click();
+  if(e.target===dialog&&!keepOpen()&&!dialog.classList.contains('seminar')&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.querySelector('.exit')?.click();
 });
 document.addEventListener('keydown',e=>{
   if(!dialog.open&&!e.repeat&&[' ','Enter'].includes(e.key)&&document.activeElement?.tagName!=='BUTTON'){
