@@ -21,7 +21,7 @@ const equipment=[
 const owns=i=>state.perks.includes(i);
 // 每天预约 2 到 4 人：每三天里 2、3、4 各出现一次，顺序打乱。第一天固定 3 人。由天数和声望决定，读档不会变。
 const bookings=[[2,3,4],[3,4,2],[4,2,3],[2,4,3],[3,2,4],[4,3,2]];
-const capacity=(day=state.day)=>(day?fameSeats(bookings[Math.floor((day-1)/3)*7%11%6][(day-1)%3]):3)+Number(owns(5))-fewer(day);
+const capacity=(day=state.day)=>(day?fameSeats(bookings[Math.floor((day-1)/3)*7%11%6][(day-1)%3],day):3)+Number(owns(5))-fewer(day);
 const nextShift=()=>state.started?state.day+1:0;
 const known=i=>state.unlocked.includes(i);
 const money=n=>'¥'+n;

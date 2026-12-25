@@ -17,7 +17,9 @@ const fameUp=[0,0,2,3];
 // 晚间结算：最近十例里诊断对了八例以上，再加 1 点。
 const fameStreak=()=>{const last=state.history.slice(-10);return last.length===10&&last.filter(isRight).length>=8?1:0;};
 // 预约人数在原来的 2 到 4 人上增减，没预约的人上门的机会也随声望变。
-const fameSeats=(base,n=state.points)=>n<20?Math.min(3,base):n<70?base:Math.max(3,base);
+// 开业到第一次春检（第 24 天）之前每天至少 3 人，好攒下启动资金。
+const startDays=24;
+const fameSeats=(base,day,n=state.points)=>Math.max(day<startDays||n>=70?3:2,n<20?Math.min(3,base):base);
 const fameCrowd=(n=state.points)=>.6+n/100*.8;
 // 病例难度的比例：基础的随声望减少，复杂和疑难的随声望增加。
 const famePull=(tier,n=state.points)=>{const r=n/100;return [1.5-.95*r,.35+1.15*r,.08+1.9*r][tier-1]??1;};
