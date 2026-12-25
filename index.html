@@ -948,6 +948,7 @@ dialog.diagnosis .inner{display:block}
 .findings{list-style:none;margin:.8rem 0;padding:0;display:grid;gap:.35rem}
 .findings li{display:flex;gap:.7rem;padding:.4rem .6rem;background:#fffaf0;border-left:.22rem solid #4aa28f;line-height:1.5}
 .findings li b{flex:none;color:#24584e}
+.findings li.wait{opacity:.55;border-color:#b9ab93}
 .findings li.key{background:#ffeea6;border-color:#e0a32a}
 .call-log p{margin:.45rem 0;padding:.5rem .7rem;background:#fffaf0;border-left:.22rem solid #c4392d}
 /* handbook */
@@ -5560,23 +5561,36 @@ function benchKit(k){
   const name=testName(k),steps=labKits.find(([test])=>test.test(name))[1];
   return {title:'检验台 · '+name,icon:'lab',steps,help:['先核对信息，再按顺序完成采样。']};
 }
+// 结果逐项显示：还没做到的先留空位，窗口大小不变。
+function benchFindings(k,kit,step){
+  const all=step>=kit.steps.length;
+  if(kit.found)return kit.found.map((f,i)=>[kit.steps[i],i<step?f:'']);
+  if(k===4){const c=current();return [['血压',step>3?c.v[2]+' mmHg':''],['体温',all?c.v[0]+' ℃':''],['心率',all?c.v[1]+' 次/分':''],['血氧饱和度',all?c.v[3]+' %':'']];}
+  return kit.lungs?checksOf().map(r=>{const [name,text]=r.split('|');return [name,all?text:''];}):[];
+}
 function workstation(k,fresh){
   if(fresh){bench={k,step:0,pump:0};}
-  const kit=benchKit(k),{step,pump}=bench,at=kit.pump??-1,cuff=k===4&&step>=at&&step<=at+2;
+  const kit=benchKit(k),{step,pump}=bench,at=kit.pump??-1,cuff=k===4&&step>=at&&step<=at+2,done=step>=kit.steps.length,rows=benchFindings(k,kit,step);
   const pads=kit.steps.map((t,i)=>`<button class="pad ${i<step?'done':''} ${i===step-1?'just':''}" data-do="sensor:${k*10+i}" ${i===step?'':'disabled'}>${i<step?'✓ ':''}${t}${i===at&&step===at?`<small>${pump} / ${pumpGoal}</small>`:''}</button>`).join('');
   const level=step===at?pump/pumpGoal:step>at?.35:0;
   panel(icon(kit.icon)+kit.title,`<div class="town-strip">${patient()[0]}　用时约 ${minutesOf(k)} 分钟 <b>${Math.min(step+1,kit.steps.length)} / ${kit.steps.length}</b></div>
   <div class="device ${kit.lungs?'lungs':'bench'}">${kit.lungs?'<svg viewBox="0 0 300 180"><path fill="#49687a" d="M119 5H181V22L244 40 275 89 230 111V178H70V111L25 89 56 40 119 22Z"/><path stroke="#f9ddae" stroke-width="7" fill="none" d="M150 27V68L110 112M150 68L190 112"/><path fill="#92c9bd" d="M140 55Q78 54 81 153L140 137ZM160 55Q222 54 219 153L160 137Z"/></svg>':''}${pads}
   ${k===4?`<div class="gauge ${cuff?'':'idle'}" aria-hidden="true"><i style="height:${Math.round(level*100)}%"></i><b>${step===at?pump*45:step>at?current().v[2].split('/')[0]:'0'}</b><small>mmHg</small></div>`:''}</div>
-  ${kit.found&&step?`<ul class="findings">${kit.found.slice(0,step).map((f,i)=>`<li><b>${kit.steps[i]}</b>${f}</li>`).join('')}</ul>`:''}
-  <p>${kit.help[Math.min(step,kit.help.length-1)]}</p>`,'procedure');
+  ${rows.length?`<ul class="findings">${rows.map(([name,text])=>`<li class="${text?'':'wait'}"><b>${name}</b><span>${text||'—'}</span></li>`).join('')}</ul>`:''}
+  <p>${done?(rows.length?'检查做完了，结果也会记进病历。':'检查做完了，报告已经出来。'):kit.help[Math.min(step,kit.help.length-1)]}</p>`,'procedure',
+  btn('benchDone',rows.length?'看完了 ›':'查看报告 ›','primary').replace('<button','<button'+(done?'':' disabled')),done?'benchDone':'close');
 }
-// 点一下马上打勾，全部做完再把时钟拨过去。
+// 点一下马上打勾。全部做完后停在结果上，按「看完了」才记录、拨时钟并关闭。
 function runStep(k){
   const kit=benchKit(k);play(stepSound(k===5&&!kit.lungs?kit.title+kit.steps[bench.step]:kit.steps[bench.step],kit.lungs));
   bench.step++;
-  if(bench.step<kit.steps.length){workstation(k);return refreshGuide();}
-  bench=null;closePanel();act(k);refreshGuide();
+  workstation(k);refreshGuide();
+}
+const benchReady=()=>!!bench&&bench.step>=benchKit(bench.k).steps.length;
+function finishBench(){
+  if(!benchReady()||state.phase!=='visit')return;
+  const k=bench.k;bench=null;if(dialog.open)closePanel();
+  act(k);refreshGuide();
 }
 // 呼叫 120 不需要先写诊断，在接诊的任何时候都能用。
 const callSteps=['报清地址','说明病情','安排陪护'];
@@ -5618,6 +5632,7 @@ function procedureRoute(op,id){
       if(k===4&&i===benchKit(4).pump&&++bench.pump<pumpGoal){play('pump');workstation(k);break;}
       runStep(k);break;
     }
+    case 'benchDone':if(performance.now()-panelAt>350)finishBench();break;
     case 'dial':if(state.phase==='visit')ambulance(n+1);break;
     case 'sendCar':{
       if(state.phase!=='visit')break;
@@ -6037,7 +6052,9 @@ function guideTarget(){
     return el&&{el,open:[el,menu?null:$('conversation').querySelector('.speech'),document.querySelector('#clipboard .report')]};
   }
   if(dialog.classList.contains('procedure')){
-    const el=q('.pad:enabled');return el&&!dialog.classList.contains('ambulance-panel')&&{el,open:[q('.device')],title:'动手检查',tip:'按顺序点按钮，做完每一步。'};
+    const el=q('.pad:enabled'),done=q('[data-do="benchDone"].primary:enabled');
+    if(done)return {el:done,open:[done],title:'看结果',tip:'看清楚结果，再点这个按钮离开。'};
+    return el&&!dialog.classList.contains('ambulance-panel')&&{el,open:[q('.device')],title:'动手检查',tip:'按顺序点按钮，做完每一步。'};
   }
   if(dialog.classList.contains('book-modal')){
     if(bookFrom!=='diagnose')return null;
@@ -6557,6 +6574,7 @@ document.addEventListener('keydown',e=>{
 // 手机返回手势也可能强行关掉。复盘、加号这类必须看完的弹窗关掉就补回来。
 dialog.addEventListener('close',()=>{
   if(!$('title').hidden||dialog.open||stageOpen()||document.querySelector('.speech.news'))return;
+  if(benchReady())return finishBench();
   if(state.phase==='result'||state.phase==='lunch'||state.screen)resume();
 });
 // 弹窗换内容后会变大变小，连点的第二下可能落到外面，不能当成要关掉。

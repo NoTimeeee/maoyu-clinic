@@ -334,6 +334,7 @@
 .findings{list-style:none;margin:.8rem 0;padding:0;display:grid;gap:.35rem}
 .findings li{display:flex;gap:.7rem;padding:.4rem .6rem;background:#fffaf0;border-left:.22rem solid #4aa28f;line-height:1.5}
 .findings li b{flex:none;color:#24584e}
+.findings li.wait{opacity:.55;border-color:#b9ab93}
 .findings li.key{background:#ffeea6;border-color:#e0a32a}
 .call-log p{margin:.45rem 0;padding:.5rem .7rem;background:#fffaf0;border-left:.22rem solid #c4392d}
 /* handbook */

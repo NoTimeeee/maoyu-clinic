@@ -439,6 +439,7 @@ document.addEventListener('keydown',e=>{
 // 手机返回手势也可能强行关掉。复盘、加号这类必须看完的弹窗关掉就补回来。
 dialog.addEventListener('close',()=>{
   if(!$('title').hidden||dialog.open||stageOpen()||document.querySelector('.speech.news'))return;
+  if(benchReady())return finishBench();
   if(state.phase==='result'||state.phase==='lunch'||state.screen)resume();
 });
 // 弹窗换内容后会变大变小，连点的第二下可能落到外面，不能当成要关掉。

@@ -329,7 +329,9 @@ function guideTarget(){
     return el&&{el,open:[el,menu?null:$('conversation').querySelector('.speech'),document.querySelector('#clipboard .report')]};
   }
   if(dialog.classList.contains('procedure')){
-    const el=q('.pad:enabled');return el&&!dialog.classList.contains('ambulance-panel')&&{el,open:[q('.device')],title:'动手检查',tip:'按顺序点按钮，做完每一步。'};
+    const el=q('.pad:enabled'),done=q('[data-do="benchDone"].primary:enabled');
+    if(done)return {el:done,open:[done],title:'看结果',tip:'看清楚结果，再点这个按钮离开。'};
+    return el&&!dialog.classList.contains('ambulance-panel')&&{el,open:[q('.device')],title:'动手检查',tip:'按顺序点按钮，做完每一步。'};
   }
   if(dialog.classList.contains('book-modal')){
     if(bookFrom!=='diagnose')return null;
