@@ -11,7 +11,9 @@ const shuffle = list => {
   for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
   return a;
 };
-const storageKey = 'qingchuan.save.2';
+const mainKey='qingchuan.save.2';
+// 开发者模式用单独的存档。
+let storageKey=devOn()?devKeys.save:mainKey;
 const start=720;
 const emptyVisit=()=>({seen:[],stamps:{},label:'',draft:'',tx:null,med:null});
 const newGame=()=>({epoch:0,gearV:1,hoursV:1,day:0,now:start,points:80,phase:'visit',visit:emptyVisit(),line:firstLine(),history:[],quick:false,motion:true,unlocked:[0],cleared:[],cash:0,afternoon:'',perks:[],track:0,xp:tracks.map(()=>0),started:false,coach:true,scaleSet:2});
@@ -206,7 +208,7 @@ function panel(title,html,cls='',foot='',exit='close'){
   const scroll=dialog.querySelector('.inner')?.scrollTop || 0;
   const same=dialog.className===cls&&open;
   dialog.className=cls;
-  dialog.innerHTML=`<div class="panel-top"><h2 id="heading">${title}</h2>${exit?btn(exit,exit==='close'?'×':'‹ 返回','exit',exit==='close'?'关闭':'返回') : ''}</div>
+  dialog.innerHTML=`<div class="panel-top"><h2 id="heading">${title}</h2>${devOn()&&!practiceSave&&!/^dev/.test(cls)?btn('dev','开发者','dev-open'):''}${exit?btn(exit,exit==='close'?'×':'‹ 返回','exit',exit==='close'?'关闭':'返回') : ''}</div>
     <div class="inner">${html}</div>${foot?`<div class="foot">${foot}</div>`:''}`;
   if(!open) dialog.showModal();
   dialog.querySelector('.inner').scrollTop=same?scroll:0;
@@ -352,7 +354,7 @@ function settings(){
     <p>快捷键　1–4 接诊工具　D 诊断　B 手册　Esc 返回</p>
     <div class="caution">虚构病例，仅供游戏学习。选项和检查步骤经简化。请勿据此诊断、调药或停药。急症请联系当地急救服务。</div>
     <p>${practiceSave?'练习不会保存。离开后保留原来的执业进度。':'进度自动保存在本浏览器。'}</p>
-    <div class="settings-row">${btn('story:0','回看序章','option')+(firstShift()&&!office?btn('toggleCoach','随诊提示　'+(state.coach?'开':'关'),'option'):'')+btn('motion','动态效果　'+(state.motion?'开':'关'),'option')+btn('sources','资料来源','option')+(practiceSave?btn('exitPractice','退出练习','option'):btn('home','回到首页','option')+btn('reset','重置游戏 · 从头开始','option danger'))}</div>`,'settings');
+    <div class="settings-row">${btn('story:0','回看序章','option')+(firstShift()&&!office?btn('toggleCoach','随诊提示　'+(state.coach?'开':'关'),'option'):'')+btn('motion','动态效果　'+(state.motion?'开':'关'),'option')+btn('sources','资料来源','option')+(practiceSave?btn('exitPractice','退出练习','option'):btn('home','回到首页','option')+btn(devOn()?'dev':'devLogin','开发者模式','option')+btn('reset','重置游戏 · 从头开始','option danger'))}</div>`,'settings');
 }
 function sources(from){
   panel(icon('book')+'资料来源',`<p>各地的适应证和监管要求可能不同。</p><div class="references">${references.map(([name,url])=>link(url,name)).join('')}</div>`,'source','',''+from);
@@ -364,6 +366,7 @@ function route(cmd){
     if(state.ups?.length)return showLevelUp(id);
     closePanel();op=id;id=undefined;cmd=op;
   }else if(cheerDue(op,id))return showLevelUp(op);
+  if(devRoute(op,id))return;
   if(procedureRoute(op,id)||localRoute(op,id)||handleSchool(op,id))return;
   if(op==='close')return closePanel();
   if(op==='settings')return settings();
@@ -497,5 +500,6 @@ document.addEventListener('keydown',e=>{
   
   if(cmd){e.preventDefault();attempt(cmd);setTimeout(refreshGuide);}
 });
+devChip();
 titleScreen();
 prepareArt();

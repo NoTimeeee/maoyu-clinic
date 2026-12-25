@@ -846,3 +846,42 @@ dialog.journal-town{width:54rem;height:min(42rem,90dvh)}
 .gear-total>i{flex:1;min-width:8rem;height:.8rem;background:#dcc08a;border:.15rem solid var(--ink)}
 .gear-total>i b{display:block;height:100%;background:#2f8577}
 .fee-note{background:#eef3dc;border:1px solid #a9b98a;padding:.35rem .7rem}
+
+/* 开发者模式 */
+#devChip{position:fixed;z-index:60;left:0;top:46%;padding:.5rem .4rem;line-height:1.2;background:#22304b;color:#ffd98a;border:.16rem solid #151b30;border-left:0;font-size:.95rem;font-weight:700}
+.dev-open{margin-left:auto;padding:.25rem .6rem;background:#22304b;color:#ffd98a;font-size:.9rem;font-weight:700}
+.dev-login{display:grid;gap:.5rem;justify-items:start}.dev-login input{width:9rem;padding:.5rem .7rem;border:.16rem solid var(--ink);background:#fffdf4;font-size:1.4rem;letter-spacing:.4rem}
+dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
+.dev-modal .inner{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
+.dev-modal .foot{justify-content:space-between}
+.dev-tabs button{display:flex;align-items:center;gap:.35rem;padding:.5rem .8rem}
+.dev-body{flex:1;min-height:0;overflow:auto;padding:.5rem .2rem 1rem;scrollbar-width:thin;scrollbar-color:#b2a17b transparent}
+.dev-row{display:grid;grid-template-columns:9.5rem minmax(0,1fr);gap:.4rem 1rem;align-items:center;padding:.55rem 0;border-bottom:1px dashed #d3bf98}
+.dev-row>b small{display:block;font-weight:400;color:#6d6657}
+.dev-row>div{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;line-height:1.6}
+.dev-row p{margin:0}
+.dev-modal .option{padding:.4rem .7rem;font-size:.98rem}
+.dev-modal label{display:flex;align-items:center;gap:.4rem}
+.dev-modal :is(label input,select){width:7rem;padding:.35rem .5rem;border:.13rem solid var(--ink);background:#fffdf4;font:inherit}
+.dev-modal select{width:4.4rem}
+.dev-modal p.dev-tip{margin:.5rem 0;color:#6d6657;font-size:.95rem}
+.dev-keys{display:flex;flex-wrap:wrap;gap:.3rem;margin:0;padding:0;list-style:none}
+.dev-keys li{padding:.1rem .5rem;border:1px solid #c3ae8a;background:#fffdf4}.dev-keys .ok{background:#e3efdc;border-color:#7ba06f}
+.dev-body:has(.dev-cases){overflow:hidden;padding-bottom:.6rem}
+.dev-cases{height:100%;display:grid;grid-template-columns:18rem minmax(0,1fr);gap:1rem}
+.dev-cases>section{min-height:0;display:flex;flex-direction:column;gap:.4rem}
+.dev-cases>section+section{overflow:auto}
+.dev-cases h3{margin:0}
+#devFind{padding:.45rem .6rem;border:.13rem solid var(--ink);background:#fffdf4}
+#devList{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:.25rem}
+#devList button{flex-shrink:0;text-align:left;padding:.4rem .6rem;background:#fffdf4;border:1px solid #d3bf98}#devList small{display:block;color:#6d6657}
+#devList .picked{background:var(--navy);color:#fff7e1}#devList .picked small{color:#e6d9b6}
+.dev-way{display:flex;gap:.45rem;align-items:center;padding:.5rem 0;border-bottom:1px dashed #d3bf98}
+.dev-way>div{flex:1;min-width:0}.dev-way p{margin:.1rem 0 0;line-height:1.45}.dev-way small{margin-left:.6rem;color:#6d6657}
+.dev-way em{margin-left:.4rem;padding:0 .4rem;background:#fff0c0;border:1px solid #d0a94f;font-style:normal;font-size:.88rem}
+.dev-way .option{white-space:nowrap}
+@media(max-width:700px){
+ .dev-tabs{gap:.2rem}.dev-tabs button{flex:1;justify-content:center;padding:.45rem .2rem;font-size:.88rem}.dev-tabs .icon,.dev-tabs svg,.dev-tabs img{display:none}
+ .dev-row{grid-template-columns:minmax(0,1fr)}
+ .dev-cases{grid-template-columns:minmax(0,1fr);grid-template-rows:40% minmax(0,1fr)}
+}

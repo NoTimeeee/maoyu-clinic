@@ -1460,6 +1460,45 @@ dialog.journal-town{width:54rem;height:min(42rem,90dvh)}
 .gear-total>i{flex:1;min-width:8rem;height:.8rem;background:#dcc08a;border:.15rem solid var(--ink)}
 .gear-total>i b{display:block;height:100%;background:#2f8577}
 .fee-note{background:#eef3dc;border:1px solid #a9b98a;padding:.35rem .7rem}
+
+/* 开发者模式 */
+#devChip{position:fixed;z-index:60;left:0;top:46%;padding:.5rem .4rem;line-height:1.2;background:#22304b;color:#ffd98a;border:.16rem solid #151b30;border-left:0;font-size:.95rem;font-weight:700}
+.dev-open{margin-left:auto;padding:.25rem .6rem;background:#22304b;color:#ffd98a;font-size:.9rem;font-weight:700}
+.dev-login{display:grid;gap:.5rem;justify-items:start}.dev-login input{width:9rem;padding:.5rem .7rem;border:.16rem solid var(--ink);background:#fffdf4;font-size:1.4rem;letter-spacing:.4rem}
+dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
+.dev-modal .inner{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
+.dev-modal .foot{justify-content:space-between}
+.dev-tabs button{display:flex;align-items:center;gap:.35rem;padding:.5rem .8rem}
+.dev-body{flex:1;min-height:0;overflow:auto;padding:.5rem .2rem 1rem;scrollbar-width:thin;scrollbar-color:#b2a17b transparent}
+.dev-row{display:grid;grid-template-columns:9.5rem minmax(0,1fr);gap:.4rem 1rem;align-items:center;padding:.55rem 0;border-bottom:1px dashed #d3bf98}
+.dev-row>b small{display:block;font-weight:400;color:#6d6657}
+.dev-row>div{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;line-height:1.6}
+.dev-row p{margin:0}
+.dev-modal .option{padding:.4rem .7rem;font-size:.98rem}
+.dev-modal label{display:flex;align-items:center;gap:.4rem}
+.dev-modal :is(label input,select){width:7rem;padding:.35rem .5rem;border:.13rem solid var(--ink);background:#fffdf4;font:inherit}
+.dev-modal select{width:4.4rem}
+.dev-modal p.dev-tip{margin:.5rem 0;color:#6d6657;font-size:.95rem}
+.dev-keys{display:flex;flex-wrap:wrap;gap:.3rem;margin:0;padding:0;list-style:none}
+.dev-keys li{padding:.1rem .5rem;border:1px solid #c3ae8a;background:#fffdf4}.dev-keys .ok{background:#e3efdc;border-color:#7ba06f}
+.dev-body:has(.dev-cases){overflow:hidden;padding-bottom:.6rem}
+.dev-cases{height:100%;display:grid;grid-template-columns:18rem minmax(0,1fr);gap:1rem}
+.dev-cases>section{min-height:0;display:flex;flex-direction:column;gap:.4rem}
+.dev-cases>section+section{overflow:auto}
+.dev-cases h3{margin:0}
+#devFind{padding:.45rem .6rem;border:.13rem solid var(--ink);background:#fffdf4}
+#devList{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:.25rem}
+#devList button{flex-shrink:0;text-align:left;padding:.4rem .6rem;background:#fffdf4;border:1px solid #d3bf98}#devList small{display:block;color:#6d6657}
+#devList .picked{background:var(--navy);color:#fff7e1}#devList .picked small{color:#e6d9b6}
+.dev-way{display:flex;gap:.45rem;align-items:center;padding:.5rem 0;border-bottom:1px dashed #d3bf98}
+.dev-way>div{flex:1;min-width:0}.dev-way p{margin:.1rem 0 0;line-height:1.45}.dev-way small{margin-left:.6rem;color:#6d6657}
+.dev-way em{margin-left:.4rem;padding:0 .4rem;background:#fff0c0;border:1px solid #d0a94f;font-style:normal;font-size:.88rem}
+.dev-way .option{white-space:nowrap}
+@media(max-width:700px){
+ .dev-tabs{gap:.2rem}.dev-tabs button{flex:1;justify-content:center;padding:.45rem .2rem;font-size:.88rem}.dev-tabs .icon,.dev-tabs svg,.dev-tabs img{display:none}
+ .dev-row{grid-template-columns:minmax(0,1fr)}
+ .dev-cases{grid-template-columns:minmax(0,1fr);grid-template-rows:40% minmax(0,1fr)}
+}
 </style>
   <link rel="icon" href="assets/cross.svg?v=42f77bfc49">
 </head>
@@ -4879,6 +4918,7 @@ function storyAction(id){
     r.at=r.lines.length;r.lines.push('医生：'+label,...answer.split('|'));r.pos=skip?stories[r.key][2].indexOf('#'+skip)+1:r.pos+1;r.shown=true;save();return showTale();
   }
   if(block)return showTale();
+  if(devTaleDone(r))return;
   (state.diary??=[]).push(r);state.tale=null;
   if(isDelivery(r.key)){save();return career(2);}
   return endDay();
@@ -5290,7 +5330,7 @@ function dealMods(id,say,age=baseOf(id)[2]){
   const all=(variants[id]||[]).flatMap((v,i)=>v.lv<=lv&&(!v.dx||availableDx(v.dx[0]))?[[i,!!v.look]]:[]),open=all.filter(v=>!variants[id][v[0]].probe),deep=all.filter(v=>variants[id][v[0]].probe),met=new Set(state.history.filter(h=>h.id===id).map(h=>h.mods?.variant));
   // 只差时长的来法，精神科三回里约有一回。
   const twins=open.filter(v=>variants[id][v[0]].dx);
-  const pool=deep.length&&Math.random()<(deep.some(v=>!met.has(v[0]))?.5:.2)?deep:twins.length&&Math.random()<.35?twins:Math.random()<.28?open.filter(v=>!v[1]&&!twins.includes(v)):Math.random()<.9?open.filter(v=>v[1]):[],fresh=pool.filter(v=>!met.has(v[0]));
+  const pool=devPick?.id===id?devPick.v<0?[]:[[devPick.v]]:deep.length&&Math.random()<(deep.some(v=>!met.has(v[0]))?.5:.2)?deep:twins.length&&Math.random()<.35?twins:Math.random()<.28?open.filter(v=>!v[1]&&!twins.includes(v)):Math.random()<.9?open.filter(v=>v[1]):[],fresh=pool.filter(v=>!met.has(v[0]));
   if(pool.length){const x=pickOne(fresh.length?fresh:pool)[0];m.variant=x;const v=variants[id][x];if(v.main)m.main=v.main;if(v.say)m.say=v.say;if(v.v)m.v=v.v;}
   const grave=urgent||variants[id]?.[m.variant]?.tx?.[0]==='urgent',vague=c.vague||vagueTalk[id],
     // 自带语气的来法不再插别的闲话。
@@ -7155,6 +7195,304 @@ stage.addEventListener('click',e=>{if(!e.target.closest('button')&&e.target.clos
 
 </script>
 <script>
+// 开发者模式：设置里输入密码进入，用来测试。进入后用单独的存档，正式存档不会被改动。
+// 密码只是防止误入，源码公开，不能当作真正的保密手段。
+const devKeys={flag:'qingchuan.dev',save:'qingchuan.dev.save',slot:'qingchuan.dev.slot'};
+const devHash=s=>{let h=2166136261;for(const ch of 'maoyu-dev-'+s)h=Math.imul(h^ch.charCodeAt(0),16777619)>>>0;return h;};
+const devPass=1082725160;
+const devRead=key=>{try{return localStorage.getItem(key);}catch{return null;}};
+const devOn=()=>devRead(devKeys.flag)==='1';
+const devTabs=[['数值','star'],['时间','sun'],['患者','people'],['当前病例','folder'],['剧情','heart'],['存档','bag']];
+let devTab=0,devCase=0,devFind='',devNote='';
+// 指定的来法，交给 variety.js 的 dealMods。v 为 -1 是病例原本的说法。
+let devPick=null;
+
+function devLogin(tip=''){
+  panel(icon('gear')+'开发者模式',`<div class="dev-login"><label for="devPass">密码</label><input id="devPass" type="password" inputmode="numeric" autocomplete="off" maxlength="4"><p id="missing" role="alert">${tip}</p></div>`,'dev-pass',btn('devEnter','进入','primary'),'settings');
+  const box=$('devPass');box.focus();
+  box.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();attempt('devEnter');}};
+}
+function devEnter(){
+  if(devHash($('devPass')?.value.trim())!==devPass)return devLogin('密码不对。');
+  save();
+  try{localStorage.setItem(devKeys.save,JSON.stringify(state));localStorage.setItem(devKeys.flag,'1');}catch{return devLogin('本浏览器无法另存进度，没有进入。');}
+  storageKey=devKeys.save;devChip();devNote='正式存档已单独留好。';devPanel();
+}
+// 角落的按钮，任何画面都能打开面板。
+function devChip(){
+  let b=$('devChip');
+  if(!devOn())return b?.remove();
+  if(!b){b=document.createElement('button');b.id='devChip';b.type='button';b.dataset.do='dev';b.innerHTML='开<br>发<br>者';b.title='开发者模式';document.body.append(b);}
+}
+function devPanel(tab=devTab){
+  const old=dialog.classList.contains('dev-modal')&&devTab===tab?[...dialog.querySelectorAll('[data-keep]')].map(el=>el.scrollTop):[];
+  devTab=tab;
+  panel(icon('gear')+'开发者模式',`<nav class="ledger-tabs dev-tabs">${devTabs.map(([t,img],i)=>btn('devTab:'+i,icon(img)+`<span>${t}</span>`,i===tab?'current':'')).join('')}</nav>
+    <div class="dev-body" data-keep>${[devValues,devTimes,devPatients,devCurrent,devStories,devSaves][tab]()}</div>`,'dev-modal',`<small role="status">${devNote||`${dateOf().full}　${clock(state.now)}　¥${state.cash}　声望 ${state.points}`}</small>`+btn('devClose','回到游戏','primary'),'devClose');
+  devNote='';
+  dialog.querySelectorAll('[data-keep]').forEach((el,i)=>el.scrollTop=old[i]||0);
+  const find=$('devFind');
+  if(find)find.oninput=()=>{devFind=find.value;$('devList').innerHTML=devCaseList();};
+}
+const devRow=(name,html)=>`<div class="dev-row"><b>${name}</b><div>${html}</div></div>`;
+const devBtn=(cmd,text,on)=>btn(cmd,text,'option'+(on?' picked':''));
+
+/* 数值 */
+function devValues(){
+  const num=(id,name,value)=>`<label>${name}<input id="${id}" type="number" inputmode="numeric" min="0" value="${value}"></label>`;
+  return devRow('资金与声望',num('devCash','资金',state.cash)+num('devPoints','声望',state.points)+devBtn('devSet','改成这个数')+devBtn('devRich','资金加 10000'))
+   +devRow('全部科目',devBtn('devAll:0','都没学')+devBtn('devAll:1','全部 1 级')+devBtn('devAll:2','全部 2 级')+devBtn('devAll:3','全部 3 级'))
+   +tracks.map((t,i)=>devRow(`${t.name}<small>经验 ${xpOf(i)}</small>`,(i?devBtn(`devLv:${i}-0`,'没学',!known(i)):'')+[1,2,3].map(n=>devBtn(`devLv:${i}-${n}`,n+' 级',known(i)&&levelOf(i)===n)).join('')+(known(i)&&levelOf(i)<3?devBtn('devNear:'+i,'差 1 点升级'):''))).join('')
+   +devRow(`器材<small>配置分 ${gearScore()} / 100</small>`,devBtn('devGear:all','全部置办')+devBtn('devGear:none','全部清空'))
+   +shelfTabs.slice(0,4).map(([name,,ids])=>devRow(name,ids.map(i=>devBtn('devGear:'+i,equipment[i][0],owns(i))).join(''))).join('')
+   +devRow('小猫',devBtn('devCat',state.nest?'收走猫窝和小猫':'放好猫窝',!!state.nest));
+}
+function devLevel(i,lv){
+  if(!lv){if(i)state.unlocked=state.unlocked.filter(x=>x!==i);state.xp[i]=0;return;}
+  if(!known(i))state.unlocked.push(i);
+  state.xp[i]=xpNeed[lv-1];
+}
+function devGear(i,on){
+  const need=equipment[i][4];
+  if(on){if(need!=null)devGear(need,true);if(!owns(i))state.perks.push(i);}
+  else{state.perks=state.perks.filter(x=>x!==i);equipment.forEach((e,j)=>{if(e[4]===i&&owns(j))devGear(j,false);});}
+}
+
+/* 时间 */
+function devTimes(){
+  const d=dateOf(),pick=(id,name,n,at)=>`<label>${name}<select id="${id}">${Array.from({length:n},(_,i)=>`<option value="${i+1}" ${i+1===at?'selected':''}>${i+1}</option>`).join('')}</select></label>`;
+  return devRow('跳到',pick('devYear','年',5,Math.min(5,d.year))+pick('devMonth','月',12,d.month)+pick('devDay','第几天',5,d.d)+devBtn('devGo:am','开诊')+devBtn('devGo:pm','当晚'))
+   +'<p class="dev-tip">往回跳时，那天以后的接诊和来访记录会一起去掉。选「当晚」会自动看完当天的患者，有来访的话先放来访。</p>'
+   +devRow('现在几点',[[720,'12:00'],[840,'14:00'],[930,'15:30'],[990,'16:30'],[1010,'16:50'],[1025,'17:05']].map(([n,t])=>devBtn('devClock:'+n,t,state.now===n)).join(''))
+   +devRow('今天',devBtn('devDone:1','剩下的都看对，去结算')+devBtn('devDone:0','剩下的都看错，去结算')+devBtn('devKnock','看完这位，门口来人')+devBtn('devNext','结束今天，到明天开诊'));
+}
+// 重新开始某一天。
+function devStart(day){
+  const at=(state.epoch||0)+day-1;
+  state.history=state.history.filter(h=>h.day<at);state.diary=(state.diary||[]).filter(r=>r.day<day);
+  if(state.news>day)delete state.news;
+  if(state.lastTale?.day>=day)state.lastTale=null;
+  for(const y of Object.keys(state.ledger||{}))if(+y>dateOf(day).year)delete state.ledger[y];
+  state.tale=null;state.greet=null;state.ups=[];state.coach=false;state.started=true;
+  state.day=at-1;state.phase='summary';actorId=-1;bench=null;
+  if(at)startShift();
+  else{state.day=0;state.phase='visit';state.now=start;state.line=firstLine().slice(0,capacity());prepareCast();state.visit=newVisit();resume();}
+}
+// 按病例答案自动写好这一位。right 为假时诊断和处置都选错。
+function devSign(right){
+  const c=current(),v=state.visit;
+  const lab=k=>k===6||k===7||k>=100&&k<200,quick=c.quick||{6:[6],9:[7]}[c.source]||[],plan=c.tx.find(x=>!medicine(x)||availableDrug(medicine(x)))||c.tx[0];
+  const seen=[3,...needAsk(c),...c.key,...(c.probes||[]).map(p=>p[0])].filter(k=>plan!=='urgent'||!lab(k)||quick.includes(k));
+  devSee(seen);
+  if(right){devOpen(caseId(),c);v.label=c.dx[0];v.tx=medicine(plan)?'rx':plan;v.med=medicine(plan)?plan:null;if(v.med)devSee(rxSteps(c,v.med));}
+  else{v.label=diagnoses.find(n=>n!==c.dx[0]&&availableDx(n)&&c.dx.includes(n))||diagnoses.find(n=>n!==c.dx[0]&&availableDx(n));v.tx=['care','review'].find(x=>!c.tx.includes(x));v.med=null;}
+  v.draft=v.label;v.locked=true;menu='';bench=null;
+  sign();
+}
+// 当作已经问过、查过，不花时间。量表按病例答案填好。
+function devSee(list){
+  const v=state.visit;v.stamps??={};
+  for(const k of list){
+    const id=k===6&&hasScale(caseId())?fixedSheets[caseId()][0]:k>=200?scaleIds[k-200]:null;
+    if(id){const r=sheetFor(id);r.total=sheetTotal(r);r.typed=String(r.total);r.pick=r.band=bandOf(id,r.total);}
+    if(!v.seen.includes(k)){v.seen.push(k);v.stamps[k]=state.now;}
+  }
+}
+function devFinish(right){
+  state.greet=null;
+  for(;;){
+    if(state.phase==='visit')devSign(right);
+    if(index()>=state.line.length-1)break;
+    state.phase='visit';state.now+=turnover;state.visit=newVisit();
+  }
+}
+
+/* 患者 */
+const devAllCases=()=>cases.map((c,id)=>({id,c,at:trackOf(id)})).filter(x=>x.at>=0);
+function devCaseList(){
+  const q=devFind.trim();
+  return devAllCases().filter(({id,c})=>!q||[id+1,c.dx[0],c.main,baseOf(id)[0],...(variants[id]||[]).map(v=>[v.main,v.dx?.[0],v.probe?'隐情':''].join())].join().includes(q))
+    .map(({id,c,at})=>btn('devCase:'+id,`<b>${id+1}　${c.dx[0]}</b><small>${tracks[at].name}　${c.main}</small>`,id===devCase?'picked':'')).join('')||'<p>没有找到</p>';
+}
+function devPatients(){
+  const c=cases[devCase],list=variants[devCase]||[];
+  const row=(v,name,tags,text)=>`<article class="dev-way"><div><b>${name}</b>${tags.map(t=>`<em>${t}</em>`).join('')}<p>${text}</p></div>${devBtn(`devSee:${devCase}-${v}`,'马上看')}${devBtn(`devAdd:${devCase}-${v}`,'排到最后')}</article>`;
+  return `<div class="dev-cases"><section><input id="devFind" type="search" maxlength="20" placeholder="搜索编号、病名、主诉、隐情" value="${devFind.replace(/[&"<]/g,'')}" aria-label="搜索病例"><div id="devList" data-keep>${devCaseList()}</div></section>
+   <section data-keep><h3>${devCase+1}　${c.dx[0]}</h3><p class="dev-tip">${tracks[trackOf(devCase)].name}，${tierOf(devCase)} 级病例。选中后会自动开放需要的科目和器材。</p>
+   ${row('x','随机',[],'和平时一样抽')}${row(-1,'原本的来法',c.tx[0]==='urgent'?['急症']:[],c.main)}
+   ${list.map((v,i)=>row(i,'来法 '+(i+1),[v.probe?'隐情':'',v.tx?.[0]==='urgent'?'急症':v.tx?'处置不同':'',v.dx&&v.dx[0]!==c.dx[0]?v.dx[0]:''].filter(Boolean),`${v.main||c.main}<small>平时 ${v.lv||1} 级起出现</small>`)).join('')}</section></div>`;
+}
+// 开放这位患者用得上的科目、等级和器材。
+function devOpen(id,c=cases[id],lv=1){
+  const i=trackOf(id),g=gearCases[id];
+  if(!known(i))state.unlocked.push(i);
+  if(g!=null&&!owns(g))devGear(g,true);
+  if(levelOf(i)<lv)state.xp[i]=xpNeed[lv-1];
+  const name=lookup(c.dx[0])||c.dx[0],t=dxTrack.get(name);
+  if(t==null||availableDx(name))return;
+  if(!known(t))state.unlocked.push(t);
+  while(!availableDx(name)&&levelOf(t)<3)state.xp[t]=xpNeed[levelOf(t)];
+}
+function devCast(id,v){
+  devOpen(id,variants[id]?.[v]?.dx?variants[id][v]:cases[id],variants[id]?.[v]?.lv||1);
+  devPick=v==='x'?null:{id,v:+v};
+  try{
+    const c=cases[id],m=state.day?null:dealMods(id,c.say);
+    return castFor(id)||{person:variants[id]?.[m.variant]?.job?[...baseOf(id).slice(0,3),variants[id][m.variant].job]:baseOf(id),face:c.p,ask:c.ask,order:shuffle([0,1,2]),mods:m};
+  }finally{devPick=null;}
+}
+function devSend(id,v,now){
+  state.tale=null;state.greet=null;state.coach=false;state.started=true;state.cast??=[];
+  if(state.phase==='summary'){devStart(calendarDay()+1);state.greet=null;state.line=state.line.slice(0,1);state.cast=state.cast.slice(0,1);}
+  else if(!now){state.line.push(id);state.cast.push(devCast(id,v));save();devNote=`${castOf(state.line.length-1).person[0]}排在今天最后。`;return devPanel();}
+  else if(state.phase==='result'){state.line.splice(index()+1,0,id);state.cast.splice(index()+1,0,null);state.phase='visit';}
+  const i=index();state.line[i]=id;state.cast[i]=null;state.cast[i]=devCast(id,v);
+  state.visit=newVisit();actorId=-1;bench=null;resume();
+}
+
+/* 当前病例 */
+function devCurrent(){
+  if(!state.started||!['visit','result'].includes(state.phase))return '<p class="dev-tip">现在没有在看的患者。到「患者」里选一位。</p>';
+  const c=current(),a=actions(c),mods=castOf()?.mods,way=mods?.variant,seen=state.visit.seen;
+  const key=k=>`<li class="${seen.includes(k)?'ok':''}">${seen.includes(k)?'✓ ':''}${a[k]?.[0]||testName(k)}</li>`;
+  return devRow('患者',`${patient().slice(0,2).join('　')}　${patient()[2]} 岁　病例 ${caseId()+1}，${way==null?'原本的来法':'来法 '+(way+1)}${mods?.hard?'，报告不带解读':''}`)
+   +devRow('正确诊断',`<strong>${c.dx[0]}</strong>`)
+   +devRow('可选诊断',c.dx.slice(1).join('、'))
+   +devRow('正确处置',`<strong>${c.tx.map(planText).join(' 或 ')}</strong>`)
+   +devRow('关键线索',`<ul class="dev-keys">${c.key.map(key).join('')}</ul>`)
+   +(c.probes?.length?devRow('隐情追问',`<ul class="dev-keys">${c.probes.map(p=>key(p[0])).join('')}</ul>`):'')
+   +devRow('开药前核对',[...needAsk(c).map(k=>a[k][0]),'既往病历',...(medicine(c.tx[0])?rxSteps(c,c.tx[0]).map(k=>a[k]?.[0]||testName(k)):[])].join('、'))
+   +devRow('解析',c.why||'')
+   +(state.phase==='visit'?devRow('直接做',devBtn('devAsk','问完查完')+devBtn('devSign:1','全对并签字')+devBtn('devSign:0','全错并签字')+devBtn('devAgain','这位重新来过')):'');
+}
+
+/* 剧情 */
+function devStories(){
+  const by=neighbours.map((n,i)=>[n,Object.keys(stories).filter(k=>stories[k][0]===i)]).filter(([,l])=>l.length);
+  return '<p class="dev-tip">看完会回到现在的画面。选过的话和来访记录会留在开发存档里。</p>'
+   +by.map(([n,list])=>devRow(`${n[0]}<small>${n[1]}</small>`,list.map(k=>devBtn('devTale:'+k,`${/^\d+$/.test(k)?`第 ${k} 天　`:''}${stories[k][1]}`,!!taleOf(k)||!!taleOf(+k))).join(''))).join('')
+   +devRow('节日<small>跳到当天早上</small>',festivals.map((f,i)=>devBtn('devFest:'+i,f.name)).join(''))
+   +devRow('升级画面<small>会真的升到这一级</small>',tracks.map((t,i)=>[2,3].map(n=>devBtn(`devUp:${i}-${n}`,`${t.name} ${n} 级`)).join('')).join(''))
+   +devRow('新设备画面<small>会先看完今天的患者</small>',Object.keys(gearAway).map(i=>devBtn('devShow:'+i,equipment[i][0])).join(''))
+   +devRow('入科考试<small>会先看完今天的患者</small>',tracks.map((t,i)=>i?devBtn('devExam:'+i,t.name):'').join(''));
+}
+// 来访看完后回到原来的画面，只留下选择、来访记录和诊疗所得。
+function devTale(key){
+  const back=JSON.stringify({...state,tale:null});
+  state.diary=(state.diary||[]).filter(r=>String(r.key)!==key);state.greet=null;state.devBack=back;
+  closePanel();startTale(/^\d+$/.test(key)?+key:key);
+}
+function devTaleDone(r){
+  if(!state.devBack)return false;
+  const back=JSON.parse(state.devBack),{flags,photo,cash,points,xp}=state;
+  state={...back,flags,cash,points,xp,diary:[...(back.diary||[]).filter(d=>String(d.key)!==String(r.key)),r]};
+  if(photo)state.photo=true;
+  actorId=-1;save();devNote='这段看完了。';devReturn();devPanel(4);return true;
+}
+
+/* 存档 */
+const devLabel=key=>{try{const s=JSON.parse(devRead(key));return s?`${dateOf(1+s.day-(s.epoch||0)).full}，¥${s.cash}，接诊 ${s.history.length} 人`:'空';}catch{return '空';}};
+function devSaves(){
+  return devRow('正式存档',`<p>${devLabel(mainKey)}</p>${devBtn('devCopy','用它重新开始测试')}`)
+   +[1,2,3].map(n=>devRow('保存点 '+n,`<p>${devLabel(devKeys.slot+n)}</p>${devBtn('devKeep:'+n,'存到这里')}${devRead(devKeys.slot+n)?devBtn('devLoad:'+n,'读取'):''}`)).join('')
+   +devRow('全新进度',devBtn('devNew','从序章开始'))
+   +devRow('退出',devBtn('devExit','退出开发者模式'))
+   +'<p class="dev-tip">退出后回到正式存档。保存点会留在本浏览器，下次进入还能读取。</p>';
+}
+
+// 按当前进度重画，不管之前停在哪个画面。
+function devReturn(){
+  bench=null;
+  if(!state.started)return titleScreen();
+  resume();
+}
+function devRoute(op,id){
+  if(!/^dev/.test(op))return false;
+  if(op==='devLogin')return devLogin(),true;
+  if(op==='devEnter')return devEnter(),true;
+  if(!devOn()||storageKey!==devKeys.save)return true;
+  // 练习用的是临时进度，先退出来。
+  if(practiceSave)exitPractice();
+  // 剧情看到一半去做别的，就先回到看剧情之前。
+  if(state.devBack&&!['dev','devTab','devCase','devClose'].includes(op))state=JSON.parse(state.devBack);
+  const [a,b]=String(id??'').split('-'),visiting=state.started&&state.phase==='visit',done=()=>{save();devPanel();};
+  state.xp??=[];
+  switch(op){
+    case 'dev':devPanel();break;
+    case 'devTab':devPanel(+id);break;
+    // 改过数值后要重画。复盘和结算会重新打开。
+    case 'devClose':
+      closePanel();
+      if(!$('title').hidden)titleScreen();
+      else if(!state.started||state.tale||state.greet)break;
+      else if(closed()&&stageOpen()){const t=stage.dataset.tab;career(t===''||t==null?null:+t);}
+      else devReturn();
+      break;
+    case 'devSet':{
+      const n=x=>Math.max(0,Math.round(Number($(x).value)||0));
+      state.cash=n('devCash');state.points=Math.min(100,n('devPoints'));done();break;
+    }
+    case 'devRich':state.cash+=10000;done();break;
+    case 'devAll':tracks.forEach((_,i)=>devLevel(i,+id||(i?0:1)));state.ups=[];done();break;
+    case 'devLv':devLevel(+a,+b);state.ups=[];done();break;
+    case 'devNear':state.xp[+id]=xpNeed[levelOf(+id)]-1;done();break;
+    case 'devGear':
+      if(id==='all')equipment.forEach((_,i)=>devGear(i,true));
+      else if(id==='none'){state.perks=[];state.gearDue=[];}
+      else devGear(+id,!owns(+id));
+      done();break;
+    case 'devCat':if(state.nest){state.nest=false;state.cat=null;}else state.nest=true;done();break;
+    case 'devGo':{
+      const day=(+$('devYear').value-1)*60+(+$('devMonth').value-1)*5+ +$('devDay').value;
+      devStart(day);if(id==='pm'){devFinish(true);storyAfterClinic();}break;
+    }
+    case 'devClock':{
+      const move=+id-state.now;state.now=+id;
+      if(state.visit?.began!=null)state.visit.began+=move;
+      state.drops=(state.drops||[]).filter(t=>t>state.now);done();break;
+    }
+    case 'devDone':if(state.started&&!closed()&&!state.tale){devFinish(!!+id);storyAfterClinic();}else{devNote='今天已经看完了。';devPanel();}break;
+    case 'devKnock':
+      if(!state.started||closed()||!state.day||state.now+(visiting?recordTime():0)>closing-30){devNote='第一天和快关门时不会来人，换个时刻再试。';devPanel();break;}
+      if(visiting)devSign(true);
+      state.goHome=false;state.walkins=0;state.drops=[state.now];save();route('next');break;
+    case 'devNext':
+      if(state.started&&!closed()&&!state.tale){devFinish(true);endDay();}
+      state.ups=[];devStart(calendarDay()+1);break;
+    case 'devCase':devCase=+id;devPanel();break;
+    case 'devSee':case 'devAdd':{const at=id.indexOf('-');devSend(+id.slice(0,at),id.slice(at+1),op==='devSee');break;}
+    case 'devAsk':if(visiting){
+      const c=current(),a=actions(c);
+      devSee([0,1,2,3,4,5,...c.tests.map((_,i)=>6+i),...Object.keys(a).map(Number).filter(k=>k>=20&&k<30),...(c.probes||[]).map(p=>p[0]),...(known(2)?Object.keys(c.psy||{}).filter(x=>scaleIds.includes(x)).map(x=>200+scaleIds.indexOf(x)):[])]);
+      actorId=-1;save();devReturn();}break;
+    case 'devSign':if(visiting){closePanel();devSign(!!+id);}break;
+    case 'devAgain':if(visiting){state.visit=newVisit();actorId=-1;save();devReturn();}break;
+    case 'devTale':devTale(id);break;
+    case 'devFest':{
+      const [m,d]=festivals[+id].on,year=dateOf().year+Number(m===1&&d===1&&dateOf().year===1);
+      devStart((year-1)*60+(m-1)*5+d);break;
+    }
+    case 'devUp':{
+      devLevel(+a,+b-1);const before=openNow();devLevel(+a,+b);
+      state.ups=[{track:+a,lv:+b,...levelNews(+a,+b,before)}];save();showLevelUp('dev');break;
+    }
+    case 'devShow':case 'devExam':
+      if(!closed()){devFinish(true);endDay();}
+      state.ups=[];state.tale=null;
+      if(op==='devShow'){devGear(+id,true);save();career(2);showGear(+id);}
+      else{career(1);startExam(+id);}
+      break;
+    case 'devCopy':localStorage.setItem(devKeys.save,devRead(mainKey));location.reload();break;
+    case 'devKeep':localStorage.setItem(devKeys.slot+id,JSON.stringify(state));devNote=`已存到保存点 ${id}。`;devPanel();break;
+    case 'devLoad':state=JSON.parse(devRead(devKeys.slot+id));actorId=-1;save();devReturn();break;
+    case 'devNew':state=newGame();actorId=-1;save();titleScreen();break;
+    case 'devExit':localStorage.removeItem(devKeys.flag);location.reload();break;
+  }
+  return true;
+}
+
+</script>
+<script>
 'use strict';
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2,'0');
@@ -7168,7 +7506,9 @@ const shuffle = list => {
   for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
   return a;
 };
-const storageKey = 'qingchuan.save.2';
+const mainKey='qingchuan.save.2';
+// 开发者模式用单独的存档。
+let storageKey=devOn()?devKeys.save:mainKey;
 const start=720;
 const emptyVisit=()=>({seen:[],stamps:{},label:'',draft:'',tx:null,med:null});
 const newGame=()=>({epoch:0,gearV:1,hoursV:1,day:0,now:start,points:80,phase:'visit',visit:emptyVisit(),line:firstLine(),history:[],quick:false,motion:true,unlocked:[0],cleared:[],cash:0,afternoon:'',perks:[],track:0,xp:tracks.map(()=>0),started:false,coach:true,scaleSet:2});
@@ -7363,7 +7703,7 @@ function panel(title,html,cls='',foot='',exit='close'){
   const scroll=dialog.querySelector('.inner')?.scrollTop || 0;
   const same=dialog.className===cls&&open;
   dialog.className=cls;
-  dialog.innerHTML=`<div class="panel-top"><h2 id="heading">${title}</h2>${exit?btn(exit,exit==='close'?'×':'‹ 返回','exit',exit==='close'?'关闭':'返回') : ''}</div>
+  dialog.innerHTML=`<div class="panel-top"><h2 id="heading">${title}</h2>${devOn()&&!practiceSave&&!/^dev/.test(cls)?btn('dev','开发者','dev-open'):''}${exit?btn(exit,exit==='close'?'×':'‹ 返回','exit',exit==='close'?'关闭':'返回') : ''}</div>
     <div class="inner">${html}</div>${foot?`<div class="foot">${foot}</div>`:''}`;
   if(!open) dialog.showModal();
   dialog.querySelector('.inner').scrollTop=same?scroll:0;
@@ -7509,7 +7849,7 @@ function settings(){
     <p>快捷键　1–4 接诊工具　D 诊断　B 手册　Esc 返回</p>
     <div class="caution">虚构病例，仅供游戏学习。选项和检查步骤经简化。请勿据此诊断、调药或停药。急症请联系当地急救服务。</div>
     <p>${practiceSave?'练习不会保存。离开后保留原来的执业进度。':'进度自动保存在本浏览器。'}</p>
-    <div class="settings-row">${btn('story:0','回看序章','option')+(firstShift()&&!office?btn('toggleCoach','随诊提示　'+(state.coach?'开':'关'),'option'):'')+btn('motion','动态效果　'+(state.motion?'开':'关'),'option')+btn('sources','资料来源','option')+(practiceSave?btn('exitPractice','退出练习','option'):btn('home','回到首页','option')+btn('reset','重置游戏 · 从头开始','option danger'))}</div>`,'settings');
+    <div class="settings-row">${btn('story:0','回看序章','option')+(firstShift()&&!office?btn('toggleCoach','随诊提示　'+(state.coach?'开':'关'),'option'):'')+btn('motion','动态效果　'+(state.motion?'开':'关'),'option')+btn('sources','资料来源','option')+(practiceSave?btn('exitPractice','退出练习','option'):btn('home','回到首页','option')+btn(devOn()?'dev':'devLogin','开发者模式','option')+btn('reset','重置游戏 · 从头开始','option danger'))}</div>`,'settings');
 }
 function sources(from){
   panel(icon('book')+'资料来源',`<p>各地的适应证和监管要求可能不同。</p><div class="references">${references.map(([name,url])=>link(url,name)).join('')}</div>`,'source','',''+from);
@@ -7521,6 +7861,7 @@ function route(cmd){
     if(state.ups?.length)return showLevelUp(id);
     closePanel();op=id;id=undefined;cmd=op;
   }else if(cheerDue(op,id))return showLevelUp(op);
+  if(devRoute(op,id))return;
   if(procedureRoute(op,id)||localRoute(op,id)||handleSchool(op,id))return;
   if(op==='close')return closePanel();
   if(op==='settings')return settings();
@@ -7654,6 +7995,7 @@ document.addEventListener('keydown',e=>{
   
   if(cmd){e.preventDefault();attempt(cmd);setTimeout(refreshGuide);}
 });
+devChip();
 titleScreen();
 prepareArt();
 

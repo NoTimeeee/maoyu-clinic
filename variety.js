@@ -65,7 +65,7 @@ function dealMods(id,say,age=baseOf(id)[2]){
   const all=(variants[id]||[]).flatMap((v,i)=>v.lv<=lv&&(!v.dx||availableDx(v.dx[0]))?[[i,!!v.look]]:[]),open=all.filter(v=>!variants[id][v[0]].probe),deep=all.filter(v=>variants[id][v[0]].probe),met=new Set(state.history.filter(h=>h.id===id).map(h=>h.mods?.variant));
   // 只差时长的来法，精神科三回里约有一回。
   const twins=open.filter(v=>variants[id][v[0]].dx);
-  const pool=deep.length&&Math.random()<(deep.some(v=>!met.has(v[0]))?.5:.2)?deep:twins.length&&Math.random()<.35?twins:Math.random()<.28?open.filter(v=>!v[1]&&!twins.includes(v)):Math.random()<.9?open.filter(v=>v[1]):[],fresh=pool.filter(v=>!met.has(v[0]));
+  const pool=devPick?.id===id?devPick.v<0?[]:[[devPick.v]]:deep.length&&Math.random()<(deep.some(v=>!met.has(v[0]))?.5:.2)?deep:twins.length&&Math.random()<.35?twins:Math.random()<.28?open.filter(v=>!v[1]&&!twins.includes(v)):Math.random()<.9?open.filter(v=>v[1]):[],fresh=pool.filter(v=>!met.has(v[0]));
   if(pool.length){const x=pickOne(fresh.length?fresh:pool)[0];m.variant=x;const v=variants[id][x];if(v.main)m.main=v.main;if(v.say)m.say=v.say;if(v.v)m.v=v.v;}
   const grave=urgent||variants[id]?.[m.variant]?.tx?.[0]==='urgent',vague=c.vague||vagueTalk[id],
     // 自带语气的来法不再插别的闲话。

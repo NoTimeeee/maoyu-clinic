@@ -342,6 +342,7 @@ function storyAction(id){
     r.at=r.lines.length;r.lines.push('医生：'+label,...answer.split('|'));r.pos=skip?stories[r.key][2].indexOf('#'+skip)+1:r.pos+1;r.shown=true;save();return showTale();
   }
   if(block)return showTale();
+  if(devTaleDone(r))return;
   (state.diary??=[]).push(r);state.tale=null;
   if(isDelivery(r.key)){save();return career(2);}
   return endDay();
