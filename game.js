@@ -277,7 +277,9 @@ function grade(c,v){
   const danger=c.tx[0]==='urgent'&&!correct&&!probesMissed(c,v.seen).length;
   const dx=v.label===c.dx[0]||(!v.label&&fast);
   const unsafe=v.tx==='rx'&&(!v.seen.includes(3)||needAsk(c).some(k=>!v.seen.includes(k))||rxMissing(c,v.med,v).length>0);
-  const points=[dx?45:0,correct?(unsafe?15:delay?40:55):0];
+  // 处置选对、开药前漏了核对：既往病历、用药禁忌的问题、需要的化验，漏一类扣四分之一。
+  const skipped=unsafe?[!v.seen.includes(3),needAsk(c).some(k=>!v.seen.includes(k)),rxMissing(c,v.med,{...v,seen:[...v.seen,3]}).length>0].filter(Boolean).length||1:0;
+  const points=[dx?45:0,correct?(unsafe?[41,28,15][skipped-1]:delay?40:55):0];
   const score=Math.min(danger?25:100,points.reduce((a,b)=>a+b,0));
   return {score,danger,points,found,full,fast,delay,unsafe};
 }
