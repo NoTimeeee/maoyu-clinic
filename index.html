@@ -2758,7 +2758,7 @@ dxChecks['高血压（初次发现）']='问家里怎么量、量了多久，核
 // Each rotation has its own entry requirements, lesson and case pool.
 const tracks=[
  {name:'全科基础',icon:'bag',ids:[0,4,8,16,17,18],pre:[],topic:'从主诉找到线索',lessons:[
- ['认识诊室','bag','开班','上午接两位患者，下午接其余的。','点顶部的日期看候诊名单。17:30 关门，问诊和检查都要花时间。','看完得早，可以加看一两位没预约的。','进度自动存在这个浏览器里。'],
+ ['认识诊室','bag','开班','上午接两位患者，下午接其余的。','点顶部的日期看候诊名单。17:30 关门，问诊和检查都要花时间。','白天可能有没预约的人来，可以排在后面，也可以请人改天再来。','进度自动存在这个浏览器里。'],
  ['从患者的话里找线索','ask','问诊','先读患者的话，再对照病历里的「主诉」。','点「问诊」选一个问题。回答会出现在对话框，再点「问诊」可以接着问。','先了解起病经过，再排查危险信号。点「既往病历」核对过敏、用药和既往情况。','点「跳过」可以关掉首班提示。'],
  ['做检查，读报告','exam','检查','根据要解决的问题选择检查。','体征和查体在「体格检查」。化验、心电、影像和心理量表在「辅助检查」。','数值范围在「手册」的「指标范围」里。点诊疗记录可以重看报告。','护理工作站、数字听诊器和快速检验台能自动完成检查。'],
  ['从线索到初步诊断','pen','诊断','先看一遍病历里的问诊和检查记录，再点「诊断与处置」。','从目录点病名，或输入关键词，看过说明再点「确认诊断」。','点「修改」可重选。想补充线索就点「继续接诊」。','简称也能搜到，例如“感冒”。'],
@@ -2855,7 +2855,7 @@ function startShift(){
   if(state.started&&state.phase!=='summary')return;
   if(state.started)state.day++;
   state.started=true;state.legacy=false;state.now=start;state.track=0;
-  closeStage();state.walkins=0;state.goHome=false;state.line=dayPlan();prepareCast();state.afternoon='';state.converted=false;state.lastTale=null;
+  closeStage();state.walkins=0;state.goHome=false;state.drops=rollDrops();state.line=dayPlan();prepareCast();state.afternoon='';state.converted=false;state.lastTale=null;
   state.phase='visit';state.visit=newVisit();greetFestival();resume();morning();
 }
 function handleSchool(op,id){
@@ -3254,7 +3254,6 @@ function lunch(){
   const old=state.phase==='lunch';
   const from=state.now;
   state.afternoon='regular';if(!old)state.now=Math.max(750,state.now+45);
-  if(!old&&!practiceSave&&calendarDay()%3===0)extraPatient();
   state.phase='visit';state.visit=newVisit();
   resume();if(!old)afternoon(from);
 }
@@ -3350,7 +3349,7 @@ function review(h,archived){
   <h3>解析</h3><p>${c.why}</p>
   <p><b>随访与交代　</b>${c.advice}</p>${strayReview(h,c)}${timeReview(h,c)}${specReview(h,c)}${scaleReview(h)}
   ${v.tx==='rx'&&!h.points[1]&&medicine(applied)?'<div class="caution">'+medicine(applied).cn+'　'+medicine(applied).risk+'</div>':''}
-  <div class="related">${[...new Set([c.drug,v.tx==='rx'&&v.med].filter(Boolean))].map(id=>btn('read:'+id,icon('pill')+medicine(id).cn+' 用药指导','text-btn')).join('')}</div>`,'result review',archived?'':btn('next',index()===state.line.length-1?canWalkIn()?'看看门口还有没有人':(!practiceSave&&storyDue()?([65,73,76,79].includes(storyDue())?'查看来信与电话':'傍晚来访'):'晚间结算'):midday()?'进入下午门诊':'接诊下一位','primary'),archived?'queue':'');
+  <div class="related">${[...new Set([c.drug,v.tx==='rx'&&v.med].filter(Boolean))].map(id=>btn('read:'+id,icon('pill')+medicine(id).cn+' 用药指导','text-btn')).join('')}</div>`,'result review',archived?'':btn('next',index()===state.line.length-1?canWalkIn()?'守到下班':(!practiceSave&&storyDue()?([65,73,76,79].includes(storyDue())?'查看来信与电话':'傍晚来访'):'晚间结算'):midday()?'进入下午门诊':'接诊下一位','primary'),archived?'queue':'');
 }
 
 
@@ -5579,8 +5578,20 @@ function minutesOf(k){
 const closing=1050,overtimePay=30,urgentLimit=30;
 const elapsed=()=>state.now-(state.visit.began??state.now);
 const canWalkIn=()=>!!state.day&&!practiceSave&&!state.legacy&&!state.goHome&&(state.walkins||0)<2&&state.now<=closing-45;
-function walkIn(){
-  panel(icon('people')+'门口还有人',`<p>现在 ${clock(state.now)}，离 17:30 关门还有 ${closing-state.now} 分钟。周岚探头进来：“外面有位没预约的，还看吗？”</p>`,'fund',btn('goHome','今天就到这儿','text-btn')+btn('walkIn','请进来 ›','primary'),'result');
+// 没预约的人一天里随时可能来：[从, 到, 机会]，具体时间开诊时抽好。
+const dropHours=[[515,580,.3],[580,750,.35],[770,870,.25],[870,closing-50,.25]];
+const rollDrops=()=>dropHours.flatMap(([a,b,p])=>Math.random()<p?[a+Math.floor(Math.random()*(b-a))]:[]);
+// 时钟走过谁的到达时间，谁就到门口。约好的都看完了就守在诊室，等下一位来，没人来就下班。
+function walkInDue(last){
+  if(!canWalkIn())return false;
+  state.drops??=rollDrops().filter(t=>t>state.now);
+  // 午休前后来的人，下午开诊时一起问。
+  const t=state.drops[0],until=midday()?750:state.now;if(t==null||t>until&&!last)return false;
+  state.now=Math.max(state.now,t);return true;
+}
+function walkIn(last){
+  const wait=state.line.length-1-index();renderHud();
+  panel(icon('people')+'门口来人了',`<p>现在 ${clock(state.now)}，离 17:30 关门还有 ${closing-state.now} 分钟。周岚探头进来：“外面来了位没预约的，${last?'现在看吗？':`前面还有 ${wait} 位，要排在后面吗？`}”</p>`,'fund',btn('goHome',last?'今天就到这儿':'请改天再来','text-btn')+btn('walkIn',last?'请进来 ›':'排在后面 ›','primary'),'');
 }
 let bench=null;
 const testName=k=>labFor(k)?.[1]||current().tests[k-6][0];
@@ -5643,14 +5654,12 @@ function ambulance(step=0){
   ${v.locked?`<p>会一并交接你的诊断：<b>${v.label}</b></p>`:''}`,'procedure ambulance-panel',btn('close','先不叫','text-btn')+(step===3?btn('sendCar','救护车已出发 · 完成转诊','primary'):''));
 }
 const hasScale=id=>!!fixedSheets[id];
-// 每三天下午多来一位。一次是来体检或量血压的，一次是普通患者，都走正常接诊。
+// 没预约的人有三成是来体检或量血压的，其余是普通患者。
 const checkupIds=[78,79];
-function extraPatient(){
-  const last=id=>state.history.findLast(h=>h.id===id)?.day??-1;
-  const ready=checkupIds.filter(id=>known(trackOf(id))&&!state.line.some(x=>cases[x].p===cases[id].p)).sort((a,b)=>last(a)-last(b));
-  const id=calendarDay()/3%2&&ready.length?ready[0]:drawCase(state.line);
-  if(id==null)return;
-  const at=today().length;state.line.splice(at,0,id);state.cast.splice(at,0,castFor(id));state.walkins=(state.walkins||0)+1;
+function dropIn(){
+  const last=id=>state.history.findLast(h=>h.id===id)?.day??-99;
+  const ready=checkupIds.filter(id=>known(trackOf(id))&&state.day-last(id)>5&&!state.line.some(x=>cases[x].p===cases[id].p)).sort((a,b)=>last(a)-last(b));
+  return ready.length&&Math.random()<.3?ready[0]:drawCase(state.line);
 }
 function procedureRoute(op,id){
   if(examRoute(op,id))return true;
@@ -5671,10 +5680,14 @@ function procedureRoute(op,id){
       state.now+=3;v.tx='urgent';v.med=null;sign();break;
     }
     case 'walkIn':case 'goHome':{
-      if(state.phase!=='result'||index()!==state.line.length-1||!canWalkIn())break;
-      if(op==='goHome'){state.goHome=true;save();route('next');break;}
-      const more=drawCase(state.line);state.line.push(more);state.cast.push(castFor(more));state.walkins=(state.walkins||0)+1;
-      state.phase='visit';state.now+=5;state.visit=newVisit();resume();break;
+      if(state.phase!=='result'||!canWalkIn()||!(state.drops?.[0]<=state.now))break;
+      const last=index()===state.line.length-1;state.drops.shift();
+      if(op==='goHome')state.goHome=last;
+      else{
+        const more=dropIn();
+        if(more!=null){state.line.push(more);state.cast.push(castFor(more));state.walkins=(state.walkins||0)+1;}
+      }
+      save();route('next');break;
     }
     case 'labs':if(state.phase==='visit'){menu='';showLabs(id===undefined?labTab:n);}break;
     case 'scale':if(state.phase==='visit')showScale(id);break;
@@ -6522,7 +6535,9 @@ function route(cmd){
   if(op==='archive')return resultPanel(selectedHistory,true);
   if(op==='next'&&state.phase==='result'){
     if(townNews())return;
-    if(index()===state.line.length-1)return canWalkIn()?walkIn():storyAfterClinic();
+    const last=index()===state.line.length-1;
+    if(walkInDue(last))return walkIn(last);
+    if(last)return storyAfterClinic();
     if(midday())return lunch();
     state.phase='visit';state.now+=5;state.visit=newVisit();return resume();
   }
@@ -6582,7 +6597,9 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-do]');
   if(b&&!b.disabled)attempt(b.dataset.do);
 });
-// 量表和考试做到一半时，点外面和 Esc 都不关，只有返回才退出。上课时点外面也不关。
+// 点外面只能关掉随手查看的弹窗，回到诊室。要退回上一级，或正在做检查、写诊断、做选择的，都得按按钮。
+const easyClose=()=>dialog.querySelector('.exit')?.dataset.do==='close'&&!['procedure','diagnosis'].some(c=>dialog.classList.contains(c));
+// 量表和考试做到一半时，按 Esc 也不关，只有返回才退出。
 const keepOpen=()=>['psych','exam'].some(c=>dialog.classList.contains(c));
 const leaveDialog=()=>{if(!keepOpen())dialog.querySelector('.exit')?.click();};
 dialog.addEventListener('cancel',e=>{e.preventDefault();leaveDialog();});
@@ -6601,7 +6618,7 @@ dialog.addEventListener('close',()=>{
 dialog.addEventListener('click',e=>{
   if(e.detail>1||performance.now()-panelAt<500)return;
   const r=dialog.getBoundingClientRect();
-  if(e.target===dialog&&!keepOpen()&&!dialog.classList.contains('seminar')&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.querySelector('.exit')?.click();
+  if(e.target===dialog&&easyClose()&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.querySelector('.exit')?.click();
 });
 document.addEventListener('keydown',e=>{
   if(!dialog.open&&!e.repeat&&[' ','Enter'].includes(e.key)&&document.activeElement?.tagName!=='BUTTON'){

@@ -54,7 +54,6 @@ function lunch(){
   const old=state.phase==='lunch';
   const from=state.now;
   state.afternoon='regular';if(!old)state.now=Math.max(750,state.now+45);
-  if(!old&&!practiceSave&&calendarDay()%3===0)extraPatient();
   state.phase='visit';state.visit=newVisit();
   resume();if(!old)afternoon(from);
 }
@@ -150,6 +149,6 @@ function review(h,archived){
   <h3>解析</h3><p>${c.why}</p>
   <p><b>随访与交代　</b>${c.advice}</p>${strayReview(h,c)}${timeReview(h,c)}${specReview(h,c)}${scaleReview(h)}
   ${v.tx==='rx'&&!h.points[1]&&medicine(applied)?'<div class="caution">'+medicine(applied).cn+'　'+medicine(applied).risk+'</div>':''}
-  <div class="related">${[...new Set([c.drug,v.tx==='rx'&&v.med].filter(Boolean))].map(id=>btn('read:'+id,icon('pill')+medicine(id).cn+' 用药指导','text-btn')).join('')}</div>`,'result review',archived?'':btn('next',index()===state.line.length-1?canWalkIn()?'看看门口还有没有人':(!practiceSave&&storyDue()?([65,73,76,79].includes(storyDue())?'查看来信与电话':'傍晚来访'):'晚间结算'):midday()?'进入下午门诊':'接诊下一位','primary'),archived?'queue':'');
+  <div class="related">${[...new Set([c.drug,v.tx==='rx'&&v.med].filter(Boolean))].map(id=>btn('read:'+id,icon('pill')+medicine(id).cn+' 用药指导','text-btn')).join('')}</div>`,'result review',archived?'':btn('next',index()===state.line.length-1?canWalkIn()?'守到下班':(!practiceSave&&storyDue()?([65,73,76,79].includes(storyDue())?'查看来信与电话':'傍晚来访'):'晚间结算'):midday()?'进入下午门诊':'接诊下一位','primary'),archived?'queue':'');
 }
 

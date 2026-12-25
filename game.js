@@ -368,7 +368,9 @@ function route(cmd){
   if(op==='archive')return resultPanel(selectedHistory,true);
   if(op==='next'&&state.phase==='result'){
     if(townNews())return;
-    if(index()===state.line.length-1)return canWalkIn()?walkIn():storyAfterClinic();
+    const last=index()===state.line.length-1;
+    if(walkInDue(last))return walkIn(last);
+    if(last)return storyAfterClinic();
     if(midday())return lunch();
     state.phase='visit';state.now+=5;state.visit=newVisit();return resume();
   }
@@ -428,7 +430,9 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-do]');
   if(b&&!b.disabled)attempt(b.dataset.do);
 });
-// 量表和考试做到一半时，点外面和 Esc 都不关，只有返回才退出。上课时点外面也不关。
+// 点外面只能关掉随手查看的弹窗，回到诊室。要退回上一级，或正在做检查、写诊断、做选择的，都得按按钮。
+const easyClose=()=>dialog.querySelector('.exit')?.dataset.do==='close'&&!['procedure','diagnosis'].some(c=>dialog.classList.contains(c));
+// 量表和考试做到一半时，按 Esc 也不关，只有返回才退出。
 const keepOpen=()=>['psych','exam'].some(c=>dialog.classList.contains(c));
 const leaveDialog=()=>{if(!keepOpen())dialog.querySelector('.exit')?.click();};
 dialog.addEventListener('cancel',e=>{e.preventDefault();leaveDialog();});
@@ -447,7 +451,7 @@ dialog.addEventListener('close',()=>{
 dialog.addEventListener('click',e=>{
   if(e.detail>1||performance.now()-panelAt<500)return;
   const r=dialog.getBoundingClientRect();
-  if(e.target===dialog&&!keepOpen()&&!dialog.classList.contains('seminar')&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.querySelector('.exit')?.click();
+  if(e.target===dialog&&easyClose()&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.querySelector('.exit')?.click();
 });
 document.addEventListener('keydown',e=>{
   if(!dialog.open&&!e.repeat&&[' ','Enter'].includes(e.key)&&document.activeElement?.tagName!=='BUTTON'){

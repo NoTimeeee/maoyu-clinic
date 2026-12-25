@@ -42,8 +42,20 @@ function minutesOf(k){
 const closing=1050,overtimePay=30,urgentLimit=30;
 const elapsed=()=>state.now-(state.visit.began??state.now);
 const canWalkIn=()=>!!state.day&&!practiceSave&&!state.legacy&&!state.goHome&&(state.walkins||0)<2&&state.now<=closing-45;
-function walkIn(){
-  panel(icon('people')+'门口还有人',`<p>现在 ${clock(state.now)}，离 17:30 关门还有 ${closing-state.now} 分钟。周岚探头进来：“外面有位没预约的，还看吗？”</p>`,'fund',btn('goHome','今天就到这儿','text-btn')+btn('walkIn','请进来 ›','primary'),'result');
+// 没预约的人一天里随时可能来：[从, 到, 机会]，具体时间开诊时抽好。
+const dropHours=[[515,580,.3],[580,750,.35],[770,870,.25],[870,closing-50,.25]];
+const rollDrops=()=>dropHours.flatMap(([a,b,p])=>Math.random()<p?[a+Math.floor(Math.random()*(b-a))]:[]);
+// 时钟走过谁的到达时间，谁就到门口。约好的都看完了就守在诊室，等下一位来，没人来就下班。
+function walkInDue(last){
+  if(!canWalkIn())return false;
+  state.drops??=rollDrops().filter(t=>t>state.now);
+  // 午休前后来的人，下午开诊时一起问。
+  const t=state.drops[0],until=midday()?750:state.now;if(t==null||t>until&&!last)return false;
+  state.now=Math.max(state.now,t);return true;
+}
+function walkIn(last){
+  const wait=state.line.length-1-index();renderHud();
+  panel(icon('people')+'门口来人了',`<p>现在 ${clock(state.now)}，离 17:30 关门还有 ${closing-state.now} 分钟。周岚探头进来：“外面来了位没预约的，${last?'现在看吗？':`前面还有 ${wait} 位，要排在后面吗？`}”</p>`,'fund',btn('goHome',last?'今天就到这儿':'请改天再来','text-btn')+btn('walkIn',last?'请进来 ›':'排在后面 ›','primary'),'');
 }
 let bench=null;
 const testName=k=>labFor(k)?.[1]||current().tests[k-6][0];
@@ -106,14 +118,12 @@ function ambulance(step=0){
   ${v.locked?`<p>会一并交接你的诊断：<b>${v.label}</b></p>`:''}`,'procedure ambulance-panel',btn('close','先不叫','text-btn')+(step===3?btn('sendCar','救护车已出发 · 完成转诊','primary'):''));
 }
 const hasScale=id=>!!fixedSheets[id];
-// 每三天下午多来一位。一次是来体检或量血压的，一次是普通患者，都走正常接诊。
+// 没预约的人有三成是来体检或量血压的，其余是普通患者。
 const checkupIds=[78,79];
-function extraPatient(){
-  const last=id=>state.history.findLast(h=>h.id===id)?.day??-1;
-  const ready=checkupIds.filter(id=>known(trackOf(id))&&!state.line.some(x=>cases[x].p===cases[id].p)).sort((a,b)=>last(a)-last(b));
-  const id=calendarDay()/3%2&&ready.length?ready[0]:drawCase(state.line);
-  if(id==null)return;
-  const at=today().length;state.line.splice(at,0,id);state.cast.splice(at,0,castFor(id));state.walkins=(state.walkins||0)+1;
+function dropIn(){
+  const last=id=>state.history.findLast(h=>h.id===id)?.day??-99;
+  const ready=checkupIds.filter(id=>known(trackOf(id))&&state.day-last(id)>5&&!state.line.some(x=>cases[x].p===cases[id].p)).sort((a,b)=>last(a)-last(b));
+  return ready.length&&Math.random()<.3?ready[0]:drawCase(state.line);
 }
 function procedureRoute(op,id){
   if(examRoute(op,id))return true;
@@ -134,10 +144,14 @@ function procedureRoute(op,id){
       state.now+=3;v.tx='urgent';v.med=null;sign();break;
     }
     case 'walkIn':case 'goHome':{
-      if(state.phase!=='result'||index()!==state.line.length-1||!canWalkIn())break;
-      if(op==='goHome'){state.goHome=true;save();route('next');break;}
-      const more=drawCase(state.line);state.line.push(more);state.cast.push(castFor(more));state.walkins=(state.walkins||0)+1;
-      state.phase='visit';state.now+=5;state.visit=newVisit();resume();break;
+      if(state.phase!=='result'||!canWalkIn()||!(state.drops?.[0]<=state.now))break;
+      const last=index()===state.line.length-1;state.drops.shift();
+      if(op==='goHome')state.goHome=last;
+      else{
+        const more=dropIn();
+        if(more!=null){state.line.push(more);state.cast.push(castFor(more));state.walkins=(state.walkins||0)+1;}
+      }
+      save();route('next');break;
     }
     case 'labs':if(state.phase==='visit'){menu='';showLabs(id===undefined?labTab:n);}break;
     case 'scale':if(state.phase==='visit')showScale(id);break;

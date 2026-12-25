@@ -1,7 +1,7 @@
 // Each rotation has its own entry requirements, lesson and case pool.
 const tracks=[
  {name:'全科基础',icon:'bag',ids:[0,4,8,16,17,18],pre:[],topic:'从主诉找到线索',lessons:[
- ['认识诊室','bag','开班','上午接两位患者，下午接其余的。','点顶部的日期看候诊名单。17:30 关门，问诊和检查都要花时间。','看完得早，可以加看一两位没预约的。','进度自动存在这个浏览器里。'],
+ ['认识诊室','bag','开班','上午接两位患者，下午接其余的。','点顶部的日期看候诊名单。17:30 关门，问诊和检查都要花时间。','白天可能有没预约的人来，可以排在后面，也可以请人改天再来。','进度自动存在这个浏览器里。'],
  ['从患者的话里找线索','ask','问诊','先读患者的话，再对照病历里的「主诉」。','点「问诊」选一个问题。回答会出现在对话框，再点「问诊」可以接着问。','先了解起病经过，再排查危险信号。点「既往病历」核对过敏、用药和既往情况。','点「跳过」可以关掉首班提示。'],
  ['做检查，读报告','exam','检查','根据要解决的问题选择检查。','体征和查体在「体格检查」。化验、心电、影像和心理量表在「辅助检查」。','数值范围在「手册」的「指标范围」里。点诊疗记录可以重看报告。','护理工作站、数字听诊器和快速检验台能自动完成检查。'],
  ['从线索到初步诊断','pen','诊断','先看一遍病历里的问诊和检查记录，再点「诊断与处置」。','从目录点病名，或输入关键词，看过说明再点「确认诊断」。','点「修改」可重选。想补充线索就点「继续接诊」。','简称也能搜到，例如“感冒”。'],
@@ -98,7 +98,7 @@ function startShift(){
   if(state.started&&state.phase!=='summary')return;
   if(state.started)state.day++;
   state.started=true;state.legacy=false;state.now=start;state.track=0;
-  closeStage();state.walkins=0;state.goHome=false;state.line=dayPlan();prepareCast();state.afternoon='';state.converted=false;state.lastTale=null;
+  closeStage();state.walkins=0;state.goHome=false;state.drops=rollDrops();state.line=dayPlan();prepareCast();state.afternoon='';state.converted=false;state.lastTale=null;
   state.phase='visit';state.visit=newVisit();greetFestival();resume();morning();
 }
 function handleSchool(op,id){
