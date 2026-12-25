@@ -47,7 +47,7 @@ const checks=['对照病程、接触史和咽肺检查。呼吸或吞咽困难�
  '问闯入的念头或创伤经历、回避、每天占用的时间和持续时间。直接询问安全。','问清总病程、心境发作、物质使用和躯体疾病。命令性幻听、戒断抽搐或迫切危险要紧急评估。','核对起病年龄、出现的场合和持续时间。进食障碍同时查电解质和心电图。'];
 function dxDescription(name){
   const i=dxGroups.findIndex(g=>g[2].includes(name)),j=dxGroups[i][2].indexOf(name);
-  return '<small>'+dxGroups[i][0]+'</small><h3>'+name+'</h3><p>'+details[i][j]+'</p><b>问诊与鉴别</b><p>'+(dxChecks[name]||checks[i])+'</p>'+(testFor(name)?'<b>靠什么确认</b><p>'+testFor(name)+'</p>':'')+'<b>治疗与处置</b>'+remedyChips(name)+'<p>'+therapy[i][j]+'</p>'+(known(2)&&dsmFind(name)?btn('dsmOf:'+name,'查看诊断要点与病程要求 ›','text-btn'):'');
+  return '<small>'+dxGroups[i][0]+'</small><h3>'+name+'</h3><p>'+details[i][j]+'</p><b>问诊与鉴别</b><p>'+(dxChecks[name]||checks[i])+'</p>'+(dxTime[name]?'<b>时长标准</b><p>'+dxTime[name][0]+'</p>':'')+(testFor(name)?'<b>靠什么确认</b><p>'+testFor(name)+'</p>':'')+'<b>治疗与处置</b>'+remedyChips(name)+'<p>'+therapy[i][j]+'</p>'+(known(2)&&dsmFind(name)?btn('dsmOf:'+name,'查看诊断要点与病程要求 ›','text-btn'):'');
 }
 const midday=()=>!state.legacy&&!state.afternoon&&today().length===2&&state.line.length>2;
 function lunch(){
@@ -73,7 +73,7 @@ function endDay(){
   const screen=state.screenRecord,line=(name,note,sum)=>`<div class="bill-line"><span><strong>${name}</strong><small>${note}</small></span><b>${sum}</b></div>`;
   const gains=tracks.map((t,i)=>[i,rows.filter(h=>trackOf(h.id)===i).reduce((sum,h)=>sum+(h.xp||0),0)+(talk?.track===i?talk.xp||0:0)]).filter(([,n])=>n);
   settlement({play,total:state.reward,balance:state.cash,rows:[
-    ...rows.map(h=>btn('past:'+state.history.indexOf(h),`<span><strong>${recordPatient(h)[0]}</strong>　${cases[h.id].dx[0]}<small>${h.reply&&h.points[1]&&!h.unsafe?h.reply:comments[h.id][h.points[1]&&!h.unsafe?0:1]}</small></span><b>${isRight(h)?'✓':'✗'}　${h.income!=null?money(h.income):''}</b>`,'past')),
+    ...rows.map(h=>btn('past:'+state.history.indexOf(h),`<span><strong>${recordPatient(h)[0]}</strong>　${caseView(h.id,h.mods).dx[0]}<small>${h.reply&&h.points[1]&&!h.unsafe?h.reply:comments[h.id][h.points[1]&&!h.unsafe?0:1]}</small></span><b>${isRight(h)?'✓':'✗'}　${h.income!=null?money(h.income):''}</b>`,'past')),
     ...(talk?.fee?[line('傍晚来访 · '+neighbours[stories[talk.key][0]][0],talk.right?'诊断正确':'诊断有出入','+¥'+talk.fee)]:[]),
     ...(screen?[line('临时加号 · '+screenings[screen.id][0],screenings[screen.id][3],screen.choice===screenings[screen.id][4]?'+¥50':'未计收入')]:[]),
     ...(late?[line('加班费',`17:30 以后接诊 ${late} 人`,'−¥'+late*overtimePay)]:[]),
@@ -151,7 +151,7 @@ function review(h,archived){
   <div class="compare-record"><section><small>你的记录</small><h3>${renameDx(v.label)||c.dx[v.dx]||'诊断待查'}</h3>${applied==='urgent'?'呼叫 120':planName(applied)||'待查'}</section><section><small>参考判断 · 可选方案</small><h3>${c.dx[0]}</h3>${c.tx.map(planName).join(' / ')}</section></div>
   ${notes.length?'<div class="caution"><b>下次注意</b><p>'+notes.join('</p><p>')+'</p></div>':tipLine('本例完成',h.fast?'及时呼叫了 120。':'诊断、处置与关键线索均已覆盖。')}
   <h3>解析</h3><p>${c.why}</p>
-  <p><b>随访与交代　</b>${c.advice}</p>${strayReview(h,c)}${specReview(h,c)}${scaleReview(h)}
+  <p><b>随访与交代　</b>${c.advice}</p>${strayReview(h,c)}${timeReview(h,c)}${specReview(h,c)}${scaleReview(h)}
   ${v.tx==='rx'&&!h.points[1]&&medicine(applied)?'<div class="caution">'+medicine(applied).cn+'　'+medicine(applied).risk+'</div>':''}
   <div class="related">${[...new Set([c.drug,v.tx==='rx'&&v.med].filter(Boolean))].map(id=>btn('read:'+id,icon('pill')+medicine(id).cn+' 用药指导','text-btn')).join('')}</div>`,'result review',archived?'':btn('next',index()===state.line.length-1?canWalkIn()?'看看门口还有没有人':(!practiceSave&&storyDue()?([65,73,76,79].includes(storyDue())?'查看来信与电话':'傍晚来访'):'晚间结算'):midday()?'进入下午门诊':'接诊下一位','primary'),archived?'queue':'');
 }

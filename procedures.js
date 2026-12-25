@@ -140,6 +140,7 @@ function procedureRoute(op,id){
     case 'scaleStart':sheetFor(id).ok=true;save();showScale(id);break;
     case 'scaleDone':submitScale(id);break;
     case 'spec':state.visit.spec=state.visit.spec===n?undefined:n;save();dxForm();break;
+    case 'timeSpan':if(state.phase==='visit'){state.visit.span=state.visit.span===n?undefined:n;save();dxForm();}break;
     case 'dsm':if(id!==undefined){dsmTab=n;dsmPick=0;}else if(!dialog.classList.contains('book-modal'))bookFrom='';showDsm();break;
     case 'dsmLab':bookFrom='labs';dsmTab=1;dsmPick=0;showDsm();break;
     case 'dsmTick':tickDsm(n);break;

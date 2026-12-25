@@ -668,3 +668,5 @@ button.chip.drug:hover{background:#d9f0df}
 /* 上课、考试和玩法说明的框固定大小，翻页时按钮不挪位置 */
 dialog:is(.seminar,.exam,.handbook){width:48rem;height:min(42rem,90dvh)}
 dialog:is(.seminar,.exam,.handbook) .inner{flex:1;min-height:0;overflow:auto}
+/* 发病时长 */
+.time-rule{background:#e1eedb;border-left:.24rem solid #388b79;padding:.5rem .8rem;line-height:1.55}

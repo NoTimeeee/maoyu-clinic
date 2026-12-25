@@ -1282,6 +1282,8 @@ button.chip.drug:hover{background:#d9f0df}
 /* 上课、考试和玩法说明的框固定大小，翻页时按钮不挪位置 */
 dialog:is(.seminar,.exam,.handbook){width:48rem;height:min(42rem,90dvh)}
 dialog:is(.seminar,.exam,.handbook) .inner{flex:1;min-height:0;overflow:auto}
+/* 发病时长 */
+.time-rule{background:#e1eedb;border-left:.24rem solid #388b79;padding:.5rem .8rem;line-height:1.55}
 </style>
   <link rel="icon" href="assets/cross.svg?v=42f77bfc49">
 </head>
@@ -2470,7 +2472,7 @@ function dsmFind(name){
 }
 function dsmLines(row){
   const [need,...items]=dsmPoints[row[0]];
-  return {need,items:[...items,'病程：'+row[3],'已排除：'+row[4]]};
+  return {need,items:[...items,'时长：'+row[3],'已排除：'+row[4]]};
 }
 const dsmTicks=name=>state.phase==='visit'?(state.visit.dsm??={})[name]??=[]:null;
 const dsmCount=(name,total)=>`已确认 ${state.visit.dsm?.[name]?.length||0} / ${total}`;
@@ -2489,7 +2491,7 @@ function showDsm(){
   const row=dsmGuide[dsmTab][2][dsmPick]||dsmGuide[dsmTab][2][0],[name,en,core,course,out,types,care]=row,method=dsmTab===0;
   const text=(label,t)=>t?`<section><b>${label}</b><p>${t}</p></section>`:'';
   let body;
-  if(method)body=['怎么问','追问什么','还要排查','记录要点','下一步'].map((l,i)=>text(l,row[i+2])).join('');
+  if(method)body=(row.labels||['怎么问','追问什么','还要排查','记录要点','下一步']).map((l,i)=>text(l,row[i+2])).join('');
   else{
     const {need,items}=dsmLines(row),on=dsmTicks(name);
     body=`<section class="dsm-check"><b>诊断要点</b><span id="dsmCount">${on?dsmCount(name,items.length):''}</span><p>${need}</p>${items.map((t,i)=>on?`<button type="button" data-do="dsmTick:${i}" aria-pressed="${on.includes(i)}"><i></i><span>${t}</span></button>`:`<div><span>${t}</span></div>`).join('')}</section>${text('类型与标注',types)}${text('治疗方向',care)}`;
@@ -3212,7 +3214,7 @@ const checks=['对照病程、接触史和咽肺检查。呼吸或吞咽困难�
  '问闯入的念头或创伤经历、回避、每天占用的时间和持续时间。直接询问安全。','问清总病程、心境发作、物质使用和躯体疾病。命令性幻听、戒断抽搐或迫切危险要紧急评估。','核对起病年龄、出现的场合和持续时间。进食障碍同时查电解质和心电图。'];
 function dxDescription(name){
   const i=dxGroups.findIndex(g=>g[2].includes(name)),j=dxGroups[i][2].indexOf(name);
-  return '<small>'+dxGroups[i][0]+'</small><h3>'+name+'</h3><p>'+details[i][j]+'</p><b>问诊与鉴别</b><p>'+(dxChecks[name]||checks[i])+'</p>'+(testFor(name)?'<b>靠什么确认</b><p>'+testFor(name)+'</p>':'')+'<b>治疗与处置</b>'+remedyChips(name)+'<p>'+therapy[i][j]+'</p>'+(known(2)&&dsmFind(name)?btn('dsmOf:'+name,'查看诊断要点与病程要求 ›','text-btn'):'');
+  return '<small>'+dxGroups[i][0]+'</small><h3>'+name+'</h3><p>'+details[i][j]+'</p><b>问诊与鉴别</b><p>'+(dxChecks[name]||checks[i])+'</p>'+(dxTime[name]?'<b>时长标准</b><p>'+dxTime[name][0]+'</p>':'')+(testFor(name)?'<b>靠什么确认</b><p>'+testFor(name)+'</p>':'')+'<b>治疗与处置</b>'+remedyChips(name)+'<p>'+therapy[i][j]+'</p>'+(known(2)&&dsmFind(name)?btn('dsmOf:'+name,'查看诊断要点与病程要求 ›','text-btn'):'');
 }
 const midday=()=>!state.legacy&&!state.afternoon&&today().length===2&&state.line.length>2;
 function lunch(){
@@ -3238,7 +3240,7 @@ function endDay(){
   const screen=state.screenRecord,line=(name,note,sum)=>`<div class="bill-line"><span><strong>${name}</strong><small>${note}</small></span><b>${sum}</b></div>`;
   const gains=tracks.map((t,i)=>[i,rows.filter(h=>trackOf(h.id)===i).reduce((sum,h)=>sum+(h.xp||0),0)+(talk?.track===i?talk.xp||0:0)]).filter(([,n])=>n);
   settlement({play,total:state.reward,balance:state.cash,rows:[
-    ...rows.map(h=>btn('past:'+state.history.indexOf(h),`<span><strong>${recordPatient(h)[0]}</strong>　${cases[h.id].dx[0]}<small>${h.reply&&h.points[1]&&!h.unsafe?h.reply:comments[h.id][h.points[1]&&!h.unsafe?0:1]}</small></span><b>${isRight(h)?'✓':'✗'}　${h.income!=null?money(h.income):''}</b>`,'past')),
+    ...rows.map(h=>btn('past:'+state.history.indexOf(h),`<span><strong>${recordPatient(h)[0]}</strong>　${caseView(h.id,h.mods).dx[0]}<small>${h.reply&&h.points[1]&&!h.unsafe?h.reply:comments[h.id][h.points[1]&&!h.unsafe?0:1]}</small></span><b>${isRight(h)?'✓':'✗'}　${h.income!=null?money(h.income):''}</b>`,'past')),
     ...(talk?.fee?[line('傍晚来访 · '+neighbours[stories[talk.key][0]][0],talk.right?'诊断正确':'诊断有出入','+¥'+talk.fee)]:[]),
     ...(screen?[line('临时加号 · '+screenings[screen.id][0],screenings[screen.id][3],screen.choice===screenings[screen.id][4]?'+¥50':'未计收入')]:[]),
     ...(late?[line('加班费',`17:30 以后接诊 ${late} 人`,'−¥'+late*overtimePay)]:[]),
@@ -3316,7 +3318,7 @@ function review(h,archived){
   <div class="compare-record"><section><small>你的记录</small><h3>${renameDx(v.label)||c.dx[v.dx]||'诊断待查'}</h3>${applied==='urgent'?'呼叫 120':planName(applied)||'待查'}</section><section><small>参考判断 · 可选方案</small><h3>${c.dx[0]}</h3>${c.tx.map(planName).join(' / ')}</section></div>
   ${notes.length?'<div class="caution"><b>下次注意</b><p>'+notes.join('</p><p>')+'</p></div>':tipLine('本例完成',h.fast?'及时呼叫了 120。':'诊断、处置与关键线索均已覆盖。')}
   <h3>解析</h3><p>${c.why}</p>
-  <p><b>随访与交代　</b>${c.advice}</p>${strayReview(h,c)}${specReview(h,c)}${scaleReview(h)}
+  <p><b>随访与交代　</b>${c.advice}</p>${strayReview(h,c)}${timeReview(h,c)}${specReview(h,c)}${scaleReview(h)}
   ${v.tx==='rx'&&!h.points[1]&&medicine(applied)?'<div class="caution">'+medicine(applied).cn+'　'+medicine(applied).risk+'</div>':''}
   <div class="related">${[...new Set([c.drug,v.tx==='rx'&&v.med].filter(Boolean))].map(id=>btn('read:'+id,icon('pill')+medicine(id).cn+' 用药指导','text-btn')).join('')}</div>`,'result review',archived?'':btn('next',index()===state.line.length-1?canWalkIn()?'看看门口还有没有人':(!practiceSave&&storyDue()?([65,73,76,79].includes(storyDue())?'查看来信与电话':'傍晚来访'):'晚间结算'):midday()?'进入下午门诊':'接诊下一位','primary'),archived?'queue':'');
 }
@@ -4293,13 +4295,15 @@ function prepareCast(){
   for(const id of state.line)state.cast.push(castFor(id));
 }
 function castFor(id){
+  // 有的来法连身份也不同，例如产后天数。
+  const dressed=x=>{const job=variants[id]?.[x.mods.variant]?.job;return job?{...x,person:[...x.person.slice(0,3),job]}:x;};
   const portraits=new Set([...state.line.map(x=>cases[x].p),...state.cast.map(c=>c?.face)]);
   const names=new Set(state.history.slice(-60).map(h=>recordPatient(h)[0]));
   const pick=a=>a[Math.floor(Math.random()*a.length)],manners=state.cast.map(c=>c?.manner).filter(Boolean);
     // 首班按教程走，之后每个人都抽一些变化。
     if(!state.day)return null;
     const prior=state.history.filter(h=>h.id===id),c=cases[id],base=baseOf(id);
-    if(!prior.length||c.child)return {person:base,face:c.p,ask:c.ask,order:shuffle([0,1,2]),mods:dealMods(id,c.say)};
+    if(!prior.length||c.child)return dressed({person:base,face:c.p,ask:c.ask,order:shuffle([0,1,2]),mods:dealMods(id,c.say)});
     portraits.delete(c.p);
     const previous=prior.at(-1).face??c.p;
     const fits=patients.flatMap((p,i)=>p[1]===base[1]&&Math.abs(p[2]-base[2])<=10&&!portraits.has(i)&&i!==previous?[i]:[]);
@@ -4320,7 +4324,7 @@ function castFor(id){
     manners.push(manner);
     const [intro,...lines]=voices[id][manner].split('|');
     const ask=c.ask.map(([q],j)=>[q,lines[j]]);
-    return {person,face,outfit:Math.floor(Math.random()*3),intro,manner,ask,reply:lines[3],order:shuffle([0,1,2]),mods:dealMods(id,intro,person[2])};
+    return dressed({person,face,outfit:Math.floor(Math.random()*3),intro,manner,ask,reply:lines[3],order:shuffle([0,1,2]),mods:dealMods(id,intro,person[2])});
 }
 
 
@@ -4573,7 +4577,8 @@ function caseView(id,mods){
   if(mods.ask)c.ask=mods.ask;
   const x=variants[id]?.[mods.variant];
   if(x){
-    for(const k of ['tx','why','history','drug','advice','exam','quick','sheet'])if(x[k])c[k]=x[k];
+    for(const k of ['tx','why','history','drug','advice','exam','quick','sheet','dx','time','psy'])if(x[k])c[k]=x[k];
+    if('spec' in x)c.spec=x.spec;
     if(x.rows)c.examRows=x.rows;
     c.brief=patchList(c.brief,x.brief);
     c.ask=c.ask.map(([q,a],i)=>[q,x.ask?.[i]??a]);
@@ -4593,15 +4598,18 @@ function dealMods(id,say,age=baseOf(id)[2]){
   const c=cases[id],lv=levelOf(trackOf(id)),m={say},urgent=c.tx[0]==='urgent';
   const psychotic=/精神病|精神分裂|躁狂/.test(c.dx[0]);
   // 会改变处置的变体偶尔出现，换个来法的更常见，先挑还没见过的。
-  const open=(variants[id]||[]).flatMap((v,i)=>v.lv<=lv?[[i,!!v.look]]:[]),met=new Set(state.history.filter(h=>h.id===id).map(h=>h.mods?.variant));
-  const pool=Math.random()<.28?open.filter(v=>!v[1]):Math.random()<.9?open.filter(v=>v[1]):[],fresh=pool.filter(v=>!met.has(v[0]));
+  const open=(variants[id]||[]).flatMap((v,i)=>v.lv<=lv&&(!v.dx||availableDx(v.dx[0]))?[[i,!!v.look]]:[]),met=new Set(state.history.filter(h=>h.id===id).map(h=>h.mods?.variant));
+  // 只差时长的来法，精神科三回里约有一回。
+  const twins=open.filter(v=>variants[id][v[0]].dx);
+  const pool=twins.length&&Math.random()<.35?twins:Math.random()<.28?open.filter(v=>!v[1]&&!twins.includes(v)):Math.random()<.9?open.filter(v=>v[1]):[],fresh=pool.filter(v=>!met.has(v[0]));
   if(pool.length){const x=pickOne(fresh.length?fresh:pool)[0];m.variant=x;const v=variants[id][x];if(v.main)m.main=v.main;if(v.say)m.say=v.say;if(v.v)m.v=v.v;}
   const grave=urgent||variants[id]?.[m.variant]?.tx?.[0]==='urgent',vague=c.vague||vagueTalk[id],
     // 自带语气的来法不再插别的闲话。
     toned=!!variants[id]?.[m.variant]?.reply;
-  const names=c.dx.slice(1).flatMap(n=>layName[n]?[layName[n]]:[]);
+  const names=(variants[id]?.[m.variant]?.dx||c.dx).slice(1).flatMap(n=>layName[n]?[layName[n]]:[]);
   const bag=shuffle([vague&&!m.main&&'vague',!grave&&!psychotic&&names.length&&'trap',!grave&&!toned&&'dodge',!grave&&!toned&&!psychotic&&c.mood!=='low'&&!c.child&&'chat'].filter(Boolean));
-  if(variants[id]?.[m.variant]?.look)m.reply=variants[id][m.variant].reply||(c.child?null:pickOne(plainThanks));
+  if(variants[id]?.[m.variant]?.dx)m.reply=variants[id][m.variant].reply;
+  else if(variants[id]?.[m.variant]?.look)m.reply=variants[id][m.variant].reply||(c.child?null:pickOne(plainThanks));
   const count=[[0,1,1],[1,2,2],[2,2,3]][lv-1];
   const take=bag.slice(0,pickOne(count));
   if(take.includes('vague'))[m.main,m.say]=vague;
@@ -5016,6 +5024,83 @@ plainThanks.push('行，您说，我拿笔记着。','听着不像什么大事�
 
 </script>
 <script>
+// 精神科的发病时长：每种诊断的时长标准、每位患者的实际时长，以及症状相近、只差时长的来法。
+// 标准按 DSM-5 概括。[说明, 至少几天, 最多几天]，没有天数的只看说明，不参与核对。
+const dxTime={
+ 重性抑郁障碍:['症状在同一个 2 周内几乎每天都有。',14],抑郁症复发:['再次出现满 2 周的抑郁发作，两次之间至少隔 2 个月。',14],持续性抑郁障碍:['满 2 年，没有症状的时间不超过 2 个月。',730],产后情绪低落:['多在产后几天内出现，两周内好转。满 2 周仍不好，按抑郁发作评估。',0,14],
+ '双相Ⅰ型障碍（躁狂发作）':['躁狂满 1 周，需要住院时不限时长。',7],躁狂复发:['躁狂满 1 周，需要住院时不限时长。',7],'双相Ⅱ型障碍（抑郁发作）':['这次抑郁满 2 周，以前有过至少连续 4 天的轻躁狂。',14],
+ 广泛性焦虑障碍:['多数日子都在担心，满 6 个月。',180],惊恐障碍:['发作之后，持续担心再发或改变行为满 1 个月。',30],单次惊恐发作:['一次发作几分钟到顶，之后没有持续 1 个月的担心或回避。',0,30],社交焦虑障碍:['一般满 6 个月。',180],场所恐怖症:['一般满 6 个月。',180],
+ 适应障碍:['压力出现后 3 个月内起病，压力和后果结束后不超过 6 个月。'],急性应激障碍:['创伤后 3 天到 1 个月。',3,30],创伤后应激障碍:['创伤后的症状超过 1 个月。',30],强迫症:['不看总时长，看每天是否超过 1 小时，或明显影响生活。'],
+ 短暂精神病性障碍:['1 天到 1 个月，之后完全恢复。',1,30],精神分裂症样障碍:['满 1 个月，不到 6 个月。',30,180],精神分裂症:['总病程满 6 个月，其中活动期至少 1 个月。',180],妄想障碍:['妄想满 1 个月。',30],
+ 短期失眠:['不到 3 个月。',0,90],单纯短期失眠:['不到 3 个月。',0,90],慢性失眠:['每周至少 3 晚，满 3 个月。',90],严重慢性失眠:['每周至少 3 晚，满 3 个月，白天功能明显受损。',90],
+ 注意缺陷多动障碍:['症状满 6 个月，12 岁前就已出现。',180],神经性贪食:['平均每周至少 1 次，满 3 个月。',90],酒精使用障碍:['相关表现出现在同一个 12 个月内。']
+};
+const caseTime={1:[10,'10 天'],3:[42,'6 周'],5:[240,'8 个月'],7:[9,'9 天'],22:[30,'1 个月'],24:[30,'1 个月'],45:[35,'5 周'],46:[730,'2 年'],47:[120,'4 个月'],48:[3650,'十来年'],49:[7000,'从小到现在'],50:[1200,'3 年多'],51:[35,'5 周'],52:[90,'约 3 个月'],53:[2700,'七八年'],54:[350,'快 1 年']};
+for(const [i,t] of Object.entries(caseTime))cases[i].time=t;
+
+// 症状和原病例相近，时长不同，诊断也就不同。开场不说时长，要问出来。只能往变体末尾追加。
+const timeTwins={
+ 1:[{time:[150,'5 个月'],main:'入睡困难、白天困倦',say:'我又来问睡觉的事了。躺下去脑子就开始转，天快亮了才睡着，白天像踩着棉花。',
+  dx:['慢性失眠','短期失眠','广泛性焦虑障碍','睡眠呼吸暂停'],tx:['care','review'],ask:{0:'五个月前赶论文那阵开始的。论文早交了，觉还是没回来。白天很累，午觉一睡就是两小时。'},
+  more:{0:['一周总有四五晚。以前考试周也有过，考完就好，这回考完也没好。','每周 4–5 晚，5 个月，压力过后未缓解']},brief:{0:'5 个月前起病，压力已过仍未缓解'},reply:'都五个月了，还能睡回来吗？',
+  why:'每周四五晚睡不好，已经 5 个月，影响白天，没有情绪高涨和打鼾憋醒。满 3 个月就不再是短期失眠，按慢性失眠处理，首选失眠认知行为治疗，同时减少咖啡因、酒精和长午睡。',advice:'安排失眠认知行为治疗，固定起床时间，减少咖啡因与酒精，继续记睡眠日记'}],
+ 3:[{time:[10,'10 天'],main:'心情低落、睡不好',say:'我跟谈了四年的男朋友分手了。上班的时候会突然掉眼泪，我是不是得抑郁症了？',spec:1,sheet:[2,1,1,2,1,1,1,0,0],psy:{phq9:9,gad7:6},
+  dx:['适应障碍','重性抑郁障碍','单纯短期失眠','双相Ⅰ型障碍（躁狂发作）'],tx:['care','review'],ask:{0:'分手那天开始的，十天了。饭吃得少一点，躺下老想那些事，早上还起得来。工作上错过一次。'},
+  more:{0:['就是十天前，他搬走那天。上午好些，晚上一个人的时候最难受。','10 天前分手后起病，独处时加重'],2:['朋友拉我去看展，看的时候还挺高兴的，回家又难过了。','仍能感到愉快'],3:['有时候想是不是我不够好。工作要多看一遍，还能做完。','偶有自责，注意力稍差'],4:['都还行，就是动作慢一点。班没请过假。','功能大致保留'],7:['没有。就是难过，觉得以后不知道怎么办。难受了会给姐姐打电话。','无自杀想法，有求助对象']},
+  brief:{0:'分手后低落 10 天，食欲略减',5:'谈到分手时流泪，无精神病性症状',6:'PHQ-9 9 分'},exam:['精神状态检查','谈到分手时流泪，说到姐姐和看展时有笑容，语速正常，未见幻觉或妄想。'],rows:['情绪|随话题起伏，可转移','语速|正常','感知与思维|未见幻觉妄想'],reply:'那我不用逼自己马上好起来，对吗？',
+  why:'分手后马上起病，才 10 天，跟朋友在一起还能高兴，班也照上。重性抑郁发作要求症状满 2 周，几乎每天都有，而且至少 5 项，她都没达到，更符合适应障碍。先支持和随访，两周后复评，持续加重就要重新判断。',advice:'支持性会谈，保持作息和联系，两周后复评并再次询问安全'}],
+ 5:[{time:[60,'2 个月'],main:'反复紧张、睡不好',say:'升了组长以后，我就没踏实过。手机一响心就提起来，生怕是图纸又出问题。',spec:0,sheet:[2,2,1,2,2,1,1],psy:{gad7:11,phq9:6},
+  dx:['适应障碍','广泛性焦虑障碍','双相Ⅰ型障碍（躁狂发作）','单次惊恐发作'],tx:['care','review'],ask:{0:'就是带组这件事，怕项目出错，怕组里人不服我。两个月了，升职那周开始的。',1:'肩膀绷着，周日晚上最睡不着。跟同事说话容易急，图纸改来改去。'},
+  more:{0:['有。休年假那一个礼拜就好好的，一回来上班又开始了。','离开工作时可缓解'],1:['以前不这样，算是心大的。','以往不易担心，升职后起病'],2:['肩颈发硬，睡得浅，别的还好。','肌肉紧张、睡眠浅'],4:['一张图要查三四遍，还能按时交。','核对增多，仍能完成工作'],6:['没有听说。','无家族史']},
+  brief:{0:'升职后起病，2 个月，只担心带组',6:'GAD-7 11 分'},reply:'原来是还没适应，不是我不行。',
+  why:'升职后才开始，只有 2 个月，担心集中在带组这一件事上，休假时能缓解。广泛性焦虑障碍要求对多件事过度担心，满 6 个月，这里都不够，符合适应障碍，伴焦虑。先梳理压力、练习放松，约好复评。',advice:'梳理工作压力，练习放松，和上级谈分工，一个月后复评'}],
+ 22:[{time:[3,'3 天'],main:'突发心慌、憋气一次',say:'我在公交车上突然喘不上气，以为自己要死了。急诊说没事，可我还是想问个明白。',
+  dx:['单次惊恐发作','惊恐障碍','疑似急性冠脉综合征','甲状腺功能亢进'],tx:['care','review'],ask:{1:'好好的。这几天公交照坐，就是坐上去会想起来，没再来过。'},
+  more:{0:['三天前，就那一次，在公交车上，车里很闷。以前从来没有过。','首次，3 天前，仅 1 次发作'],2:['那天早上空腹喝了一大杯浓咖啡。不吃别的药。','发作前空腹喝浓咖啡']},brief:{1:'未再发作，照常乘车',3:'3 天前急诊检查正常'},
+  history:'三天前急诊心电图与心肌酶未见异常。无心脏病史，无长期用药。',psy:{gad7:5,phq9:3},reply:'那以后要是再来，我该怎么办？',
+  why:'只发作过一次，才过去 3 天，没有持续担心，也没有躲着不坐车。惊恐障碍要求反复发作，并且担心或回避满 1 个月，现在只能算单次惊恐发作。急诊已排除心脏问题，讲清楚发作的过程，少喝浓咖啡，再发时复诊。',advice:'解释发作过程，练习缓慢呼吸，减少咖啡因，再次发作或活动后胸痛时就诊'}],
+ 47:[{time:[12,'12 天'],main:'噩梦、易惊',say:'媳妇说我夜里喊。我没什么事，就是睡不踏实。她让我来开点安眠药。',spec:null,
+  dx:['急性应激障碍','创伤后应激障碍','适应障碍','惊恐障碍'],tx:['review','care'],ask:{0:'……前阵子高速上那场事故。前面那辆车着了，我把人往外拉，没拉出来。梦里老听见他喊。'},
+  more:{0:['十二天了。头两天跟做梦一样，不像是自己的事。后来就天天这样，没有哪晚睡好过。','事故后 12 天，有不真实感，每天都有'],1:['总想，我要是早跑两步……现在跟谁都不想说话，孩子叫我，我也高兴不起来。闭上眼就是火光。','自责、难以感到快乐，画面反复闯入'],2:['请假了，一趟没跑。坐进驾驶室手就抖。','事故后停止出车'],4:['没有，我以前倒头就睡。家里没人得过精神病。','无既往史']},
+  brief:{0:'12 天前目睹致死事故，反复梦见'},reply:'我以为过几天就好了。',
+  why:'亲历致死事故后 12 天，噩梦、画面闯入、不真实感、回避、易惊和睡不好都有。创伤后应激障碍要求超过 1 个月，现在在 3 天到 1 个月之间，是急性应激障碍。尽早转介创伤聚焦的短程治疗，满 1 个月再复评。',advice:'转介创伤聚焦的短程治疗，不强迫他复述细节，暂不出车，满 1 个月复评'}],
+ 51:[{time:[4,'4 天'],job:'产后 6 天',main:'产后爱哭、睡不踏实',say:'宝宝很好，大家都对我很好……我怎么说着说着就哭了。刚才护士夸他可爱，我也哭。',spec:null,psy:{phq9:6,gad7:5,epds:[1,1,1,1,1,1,1,1,1,0]},
+  dx:['产后情绪低落','重性抑郁障碍','双相Ⅱ型障碍（抑郁发作）','甲状腺功能亢进'],tx:['care','review'],ask:{0:'生完第三天，到今天四天了。一阵一阵的，哭完又没事，这会儿还觉得挺好笑。',1:'他睡我也能睡着，就是两个钟头要喂一次。饭吃得下。',2:'看着他就想笑，笑着笑着又想哭。我是怕自己带不好。'},
+  more:{0:['想的，昨天还跟朋友视频，聊了好久。就是累，容易忘事。','兴趣保留，疲倦'],1:['我丈夫请了假，夜里他换尿布，我妈白天也来。','家人轮流照护'],2:['还有一点，一天比一天少。不怕冷，也不心慌。在喂母乳。','恶露渐少，无甲状腺表现，哺乳中'],3:['没有，没有那种念头。','无自伤和伤婴想法']},
+  history:'产后 6 天，顺产，母乳喂养。既往一次抑郁期，经咨询缓解。无长期用药，无药物过敏。',brief:{0:'产后第 3 天起病，至今 4 天，时哭时好',1:'睡眠食欲尚可',2:'看着宝宝高兴，担心带不好',3:'产后 6 天，哺乳中，既往一次抑郁',5:'一时流泪，很快平复，无精神病性症状'},
+  exam:['精神状态检查','说话间流泪，很快又笑起来，语速正常，定向准确，无幻觉妄想。'],rows:['情绪|易流泪，很快平复','语速|正常','感知与思维|无幻觉妄想'],reply:'那我哭的时候，就让自己哭一会儿。',
+  why:'产后第 3 天开始，才 4 天，时哭时好，能睡能吃，对宝宝有感情，是常见的产后情绪低落，多在两周内好转。重性抑郁障碍要求几乎每天都有、满 2 周。她以前有过抑郁，风险更高，要约好两周内复评，加重就提前来。',advice:'安排家人轮替，保证睡眠，两周内复评，持续不好或出现伤害念头立即就诊'}],
+ 52:[{time:[240,'8 个月'],main:'休学在家，说有人监视',say:'妈妈在旁边说：“他书也不念了，把手机拆了，窗帘也不让拉开。”……你们这里，有没有装东西？',spec:null,
+  dx:['精神分裂症','精神分裂症样障碍','短暂精神病性障碍','双相Ⅰ型障碍（躁狂发作）'],tx:['review'],ask:{2:'妈妈说：“以前成绩挺好的。八个月前开始不对劲，我们以为是压力大，拖到现在。中间一天都没好过。”'},
+  more:{0:['妈妈说：“一开始是不爱说话，澡也不洗，后来才说有人害他。加起来八个月了。”','先有退缩，后有妄想幻听，总病程 8 个月']},brief:{2:'8 个月，持续无缓解'},
+  why:'妄想和持续幻听超过 1 个月，学业、社交和自理都明显下降，没有心境发作、物质和躯体原因。总病程 8 个月，已满 6 个月，是精神分裂症。不到 6 个月才叫精神分裂症样障碍。尽快由专科开始治疗。',reply:'他们说的话，你真的没听见？'},
+  {time:[12,'12 天'],main:'突然不敢出门，说有人监视',say:'妈妈在旁边说：“他突然就把手机拆了，窗帘也不让拉开。”……你们这里，有没有装东西？',spec:null,
+  dx:['短暂精神病性障碍','精神分裂症样障碍','精神分裂症','双相Ⅰ型障碍（躁狂发作）'],tx:['review'],ask:{2:'妈妈说：“十二天前，他奶奶过世，办完丧事第二天就这样了。那之前上课、打球，什么都好好的。”'},
+  more:{0:['妈妈说：“没有，一点征兆都没有，前一天还在帮着招呼客人。”','无前驱期，12 天前突然起病'],1:['妈妈说：“这些天没去上课，饭要端进去，跟他说话倒还肯答。”','近 12 天停课，仍可交流']},brief:{2:'12 天前丧亲后突然起病'},
+  exam:['精神状态检查','警惕，时常侧耳倾听，情感反应尚在，提到奶奶时流泪，定向准确，否认自己有病。'],rows:['感知|言语性幻听','思维|被监视、关系妄想','情感|反应尚在，提到奶奶时流泪','定向力|准确','自知力|缺乏'],
+  why:'亲人去世后突然出现妄想和幻听，才 12 天，之前完全正常，没有心境发作和物质原因。不到 1 个月，先考虑短暂精神病性障碍，要随访确认他完全恢复。满 1 个月还没好，改按精神分裂症样障碍评估。',advice:'当天联系精神专科，家人全程陪同，一个月内密切随访，出现命令性幻听或危险行为立即急诊',reply:'奶奶也听见他们说话了。'}]
+};
+for(const [i,list] of Object.entries(timeTwins))(variants[i]??=[]).push(...list.map(x=>({lv:1,...x})));
+
+const timeBands=[['不到 2 周',0,14],['2 周到 1 个月',14,30],['1 到 3 个月',30,90],['3 到 6 个月',90,180],['6 个月到 2 年',180,730],['2 年以上',730,1e9]];
+// 正好卡在分界上的，选两边都算对。
+const spanRight=(v,c)=>!!c.time&&v.span!=null&&c.time[0]>=timeBands[v.span][1]&&c.time[0]<=timeBands[v.span][2];
+const timeFits=(name,days)=>{const t=dxTime[name];return !t||t[1]==null||days>=t[1]&&days<=(t[2]??1e9);};
+function timePicker(v){
+  const t=dxTime[v.label];if(!t)return '';
+  return `<section class="order-row"><h3>时长</h3><div><div class="time-rule"><b>${v.label.replace(/（.*/,'')}的标准</b>　${t[0]}</div><div class="spec-pick time-pick"><b>这位患者的发病时长</b><small>可选，填对多得经验</small><div>${timeBands.map(([n],i)=>btn('timeSpan:'+i,n,'option '+(v.span===i?'picked':''))).join('')}</div></div></div></section>`;
+}
+function timeReview(h,c){
+  const t=dxTime[c.dx[0]];if(!c.time||!t)return '';
+  const mine=renameDx(h.v.label),bad=mine&&mine!==c.dx[0]&&!timeFits(mine,c.time[0]);
+  return `<p><b>发病时长　</b>${c.time[1]}（你的记录：${h.v.span!=null?timeBands[h.v.span][0]:'未填写'}${spanRight(h.v,c)?'，经验 +3':''}）。${c.dx[0]}：${t[0]}${bad?`<br>${mine}：${dxTime[mine][0]}时长对不上。`:''}</p>`;
+}
+// 手册「面谈方法」里的对照页。
+dsmGuide[0][2].splice(1,0,['时长对照','Duration','精神病性症状：不到 1 个月是短暂精神病性障碍，1 到 6 个月是精神分裂症样障碍，满 6 个月是精神分裂症。','经历创伤后：3 天到 1 个月是急性应激障碍，超过 1 个月是创伤后应激障碍。','情绪低落：满 2 周才考虑重性抑郁障碍，满 2 年看持续性抑郁障碍。产后头两周内的低落多会自己好转。','情绪高涨：连续 4 天可算轻躁狂，满 1 周或需要住院是躁狂。','广泛性焦虑和社交焦虑满 6 个月；惊恐发作后担心或回避满 1 个月。','睡不好：每周 3 晚以上、满 3 个月才算慢性。','有明确压力：3 个月内起病，又不够其他诊断，考虑适应障碍。']);
+dsmGuide[0][2][1].labels=['精神病性','创伤','抑郁','双相','焦虑','睡眠','适应'];
+
+</script>
+<script>
 // 手册的「检查介绍」：[用途, 什么时候查, 怎么看结果]。编号与 labCatalog 相同，跟着科目和等级开放。
 const labGuide={
  cbc:['数一数血里的白细胞、红细胞和血小板。','发热、乏力、面色苍白、容易淤青，或想分辨感染类型时。','白细胞和中性粒细胞升高偏向细菌感染，淋巴细胞比例升高偏向病毒感染。血红蛋白低是贫血，再看平均红细胞体积：偏小先查铁，偏大查维生素 B12 和叶酸。'],
@@ -5392,7 +5477,7 @@ function examRoute(op,id){
 /* 精神科的附加分：量表一次算对、类型标注正确，多得一点经验。 */
 function specRight(v,c){return c.spec!=null&&v.spec===c.spec&&v.label===c.dx[0];}
 const cleanSheets=v=>Object.values(v.sheets||{}).filter(r=>r.total!=null&&r.tries===1).length;
-const bonusOf=(v,c)=>(specRight(v,c)?4:0)+Math.min(4,2*cleanSheets(v));
+const bonusOf=(v,c)=>(specRight(v,c)?4:0)+(spanRight(v,c)?3:0)+Math.min(4,2*cleanSheets(v));
 function specReview(h,c){
   const list=dxSpecs[c.dx[0]];if(c.spec==null||!list)return '';
   const mine=h.v.spec!=null&&renameDx(h.v.label)===c.dx[0]?list[h.v.spec]:'未填写';
@@ -5551,6 +5636,7 @@ function procedureRoute(op,id){
     case 'scaleStart':sheetFor(id).ok=true;save();showScale(id);break;
     case 'scaleDone':submitScale(id);break;
     case 'spec':state.visit.spec=state.visit.spec===n?undefined:n;save();dxForm();break;
+    case 'timeSpan':if(state.phase==='visit'){state.visit.span=state.visit.span===n?undefined:n;save();dxForm();}break;
     case 'dsm':if(id!==undefined){dsmTab=n;dsmPick=0;}else if(!dialog.classList.contains('book-modal'))bookFrom='';showDsm();break;
     case 'dsmLab':bookFrom='labs';dsmTab=1;dsmPick=0;showDsm();break;
     case 'dsmTick':tickDsm(n);break;
@@ -6284,6 +6370,7 @@ function planStep(v){
   const c=current(),d=medicine(v.med);
   return `<div class="order">
     <section class="order-row"><h3>诊断</h3><div><div class="locked-label"><b>${v.label}</b>${btn('editDx','修改','text-btn')}</div>${specPicker(v)}</div></section>
+    ${timePicker(v)}
     <section class="order-row"><h3>处置</h3><div><div class="grid">${Object.keys(planHints).map(key=>btn('tx:'+key,`<b>${plans[key]}</b><small>${planHints[key]}</small>`,'option '+(v.tx===key?'picked':''))).join('')}</div>
     ${coldLesson()?`<div class="plan-tip cold-tip">${v.tx==='rx'&&d?(c.tx.includes(d.id)?coldFeedback(d.id):'点药名可返回手册比较。'):v.tx==='rx'?'点下方按钮查看对乙酰氨基酚，比较三种药后再决定。':'咽痛轻可先休息、补水。想练习选药，点「开具或续用药物」查看对乙酰氨基酚。'}</div>`:''}</div></section>
     ${v.tx==='rx'?`<section class="order-row"><h3>用药</h3><div>${btn('pick',`<span>${icon('pill')}${d?`<b>${d.cn}</b><small>${d.en}</small>`:'<b>查手册并选药</b>'}</span><i>${d?'换药':'打开'} ›</i>`,'drug-pick')}${rxCheck(d)}</div></section>`:''}

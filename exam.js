@@ -84,7 +84,7 @@ function examRoute(op,id){
 /* 精神科的附加分：量表一次算对、类型标注正确，多得一点经验。 */
 function specRight(v,c){return c.spec!=null&&v.spec===c.spec&&v.label===c.dx[0];}
 const cleanSheets=v=>Object.values(v.sheets||{}).filter(r=>r.total!=null&&r.tries===1).length;
-const bonusOf=(v,c)=>(specRight(v,c)?4:0)+Math.min(4,2*cleanSheets(v));
+const bonusOf=(v,c)=>(specRight(v,c)?4:0)+(spanRight(v,c)?3:0)+Math.min(4,2*cleanSheets(v));
 function specReview(h,c){
   const list=dxSpecs[c.dx[0]];if(c.spec==null||!list)return '';
   const mine=h.v.spec!=null&&renameDx(h.v.label)===c.dx[0]?list[h.v.spec]:'未填写';

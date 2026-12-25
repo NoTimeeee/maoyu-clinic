@@ -368,7 +368,7 @@ function dsmFind(name){
 }
 function dsmLines(row){
   const [need,...items]=dsmPoints[row[0]];
-  return {need,items:[...items,'病程：'+row[3],'已排除：'+row[4]]};
+  return {need,items:[...items,'时长：'+row[3],'已排除：'+row[4]]};
 }
 const dsmTicks=name=>state.phase==='visit'?(state.visit.dsm??={})[name]??=[]:null;
 const dsmCount=(name,total)=>`已确认 ${state.visit.dsm?.[name]?.length||0} / ${total}`;
@@ -387,7 +387,7 @@ function showDsm(){
   const row=dsmGuide[dsmTab][2][dsmPick]||dsmGuide[dsmTab][2][0],[name,en,core,course,out,types,care]=row,method=dsmTab===0;
   const text=(label,t)=>t?`<section><b>${label}</b><p>${t}</p></section>`:'';
   let body;
-  if(method)body=['怎么问','追问什么','还要排查','记录要点','下一步'].map((l,i)=>text(l,row[i+2])).join('');
+  if(method)body=(row.labels||['怎么问','追问什么','还要排查','记录要点','下一步']).map((l,i)=>text(l,row[i+2])).join('');
   else{
     const {need,items}=dsmLines(row),on=dsmTicks(name);
     body=`<section class="dsm-check"><b>诊断要点</b><span id="dsmCount">${on?dsmCount(name,items.length):''}</span><p>${need}</p>${items.map((t,i)=>on?`<button type="button" data-do="dsmTick:${i}" aria-pressed="${on.includes(i)}"><i></i><span>${t}</span></button>`:`<div><span>${t}</span></div>`).join('')}</section>${text('类型与标注',types)}${text('治疗方向',care)}`;

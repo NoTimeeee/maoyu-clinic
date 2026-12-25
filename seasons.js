@@ -410,13 +410,15 @@ function prepareCast(){
   for(const id of state.line)state.cast.push(castFor(id));
 }
 function castFor(id){
+  // 有的来法连身份也不同，例如产后天数。
+  const dressed=x=>{const job=variants[id]?.[x.mods.variant]?.job;return job?{...x,person:[...x.person.slice(0,3),job]}:x;};
   const portraits=new Set([...state.line.map(x=>cases[x].p),...state.cast.map(c=>c?.face)]);
   const names=new Set(state.history.slice(-60).map(h=>recordPatient(h)[0]));
   const pick=a=>a[Math.floor(Math.random()*a.length)],manners=state.cast.map(c=>c?.manner).filter(Boolean);
     // 首班按教程走，之后每个人都抽一些变化。
     if(!state.day)return null;
     const prior=state.history.filter(h=>h.id===id),c=cases[id],base=baseOf(id);
-    if(!prior.length||c.child)return {person:base,face:c.p,ask:c.ask,order:shuffle([0,1,2]),mods:dealMods(id,c.say)};
+    if(!prior.length||c.child)return dressed({person:base,face:c.p,ask:c.ask,order:shuffle([0,1,2]),mods:dealMods(id,c.say)});
     portraits.delete(c.p);
     const previous=prior.at(-1).face??c.p;
     const fits=patients.flatMap((p,i)=>p[1]===base[1]&&Math.abs(p[2]-base[2])<=10&&!portraits.has(i)&&i!==previous?[i]:[]);
@@ -437,6 +439,6 @@ function castFor(id){
     manners.push(manner);
     const [intro,...lines]=voices[id][manner].split('|');
     const ask=c.ask.map(([q],j)=>[q,lines[j]]);
-    return {person,face,outfit:Math.floor(Math.random()*3),intro,manner,ask,reply:lines[3],order:shuffle([0,1,2]),mods:dealMods(id,intro,person[2])};
+    return dressed({person,face,outfit:Math.floor(Math.random()*3),intro,manner,ask,reply:lines[3],order:shuffle([0,1,2]),mods:dealMods(id,intro,person[2])});
 }
 
