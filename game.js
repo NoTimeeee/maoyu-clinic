@@ -16,7 +16,7 @@ const mainKey='qingchuan.save.2';
 let storageKey=devOn()?devKeys.save:mainKey;
 const start=720;
 const emptyVisit=()=>({seen:[],stamps:{},label:'',draft:'',tx:null,med:null});
-const newGame=()=>({epoch:0,gearV:1,hoursV:1,day:0,now:start,points:80,phase:'visit',visit:emptyVisit(),line:firstLine(),history:[],quick:false,motion:true,unlocked:[0],cleared:[],cash:0,afternoon:'',perks:[],track:0,xp:tracks.map(()=>0),started:false,coach:true,scaleSet:2});
+const newGame=()=>({epoch:0,gearV:1,hoursV:1,day:0,now:start,points:0,phase:'visit',visit:emptyVisit(),line:firstLine(),history:[],quick:false,motion:true,unlocked:[0],cleared:[],cash:0,afternoon:'',perks:[],track:0,xp:tracks.map(()=>0),started:false,coach:true,scaleSet:2});
 let state,reportKey=null;
 try {
   state=JSON.parse(localStorage.getItem(storageKey));
@@ -292,14 +292,12 @@ function sign(){
   if(missing){if(!$('missing'))dxForm();$('missing').textContent=missing;$('missing').scrollIntoView({block:'nearest'});return;}
   const result=grade(c,v);
   const right=!!(result.points[0]||result.fast),tier=tierOf(caseId()),track=trackOf(caseId());
-  // 声望只看诊断：答对加分，答错扣分，漏掉急症扣得更多。
-  const delta=right?1+tier-Number(!!result.delay):result.danger?-6:-3;
-  const n=Math.min(100,Math.max(0,state.points+delta));
-  const h={id:caseId(),person:patient(),face:castOf()?.face,reply:castOf()?.mods?.reply||castOf()?.reply,intro:castOf()?.intro,mods:modsOf(castOf()),manner:castOf()?.manner,v,day:state.day,...result,right,delta:n-state.points,took:elapsed(),over:(v.began||0)>=closing};
+  const delta=addFame(fameOf(right,tier,result.delay,result.danger));
+  const h={id:caseId(),person:patient(),face:castOf()?.face,reply:castOf()?.mods?.reply||castOf()?.reply,intro:castOf()?.intro,mods:modsOf(castOf()),manner:castOf()?.manner,v,day:state.day,...result,right,delta,took:elapsed(),over:(v.began||0)>=closing};
   if(v.tx==='rx')h.needLabs=rxNames(rxMissing(c,v.med,v));
   const fees=gearFees(c,v,right);h.gear=fees.list;h.idle=fees.idle;
   h.income=income(h);h.extra=result.full?Math.max(2,Math.round(xpBase[tier-1]*.1)):0;h.xp=Math.round(xpBase[tier-1]*result.score/100)+h.extra+bonusOf(v,c);h.up=gainXp(track,h.xp);
-  state.history.push(h);state.points=n;state.phase='result';state.now+=recordTime();
+  state.history.push(h);state.phase='result';state.now+=recordTime();
   render();resultPanel(h);
   play('stamp');play(right?'right':'wrong');
   if(state.motion&&!matchMedia('(prefers-reduced-motion:reduce)').matches){

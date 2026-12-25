@@ -19,15 +19,15 @@ const equipment=[
  ['村广播和义诊通知','people',680,'大喇叭每周播一次，赶集日贴义诊通知，来的人更多。',4]
 ];
 const owns=i=>state.perks.includes(i);
-// 每天预约 2 到 4 人：每三天里 2、3、4 各出现一次，顺序打乱。第一天固定 3 人。只由天数决定，读档不会变。
+// 每天预约 2 到 4 人：每三天里 2、3、4 各出现一次，顺序打乱。第一天固定 3 人。由天数和声望决定，读档不会变。
 const bookings=[[2,3,4],[3,4,2],[4,2,3],[2,4,3],[3,2,4],[4,3,2]];
-const capacity=(day=state.day)=>(day?bookings[Math.floor((day-1)/3)*7%11%6][(day-1)%3]:3)+Number(owns(5))-fewer(day);
+const capacity=(day=state.day)=>(day?fameSeats(bookings[Math.floor((day-1)/3)*7%11%6][(day-1)%3]):3)+Number(owns(5))-fewer(day);
 const nextShift=()=>state.started?state.day+1:0;
 const known=i=>state.unlocked.includes(i);
 const money=n=>'¥'+n;
 const subsidy=()=>15*owns(5)+20*owns(6);
 // 收入只看诊断是否正确，疑难病例另加。
-const income=h=>h.income??(isRight(h)?110+[0,20,45][tierOf(h.id)-1]+subsidy():50)+feeSum(h,1)+feeSum(h,2);
+const income=h=>h.income??(isRight(h)?tierFee[tierOf(h.id)-1]+subsidy():missFee)+feeSum(h,1)+feeSum(h,2);
 const newDrugs={aciclovir:[5],'hydrocortisone-for-skin':[5],clotrimazole:[5,7],colchicine:[6],nitrofurantoin:[7],'salbutamol-inhaler':[8],'paracetamol-for-children':[8]};
 const drugTracks=d=>newDrugs[d.id]||[drugTrack(d)];
 const drugTrack=d=>newDrugs[d.id]?newDrugs[d.id][0]:d.group===5?(['amlodipine','metformin','ferrous-sulfate','furosemide'].includes(d.id)?1:0):
@@ -70,8 +70,10 @@ function endDay(){
   const talk=state.lastTale?.day===calendarDay()?state.lastTale:null;
   if(play){
     state.reward=rows.reduce((sum,h)=>sum+income(h),0)+(perfect?40:0)+(talk?.fee||0)+(state.extra?.day===state.day?state.extra.sum:0)-(state.food=state.cat?catFood:0);
+    const rank=fameRank();
+    state.streak=practiceSave?0:addFame(fameStreak());
     state.cash=Math.max(0,state.cash+state.reward);if(!practiceSave)keepLedger();
-    sendAway();state.phase='summary';save();renderHud();
+    state.rankUp=fameRank()>(state.rank??rank)?fameRank():0;state.rank=fameRank();sendAway();state.phase='summary';save();renderHud();
   }
   const line=(name,note,sum)=>`<div class="bill-line"><span><strong>${name}</strong><small>${note}</small></span><b>${sum}</b></div>`;
   const gains=tracks.map((t,i)=>[i,rows.filter(h=>trackOf(h.id)===i).reduce((sum,h)=>sum+(h.xp||0),0)+(talk?.track===i?talk.xp||0:0)]).filter(([,n])=>n);
@@ -83,7 +85,7 @@ function endDay(){
     ...(state.missed?[line('改约',`17:00 关门前没轮到 ${state.missed} 人`,'未接诊')]:[]),
     ...(state.food?[line('猫粮',state.cat.name+'今天的口粮','−¥'+state.food)]:[]),
     ...(perfect?[line('全部诊断正确','今日 '+rows.length+' 例','+¥40')]:[])],
-    notes:`<p>接诊 ${rows.length} 人　诊断正确 ${right} 人　声望 ${state.points}${rows.some(h=>h.gear?.length)?`　检测费 ¥${rows.reduce((s,h)=>s+feeSum(h,1),0)}　诊断奖励 ¥${rows.reduce((s,h)=>s+feeSum(h,2),0)}`:''}</p>${gains.length?'<div class="xp-list">'+gains.map(([i,n])=>xpBar(i,'　+'+n)).join('')+'</div>':''}${practiceSave?'':annual()}
+    notes:`<p>接诊 ${rows.length} 人　诊断正确 ${right} 人　声望 ${state.points}${state.streak?'（近十例诊断准，+1）':''}${rows.some(h=>h.gear?.length)?`　检测费 ¥${rows.reduce((s,h)=>s+feeSum(h,1),0)}　诊断奖励 ¥${rows.reduce((s,h)=>s+feeSum(h,2),0)}`:''}</p>${gains.length?'<div class="xp-list">'+gains.map(([i,n])=>xpBar(i,'　+'+n)).join('')+'</div>':''}${state.rankUp?tipLine('声望 · '+fameRanks[state.rankUp][1],fameRanks[state.rankUp][2]):''}${practiceSave?'':annual()}
     ${state.converted?'<p>旧版学分已按每分 ¥130 转入余额。</p>':''}${practiceSave?tipLine('练习完成','练习收入不计入正式账户。'):coaching()?tipLine('接手第一天','全科经验到 60 以后，可以进修慢病与急症或精神心理。'):''}`,
     foot:practiceSave?btn('exitPractice','结束练习，回到首页','primary'):btn('career','经营诊所','primary')});
 }
@@ -97,7 +99,7 @@ function career(tab=null){
   if(tab===0){
     const t=dateOf(),next=dateOf(calendarDay()+1);
     body=`<div class="week">${[1,2,3,4,5].map(d=>{const f=festivalOn(next.month,d);return `<div class="${d===next.d?'tomorrow':d<next.d?'gone':''}"><b>第${cn(d)}天</b><small>${reviewOn(next.month,d)||(d===next.d?'明天':f?f.name:'')}</small></div>`;}).join('')}<span>${cn(next.month)}月</span></div>
-    ${reviewLine()}<p>明天有 ${capacity(nextShift())} 位患者预约。</p><div class="xp-list">${tracks.map((t,i)=>known(i)?xpBar(i):'').join('')}</div>
+    ${reviewLine()}<p>明天有 ${capacity(nextShift())} 位患者预约。</p>${fameBar()}<div class="xp-list">${tracks.map((t,i)=>known(i)?xpBar(i):'').join('')}</div>
     ${btn('shift','开诊 · 迎接第'+cn(next.d)+'天 ›','primary open-day')}`;
     if(!known(1)&&!known(2))body+=tipLine('镇上的来信',needsOf(1).length?'想接触更多病种和药品？全科经验到 60 后，去「进修书架」学一门新课。':'全科的底子够了。去「进修书架」学一门新课，会遇到更多病种和药品。');
   }else if(tab===1){
@@ -148,7 +150,7 @@ function review(h,archived){
   const bars=h.points.map((p,i)=>i===0?`<div class="${right?'hit':'miss'}"><small>诊断</small><b>${right?'✓ 正确':'✗ 有出入'}</b></div>`:`<div><small>${labels[i]}</small><b>${p} / ${max[i]}</b><progress max="${max[i]}" value="${p}"></progress></div>`).join('')+(free&&(h.fast&&!c.probes||c.key.length)?`<div class="${h.full?'hit':''}"><small>${labels[2]}</small><b>${h.fast&&!c.probes?(h.delay?'延误':'及时'):c.key.length-gaps.length+' / '+c.key.length}${h.extra?`　经验 +${h.extra}`:''}</b></div>`:'');
   const notes=[h.danger?(c.probes?'有需要立即转急诊的情况，没有处理，经验大幅减少。':'这是急症，需要立即呼叫 120。处置延误，经验大幅减少。'):'',h.delay?`从坐下到叫救护车用了 ${h.took??'较长'} 分钟。急症超过 ${urgentLimit} 分钟，或者先做了不必要的检查，都算延误。`:'',h.unsafe?'处方核对遗漏了'+[...[3,...needAsk(c)].filter(k=>!v.seen.includes(k)).map(k=>actions(c)[k][0]),h.needLabs].filter(Boolean).join('、'):'',!h.points[0]?'对照下方依据，重新判断病名。':'',!h.points[1]?'处置不符合本例，复习可选方案。':''].filter(Boolean);
   panel(icon('folder')+(archived?'病历回顾':'接诊复盘'),`<div class="receipt"><div><b>${recordPatient(h)[0]}　·　${c.dx[0]}</b><p>声望 ${addSign(h.delta)}　${h.income!=null?'本例收入 ¥'+h.income:''}</p></div>${h.xp!=null?`<strong>+${h.xp} <small>经验</small></strong>`:`<strong>${h.score} <small>/ 100</small></strong>`}</div>
-  ${h.xp!=null&&!archived?`<div class="xp-list">${xpBar(track)}</div>${h.up?`<div class="level-up">${icon('star')}<b>${tracks[track].name}升到 ${h.up} 级</b></div>`:''}`:''}
+  ${h.xp!=null&&!archived?`<div class="xp-list">${xpBar(track)}</div>${h.up?`<div class="level-up">${icon('star')}<b>${tracks[track].name}升到 ${h.up} 级${state.ups?.at(-1)?.fame?`　声望 +${state.ups.at(-1).fame}`:''}</b></div>`:''}`:''}
   <div class="scores">${bars}</div>
   <div class="compare-record"><section><small>你的记录</small><h3>${renameDx(v.label)||c.dx[v.dx]||'诊断待查'}</h3>${applied==='urgent'?'呼叫 120':planName(applied)||'待查'}</section><section><small>参考判断 · 可选方案</small><h3>${c.dx[0]}</h3>${c.tx.map(planName).join(' / ')}</section></div>
   ${h.gear?.length||h.idle?`<p class="fee-note"><b>检测收入　</b>${(h.gear||[]).map(([g,a,b])=>`${equipment[g][0]} ¥${a}${b?` + 奖励 ¥${b}`:''}`).join('，')}${h.idle?`${h.gear?.length?'。':''}有 ${h.idle} 项检查和病情无关，不收费`:''}</p>`:''}

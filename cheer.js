@@ -12,11 +12,11 @@ function cheerTop(img,title,sub){
     <div class="badge">${icon(img)}</div><h3>${title}</h3><p>${sub}</p></div>`;
 }
 function showLevelUp(next){
-  const {track:i,lv,dx,lab,scale}=state.ups[0],t=tracks[i],to=xpNeed[lv];
+  const {track:i,lv,dx,lab,scale,fame}=state.ups[0],t=tracks[i],to=xpNeed[lv];
   const hides=lv===2&&Object.keys(hidden).some(id=>trackOf(+id)===i);
   const changes=lv===2?['检查报告只写结果，要自己判断',...(hides?['有的患者不会一次说全，要顺着话追问']:[])]:[];
   panel(icon('star')+'科目升级',`${cheerTop(t.icon,t.name,`<span class="lv-old">${lv-1} 级</span><i>›</i><span class="lv-new">${lv} 级</span>`)}
-    <div class="xp cheer-xp"><i><b style="width:${to?Math.round(100*xpOf(i)/to):100}%"></b></i><small>${to?`经验 ${xpOf(i)} / ${to}`:`经验 ${xpOf(i)}，已满级`}</small></div>
+    <div class="xp cheer-xp"><i><b style="width:${to?Math.round(100*xpOf(i)/to):100}%"></b></i><small>${to?`经验 ${xpOf(i)} / ${to}`:`经验 ${xpOf(i)}，已满级`}${fame?`　声望 +${fame}`:''}</small></div>
     <div class="news">${news('folder','新诊断',dx)}${news('lab','新检查',lab)}${news('ask','新量表',scale)}${news('people','患者的变化',changes)}
     ${dx.length||lab.length||scale.length||changes.length?'':news('heart','这一科',['诊断和检查已经全部开放'])}</div>
     ${state.cat&&!practiceSave?`<div class="cheer-cat">${catPic(state.cat.kind,1)}<span>${state.cat.name}也替你高兴。</span></div>`:''}`,'cheer','<span></span>'+btn('cheered:'+next,'继续 ›','primary'));

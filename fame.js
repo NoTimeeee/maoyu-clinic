@@ -1,0 +1,29 @@
+// 声望：0 到 100，从 0 开始，相当于整体难度。只由诊断、科目升级、节日和傍晚来访决定，影响来多少人、病有多难。
+// 能来哪些病例仍由科目等级和器材决定，声望只调比例。
+const fameRanks=[
+ [0,'刚接手','来的人不多，多是小毛病。'],
+ [20,'街坊认得','来的人多了一些，偶尔有复杂的病。'],
+ [45,'街坊信得过','常有没预约的人上门，复杂的病多起来。'],
+ [70,'镇上有名','外村的人也来，疑难的病不少，诊费更高。'],
+ [90,'远近闻名','每天候诊都排得满，疑难的病最多，诊费最高。']
+];
+const fameRank=(n=state.points)=>fameRanks.findLastIndex(r=>n>=r[0]);
+const addFame=n=>{const before=state.points;state.points=Math.max(0,Math.min(100,before+n));return state.points-before;};
+// 诊断对，按病的难度加；误诊按严重程度减，漏掉急症最重。刚开始名气小，看错了减得少。
+const fameLoss=(tier,danger)=>{const n=danger?6:tier;return state.points<20?Math.ceil(n/2):n;};
+// 名气大了以后，治好常见病涨得慢一些。
+const fameOf=(right,tier,delay,danger)=>right?Math.max(1,tier-Number(!!delay)-Number(state.points>=60)):-fameLoss(tier,danger);
+const fameUp=[0,0,2,3];
+// 晚间结算：最近十例里诊断对了八例以上，再加 1 点。
+const fameStreak=()=>{const last=state.history.slice(-10);return last.length===10&&last.filter(isRight).length>=8?1:0;};
+// 预约人数在原来的 2 到 4 人上增减，没预约的人上门的机会也随声望变。
+const fameSeats=(base,n=state.points)=>n<20?Math.min(3,base):n<70?base:Math.max(3,base);
+const fameCrowd=(n=state.points)=>.6+n/100*.8;
+// 病例难度的比例：基础的随声望减少，复杂和疑难的随声望增加。
+const famePull=(tier,n=state.points)=>{const r=n/100;return [1.5-.95*r,.35+1.15*r,.08+1.9*r][tier-1]??1;};
+// 诊费：按病的难度算，误诊只收基本的。
+const tierFee=[85,115,160],missFee=40;
+function fameBar(){
+  const at=fameRank(),[from,name,text]=fameRanks[at],next=fameRanks[at+1];
+  return `<div class="fame"><div class="xp"><span>${icon('star')}声望</span><em class="lv${Math.min(3,1+(at>1)+(at>2))}">${name}</em><i><b style="width:${state.points}%"></b></i><small>${state.points} / 100</small></div><p>${text}${next?`到 ${next[0]} 是「${next[1]}」。`:''}</p></div>`;
+}

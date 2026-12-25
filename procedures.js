@@ -74,7 +74,7 @@ const canWalkIn=()=>!!state.day&&!practiceSave&&!state.legacy&&!state.goHome&&(s
 // 没预约的人一天里随时可能来：[从, 到, 机会]，具体时间开诊时抽好。
 const dropHours=[[725,790,.3],[790,860,.35],[860,930,.25],[930,closing-35,.25]];
 // 宣传栏和村广播各多五成机会。
-const rollDrops=()=>dropHours.flatMap(([a,b,p])=>Math.random()<Math.min(.85,p*(1+.5*owns(4)+.5*owns(gearNo.radio)))?[a+Math.floor(Math.random()*(b-a))]:[]);
+const rollDrops=()=>dropHours.flatMap(([a,b,p])=>Math.random()<Math.min(.85,p*fameCrowd()*(1+.5*owns(4)+.5*owns(gearNo.radio)))?[a+Math.floor(Math.random()*(b-a))]:[]);
 // 时钟走过谁的到达时间，谁就到门口。约好的都看完了就守在诊室，等下一位来，没人来就下班。
 function walkInDue(last){
   if(!canWalkIn())return false;

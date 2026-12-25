@@ -96,7 +96,7 @@ function consultRoute(op,id){
       const keys=c.checks.flatMap((x,i)=>x[2]?[i]:[]),clue=k.seen.filter(i=>keys.includes(i)).length/keys.length;
       const aid=c.first?k.aid.filter(i=>c.first[1][i][1]).length/2:1,right=k.dx===0;
       k.xp=Math.round((right?8:0)+(n===0?6*(.5+aid/2):0)+6*clue);k.fee=right?80:40;k.rep=right?1:-1;
-      const before=state.points;state.points=Math.max(0,Math.min(100,state.points+k.rep));k.rep=state.points-before;
+      k.rep=addFame(k.rep);
       if(known(c.track))gainXp(c.track,k.xp);else{state.xp??=[];state.xp[c.track]=xpOf(c.track)+k.xp;}
       break;
     }

@@ -1,5 +1,5 @@
 // 各科经验、混合排班，以及诊断对应的用药提示。
-// 诊断决定声望和收入；处置影响经验；线索不齐不扣，问全了略有加成。
+// 诊断决定声望和收入（声望的算法在 fame.js）；处置影响经验；线索不齐不扣，问全了略有加成。
 // 首班三位：普通感冒、过敏性鼻炎、急性胃肠炎。
 const firstLine=()=>[0,4,16];
 const xpNeed=[0,80,220];
@@ -15,7 +15,8 @@ function gainXp(i,n){
   const before=levelOf(i),open=openNow();
   state.xp??=[];state.xp[i]=xpOf(i)+n;
   const lv=levelOf(i);if(lv<=before)return 0;
-  (state.ups??=[]).push({track:i,lv,...levelNews(i,lv,open)});
+  const fame=addFame(fameUp[lv]||0);
+  (state.ups??=[]).push({track:i,lv,fame,...levelNews(i,lv,open)});
   return lv;
 }
 // 旧存档没有经验，按以往接诊折算一次。
@@ -40,7 +41,7 @@ function drawCase(line){
     const over=tierOf(id)-levelOf(i),gap=last.has(id)?state.day-last.get(id):99,fresh=gap>=99?6:Math.min(4,.02+gap*gap/12);
     // 不让同一天挤满同一科。全科基础刚开始只来容易分辨的病。
     const same=line.filter(x=>trackOf(x)===i||mindCase(x)&&mindCase(id)).length;
-    return [id,(!tierOpen(i,tierOf(id))||!gearReady(id)?0:over===1?fresh*.3:fresh)*(i===0?1.4:mindCase(id)?.75:1)*gearPull(id)/(1+(i===0?1.4:2)*same)];
+    return [id,(!tierOpen(i,tierOf(id))||!gearReady(id)?0:over===1?fresh*.3:fresh)*(i===0?1.4:mindCase(id)?.75:1)*gearPull(id)*famePull(tierOf(id))/(1+(i===0?1.4:2)*same)];
   }):[]).filter(([id,w])=>w>0&&!line.includes(id));
   const apart=all.filter(([id])=>!faces.has(cases[id].p)),list=apart.length?apart:all;
   let roll=Math.random()*list.reduce((s,[,w])=>s+w,0);

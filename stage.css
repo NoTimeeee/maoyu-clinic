@@ -907,3 +907,6 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
  .insert:has(.paper-note){left:50%!important;top:30%!important}.story:has(.paper-note) .main{opacity:0}
  .tale-ask{color:inherit;font-size:1rem}
 }
+
+.fame{margin:.7rem 0 .9rem}
+.fame p{margin:.35rem 0 0;font-size:.95rem;color:#6b5f4c}
