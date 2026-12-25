@@ -157,7 +157,7 @@ function shelfPage(){
   const rent=shelfTab===0&&!owns(1)?'<article>'+icon('heart')+'<div><b>租用监护仪 · 一天</b><p>第二天的体征自动测好，含送货和耗材。</p></div>'+(state.resupply===state.day?'<small>✓ 已订购</small>':state.cash>=120?btn('restock','订购 ¥120','option'):'<small>¥120</small>')+'</article>':'';
   const total=gearScore();
   return `<div class="shelf-book"><div class="ledger-tabs shelf-tabs">${shelfTabs.map(([t,img],i)=>practiceSave&&i===4?'':btn('shelf:'+i,icon(img)+`<span>${t}</span>`,i===shelfTab?'current':'')).join('')}</div>
-    ${shelfTab<3?`<div class="gear-total"><b>诊所配置分　${total} / 100</b><i><b style="width:${total}%"></b></i><small>和病情有关的检查才收检测费，诊断正确另有奖励。</small></div>`:''}
+    ${shelfTab<3?`<div class="gear-total"><b>诊所配置分　${total} / 100</b><i><b style="width:${total}%"></b></i><small>和病情有关的检查才收检测费，诊断正确另有奖励。</small></div>`:''}${shelfTab<3?reviewLine():''}
     <div class="shelf-list">${shelfTab===4?catShelf()+keepsakes():`<div class="shop-list shelf-grid">${shelfTabs[shelfTab][2].map(card).join('')}${rent}</div>`}</div></div>`;
 }
 // 买到能接新病例的设备时，庆祝一下。

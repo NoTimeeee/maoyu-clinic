@@ -885,3 +885,25 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
  .dev-row{grid-template-columns:minmax(0,1fr)}
  .dev-cases{grid-template-columns:minmax(0,1fr);grid-template-rows:40% minmax(0,1fr)}
 }
+
+/* 主线：信纸、旧病历、考核 */
+.paper-note{box-sizing:border-box;width:min(38rem,74vw);max-height:56vh;overflow:auto;padding:1.4rem 1.7rem;background:#fbf3dc;border:.16rem solid #a98f62;box-shadow:.4rem .5rem #0b112299;color:#3b352c;animation:propIn .2s steps(4) both}
+.paper-note>b{display:block;margin-bottom:.6rem;padding-bottom:.45rem;border-bottom:1px solid #cdb88b;color:#7b5a2c;font-size:1rem}
+.paper-note p{margin:.35rem 0;font-size:1.15rem;line-height:1.75}
+.thread .paper-note{width:auto;max-height:none;margin:.8rem 0;box-shadow:none;padding:.9rem 1.1rem}.thread .paper-note p{font-size:1.02rem}
+.dialogue.sealed-note{min-height:0}.dialogue.sealed-note>p{display:none}
+.insert:has(.paper-note){top:39%}
+.story:has(.paper-note) .main{left:16%}
+.figure .solo{background-size:100% 100%}
+.scene-art{position:absolute;inset:0;background:center/cover;image-rendering:pixelated}
+.book-face{display:grid;place-items:center;background:#e8d5a8;aspect-ratio:1}.book-face .icon,.book-face svg,.book-face img{width:52%;height:auto}
+.tale-ask{align-self:flex-start;color:#ffd98a;font-size:1.1rem}.tale-ask small{margin-left:.7rem;color:#e6d9b6}
+.tale-actions .found{opacity:.55;cursor:default}
+.review-line{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem 1rem;margin:.5rem 0;padding:.5rem .8rem;background:#e7f0dc;border:.13rem solid #7ba06f}
+.review-line span b{margin-right:.6rem}.review-line strong{margin-left:auto;color:#2c6b45}
+.review-line.short{background:#fdeccb;border-color:#d0a04f}.review-line.short strong{color:#a4452f}
+@media(max-width:760px){
+ .paper-note{width:88vw;max-height:42vh;padding:1rem 1.1rem}.paper-note p{font-size:1rem}
+ .insert:has(.paper-note){left:50%!important;top:30%!important}.story:has(.paper-note) .main{opacity:0}
+ .tale-ask{color:inherit;font-size:1rem}
+}

@@ -21,7 +21,7 @@ const equipment=[
 const owns=i=>state.perks.includes(i);
 // 每天预约 2 到 4 人：每三天里 2、3、4 各出现一次，顺序打乱。第一天固定 3 人。只由天数决定，读档不会变。
 const bookings=[[2,3,4],[3,4,2],[4,2,3],[2,4,3],[3,2,4],[4,3,2]];
-const capacity=(day=state.day)=>(day?bookings[Math.floor((day-1)/3)*7%11%6][(day-1)%3]:3)+Number(owns(5));
+const capacity=(day=state.day)=>(day?bookings[Math.floor((day-1)/3)*7%11%6][(day-1)%3]:3)+Number(owns(5))-fewer(day);
 const nextShift=()=>state.started?state.day+1:0;
 const known=i=>state.unlocked.includes(i);
 const money=n=>'¥'+n;
@@ -69,7 +69,7 @@ function endDay(){
   const rows=today(),right=rows.filter(isRight).length,perfect=right===rows.length,play=state.phase!=='summary';
   const talk=state.lastTale?.day===calendarDay()?state.lastTale:null;
   if(play){
-    state.reward=rows.reduce((sum,h)=>sum+income(h),0)+(perfect?40:0)+(talk?.fee||0)-(state.food=state.cat?catFood:0);
+    state.reward=rows.reduce((sum,h)=>sum+income(h),0)+(perfect?40:0)+(talk?.fee||0)+(state.extra?.day===state.day?state.extra.sum:0)-(state.food=state.cat?catFood:0);
     state.cash=Math.max(0,state.cash+state.reward);if(!practiceSave)keepLedger();
     sendAway();state.phase='summary';save();renderHud();
   }
@@ -77,7 +77,8 @@ function endDay(){
   const gains=tracks.map((t,i)=>[i,rows.filter(h=>trackOf(h.id)===i).reduce((sum,h)=>sum+(h.xp||0),0)+(talk?.track===i?talk.xp||0:0)]).filter(([,n])=>n);
   settlement({play,total:state.reward,balance:state.cash,rows:[
     ...rows.map(h=>btn('past:'+state.history.indexOf(h),`<span><strong>${recordPatient(h)[0]}</strong>　${caseView(h.id,h.mods).dx[0]}<small>${patientWord(h)}</small></span><b>${isRight(h)?'✓':'✗'}　${h.income!=null?money(h.income):''}</b>`,'past')),
-    ...(talk?.fee?[line('傍晚来访 · '+neighbours[stories[talk.key][0]][0],talk.right?'诊断正确':'诊断有出入','+¥'+talk.fee)]:[]),
+    ...(talk?.fee?[line('傍晚来访 · '+(isMain(talk.key)?stories[talk.key][1]:neighbours[stories[talk.key][0]][0]),talk.right?'诊断正确':'诊断有出入','+¥'+talk.fee)]:[]),
+    ...(state.extra?.day===state.day?[line(state.extra.name,state.extra.note,'+¥'+state.extra.sum)]:[]),
     ...(state.away!=null?[line('转去县医院',gearAway[state.away][0]+'，诊所没有'+gearAway[state.away][1],'未接诊')]:[]),
     ...(state.missed?[line('改约',`17:00 关门前没轮到 ${state.missed} 人`,'未接诊')]:[]),
     ...(state.food?[line('猫粮',state.cat.name+'今天的口粮','−¥'+state.food)]:[]),
@@ -95,8 +96,8 @@ function career(tab=null){
   let body='';
   if(tab===0){
     const t=dateOf(),next=dateOf(calendarDay()+1);
-    body=`<div class="week">${[1,2,3,4,5].map(d=>{const f=festivalOn(next.month,d);return `<div class="${d===next.d?'tomorrow':d<next.d?'gone':''}"><b>第${cn(d)}天</b><small>${d===next.d?'明天':f?f.name:''}</small></div>`;}).join('')}<span>${cn(next.month)}月</span></div>
-    <p>明天有 ${capacity(nextShift())} 位患者预约。</p><div class="xp-list">${tracks.map((t,i)=>known(i)?xpBar(i):'').join('')}</div>
+    body=`<div class="week">${[1,2,3,4,5].map(d=>{const f=festivalOn(next.month,d);return `<div class="${d===next.d?'tomorrow':d<next.d?'gone':''}"><b>第${cn(d)}天</b><small>${reviewOn(next.month,d)||(d===next.d?'明天':f?f.name:'')}</small></div>`;}).join('')}<span>${cn(next.month)}月</span></div>
+    ${reviewLine()}<p>明天有 ${capacity(nextShift())} 位患者预约。</p><div class="xp-list">${tracks.map((t,i)=>known(i)?xpBar(i):'').join('')}</div>
     ${btn('shift','开诊 · 迎接第'+cn(next.d)+'天 ›','primary open-day')}`;
     if(!known(1)&&!known(2))body+=tipLine('镇上的来信',needsOf(1).length?'想接触更多病种和药品？全科经验到 60 后，去「进修书架」学一门新课。':'全科的底子够了。去「进修书架」学一门新课，会遇到更多病种和药品。');
   }else if(tab===1){

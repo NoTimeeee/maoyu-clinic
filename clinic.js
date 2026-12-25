@@ -99,7 +99,7 @@ function startShift(){
   if(state.started)state.day++;
   state.started=true;state.legacy=false;state.now=start;state.track=0;
   closeStage();state.walkins=0;state.missed=0;state.goHome=false;state.drops=rollDrops();state.line=dayPlan();prepareCast();state.afternoon='';state.converted=false;state.lastTale=null;
-  state.phase='visit';state.visit=newVisit();greetFestival();resume();morning();
+  state.phase='visit';state.visit=newVisit();greetFestival();startMorning();resume();morning();
 }
 function handleSchool(op,id){
   const n=Number(id);
@@ -112,7 +112,7 @@ function handleSchool(op,id){
     case 'home':if(practiceSave)exitPractice();else titleScreen();break;
     case 'begin':if(!state.started)townIntro();else resume();break;
     case 'story':townIntro(n);break;
-    case 'welcome':finishTyping();startShift();break;
+    case 'welcome':finishTyping();if(id==='skip')state.skipPre=true;startShift();break;
     case 'office':career(n);break;
     case 'skip':state.coach=false;render();if(dialog.open)dialog.classList.contains('book-modal')?showBook():dialog.classList.contains('diagnosis')&&dxForm();break;
     case 'restoreCoach':state.coach=true;render();break;

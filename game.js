@@ -46,6 +46,7 @@ if(state.visit?.label&&dxRename[state.visit.label]){state.visit.label=renameDx(s
 migrateScales(state);
 migrateGear(state);
 migrateHours(state);
+mainState(state);
 // 旧存档里没看完的加号弹窗已经取消。
 if(state){delete state.screen;delete state.screenRecord;}
 if(state.cash<0)state.cash=0;
@@ -427,7 +428,7 @@ function route(cmd){
 function resume(){
   closeStage();$('title').hidden=true;$('game').hidden=false;reportKey=null;closePanel();menu='';displaying='';animated=true;render();
   window.scrollTo(0,0);
-  if(state.greet)return showGreeting();
+  if(state.greet&&!state.tale?.first)return showGreeting();
   if(state.tale)return showTale();
   if(state.phase==='result')route('result');
   if(state.phase==='summary')endDay();

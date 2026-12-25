@@ -55,7 +55,7 @@ const probesNeeded=2;
 let consultOrder={};
 const orderFor=(id,kind)=>consultOrder[id+kind]??=shuffle(consults[id][kind].map((_,i)=>i));
 function showConsult(id){
-  const r=state.tale,c=consults[id],k=r.consult,{key}=r,who=neighbours[stories[key][0]][0];
+  const r=state.tale,c=consults[id],k=r.consult,{key}=r,who=isMain(key)?stories[key][1]:neighbours[stories[key][0]][0];
   const urgent=c.tx[0]==='120',right=k.dx===0,step=k.dx==null?(k.ready?1:0):c.first&&!k.firstDone?2:k.tx==null?3:4;
   const log=k.seen.map(i=>`<li class="${c.checks[i][2]&&owns(3)?'key':''}"><b>${c.checks[i][0]}</b>${c.checks[i][1]}</li>`).join('');
   const crumbs=['检查','诊断','处置'].map((t,i)=>`<span class="${i===Math.min(2,Math.max(0,step>=2?2:step))?'on':''}">${t}</span>`).join('<i>›</i>');
@@ -70,7 +70,7 @@ function showConsult(id){
   }else if(step===3)body=`${urgent?`<div class="call-row">${btn('treat:0',icon('siren')+'呼叫 120','ambulance')}</div>`:''}<h4>${urgent?'也可以这样处理':'怎么处置？'}</h4><div class="probes one">${orderFor(id,'tx').filter(i=>c.tx[i]!=='120').map(i=>btn('treat:'+i,c.tx[i],'option')).join('')}</div>`;
   else{
     const good=k.tx===0;
-    body=`<div class="verdict ${right?'hit':'miss'}"><b>${right?'✓ 诊断正确':'✗ 诊断有出入'}</b>　${c.dx[0]}</div><div class="verdict ${good?'hit':'miss'}"><b>${good?'✓ 处置合适':'✗ 应当'}</b>　${c.tx[0]==='120'?'立即呼叫 120':c.tx[0]}</div><p class="zhou"><b>周岚</b>　${c.why}</p>`;
+    body=`<div class="verdict ${right?'hit':'miss'}"><b>${right?'✓ 诊断正确':'✗ 诊断有出入'}</b>　${c.dx[0]}</div><div class="verdict ${good?'hit':'miss'}"><b>${good?'✓ 处置合适':'✗ 应当'}</b>　${c.tx[0]==='120'?c.call||'立即呼叫 120':c.tx[0]}</div><p class="zhou"><b>周岚</b>　${c.why}</p>`;
     foot=`<span class="gain">${tracks[c.track].name}经验 +${k.xp}　收入 ¥${k.fee}　声望 ${addSign(k.rep)}</span>${btn('consultEnd','继续 ›','primary')}`;
   }
   const el=stage.querySelector('.insert');

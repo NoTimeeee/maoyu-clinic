@@ -223,8 +223,13 @@ function zhaoDue(){
 }
 function storyDue(){
   if(practiceSave)return null;
-  const key=calendarDay();
-  return stories[key]&&!taleOf(key)?key:stories[key]?null:zhaoDue();
+  const key=calendarDay(),id=mainDue(),main=id&&'main-'+id;
+  if(mainFirst(id))return main;
+  if(stories[key]&&!taleOf(key))return key;
+  if(main)return main;
+  if(stories[key])return null;
+  const page=pageDue();
+  return zhaoDue()||(page?'main-'+page:null);
 }
 // 几天以后，来看病的人结账时随口提了一句。没有过场，诊所照常营业。
 function townNews(){
@@ -295,7 +300,7 @@ function windowArt(){
 }
 function startTale(key){
   state.tale={key,day:calendarDay(),pos:0,lines:[],script:3};state.flags??={};
-  save();showTale();
+  mainStart(key);save();showTale();
 }
 function storyAfterClinic(){
   const key=storyDue();
@@ -304,12 +309,14 @@ function storyAfterClinic(){
 }
 function portrait(key){
   const who=stories[key][0];
+  if(who===mainWho)return `<div class="town-face book-face">${icon('book')}</div>`;
   if(who===5)return `<div class="town-face zhao"></div>`;
   if(who===6)return `<div class="town-face" style="${faceStyle(6)}"></div>`;
   const tile=isDelivery(key)?7:who===0&&key>=36?5:who===1&&key>=39?6:who;
   return `<div class="town-face sheet${tile>>2}" style="background-position:${tile%2*100}% ${(tile>>1)%2*100}%"></div>`;
 }
 function bubble(line,key){
+  if(line[0]==='$')return paperNote(line);
   if(line.startsWith('%'))return '<div class="dish-pic" role="img" aria-label="周小川在餐馆做的一盘糖醋排骨"></div>';
   if(line.startsWith('&'))return `<div class="old-photo" role="img" aria-label="两个年轻人穿着军装站在树下"><img src="${pixels.oldPhoto[0]}" alt=""></div>`;
   if(line.startsWith('@'))return '<p class="narrate">'+line.slice(1)+'</p>';
@@ -337,13 +344,25 @@ function storyAction(id){
   if(block?.answers){
     const option=block.answers[id];if(!option)return;
     const [label,answer,flag,skip]=option;
+    if(block.need&&r.found?.includes(+id))return;
     if(flag==='photo')state.photo=true;
     if(flag)state.flags[flag]=(state.flags[flag]||0)+1;
-    r.at=r.lines.length;r.lines.push('医生：'+label,...answer.split('|'));r.pos=skip?stories[r.key][2].indexOf('#'+skip)+1:r.pos+1;r.shown=true;save();return showTale();
+    // act 是做法，不是医生说的话。need 要找齐前几项才往下走。
+    const said=[...(block.act?[]:['医生：'+label]),...(answer?answer.split('|'):[])];
+    if(block.need){(r.found??=[]).push(+id);r.shown=true;}
+    else r.shown=!!said.length;
+    if(said.length){r.at=r.lines.length;r.lines.push(...said);}
+    if(!block.need||r.found.filter(i=>i<block.need).length>=block.need){r.found=null;r.pos=skip?stories[r.key][2].indexOf('#'+skip)+1:r.pos+1;}
+    save();return showTale();
   }
   if(block)return showTale();
   if(devTaleDone(r))return;
-  (state.diary??=[]).push(r);state.tale=null;
+  // 没通过的考核是一场梦，不记进手记。
+  const next=mainAfter(r.key);
+  if(!examFailed(r.key)&&!taleOf(r.key))(state.diary??=[]).push(r);
+  state.tale=null;
+  if(next)return startTale('main-'+next);
+  if(r.morning){save();return resume();}
   if(isDelivery(r.key)){save();return career(2);}
   return endDay();
 }
@@ -352,15 +371,15 @@ let journalWho=null,journalTab=0;
 const doctorTitle=()=>['见习医生','住院医生','全科医师','资深医师','带教医师','全科导师'][Math.min(5,tracks.filter((_,i)=>mastered(i)).length)];
 const talesOf=who=>(state.diary||[]).flatMap((r,j)=>stories[r.key][0]===who?[j]:[]);
 // 主线段落用来画进度，送货和旧椅子上的闲聊不算。
-const mainTales=who=>Object.keys(stories).filter(k=>stories[k][0]===who&&/^(\d+|zhao\d)$/.test(k));
-const opening=lines=>(lines.find(l=>!/^([@!%&]|医生：)/.test(l))||'').replace(/^[^：]{1,6}：/,'');
+const mainTales=who=>Object.keys(stories).filter(k=>stories[k][0]===who&&(who===mainWho?/^main-(he1|wall|c\d+|autumn|snow|end)$/:/^(\d+|zhao\d)$/).test(k));
+const opening=lines=>(lines.find(l=>!/^([@!%&$]|医生：)/.test(l))||'').replace(/^[^：]{1,6}：/,'');
 function folkPages(){
   const log=state.diary||[];
   if(!log.length)return '<p class="folk-empty">小镇还很安静。留意傍晚诊所门口的脚步声。</p>';
   if(journalWho==null||!talesOf(journalWho).length)journalWho=stories[log.at(-1).key][0];
   const list=neighbours.map(([name],i)=>{
     const mine=talesOf(i);
-    if(!mine.length)return i===6?'':'<div class="folk-tab unmet"><i>？</i><span><b>还不认识</b></span></div>';
+    if(!mine.length)return i===6||i===mainWho?'':'<div class="folk-tab unmet"><i>？</i><span><b>还不认识</b></span></div>';
     return btn('folk:'+i,`<i>${portrait(log[mine.at(-1)].key)}</i><span><b>${name}</b><small>${mine.length} 段</small></span>`,'folk-tab'+(i===journalWho?' current':''));
   }).join('');
   const [name,arc,role]=neighbours[journalWho],mine=talesOf(journalWho),main=mainTales(journalWho),read=main.filter(k=>log.some(r=>String(r.key)===k)).length;

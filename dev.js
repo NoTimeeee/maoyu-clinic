@@ -77,6 +77,7 @@ function devStart(day){
   if(state.lastTale?.day>=day)state.lastTale=null;
   for(const y of Object.keys(state.ledger||{}))if(+y>dateOf(day).year)delete state.ledger[y];
   state.tale=null;state.greet=null;state.ups=[];state.coach=false;state.started=true;
+  delete state.extra;if(state.main){if(state.main.found&&day<=state.main.base+59)delete state.main.found;state.main.feasts=(state.main.feasts||[]).filter(d=>d<day);delete state.main.few;}
   state.day=at-1;state.phase='summary';actorId=-1;bench=null;
   if(at)startShift();
   else{state.day=0;state.phase='visit';state.now=start;state.line=firstLine().slice(0,capacity());prepareCast();state.visit=newVisit();resume();}
@@ -87,8 +88,9 @@ function devSign(right){
   const lab=k=>k===6||k===7||k>=100&&k<200,quick=c.quick||{6:[6],9:[7]}[c.source]||[],plan=c.tx.find(x=>!medicine(x)||availableDrug(medicine(x)))||c.tx[0];
   const seen=[3,...needAsk(c),...c.key,...(c.probes||[]).map(p=>p[0])].filter(k=>plan!=='urgent'||!lab(k)||quick.includes(k));
   devSee(seen);
+  if(right&&medicine(plan)&&!availableDrug(medicine(plan)))state.unlocked.push(drugTracks(medicine(plan))[0]);
   if(right){devOpen(caseId(),c);v.label=c.dx[0];v.tx=medicine(plan)?'rx':plan;v.med=medicine(plan)?plan:null;if(v.med)devSee(rxSteps(c,v.med));}
-  else{v.label=diagnoses.find(n=>n!==c.dx[0]&&availableDx(n)&&c.dx.includes(n))||diagnoses.find(n=>n!==c.dx[0]&&availableDx(n));v.tx=['care','review'].find(x=>!c.tx.includes(x));v.med=null;}
+  else{v.label=diagnoses.find(n=>n!==c.dx[0]&&availableDx(n)&&c.dx.includes(n))||diagnoses.find(n=>n!==c.dx[0]&&availableDx(n));v.tx=['care','review','urgent'].find(x=>!c.tx.includes(x));v.med=null;}
   v.draft=v.label;v.locked=true;menu='';bench=null;
   sign();
 }
@@ -105,6 +107,7 @@ function devFinish(right){
   state.greet=null;
   for(;;){
     if(state.phase==='visit')devSign(right);
+    if(state.phase!=='result')throw new Error('病例 '+(caseId()+1)+' 没能签字：'+($('missing')?.textContent||''));
     if(index()>=state.line.length-1)break;
     state.phase='visit';state.now+=turnover;state.visit=newVisit();
   }
@@ -169,10 +172,33 @@ function devCurrent(){
    +(state.phase==='visit'?devRow('直接做',devBtn('devAsk','问完查完')+devBtn('devSign:1','全对并签字')+devBtn('devSign:0','全错并签字')+devBtn('devAgain','这位重新来过')):'');
 }
 
+/* 主线：跳到第一年的某一章当晚，前面的段落按已经看过算。 */
+const devMainOrder=[['he1',5],['wall',8],['c1',11],['c2',14],['c3',19],['exam1',24],['c4',27],['c5',30],['c6',34],['c7',38],['exam2',40],['c8',42],['c9',45],['c10',50],['autumn',53],['exam3',54],['snow',60]];
+function devMain(id,pass){
+  const at=devMainOrder.findIndex(([x])=>x===id),day=devMainOrder[at][1];
+  state.main={base:1};state.diary=(state.diary||[]).filter(r=>!isMain(r.key));state.epoch??=0;
+  state.flags??={};
+  const pick=(names,use)=>{if(!flagged(...names))state.flags['m_'+use]=1;};
+  devStart(day);state.greet=null;state.tale=null;
+  // 前面没选过的，先按这几项算。
+  if(at>4)pick(['open','quiet'],'open');if(at>8)pick(['reportNow','waitBlood','private'],'reportNow');
+  if(at>9)pick(['tellNow','tellLater'],'tellLater');if(at>12)pick(['askZhao','skipZhao'],'askZhao');
+  if(at>14)pick(['face','post','half'],'face');
+  if(id==='exam3'||id==='snow'){const dz='dongzhi'+ending();if(id==='snow')devSeen(dz,58);if(ending()<3)devSeen(ending()===1?'face':'post',53);}
+  for(const [x,d] of devMainOrder.slice(0,at))devSeen(x,d);
+  if(pass!=null){if(pass==='1')equipment.forEach((_,i)=>devGear(i,true));else state.perks=[];}
+  devFinish(true);startTale('main-'+(id==='snow'&&!reviewPass(3)?'exam4':id));
+}
+const devSeen=(id,day)=>state.diary.push({key:'main-'+id,day,pos:0,lines:[stories['main-'+id][2].find(b=>typeof b==='string'&&/^[^#$]/.test(b))||'周岚：……'],script:3});
+
 /* 剧情 */
 function devStories(){
-  const by=neighbours.map((n,i)=>[n,Object.keys(stories).filter(k=>stories[k][0]===i)]).filter(([,l])=>l.length);
-  return '<p class="dev-tip">看完会回到现在的画面。选过的话和来访记录会留在开发存档里。</p>'
+  const by=neighbours.map((n,i)=>[n,i===mainWho?[]:Object.keys(stories).filter(k=>stories[k][0]===i)]).filter(([,l])=>l.length),name=id=>stories['main-'+id][1],shown=Object.keys(stories).filter(k=>isMain(k)&&!/exam\d$/.test(k)).map(k=>k.slice(5));
+  return devRow('主线<small>跳到第一年那天傍晚，接着往下玩</small>',devMainOrder.filter(([id])=>!/^exam/.test(id)).map(([id])=>devBtn('devMain:'+id,`${dateOf(devMainOrder.find(x=>x[0]===id)[1]).short}　${name(id)}`)).join(''))
+   +devRow('四季考核<small>会改动器材</small>',reviews.map(([t],n)=>devBtn(`devMain:${n===3?'snow':'exam'+(n+1)}-1`,t+' 通过')+devBtn(`devMain:${n===3?'snow':'exam'+(n+1)}-0`,t+' 没通过')).join(''))
+   +devRow('结局<small>接下来按哪个算</small>',['当面说','贴在门口','不提那笔钱'].map((t,i)=>devBtn('devEnding:'+i,t,ending()===i+1)).join(''))
+   +devRow('主线单看<small>看完回到现在</small>',shown.map(id=>devBtn('devTale:main-'+id,name(id),mainDone(id))).join(''))
+   +'<p class="dev-tip">下面各段看完会回到现在的画面。选过的话和来访记录会留在开发存档里。</p>'
    +by.map(([n,list])=>devRow(`${n[0]}<small>${n[1]}</small>`,list.map(k=>devBtn('devTale:'+k,`${/^\d+$/.test(k)?`第 ${k} 天　`:''}${stories[k][1]}`,!!taleOf(k)||!!taleOf(+k))).join(''))).join('')
    +devRow('节日<small>跳到当天早上</small>',festivals.map((f,i)=>devBtn('devFest:'+i,f.name)).join(''))
    +devRow('升级画面<small>会真的升到这一级</small>',tracks.map((t,i)=>[2,3].map(n=>devBtn(`devUp:${i}-${n}`,`${t.name} ${n} 级`)).join('')).join(''))
@@ -271,6 +297,8 @@ function devRoute(op,id){
     case 'devSign':if(visiting){closePanel();devSign(!!+id);}break;
     case 'devAgain':if(visiting){state.visit=newVisit();actorId=-1;save();devReturn();}break;
     case 'devTale':devTale(id);break;
+    case 'devMain':devMain(a,b);break;
+    case 'devEnding':state.flags??={};for(const k of ['face','post','half'])delete state.flags['m_'+k];state.flags['m_'+['face','post','half'][+id]]=1;done();break;
     case 'devFest':{
       const [m,d]=festivals[+id].on,year=dateOf().year+Number(m===1&&d===1&&dateOf().year===1);
       devStart((year-1)*60+(m-1)*5+d);break;

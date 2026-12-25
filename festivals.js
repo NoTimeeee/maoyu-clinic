@@ -56,5 +56,6 @@ const rainy=()=>{const day=calendarDay();return !!festival()?.rain||dateOf().sea
 // The very first morning belongs to the tutorial, so its festival is decoration only.
 function greetFestival(){
   const day=calendarDay();
-  state.greet=!practiceSave&&day>1&&festival()?{day,at:0}:null;
+  state.greet=!practiceSave&&day>1&&festival()&&!greeted(day)?{day,at:0}:null;
+  if(state.greet)noteFeast(day);
 }

@@ -161,6 +161,8 @@ function officeScene(tab,body=''){
 /* Story scenes */
 const speakers={邻居:4,朋友:10,奶奶:2,儿媳:8,孙子:1,女朋友:7,丈夫:11};
 const sceneLooks={63:{hour:1215,rain:true},65:{bg:'phone',hour:1230},73:{bg:'phone',hour:1230},76:{bg:'phone',hour:1230},79:{bg:'phone',hour:1230},10:{hour:1200},29:{hour:1130,rain:true},55:{hour:1110},18:{hour:1020},89:{hour:900},49:{hour:1010},firstBox:{bg:'front',hour:1060},nextBox:{bg:'front',hour:1060},zhao1:{hour:1000},zhao2:{hour:1030},zhao3:{hour:1000},zhao4:{hour:1190},zhao5:{hour:960},rest1:{bg:'front',hour:760,sitting:true},rest2:{bg:'front',hour:960,sitting:true},rest3:{bg:'front',hour:700,sitting:true}};
+// 主线各段的画面：地点和时刻。
+const mainLooks={c9:{hour:1130},c9b:{hour:1090},face:{hour:1190},post:{bg:'front',hour:560},snow:{hour:1100},dream:{hour:1290},money:{hour:1290},noMoney:{hour:1290},half:{hour:1080}};
 const propFor=line=>{
   for(const [test,name] of [[/橘子/,'oranges'],[/旧椅子/,'chair'],[/药盒/,'pills'],[/转诊单|诊断单|单子/,'slip'],[/纸箱|箱子/,'box'],[/咖啡/,'cup'],[/单词书|背一遍/,'words'],[/塑料袋/,'bag'],[/药盒|止痛药|那种药/,'pills'],[/设计图/,'design']])if(test.test(line))return name;
   return '';
@@ -198,17 +200,17 @@ function finishTyping(){
   while(typing){const t=typing;endLine();if(typing===t)break;}
   return true;
 }
-function storyScene({key,bg='room',sitting=false,hour=1040,rain,title='',sub='',actor='',other=null,speaking='',line,name,controls,opening}){
+function storyScene({key,bg='room',art='',sitting=false,hour=1040,rain,title='',sub='',actor='',other=null,speaking='',line,name,controls,opening}){
   const id=key+'/'+bg;
   if(stage.dataset.scene!==id||!stage.classList.contains('story')){
-    openStage('story',(bg==='front'?frontSet(sitting,'<i class="tint dusk"></i><i class="tint dark"></i>'):setHtml)+'<div class="cast"></div><div class="insert"></div><section class="dialogue" aria-live="polite"></section>');
+    openStage('story',(art?`<div class="scene-art" style="background-image:url('${art}')"></div>`:bg==='front'?frontSet(sitting,'<i class="tint dusk"></i><i class="tint dark"></i>'):setHtml)+'<div class="cast"></div><div class="insert"></div><section class="dialogue" aria-live="polite"></section>');
     stage.dataset.scene=id;
     const set=stage.querySelector('.room')||stage.querySelector('.set');
-    if(bg==='front')setLight(set,hour);else drawRoom(set,hour,{rain});
+    if(art);else if(bg==='front')setLight(set,hour);else drawRoom(set,hour,{rain});
     if(opening)passing(`<b>${title}</b><p>${sub}</p>`,'chapter-card',2000);
   }
   stage.classList.remove('consulting');
-  const kind=line[0]==='@'?'narration':line[0]==='!'?'result':/[%&]/.test(line[0])?'photo':'speech';
+  const kind=line[0]==='@'?'narration':line[0]==='!'?'result':/[%&]/.test(line[0])?'photo':line[0]==='$'?'sealed-note':'speech';
   const mood=kind==='speech'&&speaking!=='医生'||kind==='narration'?feeling(line):'';
   const cast=stage.querySelector('.cast'),phone=bg==='phone';
   if(phone)cast.innerHTML='<div class="phone"><i></i><div class="phone-log"></div></div>';
@@ -226,13 +228,28 @@ function storyScene({key,bg='room',sitting=false,hour=1040,rain,title='',sub='',
       el.querySelector('em').textContent=on?emotes[mood]||'':'';
     });
   }
-  const text=kind==='speech'?line.replace(/^[^：]{1,6}：/,m=>speaking&&m.slice(0,-1)===speaking?'':m):line.slice(1);
-  stage.querySelector('.insert').innerHTML=line[0]==='&'?bubble('&',key):kind==='photo'?'<div class="dish-pic" role="img" aria-label="周小川在餐馆做的一盘糖醋排骨"></div>':kind==='result'?`<section class="case-slip"><b>${icon('folder')} 检查记录</b><p>${text}</p></section>`:phone||sitting?'':drawProp(propFor(line));
+  const text=kind==='sealed-note'?'':kind==='speech'?line.replace(/^[^：]{1,6}：/,m=>speaking&&m.slice(0,-1)===speaking?'':m):line.slice(1);
+  stage.querySelector('.insert').innerHTML=line[0]==='&'?bubble('&',key):kind==='sealed-note'?paperNote(line):kind==='photo'?'<div class="dish-pic" role="img" aria-label="周小川在餐馆做的一盘糖醋排骨"></div>':kind==='result'?`<section class="case-slip"><b>${icon('folder')} 检查记录</b><p>${text}</p></section>`:phone||sitting?'':drawProp(propFor(line));
   // 检查结果和照片由在场的人说一句。
   const caption=kind==='result'?'检查结果和接下来的安排，我都写在病历上了。':line[0]==='&'?'您看，就是这张。边都黄了，背面也没写字。':kind==='photo'?'就是这盘。':'',teller=kind==='result'?'医生':caption?name:speaking;
   const box=stage.querySelector('.dialogue');box.className='dialogue '+(caption||kind==='speech'?'said':kind);
   box.innerHTML=`${(caption||kind==='speech')&&teller?`<div class="tag ${teller==='医生'?'result-tag':''}">${teller}</div>`:''}<p></p><div class="tale-actions">${controls}</div>`;
   speakAs(teller||name);typeInto(box.querySelector('p'),caption||text);
+}
+// 跳过标签和条件不符的分支。
+function settlePos(r){
+  const script=stories[r.key][2];
+  for(let b;(b=script[r.pos])!==undefined;){
+    if(typeof b==='string'&&b[0]==='#')r.pos++;
+    else if(b.when)r.pos=mainWhen[b.when]()?r.pos+1:script.indexOf('#'+b.skip)+1;
+    else break;
+  }
+}
+// 主线里人来人往：画面上留着最近一位有画像的，说话的是谁看名牌。
+function mainLook(r,line){
+  const people=r.lines.slice(0,r.at+1).map(l=>l.match(/^([^：]{1,6})：/)?.[1]).filter(n=>n&&n!=='医生');
+  const shown=people.findLast(n=>mainFace(n));
+  return {actor:shown?mainFace(shown):'',name:shown||people.at(-1)||'周岚'};
 }
 function showTale(archive=-1){
   if(archive>=0)return readTale(archive);
@@ -240,21 +257,21 @@ function showTale(archive=-1){
   // 剧情文本改过，旧存档停在半路的从这一段开头重来。
   if(r.script!==3)r=state.tale={key:r.key,day:r.day,pos:0,lines:[],script:3};
   const {key,lines}=r,[who,title,script]=stories[key],[name,arc]=neighbours[who];
-  if(String(script[r.pos])[0]==='#')r.pos++;
+  settlePos(r);
   let block=script[r.pos];
   if(!r.shown&&block&&!block.answers&&!block.consult){
     r.at=lines.length;
-    lines.push(...(typeof block==='function'?block(state.flags):block).split('|'));r.shown=true;r.pos++;block=script[r.pos];save();
+    lines.push(...(typeof block==='function'?block(state.flags):block).split('|'));r.shown=true;r.pos++;settlePos(r);block=script[r.pos];save();
   }
   r.at=Math.min(r.at??lines.length-1,lines.length-1);
   const line=lines[Math.max(0,r.at)]||'@'+title,more=r.at<lines.length-1;
-  const said=/^[@!%&]/.test(line)?'':(line.match(/^([^：]{1,6})：/)?.[1]||name);
-  const look=sceneLooks[key]||{},delivery=isDelivery(key),phone=look.bg==='phone';
+  const said=/^[@!%&$]/.test(line)?'':(line.match(/^([^：]{1,6})：/)?.[1]||name);
+  const main=isMain(key),look=main?{hour:r.morning?500:1060,...mainLooks[key.slice(5)],art:mainArt[key.slice(5)]}:sceneLooks[key]||{},delivery=isDelivery(key),phone=look.bg==='phone';
   // Someone who came along stays in view once they have spoken.
-  const guest=phone?null:lines.slice(0,r.at+1).map(l=>speakers[l.match(/^([^：]{1,6})：/)?.[1]]).filter(x=>x!=null).at(-1)??null;
-  const controls=!more&&block?.consult?btn('consult','开始看诊 ›','primary'):!more&&block?.answers?block.answers.map(([label],j)=>btn('respond:'+j,label,'answer')).join(''):
-    btn('turnPage',more||block?'继续 ›':delivery?'签收货物':phone?'收起手机':look.sitting?'回到诊室':'结束会面','primary');
-  storyScene({key,...look,title,sub:arc+' · '+dateOf(r.day).short,actor:phone||look.sitting?'':portrait(key),other:guest,speaking:said,name,line,controls,opening:r.pos<=1&&lines.length===1});
+  const guest=phone||main?null:lines.slice(0,r.at+1).map(l=>speakers[l.match(/^([^：]{1,6})：/)?.[1]]).filter(x=>x!=null).at(-1)??null;
+  const controls=!more&&block?.consult?btn('consult','开始看诊 ›','primary'):!more&&block?.answers?(block.ask?`<b class="tale-ask">${block.ask}${block.need?`<small>${(r.found||[]).filter(i=>i<block.need).length} / ${block.need}</small>`:''}</b>`:'')+block.answers.map(([label],j)=>r.found?.includes(j)?`<button type="button" class="answer found" disabled>${label}</button>`:btn('respond:'+j,label,'answer')).join(''):
+    btn('turnPage',more||block?'继续 ›':delivery?'签收货物':phone?'收起手机':r.morning?'开始接诊':look.sitting?'回到诊室':main?'继续 ›':'结束会面','primary');
+  storyScene({key,...look,title,sub:arc+' · '+dateOf(r.day).short,actor:phone||look.sitting?'':portrait(key),other:guest,speaking:said,name,line,controls,opening:r.at===0&&!r.consult&&lines.length<=1&&!joinsOn(key),...(main?mainLook(r,line):{})});
   if(r.consult&&!more&&block?.consult)return showConsult(block.consult);
   if(phone){
     const log=stage.querySelector('.phone-log');
@@ -264,7 +281,7 @@ function showTale(archive=-1){
 }
 function showGreeting(){
   const r=state.greet,f=r&&festival();if(!f){state.greet=null;return resume();}
-  const script=[...(dateOf().year>1&&f.on[0]===1?['又翻过一年了。你瞧瞧，墙上还挂着去年那本呢。']:[]),...f.lines,...(r.reply||[])],line=script[Math.min(r.at,script.length-1)];
+  const script=[...(dateOf().year>1&&f.on[0]===1?['又翻过一年了。你瞧瞧，墙上还挂着去年那本呢。']:[]),...mainGreeting(f),...(r.reply||[])],line=script[Math.min(r.at,script.length-1)];
   const last=r.at>=script.length-1,ask=last&&!r.reply;
   const controls=ask?f.choices.map(([label],i)=>btn('greet:'+i,label,'answer')).join(''):btn('greet',last?'开始接诊':'继续 ›','primary');
   storyScene({key:'festival'+r.day,hour:500,rain:rainy(),title:f.name,sub:dateOf().full,actor:`<div class="town-face" style="${faceStyle(f.face)}"></div>`,speaking:line[0]==='@'?'':line.startsWith('医生：')?'医生':f.who,name:f.who,line,controls,opening:r.at===0});
@@ -275,7 +292,7 @@ function greet(id){
     const [label,answer,gain]=f.choices[+id]||[];if(!label)return;
     r.reply=['医生：'+label,answer];r.at++;state.points=Math.min(100,state.points+(gain.points||0));
   }else r.at++;
-  const count=f.lines.length+(dateOf().year>1&&f.on[0]===1?1:0)+(r.reply?.length||0);
+  const count=mainGreeting(f).length+(dateOf().year>1&&f.on[0]===1?1:0)+(r.reply?.length||0);
   if(r.at>=count){state.greet=null;save();return resume();}
   save();showGreeting();
 }
@@ -291,13 +308,13 @@ let introFrom='title';
 function townIntro(step=0){
   const pages=[
     ['22:47　写字楼','又一个星期六',['我原本是医学生。毕业后做过全科医生，后来阴差阳错进了互联网公司，成了程序员。每天维护数据库，早九晚九，一周六天。','明天又要维护数据库。手机亮了，周岚医生发来一张照片。爷爷诊所门口的猫，还是喜欢趴在那只旧药箱上。'],'读周医生的消息'],
-    ['次日　返乡列车','一把黄铜钥匙',['周岚在消息里说：“我是周岚，以前跟着你爷爷学徒的。老爷子留给你的那间诊所，屋顶修好了。镇上的人还常来问，什么时候能再开门？”','我辞了职，补完返岗培训和执业手续，把白大褂装进了行李。窗外的高架慢慢变成稻田，爷爷留的那把钥匙就在我口袋里。'],'推开诊所的门'],
+    ['次日　返乡列车','一把黄铜钥匙',[`周岚在消息里说：“我是周岚，以前跟着你爷爷学徒的。老爷子留给你的那间诊所，屋顶修好了。镇上的人还常来问，什么时候能再开门？${mainScenes.pre.beats.find(b=>b.doc).doc.slice(1).join('')}”`,'我辞了职，补完返岗培训和执业手续，把白大褂装进了行李。窗外的高架慢慢变成稻田，爷爷留的那把钥匙就在我口袋里。'],'推开诊所的门'],
     ['11:40　猫鱼镇','爷爷的门诊簿',['“你可算到了。”周岚把门诊簿递给我，扉页上是爷爷的字：先问问人家，今天最难受的是什么。“这支钢笔也是他的，你接着用。”','“今天挂了三个号，头两位我陪着你看，后面就靠你自己了。街坊听说你回来，傍晚说不定还会来串门。”'],'叫第一位患者']
   ];
   const [time,title,paragraphs,action]=pages[step],again=state.started;
   if(!stage.classList.contains('intro'))introFrom=!$('game').hidden?'game':stageOpen()?'office':'title';
   openStage('intro',`${step===2?frontSet():introArt(step)}<div class="intro-title"><small>${time}</small><h2>${title}</h2></div>
-    <section class="dialogue narration"><p></p><p></p><div class="tale-actions">${btn(again?'leaveIntro':'welcome',again?'结束回顾':'跳过剧情','text-btn')}${step===2&&again?'':btn(step===2?'welcome':'story:'+(step+1),action,'primary')}</div></section>`);
+    <section class="dialogue narration"><p></p><p></p><div class="tale-actions">${btn(again?'leaveIntro':'welcome:skip',again?'结束回顾':'跳过剧情','text-btn')}${step===2&&again?'':btn(step===2?'welcome':'story:'+(step+1),action,'primary')}</div></section>`);
   const [first,second]=stage.querySelectorAll('.dialogue>p');
   speakAs('医生');typeInto(first,paragraphs[0],()=>typeInto(second,paragraphs[1]));
 }
