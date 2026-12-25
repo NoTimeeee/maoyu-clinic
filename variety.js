@@ -49,6 +49,7 @@ function caseView(id,mods){
     if(x.reports)c.reportPatch=x.reports;
     if(x.labs)c.labPatch=x.labs;
     if(x.tests)c.tests=c.tests.map(([n,t],i)=>[n,x.tests[i]??t]);
+    if(x.probe)addProbes(c,x);
   }
   for(const k of ['main','say','v'])if(mods[k])c[k]=mods[k];
   c.dodge=mods.dodge;
@@ -61,17 +62,17 @@ function dealMods(id,say,age=baseOf(id)[2]){
   const c=cases[id],lv=levelOf(trackOf(id)),m={say},urgent=c.tx[0]==='urgent';
   const psychotic=/精神病|精神分裂|躁狂/.test(c.dx[0]);
   // 会改变处置的变体偶尔出现，换个来法的更常见，先挑还没见过的。
-  const open=(variants[id]||[]).flatMap((v,i)=>v.lv<=lv&&(!v.dx||availableDx(v.dx[0]))?[[i,!!v.look]]:[]),met=new Set(state.history.filter(h=>h.id===id).map(h=>h.mods?.variant));
+  const all=(variants[id]||[]).flatMap((v,i)=>v.lv<=lv&&(!v.dx||availableDx(v.dx[0]))?[[i,!!v.look]]:[]),open=all.filter(v=>!variants[id][v[0]].probe),deep=all.filter(v=>variants[id][v[0]].probe),met=new Set(state.history.filter(h=>h.id===id).map(h=>h.mods?.variant));
   // 只差时长的来法，精神科三回里约有一回。
   const twins=open.filter(v=>variants[id][v[0]].dx);
-  const pool=twins.length&&Math.random()<.35?twins:Math.random()<.28?open.filter(v=>!v[1]&&!twins.includes(v)):Math.random()<.9?open.filter(v=>v[1]):[],fresh=pool.filter(v=>!met.has(v[0]));
+  const pool=deep.length&&Math.random()<(deep.some(v=>!met.has(v[0]))?.5:.2)?deep:twins.length&&Math.random()<.35?twins:Math.random()<.28?open.filter(v=>!v[1]&&!twins.includes(v)):Math.random()<.9?open.filter(v=>v[1]):[],fresh=pool.filter(v=>!met.has(v[0]));
   if(pool.length){const x=pickOne(fresh.length?fresh:pool)[0];m.variant=x;const v=variants[id][x];if(v.main)m.main=v.main;if(v.say)m.say=v.say;if(v.v)m.v=v.v;}
   const grave=urgent||variants[id]?.[m.variant]?.tx?.[0]==='urgent',vague=c.vague||vagueTalk[id],
     // 自带语气的来法不再插别的闲话。
     toned=!!variants[id]?.[m.variant]?.reply;
   const names=(variants[id]?.[m.variant]?.dx||c.dx).slice(1).flatMap(n=>layName[n]?[layName[n]]:[]);
   const bag=shuffle([vague&&!m.main&&'vague',!grave&&!psychotic&&names.length&&'trap',!grave&&!toned&&'dodge',!grave&&!toned&&!psychotic&&c.mood!=='low'&&!c.child&&'chat'].filter(Boolean));
-  if(variants[id]?.[m.variant]?.dx)m.reply=variants[id][m.variant].reply;
+  if(variants[id]?.[m.variant]?.dx||variants[id]?.[m.variant]?.probe)m.reply=variants[id][m.variant].reply;
   else if(variants[id]?.[m.variant]?.look)m.reply=variants[id][m.variant].reply||(c.child?null:pickOne(plainThanks));
   const count=[[0,1,1],[1,2,2],[2,2,3]][lv-1];
   const take=bag.slice(0,pickOne(count));

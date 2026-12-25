@@ -135,8 +135,9 @@ function renderSpeech(){
   const box=$('conversation');
   if(menu){
     const [title,defaults]=menus[menu];let options=menu==='ask'&&castOf()?castOf().order:defaults,tabs='';
-    if(menu==='ask'&&c.more){
-      const all=[...options.map(i=>[c.groups[i],i]),...c.more.map((m,i)=>[m[0],20+i])],names=talkGroups.filter(g=>all.some(x=>x[0]===g));
+    if(menu==='ask'&&c.more&&!c.groups)options=[...options,...c.more.map((_,i)=>20+i).filter(k=>askShown(c,k))];
+    else if(menu==='ask'&&c.more){
+      const all=[...options.map(i=>[c.groups[i],i]),...c.more.map((m,i)=>[m[0],20+i]).filter(x=>askShown(c,x[1]))],names=talkGroups.filter(g=>all.some(x=>x[0]===g));
       if(!names.includes(askTab))askTab=names[0];
       options=all.filter(x=>x[0]===askTab).map(x=>x[1]);
       tabs=`<nav class="ask-tabs" aria-label="问诊分类">${names.map(g=>`<button type="button" data-do="askTab:${g}" aria-pressed="${g===askTab}">${g}${all.filter(x=>x[0]===g).every(x=>has(x[1]))?' ✓':''}</button>`).join('')}</nav>`;
@@ -265,9 +266,10 @@ function planStep(v){
 function grade(c,v){
   const plan=v.tx==='rx'?v.med:v.tx,correct=c.tx.includes(plan);
   const fast=correct&&plan==='urgent';
-  const delay=fast&&(elapsed()>urgentLimit)||fast&&v.seen.some(k=>(k===6||k===7||k>=100)&&!(c.quick||{6:[6],9:[7]}[c.source??cases.indexOf(c)]||[]).includes(k));
+  // 藏着的急症要细问才问得出来，不算耽误。
+  const delay=!c.probes&&(fast&&(elapsed()>urgentLimit)||fast&&v.seen.some(k=>(k===6||k===7||k>=100)&&!(c.quick||{6:[6],9:[7]}[c.source??cases.indexOf(c)]||[]).includes(k)));
   const found=c.key.filter(i=>v.seen.includes(i)).length;
-  const clues=fast?(delay?10:25):c.key.length?Math.round(25*found/c.key.length):0;
+  const clues=fast&&!c.probes?(delay?10:25):c.key.length?Math.round(25*found/c.key.length):0;
   const danger=c.tx[0]==='urgent'&&!correct;
   const dx=v.label===c.dx[0]||(!v.label&&fast);
   const unsafe=v.tx==='rx'&&(!v.seen.includes(3)||needAsk(c).some(k=>!v.seen.includes(k))||rxMissing(c,v.med,v).length>0);
