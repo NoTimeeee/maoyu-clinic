@@ -388,7 +388,7 @@ function route(cmd){
   const v=state.visit;
   if(op==='ambulance')return ambulance();
   if(op==='useDrug'){v.tx='rx';save();bookFrom='diagnose';selected=id;filter=-1;query='';return showBook();}
-  if(op==='choose'&&availableDrug(medicine(selected))){v.med=selected;save();dxForm();dialog.querySelector('.drug-pick').scrollIntoView({block:'center'});return;}
+  if(op==='choose'&&availableDrug(medicine(selected))){v.med=selected;save();dxForm();dialog.querySelector('.drug-pick')?.scrollIntoView({block:'center'});return;}
   if(op==='verify'){act(3);return dxForm();}
   if(op==='menu'&&id==='lab'){menu='';renderSpeech();return showLabs();}
   if(op==='askTab'){askTab=id;return renderSpeech();}
