@@ -41,7 +41,7 @@ function wallCalendar(){
   const t=dateOf(),label=(x,y,size,fill,text)=>`<text class="pixel" x="${x}" y="${y}" font-size="${size}" fill="${fill}">${text}</text>`;
   const cells=[1,2,3,4,5].map(d=>{
     const x=15+(d-1)*39,today=d===t.d;
-    return (today||festivalOn(t.month,d)?box(x,222,36,60,today?'#c4322a':'#f3c04c'):'')+label(x+18,264,36,today?'#fff4cf':'#4a3a3c',cn(d))+(d<t.d?box(x+3,249,30,3,'#93201f'):'');
+    return (today||festivalOn(t.month,d)?box(x,222,36,60,today?'#c4322a':'#f3c04c'):'')+label(x+18,264,36,today?'#fff4cf':'#4a3a3c',cn(d))+(d<t.d?Array.from({length:10},(_,i)=>box(x+3+i*3,264-i*3,3,6,'#93201f')).join(''):'');
   }).join('');
   return `<g transform="translate(852 126)">${sprite('calendar',0,0)+label(111,141,72,'#2c3247',cn(t.month)+'月')+label(111,195,36,t.festival?'#c4322a':'#8a5a3c',t.festival||'第'+cn(t.year)+'年')+cells}</g>`;
 }
