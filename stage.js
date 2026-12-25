@@ -95,6 +95,13 @@ function closeStage(){stageRun++;stage.hidden=true;stage.innerHTML='';stage.clas
 const frontSet=(sitting=false,tints='')=>`<div class="set front${sitting?' near':''}"><svg viewBox="0 0 1672 941" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sitting?sprite('sitter',650,574):state.chair===false?'':sprite('chair',662,622)}</svg>${tints}</div>`;
 const setHtml='<div class="set"><div class="room"></div></div>';
 
+// 对话框有高有矮，人物的下沿始终藏在对话框后面，不会悬在半空。
+const floorWatch=new ResizeObserver(()=>{
+  const box=stage.querySelector('.dialogue');if(!box?.offsetHeight)return;
+  stage.style.setProperty('--floor',Math.round(stage.clientHeight-box.offsetTop-box.offsetHeight*.2-6)+'px');
+});
+function watchFloor(){floorWatch.disconnect();stage.style.removeProperty('--floor');const box=stage.querySelector('.dialogue');if(box){floorWatch.observe(box);floorWatch.observe(stage);}}
+
 /* A short overlay between two parts of the day. It never blocks input. */
 function passing(html,cls,life){
   document.querySelectorAll('.passing').forEach(el=>el.remove());
@@ -204,7 +211,7 @@ function storyScene({key,bg='room',art='',sitting=false,hour=1040,rain,title='',
   const id=key+'/'+bg;
   if(stage.dataset.scene!==id||!stage.classList.contains('story')){
     openStage('story',(art?`<div class="scene-art" style="background-image:url('${art}')"></div>`:bg==='front'?frontSet(sitting,'<i class="tint dusk"></i><i class="tint dark"></i>'):setHtml)+'<div class="cast"></div><div class="insert"></div><section class="dialogue" aria-live="polite"></section>');
-    stage.dataset.scene=id;
+    stage.dataset.scene=id;watchFloor();
     const set=stage.querySelector('.room')||stage.querySelector('.set');
     if(art);else if(bg==='front')setLight(set,hour);else drawRoom(set,hour,{rain});
     if(opening)passing(`<b>${title}</b><p>${sub}</p>`,'chapter-card',2000);

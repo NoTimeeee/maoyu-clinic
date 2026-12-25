@@ -750,13 +750,13 @@ dialog.diagnosis .inner{display:block}
 .story .set{animation:drawNear 16s ease-out both}
 @keyframes drawNear{to{transform:translate(-50%,-50%) scale(1.045)}}
 .cast{position:absolute;z-index:2;inset:0 0 0;pointer-events:none}
-.figure{position:absolute;bottom:calc(11.5rem - 1vh);height:min(68vh,58vw);aspect-ratio:1;transition:filter .1s,transform .1s;filter:drop-shadow(.4rem .3rem 0 #0b112266)}
+.figure{position:absolute;bottom:min(11.5rem - 1vh,var(--floor,100rem));height:min(68vh,58vw);aspect-ratio:1;transition:filter .1s,transform .1s;filter:drop-shadow(.4rem .3rem 0 #0b112266)}
 .figure.main{left:50%;margin-left:calc(min(68vh,58vw)/-2);animation:figureIn .24s ease-out both}
 .figure.guest{animation:guestIn .24s ease-out both}
 .cast:has(.guest) .main{left:33%}
 .figure.guest{left:67%;margin-left:calc(min(68vh,58vw)/-2)}
 .figure .town-face{height:100%;background-size:200% 200%;image-rendering:pixelated;clip-path:inset(.6% .8% 2.2%)}
-.figure.dim{filter:brightness(.58) saturate(.8);transform:scale(.97)}
+.figure.dim{filter:brightness(.58) saturate(.8);transform:scale(.97);transform-origin:50% 100%}
 @keyframes figureIn{from{opacity:.5;transform:translateY(3%)}}
 @keyframes guestIn{from{opacity:.5;transform:translateX(14%)}}
 .figure em{position:absolute;left:72%;top:4%;min-width:3.1rem;height:2.9rem;display:grid;place-items:center;font-size:2.4rem;line-height:1;background:#fffaf0;color:#34405a;border:.2rem solid var(--ink);box-shadow:.2rem .2rem #0b112266;animation:pop .28s steps(4)}
@@ -894,7 +894,7 @@ dialog.diagnosis .inner{display:block}
   .dialogue{min-height:7.6rem;padding:1.15rem 1.6rem .7rem;bottom:1.6vh}
   .dialogue>p{line-height:1.55}
   .story .dialogue .tale-actions>.primary{margin-left:auto}
-  .figure{bottom:7.4rem;height:68vh}
+  .figure{bottom:min(7.4rem,var(--floor,100rem));height:68vh}
   .phone{top:1.5vh;bottom:10rem;border-top-width:1.4rem;border-bottom-width:.7rem}
   .phone i{top:-.9rem}
   .phone-log .dish-pic{width:9rem}
@@ -8222,6 +8222,13 @@ function closeStage(){stageRun++;stage.hidden=true;stage.innerHTML='';stage.clas
 const frontSet=(sitting=false,tints='')=>`<div class="set front${sitting?' near':''}"><svg viewBox="0 0 1672 941" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sitting?sprite('sitter',650,574):state.chair===false?'':sprite('chair',662,622)}</svg>${tints}</div>`;
 const setHtml='<div class="set"><div class="room"></div></div>';
 
+// 对话框有高有矮，人物的下沿始终藏在对话框后面，不会悬在半空。
+const floorWatch=new ResizeObserver(()=>{
+  const box=stage.querySelector('.dialogue');if(!box?.offsetHeight)return;
+  stage.style.setProperty('--floor',Math.round(stage.clientHeight-box.offsetTop-box.offsetHeight*.2-6)+'px');
+});
+function watchFloor(){floorWatch.disconnect();stage.style.removeProperty('--floor');const box=stage.querySelector('.dialogue');if(box){floorWatch.observe(box);floorWatch.observe(stage);}}
+
 /* A short overlay between two parts of the day. It never blocks input. */
 function passing(html,cls,life){
   document.querySelectorAll('.passing').forEach(el=>el.remove());
@@ -8331,7 +8338,7 @@ function storyScene({key,bg='room',art='',sitting=false,hour=1040,rain,title='',
   const id=key+'/'+bg;
   if(stage.dataset.scene!==id||!stage.classList.contains('story')){
     openStage('story',(art?`<div class="scene-art" style="background-image:url('${art}')"></div>`:bg==='front'?frontSet(sitting,'<i class="tint dusk"></i><i class="tint dark"></i>'):setHtml)+'<div class="cast"></div><div class="insert"></div><section class="dialogue" aria-live="polite"></section>');
-    stage.dataset.scene=id;
+    stage.dataset.scene=id;watchFloor();
     const set=stage.querySelector('.room')||stage.querySelector('.set');
     if(art);else if(bg==='front')setLight(set,hour);else drawRoom(set,hour,{rain});
     if(opening)passing(`<b>${title}</b><p>${sub}</p>`,'chapter-card',2000);
