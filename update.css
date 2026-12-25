@@ -79,8 +79,6 @@
 .report small{color:#766951;font-size:.82rem}
 .diagnosis{width:67rem}
 dialog.diagnosis .inner{display:block}
-.work{display:grid;grid-template-columns:1.18fr 1fr;gap:1.55rem;margin-top:1rem}
-.work>section{min-width:0}
 .field{display:flex;border:2px solid #beae89;background:#fffdf4;border-radius:.3rem}
 .field:focus-within{border-color:var(--teal)}
 .field input{background:transparent;border:none;min-width:0;width:100%;padding:.74rem;outline:0}
@@ -110,14 +108,13 @@ dialog.diagnosis .inner{display:block}
   .coaching span{margin:0;font-size:.92rem}
   .coaching b{font-size:.95rem}
   #coach:has(.coaching)+#encounter .person{height:80%;width:auto}
-  .courses,.perks,.work{grid-template-columns:1fr}
+  .courses,.perks{grid-template-columns:1fr}
   .report{overflow:visible}
   .report-name{font-size:1.08rem}
   .report td,.report th{padding:.5rem .38rem;font-size:.9rem}
   .teaching{padding:1.2rem .4rem .5rem}
   .report-id,.report-id span{font-size:.86rem}
   .report-name b{max-width:62%}
-  .work{gap:1rem}
   .course p{margin:.34rem 0}
   .option{font-size:.93rem}
 }
@@ -131,42 +128,10 @@ dialog.diagnosis .inner{display:block}
 @media(max-width:760px){.main-menu h1{font-size:min(14vw,9vh)}}
 
 /* Diagnosis directory */
-.dx-heading,#dxsections button,#dxlist [data-dx]{display:flex;align-items:center;gap:.48rem}
-.dx-heading{justify-content:space-between;margin-bottom:.55rem}
-.dx-heading h3{margin:0;white-space:nowrap}
-.dx-heading small{color:#706247;text-align:right}
-.field+.dx-heading{margin-top:.85rem}
-#dxsections{display:grid;grid-template-columns:4.1rem repeat(3,minmax(0,1fr));gap:.45rem;margin-bottom:.8rem}
-#dxsections button{justify-content:center;padding:.5rem .1rem;font-size:.94rem;min-height:2.6rem;background:#f6e5bf;box-shadow:0 .14rem #dfc38c;border-radius:.3rem;font-weight:bold}
-#dxsections button:first-child{grid-row:span 2;flex-direction:column}
-#dxsections button:hover{background:#f5dcad}
-#dxsections button[aria-pressed=true]{color:#fff9df;background:var(--teal);box-shadow:0 .14rem #174a44}
-#dxlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.48rem;align-content:start;overflow:auto;height:15.6rem;padding:.38rem;background:#f4e7c9;border-radius:.35rem;scrollbar-width:thin;scrollbar-color:#b2a17b transparent}
-#dxlist [data-dx]{justify-content:space-between;text-align:left;border:1px solid #d3bf99;border-radius:.28rem;padding:.48rem .6rem;background:#fffdf4;min-height:2.57rem;line-height:1.4;font-size:.96rem}
-#dxlist [data-dx]:hover,#dxlist [aria-pressed=true]{background:#daeee0;border-color:var(--teal);color:#19594e}
-#dxlist [aria-pressed=true]{font-weight:bold}
 .dx-empty{grid-column:1/-1;text-align:center;color:#706247;padding:2rem .5rem}
 .dx-empty button{display:block;margin:.75rem auto}
-@media(min-width:761px) and (min-aspect-ratio:9/10){
-  .work>.treatment{height:29rem;display:flex;flex-direction:column}
-}
-@media(max-width:900px),(max-aspect-ratio:9/10){
-  #dxsections button:not(:first-child) .ico{display:none}
-  #dxsections{grid-template-columns:3.3rem repeat(3,minmax(0,1fr));gap:.36rem}
-  #dxsections button{font-size:.9rem}
-  .treatment .option{font-size:.9rem;padding:.62rem .4rem}
-}
 @media(max-width:760px),(max-aspect-ratio:9/10){
   #dxentry{font-size:16px;padding:.58rem}
-  #dxsections button{min-height:2.8rem}
-  #dxlist{height:12rem;gap:.4rem}
-  #dxlist [data-dx]{min-height:3.1rem}
-  .dx-heading small{font-size:.82rem}
-}
-@media(max-width:370px){
-  #dxsections{grid-template-columns:2.8rem repeat(3,minmax(0,1fr))}
-  #dxsections button{font-size:.81rem}
-  #dxlist [data-dx]{padding:.5rem;font-size:.92rem}
 }
 
 /* First shift handbook and in-context prompts */
@@ -214,13 +179,10 @@ dialog.diagnosis .inner{display:block}
   .book-modal:has(#drugCoach) :is(#shelf,#card){height:min(21rem,40vh)}
 }
 .diagnosis:has(#planCoach) .inner{padding-block:.85rem}
-.diagnosis:has(#planCoach) .work{margin-top:.6rem}
 .guide-focus{outline:2px solid #cd8123;outline-offset:2px}
 .coaching b{padding-right:2.25rem}
 .report-guide{display:block;margin-top:.75rem;white-space:normal;text-align:left}
 @media(min-width:761px) and (min-aspect-ratio:9/10){
-  .diagnosis:has(#planCoach) #dxlist{height:13.2rem}
-  .diagnosis:has(#planCoach) .treatment{height:27rem}
   .book-modal:has(.mentor) :is(#shelf,#card){height:min(23rem,44vh)}
 }
 @media(max-width:760px),(max-aspect-ratio:9/10){
@@ -229,22 +191,21 @@ dialog.diagnosis .inner{display:block}
   .chapters .ico{width:1.6rem;height:1.6rem}
   .chapter li,.chapter p,.chapter aside,.mentor{font-size:1rem}
   .chapter aside,.mentor{padding:.57rem .66rem}
-  .diagnosis:has(#planCoach) #dxlist{height:10.9rem}
   .handbook .foot{gap:.68rem;font-size:.93rem;flex-wrap:wrap}
   .handbook .primary{padding-inline:.87rem;font-size:1rem}
   .rehearse{flex-wrap:wrap}
 }
 
 /* Town clinic */
-.town-strip,.locked-label,.scores,.scores>div,.shop-list article,.shop-btn,.compare-record{display:flex;align-items:center;gap:.8rem}
-.town-strip,.locked-label{justify-content:space-between;background:#e0efdc;color:#19594f;font-weight:bold;padding:.88rem 1rem;border-left:.3rem solid var(--teal);border-radius:.25rem;flex-wrap:wrap;margin-bottom:.9rem}
+.town-strip,.scores,.scores>div,.shop-list article,.shop-btn,.compare-record{display:flex;align-items:center;gap:.8rem}
+.town-strip{justify-content:space-between;background:#e0efdc;color:#19594f;font-weight:bold;padding:.88rem 1rem;border-left:.3rem solid var(--teal);border-radius:.25rem;flex-wrap:wrap;margin-bottom:.9rem}
 .town-strip b:last-child{font-size:1.19rem}
 .shop-list,.lunch-options{display:grid;gap:.68rem;margin-bottom:.8rem}
-.shop-list article,.shop-btn,.seminar article,.compare-record section,#dxdetail{background:#fffdf2;border:1px solid #d2bc91;border-radius:.45rem;padding:.9rem 1rem}
+.shop-list article,.shop-btn,.seminar article,.compare-record section{background:#fffdf2;border:1px solid #d2bc91;border-radius:.45rem;padding:.9rem 1rem}
 .shop-list article>.ico,.shop-btn>.ico{font-size:1.45rem}
 .shop-list article>div,.shop-btn span{flex:1;min-width:0}
 .shop-list p,.seminar article p{font-size:.96rem;margin:.2rem 0;line-height:1.55}
-.shop-list small,.shop-btn small,.seminar small,.compare-record small,#dxdetail small{color:#766046}
+.shop-list small,.shop-btn small,.seminar small,.compare-record small{color:#766046}
 .shop-list .option{white-space:nowrap;color:var(--teal);font-weight:bold}
 .shop-btn{text-align:left;line-height:1.65}
 .shop-btn small{display:block;font-size:.94rem}
@@ -258,29 +219,14 @@ dialog.diagnosis .inner{display:block}
 .review .receipt p{margin:0;font-size:.9rem}
 .review .receipt small{font-size:.95rem}
 .scores{margin:1rem 0;align-items:stretch}
-.scores>div{flex:1;flex-wrap:wrap;justify-content:space-between;gap:.3rem;min-width:0}
+.scores>div{flex:1;align-content:flex-start;flex-wrap:wrap;justify-content:space-between;gap:.3rem;min-width:0}
 .scores progress{accent-color:var(--teal);width:100%;height:.75rem}
 .compare-record{align-items:stretch}
 .compare-record section{flex:1;line-height:1.6}
 .compare-record section+section{background:#eef2db}
-.compare-record h3,#dxdetail h3,.locked h3{margin:.3rem 0}
+.compare-record h3{margin:.3rem 0}
 .important{background:#ffe29a!important;box-shadow:inset .26rem 0 #c47c28;padding-left:.6rem!important}
-#dxdetail{margin-bottom:1rem}
-#dxdetail .primary{width:100%;min-height:2.6rem}
-#dxdetail p{margin:.35rem 0 .65rem;font-size:.96rem}
-.diagnosis:has([data-do="lockDx"]) [data-do="sign"]{display:none}
-.work.locked{grid-template-columns:.9fr 1.1fr}
-.locked-label{margin-bottom:1rem}
-.locked-label button{font-size:.94rem}
-.locked .treatment{height:auto!important}
-#dxsections:not(:has([data-group="1"])) {grid-template-columns:4.3rem repeat(2,1fr)}
-#dxsections:not(:has([data-group="1"])) button:first-child{grid-row:auto;flex-direction:row}
-#dxsections:not(:has([data-group="1"])) button:first-child svg{display:none}
 @media(max-width:760px),(max-aspect-ratio:9/10){
- .work.locked{grid-template-columns:1fr}
- .work.locked>section:first-child{display:contents}
- .work.locked .locked-label{margin:0}
- .work.locked .treatment{grid-row:2}
  .shop-list .option,.scores b{font-size:.93rem}
  .shop-list article,.town-strip,.shop-btn,.compare-record section{padding:.68rem;gap:.55rem}
  .shop-list article>small{max-width:5rem}
@@ -375,8 +321,3 @@ dialog.diagnosis .inner{display:block}
  .book-modal #shelf button{padding:.46rem .75rem}
 }
 /* 诊断目录现在有十几类，每格等宽。 */
-#dxsections,#dxsections:not(:has([data-group="1"])){grid-template-columns:repeat(4,minmax(0,1fr))}
-#dxsections button:first-child{grid-row:auto;flex-direction:row}
-#dxsections button{padding:.35rem .2rem;line-height:1.25}
-#dxsections button svg,#dxsections button .ico{flex:none}
-@media(max-width:900px){#dxsections,#dxsections:not(:has([data-group="1"])){grid-template-columns:repeat(3,minmax(0,1fr))}#dxsections button .ico,#dxsections button svg{display:none}}

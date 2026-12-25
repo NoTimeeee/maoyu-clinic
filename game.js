@@ -219,34 +219,41 @@ function rxCheck(d){
   if(d.id==='amoxicillin'&&has(3)&&!/青霉素|药物过敏|无过敏/.test(c.history))issues.push('先确认有没有青霉素过敏。');
   if(['ibuprofen-for-adults','diclofenac'].includes(d.id)&&/高血压/.test(has(3)?c.history:''))issues.push('有高血压，非甾体抗炎药可能使血压升高。');
   const labs=rxMissing(c,d.id),tip=labs.length?tipOnce('rxlab','开药之前',`这种药要看${rxNames(labs)}。没有近期结果就先查，病历里写明了也算。`):'';
-  const ask=needAsk(c).filter(k=>!has(k));if(ask.length)issues.push('签字前请回到问诊，核实'+ask.map(k=>actions(c)[k][0]).join('、'));
+  const ask=needAsk(c).filter(k=>!has(k));if(ask.length)issues.push('签字前请回到问诊，核实'+ask.map(k=>'「'+actions(c)[k][0]+'」').join('、'));
   if(has(2)&&(c.source??cases.indexOf(c))===15&&d.id==='cetirizine')issues.push('患者需要骑车送货，请关注用药后的困倦及交通安全。');
-  const med=has(3)?c.history:'';
-  return `<div class="rxcheck"><b>处方核对</b>　${med}
-    ${issues.length?`<span>${issues.join(' ')}</span>`:''}${tip}
-    ${has(3)?'':btn('verify','查阅既往病历 ›','text-btn')}
-    <div>${d.cn}　${d.risk}</div></div>`;
+  return `<dl class="rxcheck">
+    <div><dt>病历</dt><dd>${has(3)?c.history:btn('verify','查阅既往病历 ›','text-btn')}</dd></div>
+    <div><dt>说明</dt><dd>${d.risk}</dd></div>
+    ${issues.length?`<div class="rx-issue"><dt>注意</dt><dd>${issues.join('<br>')}</dd></div>`:''}</dl>${tip}`;
 }
+// 先选诊断，确认后再选处置和签字，两步不同时出现。
+const planHints={rx:'到药品手册里挑一种药',care:'生活指导，约好复诊时间',review:'交接病程、既往治疗和风险'};
 function dxForm(){
-  const c=current(),v=state.visit,d=medicine(v.med);
+  const v=state.visit;
   if(v.tx==='urgent')v.tx=null;
-  panel(icon('pen')+'诊断与处置',`<div class="summary"><div><b>${patient()[0]}</b>　${c.main}</div></div>
+  const steps=['诊断','处置与签字'].map((name,i)=>`<li ${i===Number(!!v.locked)?'aria-current="step"':''}><b>${i<Number(!!v.locked)?'✓':i+1}</b>${name}</li>`).join('');
+  panel(icon('pen')+'诊断与处置',`<div class="dx-top"><p><b>${patient()[0]}</b>${current().main}</p><ol>${steps}</ol></div>
     ${coaching()?'<div id="planCoach" role="status"></div>':''}
-    <div class="work ${v.locked?'locked':''}"><section>
-    ${v.locked?`<div class="locked-label"><b>✓ ${v.label}</b>${btn('editDx','修改','text-btn')}</div>${specPicker(v)}`:`
-    <div class="dx-heading"><h3><label for="dxentry">初步诊断</label></h3><small id="dxstatus" role="status"></small></div>
-    <div class="field"><input type="search" autocomplete="off" maxlength="60" id="dxentry" placeholder="输入病名、简称或关键词"></div>
-    <div class="dx-heading"><h3>诊断目录</h3><small id="dxcount" role="status"></small></div>
-    <nav id="dxsections" aria-label="诊断分类"></nav>
-    <div id="dxlist" role="group" aria-label="可选诊断"></div>
-    `}</section><section class="treatment">
-    ${v.locked?'':'<section id="dxdetail" aria-live="polite"></section>'}
-    <div class="dx-heading"><h3>处置计划</h3>${btn('ambulance',icon('siren')+'情况危急，呼叫 120','text-btn call-link')}</div><div class="grid">${Object.keys(plans).filter(key=>key!=='urgent').map(key=>btn('tx:'+key,plans[key],'option '+(v.tx===key?'picked':''))).join('')}</div>
-    ${v.tx==='rx'?btn('pick',icon('pill')+(d?d.cn+' · '+d.en:'查手册并选药')+'　›','drug-pick')+rxCheck(d):''}
-    ${coldLesson()?`<div class="plan-tip cold-tip">${v.tx==='rx'&&d?(c.tx.includes(d.id)?coldFeedback(d.id):'点药名可返回手册比较。'):v.tx==='rx'?'点上方按钮查看对乙酰氨基酚，比较三种药后再决定。':'咽痛轻可先休息、补水。想练习选药，点「开具或续用药物」查看对乙酰氨基酚。'}</div>`:
-      v.tx?`<div class="plan-tip">${{review:'向接诊专科交接病程、既往治疗及风险。',care:'记录非药物干预，约定随访及提前就医条件。',rx:'按所选药品附上用药指导和复诊注意事项。'}[v.tx]}</div>`:''}</section></div>
-    <p id="missing" role="alert"></p>`,'diagnosis',btn('close','继续接诊','text-btn')+btn('sign','签字盖章','primary'));
+    ${v.locked?planStep(v):dxStep}
+    <p id="missing" role="alert"></p>`,'diagnosis'+(v.locked?' plan-step':''),
+    btn('close','继续接诊','text-btn')+btn('ambulance',icon('siren')+'呼叫 120','text-btn call-link')+(v.locked?btn('sign','签字盖章','primary'):btn('lockDx','确认诊断','primary')));
   setupDiagnoses(v);
+}
+const dxStep=`<div class="dx-pick">
+    <section class="dx-browse">
+      <div class="field"><input type="search" autocomplete="off" maxlength="60" id="dxentry" aria-label="搜索诊断" placeholder="搜索病名、简称或关键词"><small id="dxcount" role="status"></small></div>
+      <nav id="dxsections" aria-label="诊断分类"></nav>
+      <div id="dxlist" role="group" aria-label="可选诊断"></div>
+    </section>
+    <section id="dxdetail" aria-live="polite"></section></div>`;
+function planStep(v){
+  const c=current(),d=medicine(v.med);
+  return `<div class="order">
+    <section class="order-row"><h3>诊断</h3><div><div class="locked-label"><b>${v.label}</b>${btn('editDx','修改','text-btn')}</div>${specPicker(v)}</div></section>
+    <section class="order-row"><h3>处置</h3><div><div class="grid">${Object.keys(planHints).map(key=>btn('tx:'+key,`<b>${plans[key]}</b><small>${planHints[key]}</small>`,'option '+(v.tx===key?'picked':''))).join('')}</div>
+    ${coldLesson()?`<div class="plan-tip cold-tip">${v.tx==='rx'&&d?(c.tx.includes(d.id)?coldFeedback(d.id):'点药名可返回手册比较。'):v.tx==='rx'?'点下方按钮查看对乙酰氨基酚，比较三种药后再决定。':'咽痛轻可先休息、补水。想练习选药，点「开具或续用药物」查看对乙酰氨基酚。'}</div>`:''}</div></section>
+    ${v.tx==='rx'?`<section class="order-row"><h3>用药</h3><div>${btn('pick',`<span>${icon('pill')}${d?`<b>${d.cn}</b><small>${d.en}</small>`:'<b>查手册并选药</b>'}</span><i>${d?'换药':'打开'} ›</i>`,'drug-pick')}${rxCheck(d)}</div></section>`:''}
+  </div>`;
 }
 function grade(c,v){
   const plan=v.tx==='rx'?v.med:v.tx,correct=c.tx.includes(plan);

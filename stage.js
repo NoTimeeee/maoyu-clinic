@@ -338,10 +338,10 @@ function guideTarget(){
     return {el,open:[q('.library'),q('.search'),q('#filters'),q('#drugCoach'),good?pick:null],title:good?'读完再选':'换一种药',tip:good?'看过用途和注意事项，点「选用此药」。':q('.compare-drugs')?'这种药不适合本例，点别的药名比较。':'按用途搜索，例如“鼻炎”。'};
   }
   if(dialog.classList.contains('diagnosis')&&planGuide){
-    const {title,tip,highlight:h}=planGuide,left=q('.work>section'),detail=q('#dxdetail'),grid=q('.grid');
+    const {title,tip,highlight:h}=planGuide,left=q('.dx-browse'),detail=q('#dxdetail'),grid=q('.grid');
     const button=h&&q((h==='close'?'.foot ':'')+'[data-do="'+h+'"]');
     const el=button||(state.visit.locked?grid:left);
-    const open=h==='lockDx'?[left,detail]:h==='close'?[button]:h==='sign'?[button,q('.treatment'),q('.locked-label')]:state.visit.locked?[grid,q('.drug-pick'),q('.rxcheck')]:[left];
+    const open=h==='lockDx'?[left,detail]:h==='close'?[button]:h==='sign'?[button,q('.order')]:state.visit.locked?[grid,q('.drug-pick'),q('.rxcheck')]:[left];
     return {el,open:[...open,button],title,tip};
   }
   return null;

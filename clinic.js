@@ -206,7 +206,7 @@ function guidePlan(){
   const v=state.visit,n=index(),{k,label}=guideStep();
   const box=$('planCoach');
   let title='填写诊断',tip='',highlight='';
-  if(v.label&&!v.locked){title='核对诊断';tip='阅读诊断详情和用药，再点「确认诊断」收起目录，继续选择处置。';highlight='lockDx';}else if(coldLesson()&&v.label===current().dx[0]){
+  if(v.label&&!v.locked){title='核对诊断';tip='看过右边的说明，点「确认诊断」，再选择处置。';highlight='lockDx';}else if(coldLesson()&&v.label===current().dx[0]){
     [title,tip,highlight]=coldPlan(v);
   }else if(k!==99){
     title='还可以补问或检查';tip='点「继续接诊」回到诊室，下一步建议'+label+'。已填的内容会保留。';highlight='close';
@@ -222,7 +222,7 @@ function guidePlan(){
   }else if(v.tx==='rx'&&!v.med){
     title='打开药品手册';tip='点「查手册并选药」，阅读药品卡后点「选用此药」。';highlight='pick';
   }else if(v.tx==='rx'&&!has(3)){
-    title='核对病历';tip='点处方核对里的「查阅既往病历」，确认已查看用药和过敏记录。';highlight='verify';
+    title='核对病历';tip='点用药下方的「查阅既往病历」，确认已查看用药和过敏记录。';highlight='verify';
   }else{
     title='签字前再看一遍';tip=(v.tx==='rx'?'核对所选药物和注意事项。':'确认诊断和处置计划。')+'提交后进入复盘，不能再改。';highlight='sign';
   }
@@ -335,18 +335,18 @@ function setupDiagnoses(v){
   };
   dxViews.set(v,view);
   field.value=v.draft||v.label||'';
-  sections.innerHTML=[['全部','folder'],...dxGroups].map(([name,img,names],i)=>i&&!names.some(availableDx)?'':
-    `<button type="button" data-group="${i-1}" aria-controls="dxlist">${icon(img)}${name}</button>`
+  sections.innerHTML=[['全部'],...dxGroups].map(([name,,names],i)=>i&&!names.some(availableDx)?'':
+    `<button type="button" data-group="${i-1}" aria-controls="dxlist">${name}</button>`
   ).join('');
   function update(){
     const detail=$('dxdetail');
-    detail.innerHTML=v.label?dxDescription(v.label)+btn('lockDx','确认诊断','primary'):'<h3>诊断详情</h3><p>点选左侧病名或输入关键词，查看典型表现、鉴别要点和用药。</p>';
+    detail.innerHTML=v.label?dxDescription(v.label):'<p class="dx-blank">选一个病名，这里会显示典型表现、鉴别要点和治疗。</p>';
     guidePlan();
     const {group,query}=view;
     const items=(query?resultsFor(query):group<0?dxGroups.flatMap(g=>g[2]):dxGroups[group][2]).filter(availableDx);
     for(const button of sections.children)button.setAttribute('aria-pressed',String(+button.dataset.group===group));
-    $('dxcount').textContent=(query?'匹配 ':group<0?'共 ':'')+items.length+' 项';
-    $('dxstatus').textContent=v.label?'待确认 · '+v.label:'';
+    $('dxcount').textContent=items.length+' 项';
+    detail.scrollTop=0;dialog.querySelector('[data-do="lockDx"]').disabled=!v.label;
     list.innerHTML=items.map(name=>{
       const chosen=v.label===name;
       return `<button type="button" data-dx="${diagnoses.indexOf(name)}" aria-pressed="${chosen}">${name}${chosen?'<b>✓</b>':''}</button>`;

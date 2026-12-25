@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#243149">
-  <title>猫鱼诊所 Maoyu Clinic · 全科医生模拟器</title>
+  <title>猫鱼诊所 Maoyu Clinic</title>
   <meta name="description" content="猫鱼诊所 Maoyu Clinic，一款中文像素风全科医生模拟游戏。在社区诊所问诊、查体、学习用药安全，逐步解锁新的接诊方向。">
   <style>*{box-sizing:border-box}
 :root{--ink:#202639;--navy:#283750;--text:#303444;--teal:#266b62;--paper:#fff7e1;--light:#ffedbe;--scale:clamp(13px,min(1.19vw,2.08vh),22px);--hud:4.55rem;--bottom:3.8vh;--side:3.25vw;--tools:4.55rem;--gap:1.14rem;--dialog:7.15rem;font-size:var(--scale);font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;color:var(--text);background:#192335}
@@ -43,10 +43,6 @@ a{color:var(--teal);font-weight:bold;text-underline-offset:3px}
 main{position:absolute;inset:var(--hud) 0 0}
 .room{position:absolute;z-index:-1;inset:0;overflow:hidden;background:#77a78d right center/100% 100% no-repeat}
 .room svg{position:absolute;width:100%;height:100%}
-.rxcheck{background:#f2e6c9;line-height:1.6;margin-top:.55rem;padding:.67rem .9rem;font-size:.93rem}
-.rxcheck div{margin-top:.37rem;padding-top:.37rem;border-top:1px dashed #baaf96}
-.rxcheck span{color:#a03429}
-.rxcheck button{display:block;margin:.45rem 0}
 .timely{color:var(--teal)}
 #encounter{position:absolute;left:var(--side);width:54.8vw;top:0;bottom:var(--bottom);display:flex;flex-direction:column;justify-content:flex-end;gap:var(--gap)}
 #actor{position:absolute;inset:0 0 calc(var(--tools) + var(--gap) + var(--dialog) - 1.85rem);display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
@@ -376,8 +372,6 @@ dialog .foot{justify-content:flex-end;padding:.78rem 1.58rem 1rem;border-top:1px
 .report small{color:#766951;font-size:.82rem}
 .diagnosis{width:67rem}
 dialog.diagnosis .inner{display:block}
-.work{display:grid;grid-template-columns:1.18fr 1fr;gap:1.55rem;margin-top:1rem}
-.work>section{min-width:0}
 .field{display:flex;border:2px solid #beae89;background:#fffdf4;border-radius:.3rem}
 .field:focus-within{border-color:var(--teal)}
 .field input{background:transparent;border:none;min-width:0;width:100%;padding:.74rem;outline:0}
@@ -407,14 +401,13 @@ dialog.diagnosis .inner{display:block}
   .coaching span{margin:0;font-size:.92rem}
   .coaching b{font-size:.95rem}
   #coach:has(.coaching)+#encounter .person{height:80%;width:auto}
-  .courses,.perks,.work{grid-template-columns:1fr}
+  .courses,.perks{grid-template-columns:1fr}
   .report{overflow:visible}
   .report-name{font-size:1.08rem}
   .report td,.report th{padding:.5rem .38rem;font-size:.9rem}
   .teaching{padding:1.2rem .4rem .5rem}
   .report-id,.report-id span{font-size:.86rem}
   .report-name b{max-width:62%}
-  .work{gap:1rem}
   .course p{margin:.34rem 0}
   .option{font-size:.93rem}
 }
@@ -428,42 +421,10 @@ dialog.diagnosis .inner{display:block}
 @media(max-width:760px){.main-menu h1{font-size:min(14vw,9vh)}}
 
 /* Diagnosis directory */
-.dx-heading,#dxsections button,#dxlist [data-dx]{display:flex;align-items:center;gap:.48rem}
-.dx-heading{justify-content:space-between;margin-bottom:.55rem}
-.dx-heading h3{margin:0;white-space:nowrap}
-.dx-heading small{color:#706247;text-align:right}
-.field+.dx-heading{margin-top:.85rem}
-#dxsections{display:grid;grid-template-columns:4.1rem repeat(3,minmax(0,1fr));gap:.45rem;margin-bottom:.8rem}
-#dxsections button{justify-content:center;padding:.5rem .1rem;font-size:.94rem;min-height:2.6rem;background:#f6e5bf;box-shadow:0 .14rem #dfc38c;border-radius:.3rem;font-weight:bold}
-#dxsections button:first-child{grid-row:span 2;flex-direction:column}
-#dxsections button:hover{background:#f5dcad}
-#dxsections button[aria-pressed=true]{color:#fff9df;background:var(--teal);box-shadow:0 .14rem #174a44}
-#dxlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.48rem;align-content:start;overflow:auto;height:15.6rem;padding:.38rem;background:#f4e7c9;border-radius:.35rem;scrollbar-width:thin;scrollbar-color:#b2a17b transparent}
-#dxlist [data-dx]{justify-content:space-between;text-align:left;border:1px solid #d3bf99;border-radius:.28rem;padding:.48rem .6rem;background:#fffdf4;min-height:2.57rem;line-height:1.4;font-size:.96rem}
-#dxlist [data-dx]:hover,#dxlist [aria-pressed=true]{background:#daeee0;border-color:var(--teal);color:#19594e}
-#dxlist [aria-pressed=true]{font-weight:bold}
 .dx-empty{grid-column:1/-1;text-align:center;color:#706247;padding:2rem .5rem}
 .dx-empty button{display:block;margin:.75rem auto}
-@media(min-width:761px) and (min-aspect-ratio:9/10){
-  .work>.treatment{height:29rem;display:flex;flex-direction:column}
-}
-@media(max-width:900px),(max-aspect-ratio:9/10){
-  #dxsections button:not(:first-child) .ico{display:none}
-  #dxsections{grid-template-columns:3.3rem repeat(3,minmax(0,1fr));gap:.36rem}
-  #dxsections button{font-size:.9rem}
-  .treatment .option{font-size:.9rem;padding:.62rem .4rem}
-}
 @media(max-width:760px),(max-aspect-ratio:9/10){
   #dxentry{font-size:16px;padding:.58rem}
-  #dxsections button{min-height:2.8rem}
-  #dxlist{height:12rem;gap:.4rem}
-  #dxlist [data-dx]{min-height:3.1rem}
-  .dx-heading small{font-size:.82rem}
-}
-@media(max-width:370px){
-  #dxsections{grid-template-columns:2.8rem repeat(3,minmax(0,1fr))}
-  #dxsections button{font-size:.81rem}
-  #dxlist [data-dx]{padding:.5rem;font-size:.92rem}
 }
 
 /* First shift handbook and in-context prompts */
@@ -511,13 +472,10 @@ dialog.diagnosis .inner{display:block}
   .book-modal:has(#drugCoach) :is(#shelf,#card){height:min(21rem,40vh)}
 }
 .diagnosis:has(#planCoach) .inner{padding-block:.85rem}
-.diagnosis:has(#planCoach) .work{margin-top:.6rem}
 .guide-focus{outline:2px solid #cd8123;outline-offset:2px}
 .coaching b{padding-right:2.25rem}
 .report-guide{display:block;margin-top:.75rem;white-space:normal;text-align:left}
 @media(min-width:761px) and (min-aspect-ratio:9/10){
-  .diagnosis:has(#planCoach) #dxlist{height:13.2rem}
-  .diagnosis:has(#planCoach) .treatment{height:27rem}
   .book-modal:has(.mentor) :is(#shelf,#card){height:min(23rem,44vh)}
 }
 @media(max-width:760px),(max-aspect-ratio:9/10){
@@ -526,22 +484,21 @@ dialog.diagnosis .inner{display:block}
   .chapters .ico{width:1.6rem;height:1.6rem}
   .chapter li,.chapter p,.chapter aside,.mentor{font-size:1rem}
   .chapter aside,.mentor{padding:.57rem .66rem}
-  .diagnosis:has(#planCoach) #dxlist{height:10.9rem}
   .handbook .foot{gap:.68rem;font-size:.93rem;flex-wrap:wrap}
   .handbook .primary{padding-inline:.87rem;font-size:1rem}
   .rehearse{flex-wrap:wrap}
 }
 
 /* Town clinic */
-.town-strip,.locked-label,.scores,.scores>div,.shop-list article,.shop-btn,.compare-record{display:flex;align-items:center;gap:.8rem}
-.town-strip,.locked-label{justify-content:space-between;background:#e0efdc;color:#19594f;font-weight:bold;padding:.88rem 1rem;border-left:.3rem solid var(--teal);border-radius:.25rem;flex-wrap:wrap;margin-bottom:.9rem}
+.town-strip,.scores,.scores>div,.shop-list article,.shop-btn,.compare-record{display:flex;align-items:center;gap:.8rem}
+.town-strip{justify-content:space-between;background:#e0efdc;color:#19594f;font-weight:bold;padding:.88rem 1rem;border-left:.3rem solid var(--teal);border-radius:.25rem;flex-wrap:wrap;margin-bottom:.9rem}
 .town-strip b:last-child{font-size:1.19rem}
 .shop-list,.lunch-options{display:grid;gap:.68rem;margin-bottom:.8rem}
-.shop-list article,.shop-btn,.seminar article,.compare-record section,#dxdetail{background:#fffdf2;border:1px solid #d2bc91;border-radius:.45rem;padding:.9rem 1rem}
+.shop-list article,.shop-btn,.seminar article,.compare-record section{background:#fffdf2;border:1px solid #d2bc91;border-radius:.45rem;padding:.9rem 1rem}
 .shop-list article>.ico,.shop-btn>.ico{font-size:1.45rem}
 .shop-list article>div,.shop-btn span{flex:1;min-width:0}
 .shop-list p,.seminar article p{font-size:.96rem;margin:.2rem 0;line-height:1.55}
-.shop-list small,.shop-btn small,.seminar small,.compare-record small,#dxdetail small{color:#766046}
+.shop-list small,.shop-btn small,.seminar small,.compare-record small{color:#766046}
 .shop-list .option{white-space:nowrap;color:var(--teal);font-weight:bold}
 .shop-btn{text-align:left;line-height:1.65}
 .shop-btn small{display:block;font-size:.94rem}
@@ -555,29 +512,14 @@ dialog.diagnosis .inner{display:block}
 .review .receipt p{margin:0;font-size:.9rem}
 .review .receipt small{font-size:.95rem}
 .scores{margin:1rem 0;align-items:stretch}
-.scores>div{flex:1;flex-wrap:wrap;justify-content:space-between;gap:.3rem;min-width:0}
+.scores>div{flex:1;align-content:flex-start;flex-wrap:wrap;justify-content:space-between;gap:.3rem;min-width:0}
 .scores progress{accent-color:var(--teal);width:100%;height:.75rem}
 .compare-record{align-items:stretch}
 .compare-record section{flex:1;line-height:1.6}
 .compare-record section+section{background:#eef2db}
-.compare-record h3,#dxdetail h3,.locked h3{margin:.3rem 0}
+.compare-record h3{margin:.3rem 0}
 .important{background:#ffe29a!important;box-shadow:inset .26rem 0 #c47c28;padding-left:.6rem!important}
-#dxdetail{margin-bottom:1rem}
-#dxdetail .primary{width:100%;min-height:2.6rem}
-#dxdetail p{margin:.35rem 0 .65rem;font-size:.96rem}
-.diagnosis:has([data-do="lockDx"]) [data-do="sign"]{display:none}
-.work.locked{grid-template-columns:.9fr 1.1fr}
-.locked-label{margin-bottom:1rem}
-.locked-label button{font-size:.94rem}
-.locked .treatment{height:auto!important}
-#dxsections:not(:has([data-group="1"])) {grid-template-columns:4.3rem repeat(2,1fr)}
-#dxsections:not(:has([data-group="1"])) button:first-child{grid-row:auto;flex-direction:row}
-#dxsections:not(:has([data-group="1"])) button:first-child svg{display:none}
 @media(max-width:760px),(max-aspect-ratio:9/10){
- .work.locked{grid-template-columns:1fr}
- .work.locked>section:first-child{display:contents}
- .work.locked .locked-label{margin:0}
- .work.locked .treatment{grid-row:2}
  .shop-list .option,.scores b{font-size:.93rem}
  .shop-list article,.town-strip,.shop-btn,.compare-record section{padding:.68rem;gap:.55rem}
  .shop-list article>small{max-width:5rem}
@@ -672,11 +614,6 @@ dialog.diagnosis .inner{display:block}
  .book-modal #shelf button{padding:.46rem .75rem}
 }
 /* 诊断目录现在有十几类，每格等宽。 */
-#dxsections,#dxsections:not(:has([data-group="1"])){grid-template-columns:repeat(4,minmax(0,1fr))}
-#dxsections button:first-child{grid-row:auto;flex-direction:row}
-#dxsections button{padding:.35rem .2rem;line-height:1.25}
-#dxsections button svg,#dxsections button .ico{flex:none}
-@media(max-width:900px){#dxsections,#dxsections:not(:has([data-group="1"])){grid-template-columns:repeat(3,minmax(0,1fr))}#dxsections button .ico,#dxsections button svg{display:none}}
 </style>
   <style>/* Pixel lettering for signs, scene titles and numbers. Long text keeps the normal font. */
 @font-face{font-family:ClinicPixel;src:url('assets/pixel/clinic-pixel.woff2?v=30091bd20e') format('woff2');font-display:block}
@@ -1000,7 +937,6 @@ dialog.diagnosis .inner{display:block}
 .ambulance:hover{background:#d8493a}
 .ambulance .ico{width:1.8rem;height:1.8rem}
 .call-link{color:#b3301f;font-weight:bold;display:inline-flex;align-items:center;gap:.35rem}
-.dx-heading .call-link .ico{width:1.3rem;height:1.3rem}
 /* hands-on checks */
 .device.bench{flex-wrap:wrap;gap:.8rem;min-height:9.5rem;align-content:center}
 .device.lungs{grid-template-columns:6.4rem 6.4rem;gap:.7rem 2.4rem;min-height:18rem;padding-top:3.4rem}
@@ -1270,6 +1206,62 @@ button.chip.drug:hover{background:#d9f0df}
 .volumes input[type=range]::-moz-range-track{height:.4rem;background:#fffaf0;border:.14rem solid #33292a}
 .volumes input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:1rem;height:1.5rem;margin-top:-.6rem;background:#ffcf67;border:.14rem solid #33292a;box-shadow:inset 0 .16rem #ffe9a4}
 .volumes input[type=range]::-moz-range-thumb{width:.8rem;height:1.3rem;border-radius:0;background:#ffcf67;border:.14rem solid #33292a}
+
+/* 诊断与处置：第一步只选病名，第二步像一张处方单 */
+.dx-top{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1rem}
+.dx-top p{margin:0;min-width:0}.dx-top p b{margin-right:.8rem}
+.dx-top ol{display:flex;gap:1.3rem;margin:0;padding:0;list-style:none;white-space:nowrap;color:#8a7a5c}
+.dx-top li{display:flex;align-items:center;gap:.4rem}
+.dx-top li b{display:grid;place-items:center;width:1.5rem;height:1.5rem;background:#e6d5ae;color:#6d5a3c;font-size:.88rem}
+.dx-top [aria-current]{color:#19594e;font-weight:bold}.dx-top [aria-current] b{background:var(--teal);color:#fff9df}
+.dx-pick{display:grid;grid-template-columns:1.25fr 1fr;gap:1.4rem;height:min(29rem,62dvh)}
+.dx-browse{display:grid;grid-template:auto minmax(0,1fr)/8.6rem minmax(0,1fr);gap:.8rem;min-height:0}
+.dx-browse .field{grid-column:1/-1;align-items:center}.dx-browse .field small{flex:none;padding-right:.8rem;color:#706247}
+.dx-browse .field input{padding:.62rem .8rem}
+#dxsections,#dxlist,#dxdetail{overflow:auto;scrollbar-width:thin;scrollbar-color:#b2a17b transparent}
+#dxsections{display:flex;flex-direction:column;gap:.1rem}
+#dxsections button{flex:none;text-align:left;padding:.48rem .7rem;border-left:.25rem solid transparent;color:#5b4c36}
+#dxsections button:hover{background:#f7ebcd}
+#dxsections button[aria-pressed=true]{background:#e0efdc;border-color:var(--teal);color:#19594e;font-weight:bold}
+#dxlist{border-left:1px solid #dcc9a0;padding-left:.8rem}
+#dxlist [data-dx]{display:flex;justify-content:space-between;width:100%;text-align:left;padding:.55rem .7rem;border-bottom:1px solid #eadcb9;line-height:1.4}
+#dxlist [data-dx]:hover{background:#f7ebcd}
+#dxlist [aria-pressed=true]{background:var(--teal);color:#fff9df;font-weight:bold}
+#dxdetail{padding:1rem 1.2rem;background:#fffdf4;border:1px solid #dcc9a0}
+#dxdetail>small{display:none}#dxdetail h3{margin:0 0 .4rem;font-size:1.2rem}#dxdetail p{margin:.3rem 0 .9rem}
+#dxdetail .dx-blank{margin:0;color:#7d6d50}
+.diagnosis .foot .call-link{margin-right:.8rem;margin-left:auto}.diagnosis .foot .text-btn:first-child{margin-right:0}
+.diagnosis .call-link .ico{width:1.3rem;height:1.3rem}
+.diagnosis .foot .primary{min-width:9rem}.diagnosis .foot .primary:disabled{filter:grayscale(.8);opacity:.5;cursor:default}
+.diagnosis.plan-step{width:52rem}
+.order-row{display:grid;grid-template-columns:3.4rem minmax(0,1fr);gap:1rem;padding:1rem 0;border-top:1px solid #dcc9a0}
+.order-row>h3{margin:0;padding-top:.25rem}
+.order .locked-label{display:flex;justify-content:space-between;align-items:center;font-size:1.2rem}.order .locked-label .text-btn{font-size:.95rem}
+.order .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem}
+.order .grid .option{position:relative;flex-direction:column;align-items:flex-start;gap:.25rem;padding:.8rem .9rem;background:#fffdf4;border:2px solid #dcc9a0;border-radius:0;font-weight:400}
+.order .grid .option small{color:#706247;line-height:1.45}
+.order .grid .option:hover{border-color:var(--teal)}
+.order .grid .option.picked{background:#e0efdc;border-color:var(--teal)}
+.order .grid .option.picked:after{position:absolute;right:.6rem;top:.6rem;margin:0}
+.order .drug-pick{justify-content:space-between;margin:0;background:#fffdf4;border:2px solid var(--teal);border-radius:0;font-weight:400}
+.order .drug-pick span{display:flex;align-items:center;gap:.6rem}.order .drug-pick small{color:#706247}.order .drug-pick i{font-style:normal}
+.rxcheck{margin:.8rem 0 0;line-height:1.6}
+.rxcheck>div{display:grid;grid-template-columns:3rem minmax(0,1fr);padding:.35rem 0}
+.rxcheck dt{color:#7d6d50}.rxcheck dd{margin:0}.rxcheck .rx-issue{color:#a03429}.rxcheck .rx-issue dt{color:inherit;font-weight:bold}
+.order .spec-pick{margin:.7rem 0 0}.order .spec-pick>div{display:flex;flex-wrap:wrap}
+.diagnosis #missing:not(:empty){padding-top:.6rem}
+@media(max-width:760px),(max-aspect-ratio:9/10){
+ .dx-top{flex-direction:column;align-items:flex-start;gap:.5rem}
+ .dx-pick{grid-template-columns:1fr;height:auto;gap:.9rem}
+ .dx-browse{grid-template:auto auto auto/minmax(0,1fr);gap:.6rem}
+ .dx-browse .field input{font-size:16px}
+ #dxsections{flex-direction:row;padding-bottom:.2rem}#dxsections button{border-left:0;border-bottom:.2rem solid transparent;white-space:nowrap;min-height:2.7rem}
+ #dxlist{height:34dvh;border-left:0;border-top:1px solid #dcc9a0;padding-left:0}#dxlist [data-dx]{min-height:2.9rem;align-items:center}
+ #dxdetail{overflow:visible}
+ .order-row{grid-template-columns:1fr;gap:.5rem}
+ .order .grid{grid-template-columns:1fr}
+ .diagnosis .foot .primary{min-width:0}
+}
 </style>
   <link rel="icon" href="assets/cross.svg?v=42f77bfc49">
 </head>
@@ -2916,7 +2908,7 @@ function guidePlan(){
   const v=state.visit,n=index(),{k,label}=guideStep();
   const box=$('planCoach');
   let title='填写诊断',tip='',highlight='';
-  if(v.label&&!v.locked){title='核对诊断';tip='阅读诊断详情和用药，再点「确认诊断」收起目录，继续选择处置。';highlight='lockDx';}else if(coldLesson()&&v.label===current().dx[0]){
+  if(v.label&&!v.locked){title='核对诊断';tip='看过右边的说明，点「确认诊断」，再选择处置。';highlight='lockDx';}else if(coldLesson()&&v.label===current().dx[0]){
     [title,tip,highlight]=coldPlan(v);
   }else if(k!==99){
     title='还可以补问或检查';tip='点「继续接诊」回到诊室，下一步建议'+label+'。已填的内容会保留。';highlight='close';
@@ -2932,7 +2924,7 @@ function guidePlan(){
   }else if(v.tx==='rx'&&!v.med){
     title='打开药品手册';tip='点「查手册并选药」，阅读药品卡后点「选用此药」。';highlight='pick';
   }else if(v.tx==='rx'&&!has(3)){
-    title='核对病历';tip='点处方核对里的「查阅既往病历」，确认已查看用药和过敏记录。';highlight='verify';
+    title='核对病历';tip='点用药下方的「查阅既往病历」，确认已查看用药和过敏记录。';highlight='verify';
   }else{
     title='签字前再看一遍';tip=(v.tx==='rx'?'核对所选药物和注意事项。':'确认诊断和处置计划。')+'提交后进入复盘，不能再改。';highlight='sign';
   }
@@ -3045,18 +3037,18 @@ function setupDiagnoses(v){
   };
   dxViews.set(v,view);
   field.value=v.draft||v.label||'';
-  sections.innerHTML=[['全部','folder'],...dxGroups].map(([name,img,names],i)=>i&&!names.some(availableDx)?'':
-    `<button type="button" data-group="${i-1}" aria-controls="dxlist">${icon(img)}${name}</button>`
+  sections.innerHTML=[['全部'],...dxGroups].map(([name,,names],i)=>i&&!names.some(availableDx)?'':
+    `<button type="button" data-group="${i-1}" aria-controls="dxlist">${name}</button>`
   ).join('');
   function update(){
     const detail=$('dxdetail');
-    detail.innerHTML=v.label?dxDescription(v.label)+btn('lockDx','确认诊断','primary'):'<h3>诊断详情</h3><p>点选左侧病名或输入关键词，查看典型表现、鉴别要点和用药。</p>';
+    detail.innerHTML=v.label?dxDescription(v.label):'<p class="dx-blank">选一个病名，这里会显示典型表现、鉴别要点和治疗。</p>';
     guidePlan();
     const {group,query}=view;
     const items=(query?resultsFor(query):group<0?dxGroups.flatMap(g=>g[2]):dxGroups[group][2]).filter(availableDx);
     for(const button of sections.children)button.setAttribute('aria-pressed',String(+button.dataset.group===group));
-    $('dxcount').textContent=(query?'匹配 ':group<0?'共 ':'')+items.length+' 项';
-    $('dxstatus').textContent=v.label?'待确认 · '+v.label:'';
+    $('dxcount').textContent=items.length+' 项';
+    detail.scrollTop=0;dialog.querySelector('[data-do="lockDx"]').disabled=!v.label;
     list.innerHTML=items.map(name=>{
       const chosen=v.label===name;
       return `<button type="button" data-dx="${diagnoses.indexOf(name)}" aria-pressed="${chosen}">${name}${chosen?'<b>✓</b>':''}</button>`;
@@ -5635,10 +5627,10 @@ function guideTarget(){
     return {el,open:[q('.library'),q('.search'),q('#filters'),q('#drugCoach'),good?pick:null],title:good?'读完再选':'换一种药',tip:good?'看过用途和注意事项，点「选用此药」。':q('.compare-drugs')?'这种药不适合本例，点别的药名比较。':'按用途搜索，例如“鼻炎”。'};
   }
   if(dialog.classList.contains('diagnosis')&&planGuide){
-    const {title,tip,highlight:h}=planGuide,left=q('.work>section'),detail=q('#dxdetail'),grid=q('.grid');
+    const {title,tip,highlight:h}=planGuide,left=q('.dx-browse'),detail=q('#dxdetail'),grid=q('.grid');
     const button=h&&q((h==='close'?'.foot ':'')+'[data-do="'+h+'"]');
     const el=button||(state.visit.locked?grid:left);
-    const open=h==='lockDx'?[left,detail]:h==='close'?[button]:h==='sign'?[button,q('.treatment'),q('.locked-label')]:state.visit.locked?[grid,q('.drug-pick'),q('.rxcheck')]:[left];
+    const open=h==='lockDx'?[left,detail]:h==='close'?[button]:h==='sign'?[button,q('.order')]:state.visit.locked?[grid,q('.drug-pick'),q('.rxcheck')]:[left];
     return {el,open:[...open,button],title,tip};
   }
   return null;
@@ -5926,34 +5918,41 @@ function rxCheck(d){
   if(d.id==='amoxicillin'&&has(3)&&!/青霉素|药物过敏|无过敏/.test(c.history))issues.push('先确认有没有青霉素过敏。');
   if(['ibuprofen-for-adults','diclofenac'].includes(d.id)&&/高血压/.test(has(3)?c.history:''))issues.push('有高血压，非甾体抗炎药可能使血压升高。');
   const labs=rxMissing(c,d.id),tip=labs.length?tipOnce('rxlab','开药之前',`这种药要看${rxNames(labs)}。没有近期结果就先查，病历里写明了也算。`):'';
-  const ask=needAsk(c).filter(k=>!has(k));if(ask.length)issues.push('签字前请回到问诊，核实'+ask.map(k=>actions(c)[k][0]).join('、'));
+  const ask=needAsk(c).filter(k=>!has(k));if(ask.length)issues.push('签字前请回到问诊，核实'+ask.map(k=>'「'+actions(c)[k][0]+'」').join('、'));
   if(has(2)&&(c.source??cases.indexOf(c))===15&&d.id==='cetirizine')issues.push('患者需要骑车送货，请关注用药后的困倦及交通安全。');
-  const med=has(3)?c.history:'';
-  return `<div class="rxcheck"><b>处方核对</b>　${med}
-    ${issues.length?`<span>${issues.join(' ')}</span>`:''}${tip}
-    ${has(3)?'':btn('verify','查阅既往病历 ›','text-btn')}
-    <div>${d.cn}　${d.risk}</div></div>`;
+  return `<dl class="rxcheck">
+    <div><dt>病历</dt><dd>${has(3)?c.history:btn('verify','查阅既往病历 ›','text-btn')}</dd></div>
+    <div><dt>说明</dt><dd>${d.risk}</dd></div>
+    ${issues.length?`<div class="rx-issue"><dt>注意</dt><dd>${issues.join('<br>')}</dd></div>`:''}</dl>${tip}`;
 }
+// 先选诊断，确认后再选处置和签字，两步不同时出现。
+const planHints={rx:'到药品手册里挑一种药',care:'生活指导，约好复诊时间',review:'交接病程、既往治疗和风险'};
 function dxForm(){
-  const c=current(),v=state.visit,d=medicine(v.med);
+  const v=state.visit;
   if(v.tx==='urgent')v.tx=null;
-  panel(icon('pen')+'诊断与处置',`<div class="summary"><div><b>${patient()[0]}</b>　${c.main}</div></div>
+  const steps=['诊断','处置与签字'].map((name,i)=>`<li ${i===Number(!!v.locked)?'aria-current="step"':''}><b>${i<Number(!!v.locked)?'✓':i+1}</b>${name}</li>`).join('');
+  panel(icon('pen')+'诊断与处置',`<div class="dx-top"><p><b>${patient()[0]}</b>${current().main}</p><ol>${steps}</ol></div>
     ${coaching()?'<div id="planCoach" role="status"></div>':''}
-    <div class="work ${v.locked?'locked':''}"><section>
-    ${v.locked?`<div class="locked-label"><b>✓ ${v.label}</b>${btn('editDx','修改','text-btn')}</div>${specPicker(v)}`:`
-    <div class="dx-heading"><h3><label for="dxentry">初步诊断</label></h3><small id="dxstatus" role="status"></small></div>
-    <div class="field"><input type="search" autocomplete="off" maxlength="60" id="dxentry" placeholder="输入病名、简称或关键词"></div>
-    <div class="dx-heading"><h3>诊断目录</h3><small id="dxcount" role="status"></small></div>
-    <nav id="dxsections" aria-label="诊断分类"></nav>
-    <div id="dxlist" role="group" aria-label="可选诊断"></div>
-    `}</section><section class="treatment">
-    ${v.locked?'':'<section id="dxdetail" aria-live="polite"></section>'}
-    <div class="dx-heading"><h3>处置计划</h3>${btn('ambulance',icon('siren')+'情况危急，呼叫 120','text-btn call-link')}</div><div class="grid">${Object.keys(plans).filter(key=>key!=='urgent').map(key=>btn('tx:'+key,plans[key],'option '+(v.tx===key?'picked':''))).join('')}</div>
-    ${v.tx==='rx'?btn('pick',icon('pill')+(d?d.cn+' · '+d.en:'查手册并选药')+'　›','drug-pick')+rxCheck(d):''}
-    ${coldLesson()?`<div class="plan-tip cold-tip">${v.tx==='rx'&&d?(c.tx.includes(d.id)?coldFeedback(d.id):'点药名可返回手册比较。'):v.tx==='rx'?'点上方按钮查看对乙酰氨基酚，比较三种药后再决定。':'咽痛轻可先休息、补水。想练习选药，点「开具或续用药物」查看对乙酰氨基酚。'}</div>`:
-      v.tx?`<div class="plan-tip">${{review:'向接诊专科交接病程、既往治疗及风险。',care:'记录非药物干预，约定随访及提前就医条件。',rx:'按所选药品附上用药指导和复诊注意事项。'}[v.tx]}</div>`:''}</section></div>
-    <p id="missing" role="alert"></p>`,'diagnosis',btn('close','继续接诊','text-btn')+btn('sign','签字盖章','primary'));
+    ${v.locked?planStep(v):dxStep}
+    <p id="missing" role="alert"></p>`,'diagnosis'+(v.locked?' plan-step':''),
+    btn('close','继续接诊','text-btn')+btn('ambulance',icon('siren')+'呼叫 120','text-btn call-link')+(v.locked?btn('sign','签字盖章','primary'):btn('lockDx','确认诊断','primary')));
   setupDiagnoses(v);
+}
+const dxStep=`<div class="dx-pick">
+    <section class="dx-browse">
+      <div class="field"><input type="search" autocomplete="off" maxlength="60" id="dxentry" aria-label="搜索诊断" placeholder="搜索病名、简称或关键词"><small id="dxcount" role="status"></small></div>
+      <nav id="dxsections" aria-label="诊断分类"></nav>
+      <div id="dxlist" role="group" aria-label="可选诊断"></div>
+    </section>
+    <section id="dxdetail" aria-live="polite"></section></div>`;
+function planStep(v){
+  const c=current(),d=medicine(v.med);
+  return `<div class="order">
+    <section class="order-row"><h3>诊断</h3><div><div class="locked-label"><b>${v.label}</b>${btn('editDx','修改','text-btn')}</div>${specPicker(v)}</div></section>
+    <section class="order-row"><h3>处置</h3><div><div class="grid">${Object.keys(planHints).map(key=>btn('tx:'+key,`<b>${plans[key]}</b><small>${planHints[key]}</small>`,'option '+(v.tx===key?'picked':''))).join('')}</div>
+    ${coldLesson()?`<div class="plan-tip cold-tip">${v.tx==='rx'&&d?(c.tx.includes(d.id)?coldFeedback(d.id):'点药名可返回手册比较。'):v.tx==='rx'?'点下方按钮查看对乙酰氨基酚，比较三种药后再决定。':'咽痛轻可先休息、补水。想练习选药，点「开具或续用药物」查看对乙酰氨基酚。'}</div>`:''}</div></section>
+    ${v.tx==='rx'?`<section class="order-row"><h3>用药</h3><div>${btn('pick',`<span>${icon('pill')}${d?`<b>${d.cn}</b><small>${d.en}</small>`:'<b>查手册并选药</b>'}</span><i>${d?'换药':'打开'} ›</i>`,'drug-pick')}${rxCheck(d)}</div></section>`:''}
+  </div>`;
 }
 function grade(c,v){
   const plan=v.tx==='rx'?v.med:v.tx,correct=c.tx.includes(plan);
