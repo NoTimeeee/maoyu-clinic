@@ -6,7 +6,7 @@ const equipment=[
  ['血球与生化分析仪','lab',560,'抽血、拭子和尿便化验上机自动出结果。'],
  ['重点标记笔','pen',360,'在病历上把有效信息列成简短的要点，标出关键线索和异常体征。'],
  ['健康宣传栏','people',420,'门口立一块，诊室里挂一块，每月换一期。没预约的人更容易进来看看。'],
- ['日间观察室','cross',1900,'每日接诊增加 1 人，诊断正确时每例增加 ¥15 护理补贴。'],
+ ['日间观察室','cross',1900,'每日预约增加 1 人，诊断正确时每例增加 ¥15 护理补贴。'],
  ['社区签约站','bag',1400,'接入镇卫生中心的随访服务，诊断正确时每例增加 ¥20 签约补贴。'],
  ['电子听诊器','exam',780,'滤掉杂音，听诊和专项查体自动记录。'],
  ['裂隙灯与眼压计','exam',680,'看清角膜和前房，量眼压。'],
@@ -19,7 +19,10 @@ const equipment=[
  ['村广播和义诊通知','people',680,'大喇叭每周播一次，赶集日贴义诊通知，来的人更多。',4]
 ];
 const owns=i=>state.perks.includes(i);
-const capacity=()=>3+Number(owns(5));
+// 每天预约 2 到 4 人：每三天里 2、3、4 各出现一次，顺序打乱。第一天固定 3 人。只由天数决定，读档不会变。
+const bookings=[[2,3,4],[3,4,2],[4,2,3],[2,4,3],[3,2,4],[4,3,2]];
+const capacity=(day=state.day)=>(day?bookings[Math.floor((day-1)/3)*7%11%6][(day-1)%3]:3)+Number(owns(5));
+const nextShift=()=>state.started?state.day+1:0;
 const known=i=>state.unlocked.includes(i);
 const money=n=>'¥'+n;
 const subsidy=()=>15*owns(5)+20*owns(6);
@@ -98,7 +101,7 @@ function career(tab=null){
   if(tab===0){
     const t=dateOf(),next=dateOf(calendarDay()+1);
     body=`<div class="week">${[1,2,3,4,5].map(d=>{const f=festivalOn(next.month,d);return `<div class="${d===next.d?'tomorrow':d<next.d?'gone':''}"><b>第${cn(d)}天</b><small>${d===next.d?'明天':f?f.name:''}</small></div>`;}).join('')}<span>${cn(next.month)}月</span></div>
-    <p>明天会来 ${capacity()} 位患者。</p><div class="xp-list">${tracks.map((t,i)=>known(i)?xpBar(i):'').join('')}</div>
+    <p>明天有 ${capacity(nextShift())} 位患者预约。</p><div class="xp-list">${tracks.map((t,i)=>known(i)?xpBar(i):'').join('')}</div>
     ${btn('shift','开诊 · 迎接第'+cn(next.d)+'天 ›','primary open-day')}`;
     if(!known(1)&&!known(2))body+=tipLine('镇上的来信',needsOf(1).length?'想接触更多病种和药品？全科经验到 60 后，去「进修书架」学一门新课。':'全科的底子够了。去「进修书架」学一门新课，会遇到更多病种和药品。');
   }else if(tab===1){
