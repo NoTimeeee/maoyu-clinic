@@ -420,6 +420,15 @@ function dsmSheet(row){
        const i=a-1+k,text=x.replace(/^(注意|多动|冲动|闯入|回避|认知情绪|警觉)：/,'');
        return on?`<button type="button" data-do="dsmTick:${i}" aria-pressed="${on.includes(i)}"><i></i><span>${text}</span></button>`:`<div><span>${text}</span></div>`;}).join('');}).join('')}</section>`;
 }
+// 右边一栏：这次问到和查到的，按问诊、病史、查体、检查排好。有重点标记笔才列。
+function dsmFacts(){
+  if(state.phase!=='visit')return '';
+  const c=current(),pen=owns(3),groups={};
+  if(pen)for(const k of state.visit.seen.slice().sort((a,b)=>a-b))(groups[kindOf(k)==='辅助'?'辅助检查':kindOf(k)]??=[]).push(k);
+  const body=pen?`<h5>主诉</h5><p>${c.main}</p>`+(Object.entries(groups).map(([g,list])=>`<h5>${g}</h5>`+list.map(k=>`<p class="${marked(k)?'key':''}">${briefOf(c,k)}</p>`).join('')).join('')||'<p class="none">还没问诊，也没做检查。</p>')
+    :`<div class="locked">${icon('pen')}<b>需要重点标记笔</b><p>有了它，问到和查到的要点都会列在这里。下班后在「设备柜」购置，¥${equipment[3][2]}。</p></div>`;
+  return `<aside class="dsm-facts" aria-label="问到和查到的"><h4>问到和查到的</h4>${body}</aside>`;
+}
 function dsmBody(row){
   const text=(label,t)=>t?`<section><b>${label}</b><p>${t}</p></section>`:'';
   return `<h3>${row[0]}</h3><small lang="en">${row[1]}</small>`+(dsmTab===0?(row.labels||['怎么问','追问什么','还要排查','记录要点','下一步']).map((l,i)=>text(l,row[i+2])).join(''):dsmSheet(row)+text('诊断时还可以写明',row[5])+text('治疗方向',row[6]));
@@ -439,6 +448,6 @@ function showDsm(){
   if(!dsmGuide[dsmTab][2][dsmPick]||!dsmOpen(dsmTab,dsmPick))dsmPick=dsmGuide[dsmTab][2].findIndex((_,j)=>dsmOpen(dsmTab,j));
   const row=dsmGuide[dsmTab][2][dsmPick]||dsmGuide[dsmTab][2][0];
   panel(icon('book')+'手册',`${bookTabs(2)}<nav class="range-tabs" aria-label="诊断分类">${dsmGuide.map(([n],i)=>!dsmTabOpen(i)?'':`<button type="button" data-do="dsm:${i}" aria-pressed="${i===dsmTab}">${n}</button>`).join('')}</nav>
-   <div class="dsm"><nav aria-label="条目">${dsmGuide[dsmTab][2].map(([n],i)=>!dsmOpen(dsmTab,i)?'':`<button type="button" data-do="dsmItem:${i}" aria-pressed="${i===dsmPick}">${n}</button>`).join('')}</nav>
-   <article>${dsmBody(row)}</article></div>`,'book-modal dsm-book','<small>来源：DSM-5</small>',bookFrom||'close');
+   <div class="dsm ${state.phase==='visit'?'with-facts':''}"><nav aria-label="条目">${dsmGuide[dsmTab][2].map(([n],i)=>!dsmOpen(dsmTab,i)?'':`<button type="button" data-do="dsmItem:${i}" aria-pressed="${i===dsmPick}">${n}</button>`).join('')}</nav>
+   <article>${dsmBody(row)}</article>${dsmFacts()}</div>`,'book-modal dsm-book','<small>来源：DSM-5</small>',bookFrom||'close');
 }

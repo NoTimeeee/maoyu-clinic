@@ -1301,6 +1301,22 @@ dialog:is(.seminar,.exam,.handbook) .inner{flex:1;min-height:0;overflow:auto}
 .dsm-check h4 span{font-weight:normal}.dsm-check h4.ok{background:#cfe6d3;color:#1f5b4e}.dsm-check h4.ok::after{content:"✓";margin-left:auto}.dsm-check h4.ok span{margin-left:auto}.dsm-check h4.ok span+*{margin-left:0}
 .dsm-check .dsm-verdict{position:sticky;top:0;z-index:1;display:block;margin:.4rem 0;padding:.55rem .7rem;background:#fff2cf;border:2px solid #d5a24a;line-height:1.5}.dsm-verdict>span{display:block}
 .dsm-check .dsm-verdict.ok{background:#dcefe0;border-color:#2c7968}.dsm-verdict.ok b{color:#1f5b4e}
+
+/* 对照条件时，右边列出问到和查到的 */
+.dsm.with-facts{grid-template-columns:10.5rem 1fr 17rem}
+.dsm-facts{overflow:auto;scrollbar-width:thin;padding:.7rem .8rem;background:#fffdf4;border:1px solid #d8c9a6;line-height:1.5}
+.dsm-facts h4{margin:0 0 .3rem;color:#24584e}
+.dsm-facts h5{margin:.7rem 0 .2rem;font-size:.88rem;color:#8a6d3f}
+.dsm-facts p{margin:0;padding:.28rem .5rem;border-left:.2rem solid #d8c9a6}
+.dsm-facts p+p{margin-top:.25rem}
+.dsm-facts .key{background:#ffeea6;border-color:#e0a32a}
+.dsm-facts .none{border:0;padding-left:0;color:#7d6a49}
+.dsm-facts .locked{display:grid;justify-items:center;gap:.5rem;padding:1.6rem .4rem;text-align:center;color:#5a4322}
+.dsm-facts .locked p{border:0;padding:0}
+@media(max-width:760px),(max-aspect-ratio:9/10){
+ .dsm.with-facts{grid-template-columns:1fr;grid-auto-rows:max-content;flex:none}
+ .dsm-facts{order:1;max-height:13rem}.dsm.with-facts article{order:2}
+}
 </style>
   <link rel="icon" href="assets/cross.svg?v=42f77bfc49">
 </head>
@@ -2541,6 +2557,15 @@ function dsmSheet(row){
        const i=a-1+k,text=x.replace(/^(注意|多动|冲动|闯入|回避|认知情绪|警觉)：/,'');
        return on?`<button type="button" data-do="dsmTick:${i}" aria-pressed="${on.includes(i)}"><i></i><span>${text}</span></button>`:`<div><span>${text}</span></div>`;}).join('');}).join('')}</section>`;
 }
+// 右边一栏：这次问到和查到的，按问诊、病史、查体、检查排好。有重点标记笔才列。
+function dsmFacts(){
+  if(state.phase!=='visit')return '';
+  const c=current(),pen=owns(3),groups={};
+  if(pen)for(const k of state.visit.seen.slice().sort((a,b)=>a-b))(groups[kindOf(k)==='辅助'?'辅助检查':kindOf(k)]??=[]).push(k);
+  const body=pen?`<h5>主诉</h5><p>${c.main}</p>`+(Object.entries(groups).map(([g,list])=>`<h5>${g}</h5>`+list.map(k=>`<p class="${marked(k)?'key':''}">${briefOf(c,k)}</p>`).join('')).join('')||'<p class="none">还没问诊，也没做检查。</p>')
+    :`<div class="locked">${icon('pen')}<b>需要重点标记笔</b><p>有了它，问到和查到的要点都会列在这里。下班后在「设备柜」购置，¥${equipment[3][2]}。</p></div>`;
+  return `<aside class="dsm-facts" aria-label="问到和查到的"><h4>问到和查到的</h4>${body}</aside>`;
+}
 function dsmBody(row){
   const text=(label,t)=>t?`<section><b>${label}</b><p>${t}</p></section>`:'';
   return `<h3>${row[0]}</h3><small lang="en">${row[1]}</small>`+(dsmTab===0?(row.labels||['怎么问','追问什么','还要排查','记录要点','下一步']).map((l,i)=>text(l,row[i+2])).join(''):dsmSheet(row)+text('诊断时还可以写明',row[5])+text('治疗方向',row[6]));
@@ -2560,8 +2585,8 @@ function showDsm(){
   if(!dsmGuide[dsmTab][2][dsmPick]||!dsmOpen(dsmTab,dsmPick))dsmPick=dsmGuide[dsmTab][2].findIndex((_,j)=>dsmOpen(dsmTab,j));
   const row=dsmGuide[dsmTab][2][dsmPick]||dsmGuide[dsmTab][2][0];
   panel(icon('book')+'手册',`${bookTabs(2)}<nav class="range-tabs" aria-label="诊断分类">${dsmGuide.map(([n],i)=>!dsmTabOpen(i)?'':`<button type="button" data-do="dsm:${i}" aria-pressed="${i===dsmTab}">${n}</button>`).join('')}</nav>
-   <div class="dsm"><nav aria-label="条目">${dsmGuide[dsmTab][2].map(([n],i)=>!dsmOpen(dsmTab,i)?'':`<button type="button" data-do="dsmItem:${i}" aria-pressed="${i===dsmPick}">${n}</button>`).join('')}</nav>
-   <article>${dsmBody(row)}</article></div>`,'book-modal dsm-book','<small>来源：DSM-5</small>',bookFrom||'close');
+   <div class="dsm ${state.phase==='visit'?'with-facts':''}"><nav aria-label="条目">${dsmGuide[dsmTab][2].map(([n],i)=>!dsmOpen(dsmTab,i)?'':`<button type="button" data-do="dsmItem:${i}" aria-pressed="${i===dsmPick}">${n}</button>`).join('')}</nav>
+   <article>${dsmBody(row)}</article>${dsmFacts()}</div>`,'book-modal dsm-book','<small>来源：DSM-5</small>',bookFrom||'close');
 }
 
 </script>
