@@ -1285,6 +1285,15 @@ dialog:is(.seminar,.exam,.handbook){width:48rem;height:min(42rem,90dvh)}
 dialog:is(.seminar,.exam,.handbook) .inner{flex:1;min-height:0;overflow:auto}
 /* 发病时长 */
 .time-rule{background:#e1eedb;border-left:.24rem solid #388b79;padding:.5rem .8rem;line-height:1.55}
+
+/* 量表的对应范围：整块方框都能点，圆圈不显示，键盘仍可切换 */
+.tally fieldset{display:grid;grid-template-columns:repeat(auto-fit,minmax(13.5rem,1fr));gap:.5rem}
+.tally fieldset label{position:relative;display:flex;align-items:center;gap:.7rem;margin:0;min-height:3rem;padding:.5rem .8rem;border:2px solid #c9b07c;border-radius:.4rem;background:#fffaf0;line-height:1.35;cursor:pointer}
+.tally fieldset label b{flex:none;min-width:3.6rem;font-size:1.1rem;color:#24584e}
+.tally fieldset label:hover{background:#fff1cd}
+.tally fieldset input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.tally fieldset label:has(:checked){border-color:#24584e;background:#d9efe0;box-shadow:inset 0 0 0 1px #24584e;font-weight:bold}
+.tally fieldset label:has(:focus-visible){outline:3px solid #e0a32a;outline-offset:2px}
 </style>
   <link rel="icon" href="assets/cross.svg?v=42f77bfc49">
 </head>
@@ -2357,7 +2366,7 @@ function showScale(id,msg=''){
   <p class="scale-key">${s.lead}</p>${sheetTable(id,r)}
   ${done?`<div class="verdict-sheet"><b>${s.name}　${r.total} 分　${s.bands[r.band][2]}</b>${s.risk!=null&&r.scores[s.risk]?`<p>第 ${s.risk+1} 项不为 0，立即当面追问想法、计划和身边的陪伴。</p>`:''}</div>`:
   `<div class="tally"><label>总分<input id="scaleTotal" type="number" inputmode="numeric" min="${min}" max="${max}" value="${r.typed??''}"></label>
-   <fieldset><legend>对应范围</legend>${s.bands.map(([a,b,t],i)=>`<label><input type="radio" name="band" value="${i}" ${r.pick===i?'checked':''}> ${a}–${b}　${t}</label>`).join('')}</fieldset><p id="scaleMsg" role="alert">${msg}</p></div>`}
+   <fieldset><legend>对应范围</legend>${s.bands.map(([a,b,t],i)=>`<label><input type="radio" name="band" value="${i}" ${r.pick===i?'checked':''}><b>${a}–${b}</b><span>${t}</span></label>`).join('')}</fieldset><p id="scaleMsg" role="alert">${msg}</p></div>`}
   <small class="sheet-source">${s.source}</small>`,'procedure psych',done?btn('labs','返回','primary'):btn('scaleDone:'+id,'归档','primary'),'labs');
   if(done)return;
   // 边填边记，返回再打开还在。

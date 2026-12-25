@@ -671,3 +671,12 @@ dialog:is(.seminar,.exam,.handbook){width:48rem;height:min(42rem,90dvh)}
 dialog:is(.seminar,.exam,.handbook) .inner{flex:1;min-height:0;overflow:auto}
 /* 发病时长 */
 .time-rule{background:#e1eedb;border-left:.24rem solid #388b79;padding:.5rem .8rem;line-height:1.55}
+
+/* 量表的对应范围：整块方框都能点，圆圈不显示，键盘仍可切换 */
+.tally fieldset{display:grid;grid-template-columns:repeat(auto-fit,minmax(13.5rem,1fr));gap:.5rem}
+.tally fieldset label{position:relative;display:flex;align-items:center;gap:.7rem;margin:0;min-height:3rem;padding:.5rem .8rem;border:2px solid #c9b07c;border-radius:.4rem;background:#fffaf0;line-height:1.35;cursor:pointer}
+.tally fieldset label b{flex:none;min-width:3.6rem;font-size:1.1rem;color:#24584e}
+.tally fieldset label:hover{background:#fff1cd}
+.tally fieldset input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.tally fieldset label:has(:checked){border-color:#24584e;background:#d9efe0;box-shadow:inset 0 0 0 1px #24584e;font-weight:bold}
+.tally fieldset label:has(:focus-visible){outline:3px solid #e0a32a;outline-offset:2px}

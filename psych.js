@@ -252,7 +252,7 @@ function showScale(id,msg=''){
   <p class="scale-key">${s.lead}</p>${sheetTable(id,r)}
   ${done?`<div class="verdict-sheet"><b>${s.name}　${r.total} 分　${s.bands[r.band][2]}</b>${s.risk!=null&&r.scores[s.risk]?`<p>第 ${s.risk+1} 项不为 0，立即当面追问想法、计划和身边的陪伴。</p>`:''}</div>`:
   `<div class="tally"><label>总分<input id="scaleTotal" type="number" inputmode="numeric" min="${min}" max="${max}" value="${r.typed??''}"></label>
-   <fieldset><legend>对应范围</legend>${s.bands.map(([a,b,t],i)=>`<label><input type="radio" name="band" value="${i}" ${r.pick===i?'checked':''}> ${a}–${b}　${t}</label>`).join('')}</fieldset><p id="scaleMsg" role="alert">${msg}</p></div>`}
+   <fieldset><legend>对应范围</legend>${s.bands.map(([a,b,t],i)=>`<label><input type="radio" name="band" value="${i}" ${r.pick===i?'checked':''}><b>${a}–${b}</b><span>${t}</span></label>`).join('')}</fieldset><p id="scaleMsg" role="alert">${msg}</p></div>`}
   <small class="sheet-source">${s.source}</small>`,'procedure psych',done?btn('labs','返回','primary'):btn('scaleDone:'+id,'归档','primary'),'labs');
   if(done)return;
   // 边填边记，返回再打开还在。
