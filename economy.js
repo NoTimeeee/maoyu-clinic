@@ -1,19 +1,5 @@
-// 经营上的钱：分期购置、连续全对的奖金、考核达标补助、专科研修和镇上的活动。
+// 经营上的钱：连续全对的奖金、考核达标补助、专科研修和镇上的活动。
 // 学费、器材价格和诊费在 town.js 与 fame.js。模拟脚本在项目共享目录的 剧情/经济模拟.cjs。
-
-/* 分期：先付四成，余款加半成手续费，之后每晚结算时扣，一次只能分期一件。钱不够时有多少扣多少，不罚。 */
-const loanRule={from:600,first:.4,fee:.05,days:10};
-function loanPlan(cost){
-  const first=Math.ceil(cost*loanRule.first/10)*10,rest=Math.ceil((cost-first+cost*loanRule.fee)/10)*10;
-  return {first,rest,per:Math.ceil(rest/loanRule.days/5)*5};
-}
-const loanOpen=cost=>cost>=loanRule.from&&!state.loan&&!practiceSave&&state.cash>=loanPlan(cost).first;
-function payLoan(have){
-  const l=state.loan;state.loanPaid=null;if(!l||practiceSave)return 0;
-  const sum=Math.max(0,Math.min(l.per,l.left,have));l.left-=sum;state.loanPaid={i:l.i,sum,left:l.left};
-  if(l.left<=0)delete state.loan;
-  return sum;
-}
 
 /* 当天全部诊断正确有奖金，连着几天都全对，奖金逐日增加。 */
 const perfectPay=[0,40,60,80,100];
@@ -59,12 +45,6 @@ function deedList(){
 function handleEconomy(op,id){
   const i=+id;if(!closed()||practiceSave)return false;
   switch(op){
-    case 'loan':case 'loanGo':{
-      const item=equipment[i];if(!item||owns(i)||item[4]!=null&&!owns(item[4])||item[5]!=null&&!known(item[5])||!loanOpen(item[2]))return true;
-      const p=loanPlan(item[2]);
-      if(op==='loan'){panel(icon(item[1])+item[0],`<p>${item[3]}</p><div class="loan"><p><span>今天先付</span><b>¥${p.first}</b></p><p><span>之后每晚</span><b>¥${p.per}</b></p><p><span>余款共</span><b>¥${p.rest}</b></p></div><p>余款从每晚的结算里扣，含 ¥${p.first+p.rest-item[2]} 手续费。付清以前不能再分期买别的。</p>${payNote(p.first)}`,'fund',btn('loanGo:'+i,'分期购置','primary'),'office:2');return true;}
-      state.loan={i,left:p.rest,per:p.per};state.cash+=item[2]-p.first;shop(i,true);return true;
-    }
     case 'deep':case 'deepGo':{
       if(!mastered(i)||deepDone(i)||state.cash<deepFees[i])return op==='deep'&&mastered(i)&&!deepDone(i)?(panel(icon(tracks[i].icon)+'专科研修',`<p>${tracks[i].name}的研修要 ¥${deepFees[i]}，还差 ¥${deepFees[i]-state.cash}。</p>`,'fund','','office:1'),true):true;
       if(op==='deep'){panel(icon(tracks[i].icon)+tracks[i].name+' · 专科研修',`<p>去县医院跟诊几个晚上，结业后挂专科诊牌。以后这一科诊断正确，每例多收 ¥${deepPay} 专科诊费。</p>${payNote(deepFees[i])}`,'fund',btn('deepGo:'+i,'报名','primary'),'office:1');return true;}

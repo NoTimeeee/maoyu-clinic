@@ -9,9 +9,9 @@ const equipment=[
  ['日间观察室','cross',3600,'每日预约增加 1 人，诊断正确时每例增加 ¥15 护理补贴。'],
  ['社区签约站','bag',1400,'接入镇卫生中心的随访服务，诊断正确时每例增加 ¥20 签约补贴。'],
  ['电子听诊器','exam',780,'滤掉杂音，听诊和专项查体自动记录。'],
- ['裂隙灯与眼压计','exam',1300,'看清角膜和前房，量眼压。'],
- ['动态血压监测仪','heart',1500,'戴一天一夜，白天和夜里都自动量。',,1],
- ['动态心电监测仪','heart',1900,'戴一天一夜，抓住来去匆匆的心慌。',13,1],
+ ['裂隙灯与眼压计','exam',1100,'看清角膜和前房，量眼压。'],
+ ['动态血压监测仪','heart',1200,'戴一天一夜，白天和夜里都自动量。',,1],
+ ['动态心电监测仪','heart',1500,'戴一天一夜，抓住来去匆匆的心慌。',13,1],
  ['彩色超声诊断仪','lab',3400,'换下黑白 B 超，血管和肌腱也看得清，扫查自动出图。',,1],
  ['电子血压计','heart',320,'上臂式，绑好袖带按一下，血压和脉搏一起出来。'],
  ['十二导联心电图机','heart',680,'十二个导联同步记录，自动走纸。'],
@@ -72,7 +72,6 @@ function endDay(){
     state.reward=rows.reduce((sum,h)=>sum+income(h),0)+rollStreak(perfect)+(talk?.fee||0)+(state.extra?.day===state.day?state.extra.sum:0)-(state.food=state.cat?catFood:0);
     const rank=fameRank();
     state.streak=practiceSave?0:addFame(fameStreak());
-    state.reward-=payLoan(state.cash+state.reward);
     state.cash=Math.max(0,state.cash+state.reward);if(!practiceSave)keepLedger();
     state.rankUp=fameRank()>(state.rank??rank)?fameRank():0;state.rank=fameRank();sendAway();state.phase='summary';save();renderHud();
   }
@@ -85,8 +84,7 @@ function endDay(){
     ...(state.away!=null?[line('转去县医院',gearAway[state.away][0]+'，诊所没有'+gearAway[state.away][1],'未接诊')]:[]),
     ...(state.missed?[line('改约',`17:00 关门前没轮到 ${state.missed} 人`,'未接诊')]:[]),
     ...(state.food?[line('猫粮',state.cat.name+'今天的口粮','−¥'+state.food)]:[]),
-    ...(perfect?[line('全部诊断正确',state.hot>1?`连续 ${state.hot} 天`:'今日 '+rows.length+' 例','+¥'+(state.bonus||40))]:[]),
-    ...(state.loanPaid?.sum?[line('分期 · '+equipment[state.loanPaid.i][0],state.loanPaid.left?'余款 ¥'+state.loanPaid.left:'已经付清','−¥'+state.loanPaid.sum)]:[])],
+    ...(perfect?[line('全部诊断正确',state.hot>1?`连续 ${state.hot} 天`:'今日 '+rows.length+' 例','+¥'+(state.bonus||40))]:[])],
     notes:`<p>接诊 ${rows.length} 人　诊断正确 ${right} 人　声望 ${state.points}${state.streak?'（近十例诊断准，+1）':''}${rows.some(h=>h.gear?.length)?`　检测费 ¥${rows.reduce((s,h)=>s+feeSum(h,1),0)}　诊断奖励 ¥${rows.reduce((s,h)=>s+feeSum(h,2),0)}`:''}</p>${gains.length?'<div class="xp-list">'+gains.map(([i,n])=>xpBar(i,'　+'+n)).join('')+'</div>':''}${state.rankUp?tipLine('声望 · '+fameRanks[state.rankUp][1],fameRanks[state.rankUp][2]):''}${practiceSave?'':annual()}
     ${state.converted?'<p>旧版学分已按每分 ¥130 转入余额。</p>':''}${practiceSave?tipLine('练习完成','练习收入不计入正式账户。'):coaching()?tipLine('接手第一天','全科经验到 60 以后，可以进修慢病与急症或精神心理。'):''}`,
     foot:practiceSave?btn('exitPractice','结束练习，回到首页','primary'):btn('career','经营诊所','primary')});
@@ -121,7 +119,7 @@ function career(tab=null){
 function shop(i,buy){
   const item=equipment[i];if(!closed()||!item||owns(i)||state.cash<item[2]||item[4]!=null&&!owns(item[4])||item[5]!=null&&!known(item[5]))return;
   const [name,img,cost,desc]=item;
-  if(!buy)return panel(icon(img)+name,`<p>${desc}</p>${gearWorth[i]?'':'<p class="no-score">不计入配置分。</p>'}<p>花费 ¥${cost}。${i===4&&state.chair!==false?'门口那把旧椅子有些挡着宣传栏，可以留着，也可以一起拆掉。':''}</p>${payNote(cost)}`,'fund',i===4&&state.chair!==false?btn('buy:'+i,'购置，旧椅子留着','option')+btn('buyClear:'+i,'购置，拆掉旧椅子','option'):(loanOpen(cost)?btn('loan:'+i,'分期付款','option'):'')+btn('buy:'+i,'确认购置','primary'),'office:2');
+  if(!buy)return panel(icon(img)+name,`<p>${desc}</p>${gearWorth[i]?'':'<p class="no-score">不计入配置分。</p>'}<p>花费 ¥${cost}。${i===4&&state.chair!==false?'门口那把旧椅子有些挡着宣传栏，可以留着，也可以一起拆掉。':''}</p>${payNote(cost)}`,'fund',i===4&&state.chair!==false?btn('buy:'+i,'购置，旧椅子留着','option')+btn('buyClear:'+i,'购置，拆掉旧椅子','option'):btn('buy:'+i,'确认购置','primary'),'office:2');
   state.cash-=cost;state.perks.push(i);if(gearAway[i])(state.gearDue??=[]).push(i);save();if(delivery())return;career(2);if(gearAway[i])showGear(i);
 }
 

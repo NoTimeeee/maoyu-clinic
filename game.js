@@ -51,6 +51,8 @@ mainState(state);
 if(state){delete state.screen;delete state.screenRecord;}
 if(state.cash<0)state.cash=0;
 delete state.lastRent;
+// 分期已取消：没付完的余款免掉，设备留着。
+delete state.loan;delete state.loanPaid;
 const mobile=()=>matchMedia('(max-width:760px),(max-aspect-ratio:9/10)').matches;
 let askTab='病程',menu='', filter=-1, query='', selected='sertraline', bookFrom='', displaying='', actorId=-1, animated=false;
 const dialog=$('modal');

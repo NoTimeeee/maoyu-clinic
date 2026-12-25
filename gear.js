@@ -149,15 +149,15 @@ function shelfPage(){
   if(practiceSave&&shelfTab===4)shelfTab=0;
   const card=i=>{
     const [name,img,cost,desc,pre,track]=equipment[i],from=gearFrom[i],own=owns(i);
-    const lock=own?'✓ 在用':pre!=null&&!owns(pre)?'先买'+equipment[pre][0]:track!=null&&!known(track)?'先学'+tracks[track].name:cost>state.cash?'¥'+cost:'',spread=lock==='¥'+cost&&loanOpen(cost);
+    const lock=own?'✓ 在用':pre!=null&&!owns(pre)?'先买'+equipment[pre][0]:track!=null&&!known(track)?'先学'+tracks[track].name:cost>state.cash?'¥'+cost:'';
     const news=gearAway[i]?`<p class="gear-news">可以接诊　${gearList(i).map(id=>`<span>${cases[id].dx[0]}</span>`).join('')}</p>${!own&&state.awayCount?.[i]?`<small class="gear-away">已经转走 ${state.awayCount[i]} 位</small>`:''}`:'';
     const worth=gearWorth[i],score=!worth?'<p class="gear-worth"><small>不计入配置分</small></p>':worth?`<p class="gear-worth"><b>配置分 ${worth[0]}</b>${worth[1]?`<span>检测费 ¥${worth[1]}</span>`:''}${worth[2]?`<span>诊断奖励 ¥${worth[2]}</span>`:''}</p>`:'';
-    return `<article class="${own?'read':lock&&!spread?'shut':''}">${icon(img)}<div><b>${name}</b>${from?`<small class="gear-from">${own?'':`现在用 ${from[0]}　`}用时 ${from[1]} › ${from[2]||'自动'}${from[2]?' 分钟':''}</small>`:''}<p>${desc}</p>${score}${news}</div>${spread?`<small>¥${cost}</small>${btn('loan:'+i,'分期 · 先付 ¥'+loanPlan(cost).first,'option')}`:lock?'<small>'+lock+'</small>':btn('perk:'+i,'购置 ¥'+cost,'option')}</article>`;
+    return `<article class="${own?'read':lock?'shut':''}">${icon(img)}<div><b>${name}</b>${from?`<small class="gear-from">${own?'':`现在用 ${from[0]}　`}用时 ${from[1]} › ${from[2]||'自动'}${from[2]?' 分钟':''}</small>`:''}<p>${desc}</p>${score}${news}</div>${lock?'<small>'+lock+'</small>':btn('perk:'+i,'购置 ¥'+cost,'option')}</article>`;
   };
   const rent=shelfTab===0&&!owns(1)?'<article>'+icon('heart')+'<div><b>租用监护仪 · 一天</b><p>第二天的体征自动测好，含送货和耗材。</p></div>'+(state.resupply===state.day?'<small>✓ 已订购</small>':state.cash>=120?btn('restock','订购 ¥120','option'):'<small>¥120</small>')+'</article>':'';
   const total=gearScore();
   return `<div class="shelf-book"><div class="ledger-tabs shelf-tabs">${shelfTabs.map(([t,img],i)=>practiceSave&&i===4?'':btn('shelf:'+i,icon(img)+`<span>${t}</span>`,i===shelfTab?'current':'')).join('')}</div>
-    ${shelfTab<3?`<div class="gear-total"><b>诊所配置分　${total} / 100</b><i><b style="width:${total}%"></b></i><small>和病情有关的检查才收检测费，诊断正确另有奖励。</small></div>`:''}${shelfTab<3?reviewLine():''}${state.loan&&shelfTab<4?`<p class="loan-line"><b>${equipment[state.loan.i][0]}</b>分期中，余款 ¥${state.loan.left}，每晚扣 ¥${Math.min(state.loan.per,state.loan.left)}</p>`:''}
+    ${shelfTab<3?`<div class="gear-total"><b>诊所配置分　${total} / 100</b><i><b style="width:${total}%"></b></i><small>和病情有关的检查才收检测费，诊断正确另有奖励。</small></div>`:''}${shelfTab<3?reviewLine():''}
     <div class="shelf-list">${shelfTab===4?catShelf()+keepsakes():`<div class="shop-list shelf-grid">${shelfTabs[shelfTab][2].map(card).join('')}${rent}</div>${shelfTab===3?deedList():''}`}</div></div>`;
 }
 // 买到能接新病例的设备时，庆祝一下。
