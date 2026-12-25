@@ -105,7 +105,7 @@ function career(tab=null){
       return `<article class="${owns(i)?'read':lock?'shut':''}">${icon(img)}<div><b>${name}</b><p>${desc}</p></div>${lock?'<small>'+lock+'</small>':btn('perk:'+i,'购置 ¥'+cost,'option')}</article>`;
     }).join('')+'<article>'+icon('heart')+'<div><b>便携监护仪 · 用一天</b><p>第二天的体征自动测好，含送货和耗材。</p></div>'+(state.resupply===state.day?'<small>✓ 已订购</small>':state.cash>=120?btn('restock','订购 ¥120','option'):'<small>¥120</small>')+'</article></div>'+catShelf()+keepsakes();
   }else{
-    body=`<div class="town-strip"><b>${['见习医生','住院医生','全科医师','资深医师','带教医师','全科导师'][Math.min(5,total)]}</b><span>累计接诊 ${state.history.length} 人</span>${btn('queue','今日账单 ›','text-btn')}</div>${ledgerPages()}`;
+    body=ledgerPages();
   }
   officeScene(tab,body);
 }

@@ -774,3 +774,53 @@ button.cat-pet{padding:.3rem .6rem;background:#dce8ee;cursor:pointer}
 .still :is(.rays,.bits i,.badge,.lv-new,.cheer-xp b,.news-row,.level-up){animation:none!important}
 @media(prefers-reduced-motion:reduce){:is(.rays,.bits i,.badge,.lv-new,.cheer-xp b,.news-row,.level-up){animation:none!important}}
 @media(min-width:761px){dialog.cheer{width:min(54rem,92vw);max-width:none}}
+
+/* 镇民手记：左边选人，右边翻记录，大小固定 */
+.page3 .page-body{overflow:hidden;display:flex;padding-top:.8rem}
+.ledger-book{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:.8rem}
+.ledger-tabs{display:flex;gap:.5rem;border-bottom:.2rem solid var(--ink)}
+.ledger-tabs button{padding:.5rem 1.1rem;background:#dcc08a;color:#3b2e2a;border:.2rem solid var(--ink);border-bottom:0;font-size:1.05rem;font-weight:700}
+.ledger-tabs .current{background:var(--navy);color:#fff7e1}
+.folk{flex:1;min-height:0;display:grid;grid-template-columns:12.5rem minmax(0,1fr);gap:1rem}
+.folk-list{display:flex;flex-direction:column;gap:.4rem;overflow:auto;min-height:0;scrollbar-width:thin;scrollbar-color:#b2a17b transparent}
+.folk-tab{flex:none;display:flex;align-items:center;gap:.7rem;width:100%;padding:.32rem .5rem;text-align:left;background:#fffcf4;color:var(--text);border:.16rem solid #b99c6b}
+.folk-tab>i{flex:none;width:2.9rem;height:2.9rem;overflow:hidden;background:#c1dcce;border:.13rem solid #334353;display:grid;place-items:center;font-style:normal;color:#8c98a0;font-size:1.3rem}
+.folk-tab .town-face{align-self:start;width:155%;margin-left:-27%;justify-self:start;transform:none}
+.folk-tab span{min-width:0}.folk-tab b,.folk-tab small{display:block;white-space:nowrap}
+.folk-tab small{color:#746347;font-size:.86rem}
+.folk-tab:is(:hover,:focus-visible){background:#ffefc0}
+.folk-tab.current{background:#d5ebdf;border-color:#20655c}
+.folk-tab.unmet{background:#efe3c4;border-style:dashed;color:#8b7a58}
+.folk-tab.unmet b{font-weight:400;font-size:.92rem}.folk-tab.unmet>i{background:#d8ccab;border-color:#a8956c}
+.folk-page{min-height:0;display:flex;flex-direction:column;background:#fffcf4;border:.2rem solid var(--ink)}
+.folk-page>header{flex:none;display:flex;align-items:center;gap:1.1rem;padding:.8rem 1rem;background:#deebd8;border-bottom:.2rem solid var(--ink)}
+.folk-page .art-bg{flex:none;width:7rem;margin:0}
+.folk-page h3{margin:0;font-size:1.4rem;color:var(--navy)}
+.folk-page header small{display:block;margin:.15rem 0 .5rem;color:#4d5f55}
+.folk-page header b{color:#20655c}
+.folk-steps{display:flex;gap:.3rem;margin-top:.55rem}
+.folk-steps i{width:1.1rem;height:.65rem;border:.13rem solid #334353;background:#f6ecd0}.folk-steps .on{background:#e0a13a}
+.folk-log{flex:1;min-height:0;overflow:auto;padding:.7rem;display:flex;flex-direction:column;gap:.5rem;scrollbar-width:thin;scrollbar-color:#b2a17b transparent}
+.folk-entry{flex:none;display:block;width:100%;text-align:left;padding:.6rem .9rem;background:#fdf4dc;color:var(--text);border:.13rem solid #d5bf90}
+.folk-entry:is(:hover,:focus-visible){background:#ffe7a4;border-color:#8f6b32}
+.folk-entry small,.folk-entry b,.folk-entry span{display:block}
+.folk-entry small{color:#746347;font-size:.86rem}.folk-entry b{margin:.12rem 0;color:#20655c;font-size:1.05rem}
+.folk-entry span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:.95rem}
+.folk-empty{margin:auto;color:#6d5a39}
+.years{flex:1;min-height:0;overflow:auto}
+.year{display:grid;grid-template-columns:1.2fr repeat(3,1fr);align-items:center;gap:.6rem;margin-top:.7rem;padding:.7rem 1rem;background:#fffcf4;border:.16rem solid #b99c6b}
+.year :is(h3,p){margin:0}.year h3{color:var(--navy)}.year small{display:block;color:#746347}
+dialog.journal-town{width:54rem;height:min(42rem,90dvh)}
+.journal-town .inner{flex:1;min-height:0;display:flex;overflow:hidden}
+.tale .foot{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.tale .foot button{justify-self:start}.tale .foot button:last-child{justify-self:end}
+@media(max-width:700px){
+ .page3 .page-body,.page3 .page-head{padding-left:1rem;padding-right:1rem}
+ .page3{background:#fff7e1}
+ .folk{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:.6rem}
+ .folk-list{flex-direction:row;padding-bottom:.3rem}
+ .folk-tab{width:auto;flex-direction:column;gap:.2rem;text-align:center;padding:.35rem .5rem}
+ .folk-tab.unmet{display:none}
+ .folk-page .art-bg{width:5rem}.folk-page>header{padding:.6rem .8rem}
+ .year{grid-template-columns:repeat(3,1fr)}.year h3{grid-column:1/-1}
+}

@@ -1388,6 +1388,56 @@ button.cat-pet{padding:.3rem .6rem;background:#dce8ee;cursor:pointer}
 .still :is(.rays,.bits i,.badge,.lv-new,.cheer-xp b,.news-row,.level-up){animation:none!important}
 @media(prefers-reduced-motion:reduce){:is(.rays,.bits i,.badge,.lv-new,.cheer-xp b,.news-row,.level-up){animation:none!important}}
 @media(min-width:761px){dialog.cheer{width:min(54rem,92vw);max-width:none}}
+
+/* 镇民手记：左边选人，右边翻记录，大小固定 */
+.page3 .page-body{overflow:hidden;display:flex;padding-top:.8rem}
+.ledger-book{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:.8rem}
+.ledger-tabs{display:flex;gap:.5rem;border-bottom:.2rem solid var(--ink)}
+.ledger-tabs button{padding:.5rem 1.1rem;background:#dcc08a;color:#3b2e2a;border:.2rem solid var(--ink);border-bottom:0;font-size:1.05rem;font-weight:700}
+.ledger-tabs .current{background:var(--navy);color:#fff7e1}
+.folk{flex:1;min-height:0;display:grid;grid-template-columns:12.5rem minmax(0,1fr);gap:1rem}
+.folk-list{display:flex;flex-direction:column;gap:.4rem;overflow:auto;min-height:0;scrollbar-width:thin;scrollbar-color:#b2a17b transparent}
+.folk-tab{flex:none;display:flex;align-items:center;gap:.7rem;width:100%;padding:.32rem .5rem;text-align:left;background:#fffcf4;color:var(--text);border:.16rem solid #b99c6b}
+.folk-tab>i{flex:none;width:2.9rem;height:2.9rem;overflow:hidden;background:#c1dcce;border:.13rem solid #334353;display:grid;place-items:center;font-style:normal;color:#8c98a0;font-size:1.3rem}
+.folk-tab .town-face{align-self:start;width:155%;margin-left:-27%;justify-self:start;transform:none}
+.folk-tab span{min-width:0}.folk-tab b,.folk-tab small{display:block;white-space:nowrap}
+.folk-tab small{color:#746347;font-size:.86rem}
+.folk-tab:is(:hover,:focus-visible){background:#ffefc0}
+.folk-tab.current{background:#d5ebdf;border-color:#20655c}
+.folk-tab.unmet{background:#efe3c4;border-style:dashed;color:#8b7a58}
+.folk-tab.unmet b{font-weight:400;font-size:.92rem}.folk-tab.unmet>i{background:#d8ccab;border-color:#a8956c}
+.folk-page{min-height:0;display:flex;flex-direction:column;background:#fffcf4;border:.2rem solid var(--ink)}
+.folk-page>header{flex:none;display:flex;align-items:center;gap:1.1rem;padding:.8rem 1rem;background:#deebd8;border-bottom:.2rem solid var(--ink)}
+.folk-page .art-bg{flex:none;width:7rem;margin:0}
+.folk-page h3{margin:0;font-size:1.4rem;color:var(--navy)}
+.folk-page header small{display:block;margin:.15rem 0 .5rem;color:#4d5f55}
+.folk-page header b{color:#20655c}
+.folk-steps{display:flex;gap:.3rem;margin-top:.55rem}
+.folk-steps i{width:1.1rem;height:.65rem;border:.13rem solid #334353;background:#f6ecd0}.folk-steps .on{background:#e0a13a}
+.folk-log{flex:1;min-height:0;overflow:auto;padding:.7rem;display:flex;flex-direction:column;gap:.5rem;scrollbar-width:thin;scrollbar-color:#b2a17b transparent}
+.folk-entry{flex:none;display:block;width:100%;text-align:left;padding:.6rem .9rem;background:#fdf4dc;color:var(--text);border:.13rem solid #d5bf90}
+.folk-entry:is(:hover,:focus-visible){background:#ffe7a4;border-color:#8f6b32}
+.folk-entry small,.folk-entry b,.folk-entry span{display:block}
+.folk-entry small{color:#746347;font-size:.86rem}.folk-entry b{margin:.12rem 0;color:#20655c;font-size:1.05rem}
+.folk-entry span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:.95rem}
+.folk-empty{margin:auto;color:#6d5a39}
+.years{flex:1;min-height:0;overflow:auto}
+.year{display:grid;grid-template-columns:1.2fr repeat(3,1fr);align-items:center;gap:.6rem;margin-top:.7rem;padding:.7rem 1rem;background:#fffcf4;border:.16rem solid #b99c6b}
+.year :is(h3,p){margin:0}.year h3{color:var(--navy)}.year small{display:block;color:#746347}
+dialog.journal-town{width:54rem;height:min(42rem,90dvh)}
+.journal-town .inner{flex:1;min-height:0;display:flex;overflow:hidden}
+.tale .foot{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.tale .foot button{justify-self:start}.tale .foot button:last-child{justify-self:end}
+@media(max-width:700px){
+ .page3 .page-body,.page3 .page-head{padding-left:1rem;padding-right:1rem}
+ .page3{background:#fff7e1}
+ .folk{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:.6rem}
+ .folk-list{flex-direction:row;padding-bottom:.3rem}
+ .folk-tab{width:auto;flex-direction:column;gap:.2rem;text-align:center;padding:.35rem .5rem}
+ .folk-tab.unmet{display:none}
+ .folk-page .art-bg{width:5rem}.folk-page>header{padding:.6rem .8rem}
+ .year{grid-template-columns:repeat(3,1fr)}.year h3{grid-column:1/-1}
+}
 </style>
   <link rel="icon" href="assets/cross.svg?v=42f77bfc49">
 </head>
@@ -3513,7 +3563,7 @@ function career(tab=null){
       return `<article class="${owns(i)?'read':lock?'shut':''}">${icon(img)}<div><b>${name}</b><p>${desc}</p></div>${lock?'<small>'+lock+'</small>':btn('perk:'+i,'购置 ¥'+cost,'option')}</article>`;
     }).join('')+'<article>'+icon('heart')+'<div><b>便携监护仪 · 用一天</b><p>第二天的体征自动测好，含送货和耗材。</p></div>'+(state.resupply===state.day?'<small>✓ 已订购</small>':state.cash>=120?btn('restock','订购 ¥120','option'):'<small>¥120</small>')+'</article></div>'+catShelf()+keepsakes();
   }else{
-    body=`<div class="town-strip"><b>${['见习医生','住院医生','全科医师','资深医师','带教医师','全科导师'][Math.min(5,total)]}</b><span>累计接诊 ${state.history.length} 人</span>${btn('queue','今日账单 ›','text-btn')}</div>${ledgerPages()}`;
+    body=ledgerPages();
   }
   officeScene(tab,body);
 }
@@ -3972,7 +4022,7 @@ const stepSounds=[[/充气/,'pump'],[/放气/,'release'],[/体温|血氧|读数|
 const stepSound=(name,lungs)=>lungs?'breath':stepSounds.find(([t])=>t.test(name))?.[1]||'tick';
 // 其余按钮按操作分类。检查、签字、救护车在各自的流程里出声。
 const buttonSounds={close:'back',cancel:'back',chart:'back',returnBook:'back',result:'back',archive:'back',home:'back',goHome:'back',career:'back',editDx:'back',
-  book:'page',examBook:'page',examPage:'page',examBack:'back',ranges:'page',labGuide:'page',guideTab:'page',guidePick:'page',range:'page',read:'page',reread:'page',drug:'page',compareDrug:'page',filter:'page',dsm:'page',dsmItem:'page',side:'page',sideList:'back',sidePick:'page',sideFacts:'soft',chapter:'page',handbook:'page',journal:'page',log:'page',past:'page',nextLesson:'page',prevLesson:'page',lesson:'page',refs:'page',sources:'page',turnPage:'soft',story:'page',
+  book:'page',examBook:'page',examPage:'page',examBack:'back',ranges:'page',labGuide:'page',guideTab:'page',guidePick:'page',range:'page',read:'page',reread:'page',folk:'page',ledgerTab:'page',drug:'page',compareDrug:'page',filter:'page',dsm:'page',dsmItem:'page',side:'page',sideList:'back',sidePick:'page',sideFacts:'soft',chapter:'page',handbook:'page',journal:'page',log:'page',past:'page',nextLesson:'page',prevLesson:'page',lesson:'page',refs:'page',sources:'page',turnPage:'soft',story:'page',
   menu:'open',diagnose:'open',settings:'open',labs:'soft',office:'open',queue:'open',perk:'open',begin:'lock',shift:'lock',welcome:'lock',lockDx:'lock',choose:'lock',scaleDone:'tick',judge:'tick',treat:'tick',probe:'tick',aid:'tick',dsmTick:'tick',buyClear:'coin',buy:'coin',finishLesson:'soft',dial:'dial',ambulance:'startle',sendCar:'siren',
   sensor:'',sign:'',pet:'',getCat:'coin',getNest:'coin',nameCat:'lock',cheered:'lock'};
 document.addEventListener('click',e=>{
@@ -4489,12 +4539,15 @@ function bubble(line,key){
   const k=line.indexOf('：'),person=k>0?line.slice(0,k):neighbours[stories[key][0]][0];
   return `<div class="bubble ${person==='医生'?'mine':''}"><small>${person}</small><p>${line.slice(k+1)}</p></div>`;
 }
-// Finished conversations are read back as a transcript.
+// Finished conversations are read back as a transcript, one person at a time.
 function readTale(i){
   const r=state.diary[i];if(!r)return;
   const {key,lines}=r,[who,title]=stories[key],[name,arc,role]=neighbours[who];
+  const mine=talesOf(who),at=mine.indexOf(i),turn=(j,label)=>btn('reread:'+(j??i),label,'text-btn').replace('>',j==null?' disabled>':'>');
+  journalWho=who;journalTab=0;
   panel(icon('folder')+arc,`<div class="tale-body"><aside><div class="art-bg">${portrait(key)}</div><b>${name}</b><small>${role}</small><small>${dateOf(r.day).full}</small></aside>
-    <section><h3>${title}</h3><div class="thread" tabindex="0" role="log" aria-label="谈话记录">${lines.map(l=>bubble(l,key)).join('')}</div></section></div>`,'tale','','journal');
+    <section><h3>${title}</h3><div class="thread" tabindex="0" role="log" aria-label="谈话记录">${lines.map(l=>bubble(l,key)).join('')}</div></section></div>`,'tale',
+    turn(mine[at-1],'‹ 上一段')+`<small class="tale-at">${at+1} / ${mine.length}</small>`+turn(mine[at+1],'下一段 ›'),'journal');
 }
 function storyAction(id){
   const r=state.tale;if(!r)return;
@@ -4515,17 +4568,46 @@ function storyAction(id){
   if(isDelivery(r.key)){save();return career(2);}
   return endDay();
 }
-function ledgerPages(){
+// 镇民手记：左边选人，右边是这个人的来访记录。
+let journalWho=null,journalTab=0;
+const doctorTitle=()=>['见习医生','住院医生','全科医师','资深医师','带教医师','全科导师'][Math.min(5,tracks.filter((_,i)=>mastered(i)).length)];
+const talesOf=who=>(state.diary||[]).flatMap((r,j)=>stories[r.key][0]===who?[j]:[]);
+// 主线段落用来画进度，送货和旧椅子上的闲聊不算。
+const mainTales=who=>Object.keys(stories).filter(k=>stories[k][0]===who&&/^(\d+|zhao\d)$/.test(k));
+const opening=lines=>(lines.find(l=>!/^([@!%&]|医生：)/.test(l))||'').replace(/^[^：]{1,6}：/,'');
+function folkPages(){
   const log=state.diary||[];
-  return `<h3>镇民手记</h3>${neighbours.map(([name,arc],i)=>{
-      const pages=log.map((r,j)=>stories[r.key][0]===i?btn('reread:'+j,`<span>${stories[r.key][1]}</span><small>${dateOf(r.day).full}</small>`,'past'):'').join('');
-      return pages?'<h4>'+name+' · '+arc+'</h4>'+pages:'';
-    }).join('')||'<p>小镇还很安静。留意傍晚诊所门口的脚步声。</p>'}
-    <h3>历年账本</h3>${Object.entries(state.ledger||{}).map(([year,r])=>`<p>第${cn(+year)}年　接诊 ${r.patients} 人 · 收入 ¥${r.revenue}</p>`).join('')||'<p>还没有记账。</p>'}`;
+  if(!log.length)return '<p class="folk-empty">小镇还很安静。留意傍晚诊所门口的脚步声。</p>';
+  if(journalWho==null||!talesOf(journalWho).length)journalWho=stories[log.at(-1).key][0];
+  const list=neighbours.map(([name],i)=>{
+    const mine=talesOf(i);
+    if(!mine.length)return i===6?'':'<div class="folk-tab unmet"><i>？</i><span><b>还不认识</b></span></div>';
+    return btn('folk:'+i,`<i>${portrait(log[mine.at(-1)].key)}</i><span><b>${name}</b><small>${mine.length} 段</small></span>`,'folk-tab'+(i===journalWho?' current':''));
+  }).join('');
+  const [name,arc,role]=neighbours[journalWho],mine=talesOf(journalWho),main=mainTales(journalWho),read=main.filter(k=>log.some(r=>String(r.key)===k)).length;
+  return `<div class="folk"><div class="folk-list" role="group" aria-label="镇民">${list}</div>
+    <section class="folk-page"><header><div class="art-bg">${portrait(log[mine.at(-1)].key)}</div><div><h3>${name}</h3><small>${role}</small><b>${arc}</b>
+      <div class="folk-steps" role="img" aria-label="故事进度 ${read} / ${main.length}">${main.map((_,j)=>`<i class="${j<read?'on':''}"></i>`).join('')}</div></div></header>
+      <div class="folk-log">${mine.map(j=>{const r=log[j];return btn('reread:'+j,`<small>${dateOf(r.day).full}</small><b>${stories[r.key][1]}</b><span>${opening(r.lines)}</span>`,'folk-entry');}).reverse().join('')}</div></section></div>`;
+}
+function yearPages(){
+  const years=Object.entries(state.ledger||{}).reverse();
+  return `<div class="years"><div class="town-strip"><b>${doctorTitle()}</b><span>累计接诊 ${state.history.length} 人</span>${closed()?btn('queue','今日账单 ›','text-btn'):''}</div>
+    ${years.map(([year,r])=>`<section class="year"><h3>第${cn(+year)}年</h3><p><small>开诊</small><b>${r.days} 天</b></p><p><small>接诊</small><b>${r.patients} 人</b></p><p><small>收入</small><b>¥${r.revenue}</b></p></section>`).join('')||'<p class="folk-empty">还没有记账。</p>'}</div>`;
+}
+function ledgerPages(){
+  return `<div class="ledger-book"><div class="ledger-tabs">${['镇民手记','历年账本'].map((t,i)=>btn('ledgerTab:'+i,t,i===journalTab?'current':'')).join('')}</div>${journalTab?yearPages():folkPages()}</div>`;
+}
+function turnLedger(){
+  const book=(dialog.open?dialog:stage).querySelector('.ledger-book');if(!book)return;
+  const op=document.activeElement?.dataset?.do,x=book.querySelector('.folk-list')?.scrollLeft||0,y=book.querySelector('.folk-list')?.scrollTop||0;
+  book.outerHTML=ledgerPages();
+  const list=document.querySelector('.folk-list');if(list){list.scrollLeft=x;list.scrollTop=y;}
+  if(op)document.querySelector(`.ledger-book [data-do="${op}"]`)?.focus({preventScroll:true});
 }
 function journal(){
   if(closed()&&stage.classList.contains('after-hours'))return career(3);
-  panel(icon('folder')+'镇民手记',ledgerPages(),'journal-town','','settings');
+  panel(icon('folder')+'账本与手记',ledgerPages(),'journal-town','','settings');
 }
 function delivery(){
   if(!state.flags?.job)return false;
@@ -4542,6 +4624,8 @@ function localRoute(op,id){
     case 'greet':if(!finishTyping())greet(id);break;
     case 'leaveIntro':leaveIntro();break;
     case 'journal':journal();break;
+    case 'folk':journalWho=+id;turnLedger();break;
+    case 'ledgerTab':journalTab=+id;turnLedger();break;
     case 'reread':showTale(+id);break;
     case 'respond':storyAction(+id);break;
     case 'turnPage':storyAction();break;

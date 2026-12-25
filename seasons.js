@@ -317,12 +317,15 @@ function bubble(line,key){
   const k=line.indexOf('：'),person=k>0?line.slice(0,k):neighbours[stories[key][0]][0];
   return `<div class="bubble ${person==='医生'?'mine':''}"><small>${person}</small><p>${line.slice(k+1)}</p></div>`;
 }
-// Finished conversations are read back as a transcript.
+// Finished conversations are read back as a transcript, one person at a time.
 function readTale(i){
   const r=state.diary[i];if(!r)return;
   const {key,lines}=r,[who,title]=stories[key],[name,arc,role]=neighbours[who];
+  const mine=talesOf(who),at=mine.indexOf(i),turn=(j,label)=>btn('reread:'+(j??i),label,'text-btn').replace('>',j==null?' disabled>':'>');
+  journalWho=who;journalTab=0;
   panel(icon('folder')+arc,`<div class="tale-body"><aside><div class="art-bg">${portrait(key)}</div><b>${name}</b><small>${role}</small><small>${dateOf(r.day).full}</small></aside>
-    <section><h3>${title}</h3><div class="thread" tabindex="0" role="log" aria-label="谈话记录">${lines.map(l=>bubble(l,key)).join('')}</div></section></div>`,'tale','','journal');
+    <section><h3>${title}</h3><div class="thread" tabindex="0" role="log" aria-label="谈话记录">${lines.map(l=>bubble(l,key)).join('')}</div></section></div>`,'tale',
+    turn(mine[at-1],'‹ 上一段')+`<small class="tale-at">${at+1} / ${mine.length}</small>`+turn(mine[at+1],'下一段 ›'),'journal');
 }
 function storyAction(id){
   const r=state.tale;if(!r)return;
@@ -343,17 +346,46 @@ function storyAction(id){
   if(isDelivery(r.key)){save();return career(2);}
   return endDay();
 }
-function ledgerPages(){
+// 镇民手记：左边选人，右边是这个人的来访记录。
+let journalWho=null,journalTab=0;
+const doctorTitle=()=>['见习医生','住院医生','全科医师','资深医师','带教医师','全科导师'][Math.min(5,tracks.filter((_,i)=>mastered(i)).length)];
+const talesOf=who=>(state.diary||[]).flatMap((r,j)=>stories[r.key][0]===who?[j]:[]);
+// 主线段落用来画进度，送货和旧椅子上的闲聊不算。
+const mainTales=who=>Object.keys(stories).filter(k=>stories[k][0]===who&&/^(\d+|zhao\d)$/.test(k));
+const opening=lines=>(lines.find(l=>!/^([@!%&]|医生：)/.test(l))||'').replace(/^[^：]{1,6}：/,'');
+function folkPages(){
   const log=state.diary||[];
-  return `<h3>镇民手记</h3>${neighbours.map(([name,arc],i)=>{
-      const pages=log.map((r,j)=>stories[r.key][0]===i?btn('reread:'+j,`<span>${stories[r.key][1]}</span><small>${dateOf(r.day).full}</small>`,'past'):'').join('');
-      return pages?'<h4>'+name+' · '+arc+'</h4>'+pages:'';
-    }).join('')||'<p>小镇还很安静。留意傍晚诊所门口的脚步声。</p>'}
-    <h3>历年账本</h3>${Object.entries(state.ledger||{}).map(([year,r])=>`<p>第${cn(+year)}年　接诊 ${r.patients} 人 · 收入 ¥${r.revenue}</p>`).join('')||'<p>还没有记账。</p>'}`;
+  if(!log.length)return '<p class="folk-empty">小镇还很安静。留意傍晚诊所门口的脚步声。</p>';
+  if(journalWho==null||!talesOf(journalWho).length)journalWho=stories[log.at(-1).key][0];
+  const list=neighbours.map(([name],i)=>{
+    const mine=talesOf(i);
+    if(!mine.length)return i===6?'':'<div class="folk-tab unmet"><i>？</i><span><b>还不认识</b></span></div>';
+    return btn('folk:'+i,`<i>${portrait(log[mine.at(-1)].key)}</i><span><b>${name}</b><small>${mine.length} 段</small></span>`,'folk-tab'+(i===journalWho?' current':''));
+  }).join('');
+  const [name,arc,role]=neighbours[journalWho],mine=talesOf(journalWho),main=mainTales(journalWho),read=main.filter(k=>log.some(r=>String(r.key)===k)).length;
+  return `<div class="folk"><div class="folk-list" role="group" aria-label="镇民">${list}</div>
+    <section class="folk-page"><header><div class="art-bg">${portrait(log[mine.at(-1)].key)}</div><div><h3>${name}</h3><small>${role}</small><b>${arc}</b>
+      <div class="folk-steps" role="img" aria-label="故事进度 ${read} / ${main.length}">${main.map((_,j)=>`<i class="${j<read?'on':''}"></i>`).join('')}</div></div></header>
+      <div class="folk-log">${mine.map(j=>{const r=log[j];return btn('reread:'+j,`<small>${dateOf(r.day).full}</small><b>${stories[r.key][1]}</b><span>${opening(r.lines)}</span>`,'folk-entry');}).reverse().join('')}</div></section></div>`;
+}
+function yearPages(){
+  const years=Object.entries(state.ledger||{}).reverse();
+  return `<div class="years"><div class="town-strip"><b>${doctorTitle()}</b><span>累计接诊 ${state.history.length} 人</span>${closed()?btn('queue','今日账单 ›','text-btn'):''}</div>
+    ${years.map(([year,r])=>`<section class="year"><h3>第${cn(+year)}年</h3><p><small>开诊</small><b>${r.days} 天</b></p><p><small>接诊</small><b>${r.patients} 人</b></p><p><small>收入</small><b>¥${r.revenue}</b></p></section>`).join('')||'<p class="folk-empty">还没有记账。</p>'}</div>`;
+}
+function ledgerPages(){
+  return `<div class="ledger-book"><div class="ledger-tabs">${['镇民手记','历年账本'].map((t,i)=>btn('ledgerTab:'+i,t,i===journalTab?'current':'')).join('')}</div>${journalTab?yearPages():folkPages()}</div>`;
+}
+function turnLedger(){
+  const book=(dialog.open?dialog:stage).querySelector('.ledger-book');if(!book)return;
+  const op=document.activeElement?.dataset?.do,x=book.querySelector('.folk-list')?.scrollLeft||0,y=book.querySelector('.folk-list')?.scrollTop||0;
+  book.outerHTML=ledgerPages();
+  const list=document.querySelector('.folk-list');if(list){list.scrollLeft=x;list.scrollTop=y;}
+  if(op)document.querySelector(`.ledger-book [data-do="${op}"]`)?.focus({preventScroll:true});
 }
 function journal(){
   if(closed()&&stage.classList.contains('after-hours'))return career(3);
-  panel(icon('folder')+'镇民手记',ledgerPages(),'journal-town','','settings');
+  panel(icon('folder')+'账本与手记',ledgerPages(),'journal-town','','settings');
 }
 function delivery(){
   if(!state.flags?.job)return false;
@@ -370,6 +402,8 @@ function localRoute(op,id){
     case 'greet':if(!finishTyping())greet(id);break;
     case 'leaveIntro':leaveIntro();break;
     case 'journal':journal();break;
+    case 'folk':journalWho=+id;turnLedger();break;
+    case 'ledgerTab':journalTab=+id;turnLedger();break;
     case 'reread':showTale(+id);break;
     case 'respond':storyAction(+id);break;
     case 'turnPage':storyAction();break;
