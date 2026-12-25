@@ -426,7 +426,18 @@ document.addEventListener('click',e=>{
 });
 // 量表填到一半时，点外面和 Esc 都不关，只有返回才退出。
 const keepOpen=()=>dialog.classList.contains('psych');
-dialog.addEventListener('cancel',e=>{e.preventDefault();if(keepOpen())return;dialog.querySelector('.exit')?.click();});
+const leaveDialog=()=>{if(!keepOpen())dialog.querySelector('.exit')?.click();};
+dialog.addEventListener('cancel',e=>{e.preventDefault();leaveDialog();});
+// 浏览器在连按两次 Esc 时会强行关掉弹窗，cancel 拦不住，所以在按键时就接管。
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape'||!dialog.open)return;
+  e.preventDefault();e.stopPropagation();if(!e.repeat)leaveDialog();
+},true);
+// 手机返回手势也可能强行关掉。复盘、加号这类必须看完的弹窗关掉就补回来。
+dialog.addEventListener('close',()=>{
+  if(!$('title').hidden||dialog.open||stageOpen()||document.querySelector('.speech.news'))return;
+  if(state.phase==='result'||state.phase==='lunch'||state.screen)resume();
+});
 dialog.addEventListener('click',e=>{
   const r=dialog.getBoundingClientRect();
   if(e.target===dialog&&!keepOpen()&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.querySelector('.exit')?.click();
