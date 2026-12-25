@@ -192,7 +192,9 @@ function act(k){
   if(k>3&&!ask)play('report');else if(k===3)play('page');
   if(!dialog.open&&mobile()){if(!ask)$('clipboard').scrollIntoView({block:'center'});else window.scrollTo(0,0);}
 }
+let panelAt=0;
 function panel(title,html,cls='',foot='',exit='close'){
+  panelAt=performance.now();
   const open=dialog.open;
   const scroll=dialog.querySelector('.inner')?.scrollTop || 0;
   const same=dialog.className===cls&&open;
@@ -438,7 +440,9 @@ dialog.addEventListener('close',()=>{
   if(!$('title').hidden||dialog.open||stageOpen()||document.querySelector('.speech.news'))return;
   if(state.phase==='result'||state.phase==='lunch'||state.screen)resume();
 });
+// 弹窗换内容后会变大变小，连点的第二下可能落到外面，不能当成要关掉。
 dialog.addEventListener('click',e=>{
+  if(e.detail>1||performance.now()-panelAt<500)return;
   const r=dialog.getBoundingClientRect();
   if(e.target===dialog&&!keepOpen()&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.querySelector('.exit')?.click();
 });
