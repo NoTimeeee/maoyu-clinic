@@ -27,7 +27,6 @@ const labCatalog=[
  ['sono','腹部与盆腔超声',2,'床旁超声',()=>['肝胆胰脾|未见明显异常','双肾|无积水','腹盆腔|未见游离液体'],/超声/],
  ['bone','疼痛部位 X 线',2,'正侧位',()=>['骨皮质|连续，未见骨折','关节间隙|未见明显狭窄'],/骨.*X/,'bone']
 ];
-const tachy=note=>({ecg:{note}});
 // 编号对应 cases 的下标：{检查: {行名: 值, note: 提示}}
 const labFacts={
  0:{crp:{'超敏 C 反应蛋白':'6 mg/L ↑',note:'轻度升高，病毒感染也常见。'}},
@@ -47,18 +46,20 @@ const labFacts={
  53:{cbc:{平均红细胞体积:'102 fL ↑',note:'平均红细胞体积偏大，长期饮酒者常见。'},sono:{肝胆胰脾:'肝脏回声增强，符合脂肪肝',note:'脂肪肝。'},lipid:{甘油三酯:'2.6 mmol/L ↑',note:'甘油三酯偏高。'}},
  54:{stand:{'收缩压下降':'22 mmHg ↑',立位:'',note:'起立后下降超过 20，提示容量不足。'}}
 };
+// 需要学过哪些科目、适用哪些患者，由 hard.js 补全。
+const labNeeds={},labWhen={};
 const labKey=id=>100+labCatalog.findIndex(l=>l[0]===id);
 const labFor=k=>k>=100&&k<200?labCatalog[k-100]:null;
 function labOffered(l){
   const c=current(),need=l[6];
-  if(c.tests.some(([name])=>l[5].test(name)))return false;
+  if(!labOpen(l[0])||c.tests.some(([name])=>l[5].test(name)))return false;
   if(c.child&&['adult','fertile','bone'].includes(need))return false;
   if(need==='fertile')return !male()&&years()>=15&&years()<=50;
   if(need==='bone')return /腰|踝|脚|趾|膝|肩|手麻/.test(c.main);
-  return true;
+  return labWhen[need]?labWhen[need](c):true;
 }
 function labResult(l){
-  const [id,name,,kind,make]=l,fact=labFacts[caseId()]?.[id]||{};
+  const [id,name,,kind,make]=l,c=current(),fact=c.labPatch?.[id]||labFacts[caseId()]?.[id]||strayOf(c,id)||{};
   if(fact.refuse)return {name,kind,rows:['结果|未完成'],note:fact.refuse};
   let rows=make();
   if(id==='stand'&&fact['收缩压下降']){const [s,d]=current().v[2].split('/').map(Number);rows=[`卧位|${s+2}/${d} mmHg`,`立位 3 分钟|${s-20}/${d-6} mmHg`,'收缩压下降|22 mmHg ↑|＜ 20'];}
@@ -66,16 +67,19 @@ function labResult(l){
   return {name,kind:name+' · '+kind,rows,note:fact.note||'未见明显异常。'};
 }
 // 病例自带的检查归到哪一类。
-const tabOf=name=>/量表/.test(name)?3:/糖脂/.test(name)?0:/记录|日记|日志|核验|随身|既往|评估/.test(name)?4:/X 线|超声/.test(name)?2:/视力|荧光素|音叉|心电|指尖|卧立位|峰流速/.test(name)?1:0;
+const tabOf=name=>/量表/.test(name)?3:/糖脂/.test(name)?0:/记录|日记|日志|核验|随身|既往|评估/.test(name)?4:/X 线|超声/.test(name)?2:/视力|荧光素|音叉|心电|指尖|卧立位|峰流速|肺功能（|位置诱发/.test(name)?1:0;
+const labTabOpen=i=>i!==3||known(2)||hasScale(caseId());
 function showLabs(tab=labTab){
+  if(!labTabOpen(tab))tab=0;
   labTab=tab;
   const c=current();
   const row=(k,name)=>`<button type="button" class="lab-row ${has(k)?'done':''}" data-do="act:${k}"><span>${name}</span><small>${has(k)?'✓ 查看报告':'约 '+minutesOf(k)+' 分钟 ›'}</small></button>`;
-  const own=c.tests.flatMap(([name],i)=>tabOf(name)===tab?[row(6+i,name)]:[]);
   const rows=tab===3?
     (c.child?['<p>没有适合孩子的量表。</p>']:[...scaleIds.filter(scaleFits).map(id=>{const s=psyScales[id],r=state.visit.sheets?.[id];
       return `<button type="button" class="lab-row ${r?.total!=null?'done':''}" data-do="scale:${id}"><span><b>${s.name}</b>${s.tag}</span><small>${r?.total!=null?`✓ ${r.total} 分`:s.items.length+' 项 · '+minutesOf(scaleKey(id))+' 分钟 ›'}</small></button>`;}),...(known(2)?['<button type="button" class="lab-row" data-do="dsmLab"><span><b>诊断要点</b>逐条核对</span><small>手册 ›</small></button>']:[])]):
-    [...own,...labCatalog.flatMap((l,i)=>l[2]===tab&&labOffered(l)?[row(100+i,l[1])]:[])];
-  panel(icon('lab')+'辅助检查',`<div class="town-strip">现在 ${clock(state.now)}　17:30 关门<b>候诊 ${state.line.length-1-index()} 人</b></div><nav class="range-tabs" aria-label="检查分类">${labTabs.map(([n,img],i)=>`<button type="button" data-do="labs:${i}" aria-pressed="${i===tab}">${icon(img)}${n}</button>`).join('')}</nav>
+    // 2 级以后按名称排，不把本例要做的检查摆在最前面。
+    [...c.tests.flatMap(([name],i)=>tabOf(name)===tab?[[6+i,name]]:[]),...labCatalog.flatMap((l,i)=>l[2]===tab&&labOffered(l)?[[100+i,l[1]]]:[])]
+      .sort((a,b)=>hardCase(c)?a[1].localeCompare(b[1],'zh-CN'):0).map(x=>row(...x));
+  panel(icon('lab')+'辅助检查',`<div class="town-strip">现在 ${clock(state.now)}　17:30 关门<b>候诊 ${state.line.length-1-index()} 人</b></div><nav class="range-tabs" aria-label="检查分类">${labTabs.map(([n,img],i)=>!labTabOpen(i)?'':`<button type="button" data-do="labs:${i}" aria-pressed="${i===tab}">${icon(img)}${n}</button>`).join('')}</nav>
     <div class="lab-list">${rows.join('')||'<p>这位患者没有带来这类资料。</p>'}</div>`,'labs');
 }

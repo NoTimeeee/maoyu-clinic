@@ -39,6 +39,13 @@ const drugs = [
 }));
 const medicine = id => drugs.find(d => d.id === id);
 const references = [
+  ['NHS · 传染性单核细胞增多症','https://www.nhs.uk/conditions/glandular-fever/'],
+  ['NHS · 川崎病','https://www.nhs.uk/conditions/kawasaki-disease/'],
+  ['NHS · 疥疮','https://www.nhs.uk/conditions/scabies/'],
+  ['CUH · 儿童肠套叠','https://www.cuh.nhs.uk/patient-information/intussusception-in-children/'],
+  ['NICE QS10 · 慢阻肺诊断','https://www.nice.org.uk/guidance/qs10/chapter/quality-statement-1-diagnosis'],
+  ['SPS · 大环内酯类与他汀的相互作用','https://sps.nhs.uk/articles/managing-interactions-between-macrolides-and-statins/'],
+  ['GOV.UK · 呋喃妥因与肾功能','https://www.gov.uk/drug-safety-update/nitrofurantoin-now-contraindicated-in-most-patients-with-an-estimated-glomerular-filtration-rate-egfr-of-less-than-45-ml-min-1-73m2'],
  ['国家卫健委 · 精神障碍诊疗规范（2020 年版）','https://www.nhc.gov.cn/cms-search/downFiles/9944cdd142574ea59c541d552fe345a9.pdf'],
  ['PHQ-9 条目与计分 · 深圳地方标准附录','https://wjw.sz.gov.cn/attachment/1/1411/1411275/11132170.pdf#page=21'],
  ['GAD-7 计分参考 · 北京养老机构心理咨询服务规范附录 C','https://bzh.scjgj.beijing.gov.cn/bzh/apifile/file/2021/20210325/8e1683a1-abbc-4224-b626-b1be39482ec9.PDF#page=10'],

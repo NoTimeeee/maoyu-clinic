@@ -20,7 +20,7 @@ function gainXp(i,n){
 function backfillXp(){
   if(state.xp)return;
   // 旧存档停在剧情中间时，从这一段的开头重新开始，因为看诊环节是新加的。
-  if(state.tale)state.tale={key:state.tale.key,day:state.tale.day,pos:0,lines:[],script:2};
+  if(state.tale)state.tale={key:state.tale.key,day:state.tale.day,pos:0,lines:[],script:3};
   state.xp=tracks.map((t,i)=>state.history.filter(h=>t.ids.includes(h.id)).reduce((sum,h)=>sum+Math.round(xpBase[(cases[h.id].tier||1)-1]*h.score/100),0));
 }
 function xpBar(i,extra=''){
@@ -35,7 +35,7 @@ function drawCase(line){
   const all=tracks.flatMap((t,i)=>known(i)?t.ids.map(id=>{
     const over=tierOf(id)-levelOf(i),gap=last.has(id)?state.day-last.get(id):99,fresh=gap>=99?6:Math.min(4,.02+gap*gap/12);
     // 不让同一天挤满同一科。全科基础刚开始只来容易分辨的病。
-    return [id,(over>1||over===1&&i===0&&levelOf(0)<2?0:over===1?fresh*.12:fresh)/(1+2*line.filter(x=>trackOf(x)===i).length)];
+    return [id,(!tierOpen(i,tierOf(id))?0:over===1?fresh*.3:fresh)/(1+2*line.filter(x=>trackOf(x)===i).length)];
   }):[]).filter(([id,w])=>w>0&&!line.includes(id));
   const apart=all.filter(([id])=>!faces.has(cases[id].p)),list=apart.length?apart:all;
   let roll=Math.random()*list.reduce((s,[,w])=>s+w,0);
@@ -143,10 +143,14 @@ const indicatorGroups=[
   '来源：北医三院检验参考区间；铁缺乏综述（PMC8744124）；BMJ 2024 维生素 B12 指南摘要；利兹教学医院血锂说明；量表附录见设置中的资料来源。']
 ];
 let rangeTab=0;
+// 指标跟着科目开放：[组, 需要的科目]，单项写在 rangeNeeds。
+const groupNeeds=[[0],[0],[1,4],[0],[1,2],[1]],rangeNeeds={'铁蛋白':[1],'维生素 B12':[1,4],血锂:[3],'PHQ-9 抑郁量表':[2],'GAD-7 焦虑量表':[2]};
+const rangeOpen=i=>(groupNeeds[i]||[0]).some(known);
 function showRanges(){
-  const [name,,rows,from]=indicatorGroups[rangeTab],c=state.phase==='visit'&&has(4)?current():null;
+  if(!rangeOpen(rangeTab))rangeTab=0;
+  const [name,,every,from]=indicatorGroups[rangeTab],rows=every.filter(r=>!rangeNeeds[r[0]]||rangeNeeds[r[0]].some(known)),c=state.phase==='visit'&&has(4)?current():null;
   const mine=c&&rangeTab===0?{体温:c.v[0]+' ℃',心率:c.v[1]+' 次/分',呼吸频率:resp[caseId()]+' 次/分','血压 · 诊室':c.v[2],血氧饱和度:c.v[3]+' %'}:{};
-  panel(icon('book')+'手册',`${bookTabs(1)}<nav class="range-tabs" aria-label="指标分类">${indicatorGroups.map(([n,img],i)=>`<button type="button" data-do="range:${i}" aria-pressed="${i===rangeTab}">${icon(img)}${n}</button>`).join('')}</nav>
+  panel(icon('book')+'手册',`${bookTabs(1)}<nav class="range-tabs" aria-label="指标分类">${indicatorGroups.map(([n,img],i)=>!rangeOpen(i)?'':`<button type="button" data-do="range:${i}" aria-pressed="${i===rangeTab}">${icon(img)}${n}</button>`).join('')}</nav>
     <div class="ranges"><h3>${name}</h3>${rows.map(([label,value,tip])=>`<div class="range"><b>${label}</b><strong>${value}</strong>${mine[label]?`<em>${patient()[0]} ${mine[label]}</em>`:''}<p>${tip}</p></div>`).join('')}<small>${from}</small></div>`,'book-modal range-book','<small>成人一般参考，以实际检验单上的范围为准。仅供游戏学习。</small>',bookFrom||'close');
 }
 const bookTabs=i=>`<nav class="book-tabs" aria-label="手册">${btn('book',icon('pill')+'药品',i?'':'current')}${btn('ranges',icon('heart')+'指标范围',i===1?'current':'')}${known(2)?btn('dsm',icon('ask')+'精神诊断',i===2?'current':''):''}</nav>`;

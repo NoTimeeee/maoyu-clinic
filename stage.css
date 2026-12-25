@@ -546,3 +546,37 @@ button.chip.drug:hover{background:#d9f0df}
 }
 .panel-top .exit{white-space:nowrap;flex:none}
 @media(max-width:600px){.book-tabs button{white-space:nowrap;font-size:.88rem;padding-inline:.35rem}.book-tabs svg,.book-tabs .ico{display:none}}
+
+/* 报告里的图 */
+.chart-art{margin:.5rem 0 .2rem;text-align:center}
+.chart-art img{display:block;margin:0 auto;image-rendering:pixelated;border:.14rem solid #3b2b2b;box-shadow:.16rem .16rem 0 #3321341f;background:#fff3ea}
+.chart-art figcaption{margin-top:.25rem;font-size:.72rem;color:#7a6650}
+.chart-art.ecg img{width:100%;animation:trace 1.6s steps(30) both}
+.chart-art.film img{height:11rem;background:#14181a}.chart-art.knee img{height:9.4rem}
+.chart-art.skin img{width:min(100%,17rem)}
+@keyframes trace{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.still .chart-art img{animation:none}
+.impression.flawed{border-color:#b8452f;background:#fbe6da}.impression.flawed b{color:#a33a26}
+.impression .text-btn{margin-left:.4rem}
+.report .mentor{margin-top:.5rem;font-size:.86rem}
+.opened{margin:.3rem 0 .6rem;padding:.5rem .8rem;border-left:.2rem solid #d79a2b;background:#fff3cf}.opened p{margin:.15rem 0}
+
+/* 阳光里的浮尘、窗台上的猫、患者的小气泡 */
+.dust{opacity:calc(.75*(1 - var(--night,0)))}
+.dust rect{fill:#fff3c4;opacity:0;animation:dust 11s steps(24) infinite}
+@keyframes dust{0%{opacity:0;transform:none}20%{opacity:.8}75%{opacity:.55}100%{opacity:0;transform:translate(66px,-96px)}}
+.cat-day{opacity:0;animation:catOpen 9s steps(1) infinite}
+.cat1{animation-name:catBlink}.cat2{animation-name:catTail}
+@keyframes catOpen{0%{opacity:1}40%{opacity:0}43%{opacity:1}62%{opacity:0}66%{opacity:1}70%{opacity:0}74%{opacity:1}88%{opacity:0}91%,100%{opacity:1}}
+@keyframes catBlink{0%{opacity:0}40%{opacity:1}43%{opacity:0}88%{opacity:1}91%,100%{opacity:0}}
+@keyframes catTail{0%{opacity:0}62%{opacity:1}66%{opacity:0}70%{opacity:1}74%,100%{opacity:0}}
+.cat-night{display:none}.room.deep .cat-day{display:none}.room.deep .cat-night{display:block}
+.cat-night text{fill:#dfe6ff;font-size:24px;animation:doze 3s steps(6) infinite}
+.cat-night .late{animation-delay:-1.5s}
+@keyframes doze{0%{opacity:0;transform:translateY(8px)}40%{opacity:.9}100%{opacity:0;transform:translateY(-10px)}}
+.emote{position:absolute;left:70%;top:4%;width:17%;image-rendering:pixelated;animation:emote 1.9s steps(12) both}
+@keyframes emote{0%{opacity:0;transform:translateY(20%) scale(.6)}14%{opacity:1;transform:translateY(-6%) scale(1.06)}22%,82%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-14%)}}
+.still .cat-day{animation:none}.still .cat0{opacity:1}.still :is(.dust rect,.cat-night text,.emote){animation:none}
+@media(prefers-reduced-motion:reduce){.cat-day,.dust rect,.cat-night text,.emote{animation:none}.cat0{opacity:1}}
+.chart-art.film img{height:8.8rem}.chart-art.knee img{height:8.2rem}.chart-art.skin img{width:min(100%,14rem)}
+.chart-art{margin:.35rem 0 0}.chart-art figcaption{margin-top:.1rem}

@@ -52,5 +52,13 @@ const pixels={
  hillsNear:['assets/pixel/hillsNear.png',557,64],
  fields:['assets/pixel/fields.png',557,70],
  poles:['assets/pixel/poles.png',557,200],
- carriage:['assets/pixel/carriage.png',557,314]
+ carriage:['assets/pixel/carriage.png',557,314],
+ cat0:['assets/pixel/cat0.png',46,28],
+ cat1:['assets/pixel/cat1.png',46,28],
+ cat2:['assets/pixel/cat2.png',46,28],
+ cat3:['assets/pixel/cat3.png',46,28],
+ hesitate:['assets/pixel/hesitate.png',19,15],
+ startle:['assets/pixel/startle.png',19,15]
 };
+// 换了衣服颜色的人物图集，由 outfits.py 生成。[图集][换装]
+const outfitArt=[['assets/people0-b.webp','assets/people0-c.webp'],['assets/people1-b.webp','assets/people1-c.webp'],['assets/people2-b.webp','assets/people2-c.webp']];

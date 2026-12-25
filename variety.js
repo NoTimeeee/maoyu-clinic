@@ -46,15 +46,17 @@ function caseView(id,mods){
     c.ask=c.ask.map(([q,a],i)=>[q,x.ask?.[i]??a]);
     if(x.more)c.more=c.more.map((m,i)=>x.more[i]?[m[0],m[1],x.more[i][0],x.more[i][1],m[4]]:m);
     if(x.reports)c.reportPatch=x.reports;
+    if(x.labs)c.labPatch=x.labs;
     if(x.tests)c.tests=c.tests.map(([n,t],i)=>[n,x.tests[i]??t]);
   }
   for(const k of ['main','say','v'])if(mods[k])c[k]=mods[k];
   c.dodge=mods.dodge;
+  for(const k of ['hard','white','flaw','stray'])if(mods[k])c[k]=mods[k];
   return c;
 }
 const pickOne=a=>a[Math.floor(Math.random()*a.length)];
 // 按科目等级抽几样变化。急症只会说得含糊，不会乱指病名，也不会岔开话题。
-function dealMods(id,say){
+function dealMods(id,say,age=baseOf(id)[2]){
   const c=cases[id],lv=levelOf(trackOf(id)),m={say},urgent=c.tx[0]==='urgent';
   const psychotic=/精神病|精神分裂|躁狂/.test(c.dx[0]);
   const x=(variants[id]||[]).findIndex(v=>v.lv<=lv);
@@ -62,15 +64,15 @@ function dealMods(id,say){
   const grave=urgent||variants[id]?.[m.variant]?.tx?.[0]==='urgent',vague=c.vague||vagueTalk[id];
   const names=c.dx.slice(1).flatMap(n=>layName[n]?[layName[n]]:[]);
   const bag=shuffle([vague&&!m.main&&'vague',!grave&&!psychotic&&names.length&&'trap',!grave&&'dodge',!grave&&!psychotic&&c.mood!=='low'&&!c.child&&'chat'].filter(Boolean));
-  const count=[[0,1,1],[1,1,2],[1,2,2,3]][lv-1];
+  const count=[[0,1,1],[1,2,2],[2,2,3]][lv-1];
   const take=bag.slice(0,pickOne(count));
   if(take.includes('vague'))[m.main,m.say]=vague;
   if(take.includes('trap'))m.say+=pickOne(trapLines)(pickOne(names)).replace('我自己觉得',c.child?'我们自己觉得':'我自己觉得');
-  if(take.includes('chat'))m.say+=pickOne(chatter);
+  if(take.includes('chat'))m.say+=pickOne([...chatter,...(age>=60?elderChat:age>=32&&age<=48?grownChat:[]),...seasonChat[dateOf().season],...seasonChat[dateOf().season]]);
   if(take.includes('dodge'))m.dodge=[Math.floor(Math.random()*3),pickOne(c.child?parentDodges:dodges)];
   if(!m.v&&(c.brief[4]||'')==='体征平稳'){
     const near=(n,d)=>n+Math.floor(Math.random()*(2*d+1))-d,[s,d]=c.v[2].split('/').map(Number);
     m.v=[(+c.v[0]+pickOne([-.1,0,.1])).toFixed(1),Math.max(60,Math.min(98,near(+c.v[1],4))),near(s,4)+'/'+near(d,3),c.v[3]];
   }
-  return m;
+  return hardenMods(id,m);
 }

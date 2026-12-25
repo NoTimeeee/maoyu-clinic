@@ -1226,6 +1226,40 @@ button.chip.drug:hover{background:#d9f0df}
 }
 .panel-top .exit{white-space:nowrap;flex:none}
 @media(max-width:600px){.book-tabs button{white-space:nowrap;font-size:.88rem;padding-inline:.35rem}.book-tabs svg,.book-tabs .ico{display:none}}
+
+/* 报告里的图 */
+.chart-art{margin:.5rem 0 .2rem;text-align:center}
+.chart-art img{display:block;margin:0 auto;image-rendering:pixelated;border:.14rem solid #3b2b2b;box-shadow:.16rem .16rem 0 #3321341f;background:#fff3ea}
+.chart-art figcaption{margin-top:.25rem;font-size:.72rem;color:#7a6650}
+.chart-art.ecg img{width:100%;animation:trace 1.6s steps(30) both}
+.chart-art.film img{height:11rem;background:#14181a}.chart-art.knee img{height:9.4rem}
+.chart-art.skin img{width:min(100%,17rem)}
+@keyframes trace{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.still .chart-art img{animation:none}
+.impression.flawed{border-color:#b8452f;background:#fbe6da}.impression.flawed b{color:#a33a26}
+.impression .text-btn{margin-left:.4rem}
+.report .mentor{margin-top:.5rem;font-size:.86rem}
+.opened{margin:.3rem 0 .6rem;padding:.5rem .8rem;border-left:.2rem solid #d79a2b;background:#fff3cf}.opened p{margin:.15rem 0}
+
+/* 阳光里的浮尘、窗台上的猫、患者的小气泡 */
+.dust{opacity:calc(.75*(1 - var(--night,0)))}
+.dust rect{fill:#fff3c4;opacity:0;animation:dust 11s steps(24) infinite}
+@keyframes dust{0%{opacity:0;transform:none}20%{opacity:.8}75%{opacity:.55}100%{opacity:0;transform:translate(66px,-96px)}}
+.cat-day{opacity:0;animation:catOpen 9s steps(1) infinite}
+.cat1{animation-name:catBlink}.cat2{animation-name:catTail}
+@keyframes catOpen{0%{opacity:1}40%{opacity:0}43%{opacity:1}62%{opacity:0}66%{opacity:1}70%{opacity:0}74%{opacity:1}88%{opacity:0}91%,100%{opacity:1}}
+@keyframes catBlink{0%{opacity:0}40%{opacity:1}43%{opacity:0}88%{opacity:1}91%,100%{opacity:0}}
+@keyframes catTail{0%{opacity:0}62%{opacity:1}66%{opacity:0}70%{opacity:1}74%,100%{opacity:0}}
+.cat-night{display:none}.room.deep .cat-day{display:none}.room.deep .cat-night{display:block}
+.cat-night text{fill:#dfe6ff;font-size:24px;animation:doze 3s steps(6) infinite}
+.cat-night .late{animation-delay:-1.5s}
+@keyframes doze{0%{opacity:0;transform:translateY(8px)}40%{opacity:.9}100%{opacity:0;transform:translateY(-10px)}}
+.emote{position:absolute;left:70%;top:4%;width:17%;image-rendering:pixelated;animation:emote 1.9s steps(12) both}
+@keyframes emote{0%{opacity:0;transform:translateY(20%) scale(.6)}14%{opacity:1;transform:translateY(-6%) scale(1.06)}22%,82%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-14%)}}
+.still .cat-day{animation:none}.still .cat0{opacity:1}.still :is(.dust rect,.cat-night text,.emote){animation:none}
+@media(prefers-reduced-motion:reduce){.cat-day,.dust rect,.cat-night text,.emote{animation:none}.cat0{opacity:1}}
+.chart-art.film img{height:8.8rem}.chart-art.knee img{height:8.2rem}.chart-art.skin img{width:min(100%,14rem)}
+.chart-art{margin:.35rem 0 0}.chart-art figcaption{margin-top:.1rem}
 </style>
   <link rel="icon" href="assets/cross.svg?v=42f77bfc49">
 </head>
@@ -1372,6 +1406,13 @@ const drugs = [
 }));
 const medicine = id => drugs.find(d => d.id === id);
 const references = [
+  ['NHS · 传染性单核细胞增多症','https://www.nhs.uk/conditions/glandular-fever/'],
+  ['NHS · 川崎病','https://www.nhs.uk/conditions/kawasaki-disease/'],
+  ['NHS · 疥疮','https://www.nhs.uk/conditions/scabies/'],
+  ['CUH · 儿童肠套叠','https://www.cuh.nhs.uk/patient-information/intussusception-in-children/'],
+  ['NICE QS10 · 慢阻肺诊断','https://www.nice.org.uk/guidance/qs10/chapter/quality-statement-1-diagnosis'],
+  ['SPS · 大环内酯类与他汀的相互作用','https://sps.nhs.uk/articles/managing-interactions-between-macrolides-and-statins/'],
+  ['GOV.UK · 呋喃妥因与肾功能','https://www.gov.uk/drug-safety-update/nitrofurantoin-now-contraindicated-in-most-patients-with-an-estimated-glomerular-filtration-rate-egfr-of-less-than-45-ml-min-1-73m2'],
  ['国家卫健委 · 精神障碍诊疗规范（2020 年版）','https://www.nhc.gov.cn/cms-search/downFiles/9944cdd142574ea59c541d552fe345a9.pdf'],
  ['PHQ-9 条目与计分 · 深圳地方标准附录','https://wjw.sz.gov.cn/attachment/1/1411/1411275/11132170.pdf#page=21'],
  ['GAD-7 计分参考 · 北京养老机构心理咨询服务规范附录 C','https://bzh.scjgj.beijing.gov.cn/bzh/apifile/file/2021/20210325/8e1683a1-abbc-4224-b626-b1be39482ec9.PDF#page=10'],
@@ -2243,7 +2284,11 @@ const scaleSpan=id=>psyScales[id].items.reduce(([a,b],x)=>[a+Math.min(...x.vals)
 const psyBase={phq9:2,gad7:2,pcl5:4,audit:1,epds:4,asrs:5,bprs:20};
 const fixedSheets={3:['phq9',[3,3,3,2,2,2,1,1,0]],5:['gad7',[3,3,3,2,1,2,1]],24:['phq9',[3,3,3,2,2,2,2,1,0]]};
 // 产后量表只给孕期和产后的患者。
-const scaleFits=id=>id!=='epds'||!!current().psy?.epds||/产后|怀孕|孕 ?\d/.test(patient()[3]+current().main);
+// 量表跟着它对应的诊断一起开放。
+const scaleFor={phq9:'重性抑郁障碍',gad7:'广泛性焦虑障碍',pcl5:'创伤后应激障碍',audit:'酒精使用障碍',epds:'产后情绪低落',asrs:'注意缺陷多动障碍',bprs:'精神分裂症样障碍'};
+const scaleOpen=id=>availableDx(scaleFor[id])||fixedSheets[caseId()]?.[0]===id;
+const scaleFits=id=>scaleOpen(id)&&scaleSuits(id);
+const scaleSuits=id=>id!=='epds'||!!current().psy?.epds||/产后|怀孕|孕 ?\d/.test(patient()[3]+current().main);
 // 答卷在第一次打开时生成并存进本次接诊，总分在同一档内略有浮动。
 function sheetFor(id){
   const v=state.visit,s=psyScales[id];v.sheets??={};
@@ -2414,7 +2459,12 @@ function tickDsm(i,el){
   const b=dialog.querySelector(`[data-do="dsmTick:${i}"]`);b.setAttribute('aria-pressed',at<0);
   $('dsmCount').textContent=dsmCount(row[0],dsmLines(row).items.length);
 }
+// 条目跟着诊断开放。没有对应病例的条目，精神心理到 2 级再出现。
+const dsmOpen=(i,j)=>i===0||(n=>n?availableDx(n):levelOf(2)>=2)(diagnoses.find(n=>n.replace(/（.*/,'')===dsmGuide[i][2][j][0]));
+const dsmTabOpen=i=>dsmGuide[i][2].some((_,j)=>dsmOpen(i,j));
 function showDsm(){
+  if(!dsmTabOpen(dsmTab))dsmTab=0;
+  if(!dsmGuide[dsmTab][2][dsmPick]||!dsmOpen(dsmTab,dsmPick))dsmPick=dsmGuide[dsmTab][2].findIndex((_,j)=>dsmOpen(dsmTab,j));
   const row=dsmGuide[dsmTab][2][dsmPick]||dsmGuide[dsmTab][2][0],[name,en,core,course,out,types,care]=row,method=dsmTab===0;
   const text=(label,t)=>t?`<section><b>${label}</b><p>${t}</p></section>`:'';
   let body;
@@ -2423,8 +2473,8 @@ function showDsm(){
     const {need,items}=dsmLines(row),on=dsmTicks(name);
     body=`<section class="dsm-check"><b>诊断要点</b><span id="dsmCount">${on?dsmCount(name,items.length):''}</span><p>${need}</p>${items.map((t,i)=>on?`<button type="button" data-do="dsmTick:${i}" aria-pressed="${on.includes(i)}"><i></i><span>${t}</span></button>`:`<div><span>${t}</span></div>`).join('')}</section>${text('类型与标注',types)}${text('治疗方向',care)}`;
   }
-  panel(icon('book')+'手册',`${bookTabs(2)}<nav class="range-tabs" aria-label="诊断分类">${dsmGuide.map(([n],i)=>`<button type="button" data-do="dsm:${i}" aria-pressed="${i===dsmTab}">${n}</button>`).join('')}</nav>
-   <div class="dsm"><nav aria-label="条目">${dsmGuide[dsmTab][2].map(([n],i)=>`<button type="button" data-do="dsmItem:${i}" aria-pressed="${i===dsmPick}">${n}</button>`).join('')}</nav>
+  panel(icon('book')+'手册',`${bookTabs(2)}<nav class="range-tabs" aria-label="诊断分类">${dsmGuide.map(([n],i)=>!dsmTabOpen(i)?'':`<button type="button" data-do="dsm:${i}" aria-pressed="${i===dsmTab}">${n}</button>`).join('')}</nav>
+   <div class="dsm"><nav aria-label="条目">${dsmGuide[dsmTab][2].map(([n],i)=>!dsmOpen(dsmTab,i)?'':`<button type="button" data-do="dsmItem:${i}" aria-pressed="${i===dsmPick}">${n}</button>`).join('')}</nav>
    <article><h3>${name}</h3><small lang="en">${en}</small>${body}</article></div>`,'book-modal dsm-book','<small>来源：DSM-5</small>',bookFrom||'close');
 }
 
@@ -2506,6 +2556,146 @@ for(const n of ['细菌性结膜炎','过敏性结膜炎','急性闭角型青光
 for(const n of ['口腔溃疡','单纯疱疹','口腔念珠菌病'])dxChecks[n]='看清数量、大小、底部和边缘，问以前多久能好。超过 3 周不愈、基底发硬或伴发热皮疹要进一步检查。';
 for(const n of ['耵聍栓塞','突发性耳聋'])dxChecks[n]='用耳镜看耳道和鼓膜，用音叉分清传导性和感音性。突然听不见要当天转诊。';
 for(const n of ['功能性便秘','肠梗阻'])dxChecks[n]='问大便次数和性状、饮食、用药。便血、消瘦、剧烈腹痛或停止排气要尽快检查。';
+
+</script>
+<script>
+// 第三批病例 62 至 77：表现相近、要靠检查和用药史才能分清的常见病。写法同 subjects.js。
+extraDx.push(
+ [0,'传染性单核细胞增多症',0,2,'发热、咽痛、颈后淋巴结肿大和明显乏力，扁桃体可有白膜。血象以淋巴细胞为主，可见异型淋巴细胞。','休息、补液、退热止痛，不用抗生素。脾大期间避免剧烈运动和碰撞。'],
+ [2,'消化性溃疡',0,2,'上腹部有节律的疼痛，空腹或夜间痛，进食后可缓解。常与幽门螺杆菌或止痛药有关。','停用可疑止痛药，抑酸，幽门螺杆菌阳性者按方案根除。黑便、呕血或消瘦尽快做胃镜。'],
+ [4,'良性阵发性位置性眩晕',0,2,'翻身、抬头时突发天旋地转，每次不到一分钟，没有听力下降和神经系统症状。','手法复位，多数一两次见效。持续眩晕、言语不清或走路不稳立即急诊。'],
+ [5,'药物相关咳嗽',1,2,'服用普利类降压药数周至数月后出现的刺激性干咳，夜间明显，没有发热和痰。','联系原处方医生换用其他降压药，停药后一般几周内缓解。不要自行停药。'],
+ [1,'心房颤动',1,2,'心慌、乏力，脉搏快慢不齐。心电图没有 P 波，间距绝对不齐。','控制心率，评估卒中风险和是否抗凝，查找甲亢等原因。胸痛、晕厥或气促急诊。'],
+ [1,'疑似肺栓塞',1,3,'突发气短和随呼吸加重的胸痛，心率快、血氧低，近期久坐、制动或手术，可有单侧小腿肿胀。','立即急救转运，由医院做影像检查和抗凝。'],
+ [2,'甲状腺功能减退',1,2,'怕冷、乏力、便秘、体重增加、反应变慢，TSH 升高、FT4 降低。','由医生评估左甲状腺素替代，用药后定期复查 TSH。'],
+ [0,'慢性阻塞性肺疾病',1,2,'长期吸烟或接触粉尘，慢性咳嗽、咳痰，活动后气短逐年加重。用支气管舒张剂后 FEV1/FVC 低于 0.70。','戒烟，吸入支气管舒张剂，接种流感和肺炎疫苗，呼吸康复。'],
+ [6,'疥疮',5,2,'夜间剧烈瘙痒，指缝、手腕、腰腹有丘疹和细小隧道，同住的人也痒。','全身外用杀疥药，同住者同时治疗，衣物床单高温洗。治疗后仍可痒几周。'],
+ [6,'玫瑰糠疹',5,2,'先出一块较大的母斑，一两周后躯干成批出现椭圆形红斑，长轴沿肋骨方向，边缘有细鳞屑。','多在几周到三个月内自愈，保湿止痒。孕妇要告诉产科医生。'],
+ [7,'膝骨关节炎',6,2,'中老年人膝痛，活动后加重，休息缓解，晨僵不到半小时，可有骨擦感。','减重、股四头肌锻炼，外用或口服止痛药要看胃和肾的情况。'],
+ [7,'肩周炎',6,2,'肩痛后逐渐僵硬，自己抬和别人帮着抬都受限，外旋最明显，夜里痛。','止痛配合循序渐进的拉伸，多数一两年内恢复，糖尿病患者更常见。'],
+ [7,'肩袖损伤',6,2,'抬臂疼痛无力，自己抬不起来，别人帮着能抬起来。','相对休息，康复锻炼，明显无力者做超声或磁共振。'],
+ [9,'川崎病',8,2,'发热 5 天以上，双眼发红但没有分泌物，口唇干裂、草莓舌，皮疹，手足红肿，颈部淋巴结肿大。','当天转儿科住院，及早用静脉丙种球蛋白，查心脏超声。'],
+ [9,'猩红热',8,2,'发热、咽痛，砂纸样细小皮疹，草莓舌，链球菌检测阳性。','抗生素治疗，用药满 24 小时前避免上学。'],
+ [9,'疑似肠套叠',8,3,'婴幼儿阵发哭闹、蜷腿、面色发白，间歇期安静，伴呕吐，后期有果酱样便。','立即转有小儿外科的医院，途中禁食。'],
+ [5,'疑似他汀相关肌肉不良反应',4,2,'服用他汀期间大腿、肩部等近端肌肉酸痛无力，肌酸激酶升高。合用克拉霉素等药物时风险增加。','停用他汀并尽快联系医生，查肌酸激酶和肾功能。尿色变深立即就医。']
+);
+addCases([
+ {t:0,l:2,who:['姚依依','女',19,'大一新生'],p:7,main:'发热、咽痛 8 天',say:'嗓子疼了一个多星期，校医给开过消炎药，没见好。我现在爬三层楼都要歇一歇。',
+  alt:'我室友说我再不好，她就要替我去军训了。|第八天了，晚上三十八度多，白天好一点。嗓子疼，没劲，睡十个小时还困。|不咳，脖子后面摸得到疙瘩，按着有点疼。身上没起疹子。|头孢吃了四天，没用。没有过敏。我一个朋友上个月也这样躺了好久。|那我还能去打排球吗？',
+  v:['38.4',96,'112/70',99],ask:[['八天里有什么变化？最难受的是什么？','每天晚上烧到三十八度多。嗓子疼还能忍，就是累，睡再久也没精神。'],['咳嗽、皮疹、脖子肿不肿？','不咳，也没有疹子。脖子后面两边都摸到疙瘩，左边肋骨下有点胀。'],['吃过什么药？身边有人这样吗？','头孢吃了四天，一点没退。朋友上个月也发烧躺了两周。']],
+  hist:'平素健康，无长期用药，无药物过敏。',ex:['咽部、淋巴结与腹部检查','扁桃体Ⅱ度肿大，覆灰白色膜。双侧颈后淋巴结肿大，轻压痛。左肋下可触及脾缘。'],rows:'扁桃体|Ⅱ度肿大，有灰白色膜;颈后淋巴结|双侧多个，约 1.5 cm，轻压痛;脾|左肋下 1 cm;皮肤|无皮疹',
+  t1:['血常规与血涂片','淋巴细胞为主，异型淋巴细胞增多。','血常规 · 静脉全血;白细胞|12.8 ×10⁹/L ↑|3.5–9.5;中性粒细胞|26 % ↓|40–75;淋巴细胞|62 % ↑|20–50;异型淋巴细胞|16 % ↑|＜ 10'],t2:['A 组链球菌快速抗原','阴性。','快速抗原 · 咽拭子;A 组链球菌|阴性|阴性'],
+  key:[0,1,2,5,6],dx:'传染性单核细胞增多症/急性细菌性扁桃体炎/流行性感冒/普通感冒',tx:['care','paracetamol-for-adults'],adv:'多休息，至少一个月不做剧烈和碰撞运动，左上腹突然剧痛、咽不下水或气促立即急诊',why:'扁桃体有白膜，看上去像细菌感染，可是抗生素无效、颈后淋巴结肿大、脾大，血象以淋巴细胞为主并有异型淋巴细胞，链球菌阴性，支持传染性单核细胞增多症。这是病毒感染，用阿莫西林还容易出皮疹。',drug:'paracetamol-for-adults',
+  b:'发热、咽痛 8 天，乏力突出|无咳嗽，颈后淋巴结大，左上腹胀|头孢 4 天无效，朋友有类似病史|无过敏|38.4 ℃，心率 96|扁桃体白膜，颈后淋巴结和脾大|淋巴 62%，异型淋巴 16%|链球菌阴性',cm:'排球先收起来了，我每天睡到自然醒。|我又去买了一盒阿莫西林，身上起了一片疹子。',rep:'怎么会累成这样？',job:'大一新生/研究生/实习生',mood:'tired',alias:'传单|单核细胞增多症|腺热|EB 病毒感染|kissing disease',vague:['嗓子疼、没劲','嗓子疼，还老是犯困。是不是太累了？']},
+ {t:0,l:2,who:['彭志勇','男',44,'夜班保安'],p:6,main:'上腹痛 2 个月，夜里明显',say:'一到后半夜心口窝就疼，起来啃两口馒头又好了。您给开点胃药，我去年吃过的那种就行。',
+  alt:'我这胃比交班的还准，两点一到就闹。|两个来月，饿了疼，后半夜疼，吃点东西能压下去。|没吐过血，大便是黄的，体重没掉。走路不疼，胸口也不闷。|膝盖疼的时候吃布洛芬，一个月有七八回。我爸得过胃溃疡。|那我值班揣个馒头，算不算治疗？',
+  v:['36.5',76,'126/80',98],ask:[['什么时候疼？吃东西以后呢？','饿的时候疼，后半夜最明显，吃两口就好些。断断续续两个来月。'],['有没有黑便、呕血、消瘦？走路时胸口疼吗？','没有，大便是黄的，体重也没变。走路爬楼都不疼。'],['平时吃什么药？抽烟喝酒吗？','膝盖疼就吃布洛芬，一个月七八回。一天半包烟，不怎么喝酒。']],
+  hist:'平素健康。去年自购过奥美拉唑。父亲有胃溃疡史。无药物过敏。',ex:['腹部检查','腹软，剑突下偏右轻压痛，无反跳痛，未触及包块。'],rows:'腹部|软;剑突下|偏右轻压痛;反跳痛|无;包块|未触及',
+  t1:['碳 13 呼气试验','超基准值升高。','呼气试验 · 空腹;超基准值 DOB|18.6 ‰ ↑|＜ 4.0'],t2:['血常规','血红蛋白在参考范围内。','血常规 · 静脉全血;血红蛋白|141 g/L|130–175;平均红细胞体积|88 fL|82–100'],
+  key:[0,1,2,3,5,6],dx:'消化性溃疡/胃食管反流/疑似急性冠脉综合征/功能性便秘',tx:['review','omeprazole'],adv:'停用布洛芬，戒烟，转消化科定根除方案并评估胃镜，黑便、呕血或突发剧痛立即急诊',why:'空腹和夜间疼、进食缓解，加上服用布洛芬和呼气试验阳性，支持消化性溃疡。反流多在饭后和平躺时烧心。国内根除幽门螺杆菌常用 14 天铋剂四联方案，单用奥美拉唑只能缓解症状，停药至少 4 周后还要复查。',drug:'omeprazole',
+  b:'空腹痛、夜间痛，进食缓解，2 个月|无黑便、呕血、消瘦，与活动无关|布洛芬每月 7–8 次，吸烟|父亲胃溃疡史，自购过奥美拉唑|体征平稳|剑突下偏右压痛|DOB 18.6 ‰，明显升高|无贫血',cm:'后半夜不疼了，馒头也省了。|还是照旧吃止痛药，昨天大便发黑。',rep:'不能光吃胃药顶着？',job:'夜班保安/代驾/网约车司机',mood:'pain',alias:'胃溃疡|十二指肠溃疡|溃疡病|幽门螺杆菌感染',vague:['胃不舒服 2 个月','胃老毛病，开点胃药就行。']},
+ {t:0,l:2,who:['蒋秋云','女',57,'茶叶店主'],p:2,main:'反复天旋地转 3 天',say:'早上一翻身，屋子就转起来了，吓得我抓着床沿不敢动。我姐说这是颈椎压的。',
+  alt:'床像条船，我一翻身它就开。|三天了，翻身、抬头够东西的时候转，数不到二十下就停。|耳朵听得清，手脚有劲，说话也利索，没吐。|血压一直正常，没吃什么药。上个月磕过一下头，不重。|那我睡觉得用绳子把自己捆住不成？',
+  v:['36.4',78,'128/78',98],ask:[['什么时候转？一次多久？','翻身和抬头的时候，一次不到半分钟，不动就停。平时走路有点飘。'],['说话、走路、手脚有没有不对劲？耳朵呢？','说话清楚，手脚有劲，耳朵不背也不响。头也不疼。'],['血压高吗？吃什么药？最近碰过头没有？','血压正常，没吃药。上个月起身磕了下柜门。']],
+  hist:'平素健康，无高血压和糖尿病，无长期用药。',ex:['神经系统检查','言语清楚，指鼻准确，四肢肌力对称，直线行走稳。双耳听力粗测正常。'],rows:'言语|清楚;指鼻试验|准确;四肢肌力|对称，正常;直线行走|稳;听力粗测|双侧正常',
+  t1:['位置诱发试验','右侧悬头位数秒后出现旋转性眼震，约 20 秒消失。','位置试验 · 双侧对比;右侧悬头位|旋转性眼震，约 20 秒;左侧悬头位|未诱发;再次坐起|短暂眩晕'],t2:['指尖血糖','5.8 mmol/L。','床旁检测 · 毛细血管血;随机血糖|5.8 mmol/L'],
+  key:[0,1,2,5,6],dx:'良性阵发性位置性眩晕/疑似短暂性脑缺血发作/颈椎病/低血糖',tx:['care'],adv:'当天做手法复位，起床放慢，几天后仍转再来，说话不清、走不稳或持续不停地转立即急诊',why:'只在头位改变时发作，每次不到一分钟，神经系统检查正常，位置试验诱发出短暂的旋转性眼震，是耳石脱落引起的良性阵发性位置性眩晕。手法复位有效，不需要长期吃止晕药。',drug:null,
+  b:'翻身抬头诱发，每次不到 30 秒|言语、肢体、听力正常|无用药，上月轻微磕头|无高血压、糖尿病|体征平稳|神经系统检查正常|右侧悬头位诱发旋转性眼震|血糖正常',cm:'转了那几下脑袋，床就靠岸了。|我姐带我去扳了脖子，转得更厉害。',rep:'耳朵里还有石头？',job:'茶叶店主/裁缝/社区志愿者',mood:'uneasy',alias:'耳石症|位置性眩晕|BPPV',vague:['头晕 3 天','头晕，晕起来挺吓人。是不是血压高？']},
+ {t:1,l:2,who:['冯桂珍','女',63,'退休护工'],p:2,main:'干咳 6 周，夜里重',say:'咳了一个多月，止咳糖浆喝了四瓶。一躺下嗓子就痒，把老伴都咳到客厅去睡了。',
+  alt:'我这咳嗽比闹钟还勤快，一宿七八回。|六个礼拜，嗓子发痒，一痒就咳，没痰。|不发烧，不喘，没瘦，也没有烧心。|血压药换了一种，两个多月前换的，新的那个叫依那普利。|啊？治血压的药还管咳嗽的事？',
+  v:['36.5',74,'132/80',97],ask:[['怎么个咳法？什么时候重？','嗓子一痒就干咳，没有痰，晚上躺下最厉害。六个礼拜了。'],['发烧、气短、消瘦、咳血、烧心有吗？','都没有。胃口好，走路也不喘。'],['最近换过什么药吗？抽烟吗？','两个多月前换了降压药，叫依那普利。不抽烟，家里也没人抽。']],
+  hist:'高血压 8 年。两个多月前因氨氯地平引起踝部水肿，改服依那普利。无哮喘，无药物过敏。',ex:['咽部、鼻腔与肺部检查','咽部无充血，鼻腔通畅，双肺呼吸音清，未闻及啰音和哮鸣音。'],rows:'咽部|无充血;鼻腔|通畅，无分泌物;左肺|清;右肺|清;啰音|无;双踝|无水肿',
+  t1:['胸部 X 线','未见明显异常。','胸片 · 后前位;双肺|未见实变影;心影|大小正常;胸腔|未见积液'],t2:['肾功能与电解质','在参考范围内。','生化 · 血清;肌酐|66 μmol/L|41–81;钾|4.6 mmol/L|3.5–5.3'],
+  key:[0,1,2,3,5,6],dx:'药物相关咳嗽/急性支气管炎/胃食管反流/肺炎',tx:['review'],adv:'联系原处方医生换药，换药前继续监测血压，停药后咳嗽一般几周内缓解，咳血、消瘦或气促尽快复诊',why:'换用依那普利几周后出现刺激性干咳，没有发热、咳痰、反流和气促，查体和胸片正常，首先考虑药物引起的咳嗽。换用其他类别的降压药，不是再加止咳药，也不能自行停药。',drug:null,
+  b:'干咳 6 周，咽痒，夜间重|无发热、气短、消瘦、反酸|两个多月前换用依那普利，不吸烟|换药原因是氨氯地平致水肿|血压 132/80，血氧 97%|咽、鼻、肺均正常|胸片正常|肾功能、血钾正常',cm:'换了药，第三个礼拜就不咳了，老伴也搬回来了。|我自己把药停了，血压冲到一百七。',rep:'那止咳糖浆不用喝了？',job:'退休护工/退休出纳/菜摊摊主',mood:'tired',alias:'ACEI 咳嗽|普利类咳嗽|依那普利咳嗽|药物性咳嗽',vague:['咳嗽','咳嗽，老不好。您给开点管用的止咳药。']},
+ {t:1,l:2,who:['孔繁荣','男',68,'退休船工'],p:9,main:'心慌、没劲 2 周',say:'心里头像有只兔子，蹦几下歇一下。我闺女说我是一个人待着胡思乱想。',
+  alt:'船开了一辈子没晕过，这两个礼拜在岸上倒发飘。|两个礼拜，忽快忽慢，一上坡就没劲，歇会儿好点。|胸口不疼，没晕倒，手脚也利索，说话不含糊。|血压高，吃氨氯地平。过年那阵子酒喝得多。|那这兔子能抓出来不？',
+  v:['36.5',118,'136/82',96],ask:[['心慌是什么感觉？多久了？','忽快忽慢，乱七八糟的。两个礼拜，上坡就没劲。'],['胸痛、晕倒、手脚没劲或说话不清吗？','没有。就是有时候眼前发飘，坐下就好。'],['有什么老毛病？吃药、喝酒吗？','血压高，天天吃药。逢年过节喝得多，一顿半斤白酒。']],
+  hist:'高血压 10 年，服氨氯地平。无糖尿病，无甲状腺病史，无药物过敏。',ex:['心肺检查','心律绝对不齐，心音强弱不等，脉搏次数少于心跳次数。双肺清，双踝无水肿。'],rows:'心律|绝对不齐;心音|强弱不等;脉搏|102 次/分，少于心率;肺底|清;双踝|无水肿',
+  t1:['静息心电图','P 波消失，心室率不齐。','静息十二导联;心室率|118 次/分 ↑;节律|绝对不齐，未见 P 波 ↑;ST-T|无缺血改变'],t2:['甲状腺功能','在参考范围内。','甲状腺功能 · 血清;TSH|2.6 mIU/L|0.75–5.60;FT4|16 pmol/L|12–22'],
+  key:[0,1,2,3,5,6],dx:'心房颤动/惊恐障碍/甲状腺功能亢进/缺铁性贫血',tx:['review'],adv:'当天联系心内科，评估抗凝和控制心率，忌酒，胸痛、晕倒、手脚无力或说话不清立即呼叫 120',why:'脉搏绝对不齐，心电图没有 P 波、间距不等，是心房颤动。他 68 岁、有高血压，卒中风险增加，需要评估抗凝。焦虑也会心慌，但节律是整齐的。甲状腺功能正常，排除了甲亢引起的房颤。',drug:null,
+  b:'心慌忽快忽慢 2 周，活动后乏力|无胸痛、晕厥、肢体无力|高血压，近期大量饮酒|服氨氯地平|心率 118，血氧 96%|心律绝对不齐，脉搏短绌|无 P 波，间距不等|甲功正常',cm:'心内科给开了药，兔子老实多了。|我当是累的，躺着没管，今天半边手发麻。',rep:'我闺女说我是闷的。',job:'退休船工/退休司机/退休电工',mood:'uneasy',alias:'房颤|心房纤颤|AF|心律不齐',vague:['没劲 2 周','就是没劲，上年纪了吧。']},
+ {t:1,l:3,who:['丁远','男',36,'跨境电商'],p:1,main:'右侧胸痛、气短 1 天',say:'右边肋骨下面一吸气就扎着疼。我昨天搬了两箱货，应该是岔气了，贴张膏药行不行？',
+  alt:'岔个气，怎么还越岔越喘。|昨天中午突然就疼了，吸气扎着疼。上到二楼我得停下来喘。|没发烧，咳过一回，痰里带点血丝。|上礼拜脚踝打着石膏，在家坐了十天。前天坐了九个钟头的车回来，左边小腿有点胀。|叫救护车？我明天还要发货呢。',
+  v:['37.2',114,'108/70',92],ask:[['怎么开始的？喘不喘？','昨天中午突然疼的，一吸气就扎。走几步就喘，以前没这样过。'],['发烧、咳血、晕过吗？','没发烧，早上咳了一口，有点血丝。刚才站起来眼前黑了一下。'],['最近坐长途、受伤或者躺着不动过吗？','脚踝打石膏，在家坐了十天，前天又坐了九个钟头车。左小腿这两天发胀。']],
+  hist:'两周前左踝骨折，石膏固定。无长期用药，无药物过敏。',ex:['胸部与下肢检查','呼吸浅快，双肺呼吸音清，胸壁无压痛。左小腿较右侧粗 3.5 厘米，深压痛。'],rows:'呼吸|浅快，26 次/分;双肺|呼吸音清;胸壁|无压痛;小腿周径|左侧粗 3.5 cm;左小腿|深压痛',
+  t1:['静息心电图','窦性心动过速，无 ST 段抬高。','静息十二导联;心率|116 次/分 ↑;节律|窦性心动过速;ST-T|无 ST 段抬高'],t2:['胸部 X 线','未见明显异常。','胸片 · 后前位;双肺|未见实变影;胸膜腔|未见气胸;心影|大小正常'],
+  key:[0,2,5],dx:'疑似肺栓塞/胸壁肌肉拉伤/肺炎/惊恐发作',tx:['urgent'],quick:[6],resp:26,adv:'立即呼叫 120，减少走动，交接石膏固定、久坐和咯血的时间',why:'突发胸膜性胸痛和气短，心率快、血氧低，近期石膏固定和久坐，左小腿肿胀，要高度怀疑肺栓塞。胸壁没有压痛，不像拉伤。胸片正常不能排除，可能性高时不必等 D-二聚体，直接送医院做影像。',drug:null,
+  b:'突发，吸气痛，活动后气短|咯血一次，站立时黑蒙|石膏固定 10 天，久坐 9 小时，小腿胀|左踝骨折|心率 114，血压 108/70，血氧 92%|左小腿粗 3.5 cm，胸壁无压痛|窦性心动过速|胸片正常',cm:'家属留言　CT 查出来是肺里的血管堵了，医生说来得正好。|家属留言　他贴着膏药去发货，倒在了仓库门口。',rep:'真不是岔气？',job:'跨境电商/程序员/设计师',mood:'pain',alias:'肺栓塞|肺动脉栓塞|肺血栓栓塞|PE',vague:['岔气 1 天','岔气了，给我贴张膏药就行。']},
+ {t:1,l:2,who:['陆婉珍','女',49,'档案员'],p:8,main:'没精神、发胖半年',say:'整个人像泡在水里，沉。单位的人说我是更年期，也有人说我抑郁了。',
+  alt:'别人穿短袖我穿毛衣，办公室的空调遥控器都让我没收了。|半年了，越来越懒得动，吃得不多还胖了八斤。|心情说不上差，就是慢。没有不想活的念头。记性也不行，找个档案来回三趟。|怕冷，便秘，头发一把一把掉。例假量多。没吃药，我妈有甲状腺的毛病。|不是我懒，对吧？',
+  v:['36.0',56,'118/82',98],ask:[['这半年都有哪些变化？','怕冷，便秘，胖了八斤，头发掉得厉害。做什么都比别人慢半拍。'],['情绪怎么样？有没有不想活的念头？','谈不上难过，电视剧照样看，就是提不起劲。没有那种念头。'],['月经怎么样？家里有人有甲状腺病吗？','例假量比以前多。我妈有甲状腺病，常年吃药。平时没吃别的。']],
+  hist:'平素健康，无长期用药，近期未服用锂盐或胺碘酮。',ex:['甲状腺与一般检查','甲状腺轻度弥漫性肿大，质韧。皮肤干燥，双踝轻度非凹陷性水肿，踝反射恢复慢。'],rows:'甲状腺|轻度弥漫性肿大，质韧;皮肤|干燥、发凉;双踝|轻度水肿，按压不凹陷;踝反射|恢复相延迟',
+  t1:['血常规','轻度贫血。','血常规 · 静脉全血;血红蛋白|108 g/L ↓|115–150;平均红细胞体积|96 fL|82–100'],t2:['甲状腺功能','TSH 明显升高，FT4 降低。','甲状腺功能 · 血清;TSH|38.6 mIU/L ↑|0.75–5.60;FT4|6.1 pmol/L ↓|12–22'],
+  key:[0,1,2,5,7],dx:'甲状腺功能减退/重性抑郁障碍/缺铁性贫血/心力衰竭',tx:['review'],adv:'转内分泌科评估左甲状腺素，用药后 6 到 8 周复查，嗜睡、意识不清或体温过低立即急诊',why:'怕冷、便秘、体重增加、心率慢和踝反射延迟，单看哪一样都不特别，放在一起要查甲状腺。TSH 38.6、FT4 降低，是原发性甲状腺功能减退。乏力和迟缓像抑郁，但她兴趣还在，轻度贫血也是它的一部分。',drug:null,
+  b:'怕冷、便秘、体重增加、脱发，半年|兴趣保留，无自伤想法|月经量多，母亲有甲状腺病|无长期用药|体温 36.0 ℃，心率 56|甲状腺弥漫性肿大，踝反射延迟|血红蛋白 108，红细胞不小|TSH 38.6，FT4 6.1',cm:'吃了两个月药，毛衣脱了，档案也找得快了。|我买了减肥药吃，人更没劲了。',rep:'这药是不是要吃一辈子？',job:'档案员/会计/图书管理员',mood:'tired',alias:'甲减|甲状腺机能减退|桥本甲状腺炎',vague:['长胖了','就是胖了，动也不想动。您给我开点减肥的？']},
+ {t:1,l:2,who:['石大勇','男',62,'石材厂工人'],p:4,main:'走路气短，2 年来越来越重',say:'以前扛石板上三楼不带歇的，现在买个菜都要站两回。上了岁数，肺也老了吧。',
+  alt:'跟老伴散步，她得回头等我，等了两年了。|两年，一年比一年喘。早上起来先咳一阵，白痰。|晚上平躺没事，脚也不肿，胸口不疼，没瘦。|十八岁抽到现在，一天一包多。在石材厂干了三十年，灰大。|烟……我少抽点行不行？',
+  v:['36.6',86,'132/82',94],ask:[['气短怎么发展的？咳嗽有痰吗？','两年了，平地走快就喘。早上咳，吐点白痰，每年冬天都要重一回。'],['平躺憋不憋？脚肿不肿？胸痛、咳血、消瘦吗？','能躺平，脚不肿，也没有胸痛和咳血。体重差不多。'],['抽烟多少年？干什么活？','四十多年，一天一包多。石材厂切割，三十年，灰大得很。']],
+  hist:'每年冬天因“支气管炎”就诊一两次。无高血压、心脏病史，无长期用药。',ex:['胸部检查','桶状胸，双肺呼吸音低，呼气延长，散在哮鸣音。双踝无水肿。'],rows:'胸廓|桶状胸;左肺|呼吸音低;右肺|呼吸音低;呼气|延长，散在哮鸣音;双踝|无水肿',
+  t1:['肺功能（用药前后）','用药后 FEV1/FVC 0.58。','肺功能 · 吸入支气管舒张剂后;FEV1/FVC|0.58 ↓|≥ 0.70;FEV1 占预计值|61 % ↓|≥ 80;用药后 FEV1 改善|5 %|＜ 12'],t2:['胸部 X 线','肺野透亮度增加，膈肌低平。','胸片 · 后前位;双肺|透亮度增加，未见肿块;膈肌|低平;心影|狭长'],
+  key:[0,1,2,5,6],dx:'慢性阻塞性肺疾病/心力衰竭/急性支气管炎/肺炎',tx:['review'],adv:'戒烟并提供戒烟门诊信息，转呼吸科定吸入药，接种流感和肺炎疫苗，气促突然加重或口唇发紫呼叫 120',why:'长期吸烟和粉尘接触，慢性咳痰，活动后气短逐年加重，用药后 FEV1/FVC 仍低于 0.70 且改善很小，支持慢性阻塞性肺疾病。能平躺、没有水肿，不像心力衰竭。单看症状和胸片不能确诊，要做肺功能。',drug:null,
+  b:'活动后气短 2 年，渐重，晨起白痰|能平卧，无水肿、胸痛、消瘦|吸烟 40 多年，石材粉尘 30 年|每年冬天“支气管炎”|血氧 94%|桶状胸，呼气延长，哮鸣音|用药后 FEV1/FVC 0.58，改善 5%|膈肌低平，无肿块',cm:'烟盒交给老伴管了，吸的药也学会了。|我想着就是老了，回去照样一天一包。',rep:'戒了还来得及不？',job:'石材厂工人/矿工/装修工',mood:'tired',alias:'慢阻肺|COPD|慢性支气管炎|肺气肿|慢支',vague:['气短','上年纪了，走不动。没啥大事。']},
+ {t:5,l:2,who:['魏东','男',20,'住校技校生'],p:3,main:'全身痒 3 周，夜里抓醒',say:'一熄灯就开始痒，抓到两三点。校医说是湿疹，药膏抹了两管，越抹越多。',
+  alt:'我们宿舍现在半夜没人打呼噜，全在挠。|三个礼拜，手指缝先痒，后来手腕、肚脐边上都有。|白天还行，一钻被窝就受不了。没发烧，没流脓。|抹过激素药膏。上铺也痒，他比我早一个礼拜。|所以……得把我们四个一起治了？',
+  v:['36.5',74,'116/72',99],ask:[['从哪儿开始的？什么时候最痒？','手指缝开始的，现在手腕、肚脐周围、大腿根都有。一进被窝最痒。'],['用过什么药？以前有过皮肤病吗？','校医给的激素药膏，抹了两管没用。以前没得过，也没有鼻炎。'],['身边有人也痒吗？','上铺比我先痒，我们老换着衣服穿。对面床这周也开始了。']],
+  hist:'平素健康，无过敏性疾病，无药物过敏。',ex:['皮肤检查','指缝、腕屈侧、脐周散在红色丘疹，指缝可见数毫米长的灰白色细线，末端有小水疱。'],rows:'指缝|丘疹，灰白色细线状隧道;腕屈侧与脐周|散在丘疹、抓痕;面部与头皮|正常;脓疱|无',
+  t1:['皮屑镜检','见疥螨及虫卵。','皮屑 · 隧道末端刮取;疥螨或虫卵|阳性|未见;真菌菌丝|未见|未见'],t2:['血常规','嗜酸性粒细胞略高。','血常规 · 静脉全血;白细胞|7.0 ×10⁹/L|3.5–9.5;嗜酸性粒细胞|8.8 % ↑|0.4–8.0'],
+  key:[0,2,5,6],dx:'疥疮/湿疹/体癣/急性荨麻疹',tx:['review'],adv:'转皮肤科开外用杀疥药，从脖子到脚涂全身，7 天后重复，同宿舍的人同时治，床单衣物高温洗',why:'夜间剧痒，指缝先发，同宿舍的人相继发病，指缝有隧道，镜检找到疥螨，是疥疮。单看丘疹很像湿疹，激素还会掩盖它。只治一个人会来回传，治好以后还可能再痒几周。',drug:null,
+  b:'指缝起病，夜间剧痒，3 周|激素药膏无效，无过敏体质|室友先后发痒，换穿衣物|无过敏史|体征平稳|指缝隧道，腕与脐周丘疹|找到疥螨|嗜酸性粒细胞略高',cm:'四个人一块儿抹药，一块儿洗床单，终于能睡了。|就我一个人抹了，上铺没抹，又回来了。',rep:'我天天洗澡，怎么会得这个？',job:'住校技校生/工厂实习生/大二学生',mood:'restless',alias:'疥|疥虫|疥螨',vague:['身上痒','就是痒，天气干吧？']},
+ {t:5,l:2,who:['苏曼','女',24,'瑜伽老师'],p:0,main:'躯干起红斑 10 天',say:'先是肚子上一块，我以为是癣，抹了一礼拜癣药。结果后背一夜之间冒出来十几块。',
+  alt:'后背现在像棵圣诞树，学员都不敢站我后面。|两周多前肚子上先来了一块大的，这十天前胸后背陆续冒。|不怎么痒，洗热水澡以后痒一点。没发烧，嘴里没破，手心脚心没有。|抹了一礼拜克霉唑，没变化。没吃新药，没怀孕，上周验过。|会不会留印子？',
+  v:['36.6',70,'108/68',99],ask:[['最早的一块什么样？后来怎么长的？','肚子上一块，椭圆的，比硬币大。十来天以后，前胸后背一批一批冒小的。'],['痒不痒？手心脚心、嘴里有没有？发烧吗？','有一点痒。手心脚心和嘴里都没有，不发烧。'],['用过什么药？有没有可能怀孕？','抹了一礼拜克霉唑，没用。没吃新药，上周验过，没怀孕。']],
+  hist:'平素健康，无长期用药，无药物过敏。',ex:['皮肤检查','下腹一处 3 厘米椭圆形红斑，边缘有领圈状细鳞屑。躯干多发较小的椭圆形斑，长轴沿肋骨方向。'],rows:'下腹|3 cm 椭圆形斑，领圈状鳞屑;躯干|多发小椭圆斑，沿肋骨方向排列;手足掌|无皮疹;口腔黏膜|正常',
+  t1:['皮屑真菌镜检','未见菌丝。','皮屑 · 氢氧化钾涂片;真菌菌丝|未见|未见'],t2:['梅毒血清学筛查','阴性。','血清学 · 静脉血;非特异性抗体|阴性|阴性;特异性抗体|阴性|阴性'],
+  key:[0,1,2,5,6],dx:'玫瑰糠疹/体癣/银屑病/湿疹',tx:['care'],adv:'温水洗澡，涂保湿剂，通常几周到三个月自己消，超过三个月或长到手心脚心来复查',why:'先有一块母斑，再成批出现沿肋骨方向的椭圆斑，边缘有领圈状细屑，镜检没有真菌，符合玫瑰糠疹。它能自愈，不需要抗真菌药。梅毒也会出类似皮疹，筛查阴性可以排除。',drug:null,
+  b:'母斑先出，约 10 天后成批皮疹|轻痒，掌跖和口腔无皮疹，无发热|克霉唑无效，非孕|无长期用药|体征平稳|领圈状鳞屑，沿肋骨排列|镜检无菌丝|梅毒筛查阴性',cm:'果然自己淡了，圣诞树过季了。|我又换了一种癣药，抹得又红又辣。',rep:'会传给学员吗？',job:'瑜伽老师/舞蹈老师/店员',mood:'uneasy',alias:'玫瑰糠疹病|母斑|pityriasis rosea',vague:['起疹子','身上长了点东西，不疼不痒的，就是难看。']},
+ {t:6,l:2,who:['卢凤英','女',66,'退休纺织工'],p:2,main:'双膝痛 3 年，下楼加重',say:'下楼得倒着下。邻居吃的那种止痛药可灵了，您也给我开点吧，我一天吃三回。',
+  alt:'我现在下楼是倒着走的，孙子当我跟他玩呢。|三年了，走多了疼，歇歇就好。早上僵一小会儿，十来分钟。|没有红，没有发烧，没摔过。夜里不疼。|血压高，肾也不太好，去年查过。邻居给了我半板双氯芬酸，吃了三天。|那我这膝盖是不是报废了？',
+  v:['36.5',76,'146/86',97],ask:[['什么时候疼？早上僵多久？','走多了、下楼疼，坐一会儿就好。早上僵十来分钟。'],['红肿、发烧、受过伤吗？夜里疼不疼？','没红没烧，没摔过，夜里能睡。有时候里头咯吱响。'],['有什么老毛病？自己吃过止痛药吗？','血压高，肾不太好。邻居给的双氯芬酸，吃了三天，脚有点肿。']],
+  hist:'高血压 12 年，慢性肾病 3 期，去年 eGFR 47 mL/min/1.73m²。服氨氯地平。无药物过敏。',ex:['膝关节检查','双膝骨性膨大，活动时有骨擦感，内侧关节间隙压痛，无红热，浮髌试验阴性。'],rows:'外观|骨性膨大，无红热;内侧关节间隙|压痛;活动|有骨擦感，屈曲 110°;浮髌试验|阴性',
+  t1:['双膝 X 线','内侧间隙变窄，边缘骨赘。','负重正侧位;内侧关节间隙|变窄;关节边缘|骨赘形成;骨质破坏|未见'],t2:['肾功能与电解质','肌酐升高。','生化 · 血清;肌酐|124 μmol/L ↑|41–81;eGFR|41 mL/min/1.73m² ↓|≥ 90;钾|5.1 mmol/L|3.5–5.3'],
+  key:[0,1,2,3,5,7],dx:'膝骨关节炎/痛风性关节炎/化脓性关节炎/腰椎间盘突出',tx:['care','paracetamol-for-adults'],adv:'停用双氯芬酸，练大腿前侧肌肉，控制体重，两周内复查肾功能和血压，关节红肿发热及时就诊',why:'活动后痛、休息缓解、晨僵很短，有骨擦感和骨赘，是膝骨关节炎。她肾功能比去年又下降了，血压也高，口服双氯芬酸和布洛芬都不合适。先锻炼和减重，需要时用对乙酰氨基酚。',drug:'paracetamol-for-adults',
+  b:'活动后痛，休息缓解，晨僵 10 分钟|无红热、外伤、夜间痛|自服双氯芬酸 3 天，踝肿|慢性肾病 3 期，去年 eGFR 47|血压 146/86|骨擦感，内侧压痛，无积液|间隙变窄，骨赘|肌酐 124，eGFR 41',cm:'练了一个月，能正着下楼了，肾也稳住了。|止痛药我没舍得扔，脚肿得穿不上鞋。',rep:'邻居吃着没事，我怎么就不行？',job:'退休纺织工/退休护工/退休教师',mood:'pain',alias:'骨关节炎|老寒腿|膝关节退变|膝关节炎|OA',vague:['腿疼','腿疼，开点邻居那种止痛药就行。']},
+ {t:6,l:2,who:['毕秀琴','女',52,'面包师'],p:8,main:'右肩痛、抬不高 4 个月',say:'梳个头都费劲，后背的扣子更别想了。我爱人非要给我使劲掰，疼得我眼泪都下来了。',
+  alt:'我现在举手投降都只能投一半。|四个月，先是疼，后来越来越僵。夜里翻身压着就醒。|没摔过，手不麻，脖子转着没事。|两边比，右边差一大截。有糖尿病，吃二甲双胍。|不能硬掰？那我回去得跟他说清楚。',
+  v:['36.5',76,'126/80',98],ask:[['怎么开始的？现在哪个动作最难？','四个月前慢慢疼起来的，这两个月越来越僵。梳头和扣背后的扣子最难。'],['摔过吗？手麻、脖子疼吗？','没摔过，手不麻，转脖子也不影响。'],['别人帮着抬能抬上去吗？有什么病？','也抬不上去，到一半就卡住。有糖尿病，吃二甲双胍。']],
+  hist:'2 型糖尿病 6 年，服二甲双胍。无外伤史，无药物过敏。',ex:['肩关节检查','右肩主动和被动活动均受限，外旋仅 15°，外展 80°。肌力正常，颈部活动不诱发疼痛。'],rows:'主动外展|80°，对侧 175°;被动外展|85°，到末端卡住;外旋|15°，对侧 60°;肩部肌力|正常;颈部活动|不诱发疼痛',
+  t1:['右肩 X 线','未见骨折和钙化。','正位与腋位;骨皮质|连续;关节间隙|正常;钙化|未见'],t2:['空腹血糖与糖化血红蛋白','血糖控制欠佳。','生化 · 静脉血;空腹血糖|8.6 mmol/L ↑|3.9–6.1;糖化血红蛋白|7.9 % ↑|4.0–6.0'],
+  key:[0,1,2,5,6],dx:'肩周炎/肩袖损伤/颈椎病/腕管综合征',tx:['care','review','paracetamol-for-adults'],adv:'热敷后做钟摆和爬墙练习，以能忍受为度，不强行掰，联系内科调整血糖，三个月没进步转康复或骨科',why:'自己抬和别人帮着抬都受限，外旋最明显，肌力正常，是肩周炎。肩袖损伤是自己抬不起来、别人帮着能抬起来。糖尿病患者更容易得，血糖也要一起管。',drug:null,
+  b:'疼痛后渐僵，4 个月|无外伤、麻木、颈痛|被动也抬不高，有糖尿病|服二甲双胍|体征平稳|主被动均受限，外旋 15°，肌力正常|X 线正常|糖化 7.9%',cm:'天天对着墙爬，昨天自己扣上扣子了。|又让他掰了一回，这回真动不了了。',rep:'打一针封闭是不是好得快？',job:'面包师/理发师/食堂阿姨',mood:'pain',alias:'冻结肩|五十肩|粘连性关节囊炎|肩关节周围炎',vague:['胳膊疼','胳膊疼，揉面揉的吧。']},
+ {t:7,l:2,who:['葛老栓','男',71,'果农'],p:9,main:'尿不痛快 1 年，这两天更重',say:'站半天滴答几滴。前两天感冒吃了包感冒药，这下更费劲了，憋得慌。',
+  alt:'浇果树的水管子都比我利索。|一年了，尿线细，等半天，夜里起来四五回。前天起更费劲。|不疼，没有血，没发烧。今早还能尿，就是尿不净。|感冒药吃了两天，药盒我带着呢，说明书上有个伪麻黄碱。|一包感冒药还能堵住尿？',
+  v:['36.6',80,'138/82',97],ask:[['平时小便怎么样？这两天有什么不同？','一年了，要等，尿线细，夜里起四五回。这两天更费劲，今早还能尿一点。'],['尿疼、尿血、发烧、腿没劲吗？','都没有，大便也正常，腿上有劲。'],['最近吃了什么药？','感冒吃了两天感冒药，盒子我带来了，上头写着伪麻黄碱和氯苯那敏。']],
+  hist:'平素健康，无长期用药。无前列腺手术史，无药物过敏。',ex:['下腹与直肠指检','耻骨上轻度膨隆。前列腺Ⅱ度增大，表面光滑，质韧，无结节，无压痛。'],rows:'耻骨上|轻度膨隆;前列腺|Ⅱ度增大，光滑，质韧;结节与压痛|无;会阴感觉|正常',
+  t1:['泌尿系超声','前列腺增大，残余尿增多。','床旁超声 · 排尿后;前列腺体积|58 mL ↑|＜ 30;残余尿|180 mL ↑|＜ 50;双肾|无积水'],t2:['前列腺特异性抗原','在参考范围内。','血清 · 直肠指检前采血;总 PSA|2.9 ng/mL|＜ 4.0'],
+  key:[0,1,2,5,6],dx:'前列腺增生/急性膀胱炎/疑似马尾综合征/肾结石',tx:['review','care'],adv:'停用含伪麻黄碱和抗组胺成分的感冒药，睡前少喝水，约泌尿外科，完全尿不出来立即急诊',why:'一年来等待、尿线细、夜尿多，前列腺光滑增大，是前列腺增生。伪麻黄碱会收紧膀胱出口，氯苯那敏会减弱膀胱收缩，两种一起把排尿推到了临界点。先停感冒药，残余尿较多，要尽早看泌尿外科。',drug:null,
+  b:'排尿费力 1 年，近 2 天加重|无尿痛、血尿、发热、下肢无力|感冒药含伪麻黄碱和氯苯那敏|无长期用药|体征平稳|前列腺光滑增大，无结节|残余尿 180 mL，无肾积水|PSA 2.9',cm:'停了那感冒药，当晚就松快多了。|我又补了两包，半夜去急诊插了管子。',rep:'那我感冒了吃啥？',job:'果农/退休钳工/看门大爷',mood:'uneasy',alias:'前列腺肥大|BPH|良性前列腺增生',vague:['小肚子胀','小肚子胀……这个，能不能找个男大夫说？']},
+ {t:8,l:3,child:1,who:['林可','女',3,'妈妈陪同'],p:5,main:'发热 6 天，嘴唇干裂',say:'烧了六天了，退烧药一过就上来。前天看过一次，说是手足口，可她手上没长泡啊。',
+  alt:'今天第六天，她平时可爱笑了，现在碰都不让碰。|三十九度上下，眼睛红，可是没有眼屎。嘴唇裂得流血，舌头红得像草莓。|身上前天起了红疹子，手脚看着有点肿。不怎么咳。|吃了三天头孢，一点没用。家里没人生病。|住院要住多久？我好请假。',
+  v:['39.2',146,'94/58',98],ask:[['发烧几天了？还有什么不对劲？','第六天了，每天三十九度。眼睛红，嘴唇干裂，舌头特别红。'],['眼睛有分泌物吗？手脚和身上怎么样？','没有眼屎。身上前天起红疹，手背脚背有点肿，不长水泡。'],['吃过什么药？精神、喝水怎么样？','头孢吃了三天，没用。能喝水，尿少一些，特别爱闹。']],
+  hist:'足月出生，按时接种。无药物过敏。家长否认近期接触发热患儿。',ex:['全身检查','双眼结膜充血，无分泌物。口唇皲裂，草莓舌。躯干多形红斑，手足背硬肿。左颈淋巴结约 2 厘米。'],rows:'双眼|充血，无分泌物;口唇与舌|皲裂，草莓舌;躯干|多形红斑;手足|硬肿，掌跖发红;颈部淋巴结|左侧约 2 cm;颈部|柔软',
+  t1:['血常规与 C 反应蛋白','白细胞和 C 反应蛋白明显升高。','血常规 · 末梢血;白细胞|18.4 ×10⁹/L ↑|4.4–11.9;血小板|486 ×10⁹/L ↑|188–472;C 反应蛋白|96 mg/L ↑|＜ 10'],t2:['A 组链球菌快速抗原','阴性。','快速抗原 · 咽拭子;A 组链球菌|阴性|阴性'],
+  key:[0,1,2,5,6],dx:'川崎病/手足口病/猩红热/幼儿急疹',tx:['review','urgent'],quick:[6,7],resp:28,adv:'当天转儿科住院，做心脏超声，起病 10 天内用上丙种球蛋白，不自行给孩子吃阿司匹林',why:'发热超过 5 天，双眼充血没有分泌物，草莓舌，皮疹，手足硬肿，颈淋巴结肿大，抗生素无效，链球菌阴性，要考虑川崎病。它会伤到冠状动脉，及早治疗能明显降低风险，必须当天转诊。',drug:null,
+  b:'发热 6 天，眼红、唇裂、草莓舌|无眼分泌物，皮疹，手足肿，无水疱|头孢 3 天无效，易激惹|按时接种，无接触史|39.2 ℃，心率 146|符合多项川崎病表现|白细胞、血小板、CRP 升高|链球菌阴性',cm:'住了五天院，心脏没事。她又开始笑了。|说是手足口再等等，结果第十一天才住上院。',rep:'不是传染病吧？她弟弟还小。',job:'妈妈陪同/外婆陪同',mood:'restless',alias:'皮肤黏膜淋巴结综合征|Kawasaki',vague:['发烧老不退','就是发烧，别的……她最近脾气特别大。']},
+ {t:8,l:3,child:1,who:['周小满','男',1,'爸爸陪同'],p:1,main:'阵发哭闹、呕吐 8 小时',say:'一阵一阵地哭，哭的时候腿往肚子上蜷，过一会儿又没事了，趴我肩上睡。是不是肠胀气？',
+  alt:'他哭十分钟，睡十分钟，我一晚上没坐下过。|早上六点开始的，隔二十来分钟闹一回，脸都白了。|吐了四回，最后一回发绿。刚才拉了一点，红红的，像果酱。|前几天有点感冒。十一个月，辅食吃得好好的。没碰着没摔着。|现在就走？我去抱他的毯子。',
+  v:['37.4',152,'86/52',98],ask:[['怎么个哭法？多久一次？','二十来分钟一阵，腿蜷起来，脸发白。不哭的时候就蔫蔫地睡。'],['吐了吗？大便什么样？','吐了四回，最后是黄绿色的。刚才尿布上有点红的，黏糊糊像果酱。'],['最近生过病吗？摔过吗？','上周感冒，好得差不多了。没摔过。']],
+  hist:'足月出生，11 月龄，按时接种。无手术史，无药物过敏。',ex:['腹部检查','精神差，右上腹触及腊肠样包块，压之哭闹。肛周见暗红色黏液便。'],rows:'精神|萎靡;右上腹|腊肠样包块;肛周|暗红色黏液便;囟门|略凹',
+  t1:['腹部超声','横切面见同心圆征。','床旁超声;右上腹|同心圆征;腹腔|少量游离液体'],t2:['指尖血糖','4.6 mmol/L。','床旁检测 · 毛细血管血;随机血糖|4.6 mmol/L'],
+  key:[0,1,5],dx:'疑似肠套叠/急性胃肠炎/急性阑尾炎/功能性便秘',tx:['urgent'],quick:[6],resp:36,adv:'立即转运到有小儿外科的医院，途中禁食，交接第一次哭闹和血便的时间',why:'婴儿阵发性哭闹蜷腿、间歇期安静、呕吐，加上果酱样便和腹部包块，要按肠套叠处理。拖久了肠管会坏死，早期多数用空气灌肠就能复位。胃肠炎的哭闹没有这样的节律。',drug:null,
+  b:'阵发哭闹蜷腿，约 20 分钟一次，8 小时|呕吐 4 次，果酱样便|上周感冒，无外伤|11 月龄|心率 152|右上腹包块，精神萎靡|超声见同心圆征|血糖正常',cm:'家属留言　灌肠一次就通了，他现在在啃我的手指头。|家属留言　揉了一下午肚子，晚上开了刀。',rep:'我先给他喂点奶行不行？',job:'爸爸陪同/奶奶陪同',mood:'pain',alias:'肠套叠|小儿肠套叠|intussusception',vague:['老是哭','他就是闹觉，我爱人非说不对劲。']},
+ {t:4,l:2,who:['金国栋','男',59,'公交调度员'],p:4,main:'大腿和肩膀酸痛无力 5 天',say:'从椅子上站起来得撑着桌子。我寻思是流感，可也没发烧啊。',
+  alt:'两条腿像刚跑完马拉松，可我最远就走到站台。|五天了，两边大腿、肩膀都酸，蹲下就起不来。|没发烧没咳嗽，关节不肿。昨天的尿颜色有点深，像浓茶。|降脂药吃两年了，一直没事。十天前牙龈发炎，牙科开了克拉霉素，刚吃完。|两种药各管各的，还能打架？',
+  v:['36.6',82,'134/84',98],ask:[['哪儿酸？做什么动作费劲？','两边大腿和肩膀，站起来、抬胳膊费劲。五天了，一天比一天重。'],['发烧、关节肿吗？小便颜色有变化吗？','没发烧，关节不肿。昨天开始尿像浓茶。'],['在吃什么药？最近加过别的药吗？','辛伐他汀吃了两年。十天前牙龈发炎，牙科开了一周克拉霉素。']],
+  hist:'高脂血症，服辛伐他汀 2 年。上月肌酐 82 μmol/L。无药物过敏。',ex:['四肢检查','双侧大腿和上臂近端肌肉压痛，近端肌力 4 级，远端正常。关节无红肿，感觉正常。'],rows:'近端肌肉|双侧压痛;近端肌力|4 级;远端肌力|5 级;关节|无红肿;感觉|正常',
+  t1:['肌酸激酶','明显升高。','生化 · 血清;肌酸激酶|6840 U/L ↑|50–310'],t2:['肾功能与电解质','肌酐轻度升高。','生化 · 血清;肌酐|118 μmol/L ↑|57–97;钾|5.0 mmol/L|3.5–5.3'],
+  key:[0,1,2,3,5,6,7],dx:'疑似他汀相关肌肉不良反应/流行性感冒/甲状腺功能减退/颈椎病',tx:['review','urgent'],quick:[6,7],adv:'停用辛伐他汀，当天到医院复查肌酸激酶、肾功能和尿，多喝水，尿量变少立即急诊',why:'他汀吃了两年没事，加用克拉霉素后出现近端肌肉酸痛无力和深色尿，肌酸激酶升到上限的二十多倍，肌酐也开始升高，要考虑药物相互作用引起的严重肌损伤。克拉霉素与辛伐他汀不能同用。当天就要转医院处理。',drug:null,
+  b:'近端肌肉酸痛无力 5 天，加重|无发热，尿色变深|辛伐他汀 2 年，10 天前加用克拉霉素|上月肌酐 82|体征平稳|近端肌力 4 级，压痛|肌酸激酶 6840|肌酐 118，较上月升高',cm:'输了三天液，尿清了。以后开药我先把药单掏出来。|我当是累的，去泡了个澡按了个摩，更站不起来了。',rep:'牙科大夫也没问我吃什么药啊。',job:'公交调度员/仓管员/退休钳工',mood:'pain',alias:'他汀肌病|横纹肌溶解|他汀副作用|肌溶解',vague:['浑身酸','浑身酸，没劲，是不是缺钙？']}
+]);
+for(const n of ['传染性单核细胞增多症'])dxChecks[n]='问病程、乏力程度和用过的抗生素，摸颈后淋巴结和脾，看血涂片。左上腹剧痛要警惕脾破裂。';
+dxChecks['慢性阻塞性肺疾病']='问吸烟和粉尘接触，听呼气是否延长，用肺功能确认。突然加重、口唇发紫或意识改变立即急诊。';
+dxChecks['良性阵发性位置性眩晕']='问诱发动作和持续时间，做位置试验。先排查言语、肢体和步态异常。';
 
 </script>
 <script>
@@ -2752,7 +2942,7 @@ const reports=[
  [['PHQ-9 · 近两周','症状总分|17 / 27','第 9 项|0 / 3'],['血常规及甲功','血红蛋白|131 g/L|115–150','TSH|2.4 mIU/L|0.75–5.60']],
  [['特异性 IgE · 血清','花粉组合|阳性|阴性'],['血常规 · 静脉全血','白细胞|6.2 ×10⁹/L|3.5–9.5']],
  [['GAD-7 · 近两周','症状总分|15 / 21'],['甲状腺功能 · 血清','TSH|1.9 mIU/L|0.75–5.60','FT4|15 pmol/L|12–22']],
- [['床旁十二导联 · 急件','心室率|108 次/分','下壁导联|ST 段抬高','处置优先级|立即转运'],['既往胃镜 · 半年前','胃黏膜|慢性炎症','时效|仅供回顾']],
+ [['床旁十二导联 · 急件','心室率|108 次/分','下壁导联|ST 段抬高','aVL 导联|ST 段压低'],['既往胃镜 · 半年前','胃黏膜|慢性炎症','时效|仅供回顾']],
  [['甲状腺功能 · 血清','TSH|2.0 mIU/L|0.75–5.60'],['家属提供 · 近 9 天','夜间睡眠|约 2 小时','日间疲倦|无']],
  [['静息十二导联','心率|76 次/分','节律|窦性','ST-T|无明显异常'],['血常规 · 静脉全血','血红蛋白|127 g/L|115–150']],
  [['既往报告 · 数月前','当时血锂|目标范围内','当前血锂|未知'],['床旁检测 · 毛细血管血','随机血糖|5.8 mmol/L']],
@@ -2784,9 +2974,9 @@ function report(k){
     <div class="report-id">${name}　${patient()[1]}　${patient()[2]} 岁<span>No. ${serial(number())} · ${clock(state.visit.stamps?.[k]??state.now)}</span></div>
     <div class="type-line">${kind}${k===6&&hasScale(id)?btn('scale:'+fixedSheets[id][0],'复核答卷','text-btn'):''}</div>
     <table><thead><tr><th>项目</th><th>结果</th>${ref?'<th>本院参考</th>':''}</tr></thead>
-    <tbody>${rows.map(row=>{const [label,value,range]=row.split('|');return `<tr><td>${label}</td><td class="${value==='阳性'||/[↑↓]/.test(value)||value.includes('抬高')||value.includes('→')?'flag':''}">${value}</td>${ref?`<td>${range||'—'}</td>`:''}</tr>`;}).join('')}</tbody></table>
-    <div class="impression"><b>${k===3?'既往摘要':k===5?'查体提示':'报告提示'}</b>${summary}</div>
-    
+    <tbody>${(spoiled(k)?rowsOf(k):rows).map(row=>{const [label,value,range]=row.split('|');return `<tr><td>${label}</td><td class="${value==='阳性'||/[↑↓]/.test(value)||value.includes('抬高')||value.includes('→')?'flag':''}">${value}</td>${ref?`<td>${range||'—'}</td>`:''}</tr>`;}).join('')}</tbody></table>
+    ${chartArt(k,rows)}${k>3&&(c.hard||spoiled(k)||c.white&&k===4)?'':`<div class="impression"><b>${k===3?'既往摘要':k===5?'查体提示':'报告提示'}</b>${summary}</div>`}
+    ${reportNotes(k)}
     ${coaching()&&mobile()?btn(guideStep().target,'带教下一步 · '+guideStep().label+' ›','text-btn report-guide'):''}
   </div>`;
 }
@@ -2945,6 +3135,7 @@ function chartMessage(k,c){
   if(k===3)return ['病历已调取',c.history];
   if(k===4)return ['体征已记录',`体温 ${c.v[0]} ℃，血压 ${c.v[2]} mmHg，心率 ${c.v[1]} 次/分。拿不准时对照手册里的指标范围。`];
   if(k===5)return [c.child?'家长':patient()[0],castOf()?.reply||replies[caseId()]];
+  if(k>=6&&k<200&&(c.hard||spoiled(k))&&!(k===6&&hasScale(caseId())))return ['报告已归档',spoiled(k)?testName(k)+'　这份结果不能用，要重做。':testName(k)+'　报告出来了。'];
   const lab=labFor(k);if(lab){const x=labResult(lab);return ['报告已归档',x.name+'　'+x.note];}
   if(k>=6&&k<8)return ['报告已归档',c.tests[k-6][0]+'　'+c.tests[k-6][1]];
 }
@@ -2952,7 +3143,7 @@ function chartMessage(k,c){
 </script>
 <script>
 // Practice management, course catalogue and diagnosis reference.
-const fees=[0,320,420,760,880,360,380,440,460];
+const fees=[0,180,420,760,880,360,380,440,460];
 const equipment=[
  ['病案电子化','folder',480,'患者坐下前，既往病历已经调好。'],
  ['护理工作站','heart',640,'护士先分诊测量，患者进门时体征已经记在病历上。'],
@@ -2981,10 +3172,10 @@ const dxCourse=[
 ];
 for(const [g,,course] of extraDx)dxCourse[g].push(course);
 const dxTrack=new Map(dxGroups.flatMap((g,i)=>g[2].map((n,j)=>[n,dxCourse[i][j]])));
-// 目录按科目开放。已学科目的病例里会用到的病名，不管归在哪一科都能选。
-const dxUsed=new Map();
-cases.forEach((c,i)=>c.dx.forEach(n=>{const name=lookup(n)||n;if(!dxUsed.has(name))dxUsed.set(name,new Set());dxUsed.get(name).add(trackOf(i));}));
-const availableDx=n=>known(dxTrack.get(n))||[...(dxUsed.get(n)||[])].some(known);
+// 病名要等对应科目学过、经验够到那一档才出现。已经排进今天候诊的病例除外，免得旧存档写不出诊断。
+const dxTier=new Map(diagnoses.map(n=>{const own=cases.filter(c=>(lookup(c.dx[0])||c.dx[0])===n).map(c=>c.tier);return [n,own.length?Math.min(...own):extraDx.find(x=>x[1]===n)?.[3]||1];}));
+const tierOpen=(i,tier)=>known(i)&&tier<=levelOf(i)+Number(i>0);
+const availableDx=n=>tierOpen(dxTrack.get(n),dxTier.get(n))||(state.line||[]).some(id=>(lookup(cases[id].dx[0])||cases[id].dx[0])===n);
 const visibleDrug=d=>availableDrug(d)||(['result','archive'].includes(bookFrom)&&selected===d.id);
 const details=[
  ['流涕、咽痛、轻咳常一起出现。','以咽痛为主，询问发热与吞咽情况。','关注发热、扁桃体渗出和颈部压痛。仅凭外观难确定病原。','发热、咳嗽伴气促时需要考虑肺部感染。','鼻眼痒、阵发喷嚏、清涕常与接触诱因有关。','鼻塞、面部压痛，需要了解病程是否迁延或先好转又加重。'],
@@ -3092,16 +3283,16 @@ function review(h,archived){
   const c=caseView(h.id,h.mods),v=h.v,applied=v.tx==='rx'?v.med:v.tx;
   const legacy=h.points.length===4,labels=legacy?['诊断','处置','指导','线索']:['诊断','处置',h.fast?'时效':'线索'];
   const max=legacy?[25,35,15,25]:[35,40,25],right=isRight(h),track=trackOf(h.id);
-  const gaps=h.fast?[]:c.key.filter(k=>!v.seen.includes(k));
+  const gaps=h.fast?[]:c.key.filter(k=>!didCheck(v,k));
   const bars=h.points.map((p,i)=>i===0?`<div class="${right?'hit':'miss'}"><small>诊断</small><b>${right?'✓ 正确':'✗ 有出入'}</b></div>`:`<div><small>${labels[i]}</small><b>${p} / ${max[i]}</b><progress max="${max[i]}" value="${p}"></progress></div>`).join('');
-  const notes=[h.danger?'这是急症，需要立即呼叫 120。处置延误，经验大幅减少。':'',h.delay?`从坐下到叫救护车用了 ${h.took??'较长'} 分钟。急症超过 ${urgentLimit} 分钟，或者先做了不必要的检查，都算延误。`:'',h.unsafe?'处方核对遗漏了'+[3,...needAsk(c)].filter(k=>!v.seen.includes(k)).map(k=>actions(c)[k][0]).join('、'):'',gaps.length?'遗漏线索　'+gaps.map(k=>actions(c)[k][0]).join('、'):'',!h.points[0]?'对照下方依据，重新判断病名。':'',!h.points[1]?'处置不符合本例，复习可选方案。':''].filter(Boolean);
+  const notes=[h.danger?'这是急症，需要立即呼叫 120。处置延误，经验大幅减少。':'',h.delay?`从坐下到叫救护车用了 ${h.took??'较长'} 分钟。急症超过 ${urgentLimit} 分钟，或者先做了不必要的检查，都算延误。`:'',h.unsafe?'处方核对遗漏了'+[...[3,...needAsk(c)].filter(k=>!v.seen.includes(k)).map(k=>actions(c)[k][0]),h.needLabs].filter(Boolean).join('、'):'',gaps.length?'遗漏线索　'+gaps.map(k=>actions(c)[k][0]).join('、'):'',!h.points[0]?'对照下方依据，重新判断病名。':'',!h.points[1]?'处置不符合本例，复习可选方案。':''].filter(Boolean);
   panel(icon('folder')+(archived?'病历回顾':'接诊复盘'),`<div class="receipt"><div><b>${recordPatient(h)[0]}　·　${c.dx[0]}</b><p>声望 ${addSign(h.delta)}　${h.income!=null?'本例收入 ¥'+h.income:''}</p></div>${h.xp!=null?`<strong>+${h.xp} <small>经验</small></strong>`:`<strong>${h.score} <small>/ 100</small></strong>`}</div>
-  ${h.xp!=null&&!archived?`<div class="xp-list">${xpBar(track)}</div>${h.up?`<div class="level-up">${icon('star')}<b>${tracks[track].name}升到 ${h.up} 级</b></div>`:''}`:''}
+  ${h.xp!=null&&!archived?`<div class="xp-list">${xpBar(track)}</div>${h.up?`<div class="level-up">${icon('star')}<b>${tracks[track].name}升到 ${h.up} 级</b></div>${h.opened?`<div class="opened">${h.opened}</div>`:''}`:''}`:''}
   <div class="scores">${bars}</div>
   <div class="compare-record"><section><small>你的记录</small><h3>${renameDx(v.label)||c.dx[v.dx]||'诊断待查'}</h3>${applied==='urgent'?'呼叫 120':planName(applied)||'待查'}</section><section><small>参考判断 · 可选方案</small><h3>${c.dx[0]}</h3>${c.tx.map(planName).join(' / ')}</section></div>
   ${notes.length?'<div class="caution"><b>下次注意</b><p>'+notes.join('</p><p>')+'</p></div>':tipLine('本例完成',h.fast?'及时呼叫了 120。':'诊断、处置与关键线索均已覆盖。')}
   <h3>解析</h3><p>${c.why}</p>
-  <p><b>随访与交代　</b>${c.advice}</p>${specReview(h,c)}${scaleReview(h)}
+  <p><b>随访与交代　</b>${c.advice}</p>${strayReview(h,c)}${specReview(h,c)}${scaleReview(h)}
   ${v.tx==='rx'&&!h.points[1]&&medicine(applied)?'<div class="caution">'+medicine(applied).cn+'　'+medicine(applied).risk+'</div>':''}
   <div class="related">${[...new Set([c.drug,v.tx==='rx'&&v.med].filter(Boolean))].map(id=>btn('read:'+id,icon('pill')+medicine(id).cn+' 用药指导','text-btn')).join('')}</div>`,'result review',archived?'':btn('next',index()===state.line.length-1?canWalkIn()?'看看门口还有没有人':(!practiceSave&&storyDue()?([65,73,76,79].includes(storyDue())?'查看来信与电话':'傍晚来访'):'晚间结算'):midday()?'进入下午门诊':'接诊下一位','primary'),archived?'queue':'');
 }
@@ -3131,7 +3322,7 @@ function gainXp(i,n){
 function backfillXp(){
   if(state.xp)return;
   // 旧存档停在剧情中间时，从这一段的开头重新开始，因为看诊环节是新加的。
-  if(state.tale)state.tale={key:state.tale.key,day:state.tale.day,pos:0,lines:[],script:2};
+  if(state.tale)state.tale={key:state.tale.key,day:state.tale.day,pos:0,lines:[],script:3};
   state.xp=tracks.map((t,i)=>state.history.filter(h=>t.ids.includes(h.id)).reduce((sum,h)=>sum+Math.round(xpBase[(cases[h.id].tier||1)-1]*h.score/100),0));
 }
 function xpBar(i,extra=''){
@@ -3146,7 +3337,7 @@ function drawCase(line){
   const all=tracks.flatMap((t,i)=>known(i)?t.ids.map(id=>{
     const over=tierOf(id)-levelOf(i),gap=last.has(id)?state.day-last.get(id):99,fresh=gap>=99?6:Math.min(4,.02+gap*gap/12);
     // 不让同一天挤满同一科。全科基础刚开始只来容易分辨的病。
-    return [id,(over>1||over===1&&i===0&&levelOf(0)<2?0:over===1?fresh*.12:fresh)/(1+2*line.filter(x=>trackOf(x)===i).length)];
+    return [id,(!tierOpen(i,tierOf(id))?0:over===1?fresh*.3:fresh)/(1+2*line.filter(x=>trackOf(x)===i).length)];
   }):[]).filter(([id,w])=>w>0&&!line.includes(id));
   const apart=all.filter(([id])=>!faces.has(cases[id].p)),list=apart.length?apart:all;
   let roll=Math.random()*list.reduce((s,[,w])=>s+w,0);
@@ -3254,10 +3445,14 @@ const indicatorGroups=[
   '来源：北医三院检验参考区间；铁缺乏综述（PMC8744124）；BMJ 2024 维生素 B12 指南摘要；利兹教学医院血锂说明；量表附录见设置中的资料来源。']
 ];
 let rangeTab=0;
+// 指标跟着科目开放：[组, 需要的科目]，单项写在 rangeNeeds。
+const groupNeeds=[[0],[0],[1,4],[0],[1,2],[1]],rangeNeeds={'铁蛋白':[1],'维生素 B12':[1,4],血锂:[3],'PHQ-9 抑郁量表':[2],'GAD-7 焦虑量表':[2]};
+const rangeOpen=i=>(groupNeeds[i]||[0]).some(known);
 function showRanges(){
-  const [name,,rows,from]=indicatorGroups[rangeTab],c=state.phase==='visit'&&has(4)?current():null;
+  if(!rangeOpen(rangeTab))rangeTab=0;
+  const [name,,every,from]=indicatorGroups[rangeTab],rows=every.filter(r=>!rangeNeeds[r[0]]||rangeNeeds[r[0]].some(known)),c=state.phase==='visit'&&has(4)?current():null;
   const mine=c&&rangeTab===0?{体温:c.v[0]+' ℃',心率:c.v[1]+' 次/分',呼吸频率:resp[caseId()]+' 次/分','血压 · 诊室':c.v[2],血氧饱和度:c.v[3]+' %'}:{};
-  panel(icon('book')+'手册',`${bookTabs(1)}<nav class="range-tabs" aria-label="指标分类">${indicatorGroups.map(([n,img],i)=>`<button type="button" data-do="range:${i}" aria-pressed="${i===rangeTab}">${icon(img)}${n}</button>`).join('')}</nav>
+  panel(icon('book')+'手册',`${bookTabs(1)}<nav class="range-tabs" aria-label="指标分类">${indicatorGroups.map(([n,img],i)=>!rangeOpen(i)?'':`<button type="button" data-do="range:${i}" aria-pressed="${i===rangeTab}">${icon(img)}${n}</button>`).join('')}</nav>
     <div class="ranges"><h3>${name}</h3>${rows.map(([label,value,tip])=>`<div class="range"><b>${label}</b><strong>${value}</strong>${mine[label]?`<em>${patient()[0]} ${mine[label]}</em>`:''}<p>${tip}</p></div>`).join('')}<small>${from}</small></div>`,'book-modal range-book','<small>成人一般参考，以实际检验单上的范围为准。仅供游戏学习。</small>',bookFrom||'close');
 }
 const bookTabs=i=>`<nav class="book-tabs" aria-label="手册">${btn('book',icon('pill')+'药品',i?'':'current')}${btn('ranges',icon('heart')+'指标范围',i===1?'current':'')}${known(2)?btn('dsm',icon('ask')+'精神诊断',i===2?'current':''):''}</nav>`;
@@ -3318,8 +3513,16 @@ const pixels={
  hillsNear:['assets/pixel/hillsNear.png?v=ee51ab7456',557,64],
  fields:['assets/pixel/fields.png?v=7260b1a0ce',557,70],
  poles:['assets/pixel/poles.png?v=57c33abb2d',557,200],
- carriage:['assets/pixel/carriage.png?v=202de8456e',557,314]
+ carriage:['assets/pixel/carriage.png?v=202de8456e',557,314],
+ cat0:['assets/pixel/cat0.png?v=db67ca4574',46,28],
+ cat1:['assets/pixel/cat1.png?v=fe3a3680e5',46,28],
+ cat2:['assets/pixel/cat2.png?v=afc0e2adf6',46,28],
+ cat3:['assets/pixel/cat3.png?v=4865d4a4a9',46,28],
+ hesitate:['assets/pixel/hesitate.png?v=94558c0667',19,15],
+ startle:['assets/pixel/startle.png?v=9853c150fe',19,15]
 };
+// 换了衣服颜色的人物图集，由 outfits.py 生成。[图集][换装]
+const outfitArt=[['assets/people0-b.webp?v=6086c6073c','assets/people0-c.webp?v=06d4f984dc'],['assets/people1-b.webp?v=7fd179c482','assets/people1-c.webp?v=ebb83cf668'],['assets/people2-b.webp?v=5867ec81ae','assets/people2-c.webp?v=d7001c20ab']];
 
 </script>
 <script>
@@ -3472,6 +3675,7 @@ function mannerFor(id,person,avoid=[]){
   const [,,age,job]=person,options=Object.keys(voices[id]);
   const likes=[...(age>=55?['chat','chat','polite','terse']:age<=32?['joke','joke','quick','terse']:['quick','polite','chat','joke']),
     ...(/工|仓|司机|配送|维修|包工头|苗圃/.test(job)?['terse','quick']:/教师|老师|会计|文员|出纳|行政|编辑|前台/.test(job)?['polite','polite']:/店|商户|业务|客服/.test(job)?['chat','joke']:[])];
+  if(options.includes('third'))likes.push('plain','alt','third');
   const pool=likes.filter(k=>options.includes(k)&&!avoid.includes(k));
   const rest=options.filter(k=>!avoid.includes(k));
   const list=pool.length?pool:rest.length?rest:options;
@@ -3495,200 +3699,199 @@ const talk=(...answers)=>({answers});
 const exam=id=>({consult:id});
 // 没有旁白，全部由人物自己说：先打招呼、说明来意，再检查，最后交代清楚才走。
 // 字符串里用 | 分开的是连着的几句，「某人：」开头换人说话，不写就是来访的人。'#名字' 是跳转的落点。
-const cheap=(other,reply)=>talk(['把必要的和便宜的方案分开列给他','这一栏便宜的我看懂了。我把贵的折到背面去，先照这边来。','budget'],[other,reply]);
+const cheap=(say,reply,other,answer)=>talk([say,reply,'budget'],[other,answer]);
 const stories={
  2:[4,'寒假 · 几张设计图',[
- '您好，还没下班吧？我叫刘薇薇，家就在老街后头，念大四，刚放寒假回来。|小时候我常来这儿，您爷爷总把糖藏在抽屉第二格。墙上这个钟，我都还认得。',
- '医生：糖现在还放在第二格。今天是哪里不舒服？|头疼，有两三个礼拜了，夜里也睡不踏实。我妈说我是手机看多了。|我在赶毕业设计，天天对着电脑。疼的时候两边太阳穴像箍了个圈。|医生：我先给你查一查，再说怎么办。',
+ '您好您好，还没下班吧？我是刘薇薇，住老街后头，刚放寒假。|哎，这个钟还在啊。小时候来这儿，您爷爷总把糖藏在抽屉第二格，我每回都装不知道。',
+ '医生：糖还在第二格，一会儿你自己拿。先说说，哪里不舒服？|头疼。两三个礼拜了吧，晚上也睡不好。我妈非说是手机看的。|也不全是手机，我赶毕设呢，一天到晚对着电脑。疼起来就这两边，跟戴了个小一号的帽子似的。|医生：好，我查几样，查完跟你说。',
  exam('headache'),
- '医生：没有危险的信号，多半是累出来的紧张性头痛。先把觉睡够，止痛药偶尔吃，别天天吃。|那我就放心了。我还偷偷查过，越查越害怕。|对了，我听我妈说，您以前在上海工作？那您怎么还回来了呀？',
- talk(['我有点想家了。你毕业想去哪里？','我想去大城市做广告策划。我们高中那几个成绩好的，现在都不怎么回来了。'],['那时每天都加班，后来想换个活法。','广告公司好像也要加班。可我挺想试试的。']),
- '您看，这几张就是我的设计图。这两种字体，您觉得哪个好？|医生：……说实话，我没看出有什么区别。|哈哈，我爸也这么说。行，那我回去早点睡，开学前要是还疼，我再来找您。']],
+ '医生：目前看像是紧张性头痛，跟熬夜、久坐有关系。止痛药疼得厉害再吃，别天天吃。|医生：要是哪天突然疼得特别厉害，或者看东西重影，别等，马上去医院。|重影没有。我昨天晚上还上网查来着，查到后来都不敢睡了。|对了，我听我妈说，您以前在上海工作？那您怎么还回来了呀？',
+ talk(['有点想家了。你呢，毕业想去哪儿？','我想去大城市做广告策划。我们高中那几个成绩好的，现在都不怎么回来了。'],['那时候天天加班，想换个活法。','广告公司好像也要加班。……可我还是想去试试。']),
+ '您帮我看个东西呗，我的设计图。这两种字体，您觉得哪个好？|医生：……我看着是一样的。|不一样！您看这个钩。算了，我爸也说一样。|医生：开学前要是还疼，你再来一趟，我给你复查。|好。糖我拿两颗啊，有一颗是给我妈的。走啦，大夫。']],
  4:[1,'闪了腰 · 瓷砖',[
- '大夫，还看吗？我身上都是灰，就站着说吧，别把您椅子坐脏了。|我姓刘，街上都叫我刘师傅。没个固定活儿，搬货、装修、卸水泥，哪儿缺人我去哪儿。',
- '医生：椅子脏了能擦，您先坐。腰怎么了？|前两天搬瓷砖闪了腰。本来想睡一觉就好了，嘿，越睡越疼。|今天上工弯不下去，工头让我先来看看。|医生：那我按一按，再抬抬腿，看有没有伤到神经。',
+ '大夫，还看不？我站着说就行，身上全是灰。|姓刘。搬货、装修、卸水泥，哪儿缺人我上哪儿。',
+ '医生：您坐，椅子脏了我擦。腰怎么了？|前两天搬瓷砖，闪了一下。本来想睡一觉就好了，嘿，越睡越疼。|今天弯不下去了，工头让我赶紧找大夫看看。|医生：我按一按，再抬抬腿，疼您就说。',
  exam('sprain'),
- '医生：是肌肉拉伤，没压到神经。药有几种，我说给您听。|您等会儿，这个多少钱？……那个呢？……还有没有再便宜点的？',
- cheap('说明诊断和需要复诊的情况','明白了，那个单子给我留一张吧。'),
- '大夫，药我就不在您这儿拿了。我认识县里一个开药店的，能便宜几块钱。|明天还能干活吗？|医生：先休息几天，别急着搬重物。|那得看老板同不同意。|诊断单我揣好了。要是腿麻了，我就按您说的赶紧回来。走了啊，大夫。']],
+ '医生：目前看是肌肉拉伤，没压到神经。能用的药有几种，我给您说说。|这个多少钱？……那个呢？|……还有没有再便宜点的？',
+ cheap('我分两栏写，必须用的在左边，能省的在右边','左边这个就行。右边的先不要了。','诊断和哪天复诊，我都写在单子上','行，那个单子给我留一张吧。'),
+ '药我就不在您这儿拿了啊。县里有个开药店的我认识，能便宜几块钱。|医生：可以。您照单子上的名字买，别让他换成别的。|明天还能干活吗？|医生：最好歇几天，重的先别搬。|那得看老板同不同意。|医生：要是腿麻、使不上劲，或者小便费劲，当天就得来，别拖。|记住了。走了啊，大夫。']],
  7:[2,'睡不好 · 两个橘子',[
- '陈大夫在吗？……哦，我说的是老陈大夫。瞧我这嘴，他不在了，现在是你。|我是李春花，就住老街东头，今年七十二。你小时候趴在你爷爷桌底下，把听诊器当耳机戴，你还记得不？',
- '医生：您这么一说，我想起来了。您今天哪儿不舒服？|不是大毛病，就是睡不好，夜里老醒。别的我都清楚着呢，买菜算账，一分都不差。|其实我最近高兴。我孙子在城里上班，忙得很。不过他孝顺，昨天晚上还回来看我了。|他给我买了件新衣裳，陪我在院子里坐了半天。嫌我一个人住不安全，要接我进城。',
+ '陈大夫在不在呀？……哎哟，我说的是老陈大夫。瞧我这嘴，现在是你了。|我李春花呀，老街东头的，七十二了。你小时候趴在你爷爷桌子底下，拿听诊器当耳机，还记得不？',
+ '医生：有点印象。李奶奶，您坐，哪儿不舒服？|也没哪儿不舒服，就是睡不好，夜里老醒。别的我都好着呢，今天买菜，人家少找我五毛钱，我当场就算出来了。|睡不好我也不愁。我孙子在城里上班，忙得很。不过他孝顺，昨天晚上还回来看我了。|给我买了件新衣裳，陪我在院子里坐了半天。嫌我一个人住不安全，要接我进城。',
  talk(['您舍不得这个院子？','他小时候就是在这个院子里长大的。现在出息了，还惦记着我。']),
- '医生：那您坐好，我问几个睡觉的事，再看看您记性怎么样。',
+ '医生：我再问您几件睡觉的事，也看看记性。您慢慢答，不着急。',
  exam('widow'),
- '医生：白天少在藤椅上打盹，晚上会好睡些。过两周您再来，最好让家里人陪着。|行，我让孙子陪我来。|这两个橘子你拿着，他买的，我一个人吃不完。|医生：谢谢李奶奶。天快黑了，回去记得把院门锁好。']],
+ '医生：白天尽量别在藤椅上睡，晚上兴许能好点。过两个礼拜您再来一趟，请家里人陪着，我也跟他们说说。|行，叫我孙子陪我来。|这两个橘子你拿着。他买的，我一个人吃不完。|医生：谢谢李奶奶。天快黑了，我送您到路口。院门回去记得锁。|锁，锁。你爷爷以前也老说这个。']],
  10:[2,'夜里 · 两副碗筷',[
- '儿媳：大夫您好，我是李春花的儿媳妇，住县里，这几天请假回来的。妈，您坐这儿。|我又没病，她非拉我来。|儿媳：妈这阵子半夜起来做饭，摆两副碗筷，坐在桌前一个人说话。邻居说她深更半夜还开院门。',
+ '儿媳：大夫您好，我是她儿媳妇，在县里上班，请假回来的。妈，您坐这儿。|我又没病，她非拉我来。|儿媳：妈这阵子半夜起来做饭，摆两副碗筷，坐在桌前一个人说话。邻居说她深更半夜还开院门。',
  '医生：最近她孙子回来过吗？|儿媳：她孙子过年都没回来，上一次回来是去年清明。',
- talk(['您上次说，他在院子里陪您聊天？','怎么没回来？他就坐在我旁边，还问我冷不冷。你们又不在家，怎么知道？','recall'],['那天晚上，您自己觉得害怕吗？','有什么好怕的？他陪着我呢。']),
- '儿媳：您有办法让她晚上安静一点吗？我明天得上班，连着好几个晚上没合眼了。|医生：您辛苦了。光开安眠药不行，得先弄清楚是怎么回事。我给她查一查。',
+ talk(['李奶奶，您上次说，他在院子里陪您聊天？','怎么没回来？他就坐在我旁边，还问我冷不冷。你们又不在家，怎么知道？','recall'],['李奶奶，那天晚上您自己害怕吗？','有什么好怕的？他陪着我呢。']),
+ '儿媳：您有办法让她晚上安静一点吗？我明天得上班，连着好几个晚上没合眼了。|医生：您也累坏了。不过安眠药我不敢直接开，得先弄清楚是怎么回事。我先查一查。',
  exam('night'),
- '医生：老人家新近出现这种情况，要到上级医院查清原因。转诊单我写好了，今晚谁能陪她？|儿媳：我陪。院门我去换把锁，钥匙我拿着，灶台的气也关上。|你们俩说什么呢，这么小声？|医生：在说让您晚上睡个好觉。先别跟她争有没有人来过，陪她坐一会儿就好。|儿媳：……好。妈，咱们回家，我给您热饭。']],
+ '医生：这种情况我这儿查不全，得去上级医院。转诊单我写好了。今晚谁能陪她？|儿媳：我陪。……单位那边我再说吧。|医生：院门和灶台的气，睡前都看一眼。她要是说有人来了，您先别跟她争。万一发烧，或者人迷迷糊糊叫不醒，夜里也得送医院。|你们俩说什么呢，这么小声？|医生：说您晚上睡觉的事，李奶奶。|我睡得好着呢。……他说今天要来的，我得早点回去。|儿媳：……好。妈，咱们回家。']],
  12:[0,'腰痛 · 那种药',[
- '大夫，是我，周小川。您可能听街坊提过我，没什么好话吧？|从小跟着爷爷奶奶，职校念了两年就不念了，活儿也老换。他们说得也没错。',
- '医生：我只听病人自己说的。今天怎么了？|腰疼得厉害。以前那个大夫给我开过，吃了马上就不疼了。您直接给我开那个就行。',
- talk(['先说说疼在哪儿，疼了几天？','右边。……也可能在左边。一礼拜吧，不，昨天才开始疼得厉害。'],['哪些动作会更疼？有没有受伤？','没摔。坐着疼，走路也疼。昨天？上礼拜？我记不清了。您这儿有那种药吗？']),
- '医生：说得对不上也没关系，疼是要认真看的。你躺到检查床上，我看看。',exam('backPill'),
- '医生：骨头和神经没事。那种药，你最近吃得越来越勤了？',
- talk(['核对用药记录，问他最近怎样用药','药盒丢了。其实……我今天过来，也不全是因为腰疼。没吃那个的时候，心里总是不踏实。']),
- talk(['说明不能照要求开强效药，另约疼痛和用药评估','以前那个大夫可比您好说话。','refusal'],['先听听他担心什么，约好带药盒来复查','您也不开啊？行吧。药盒我回去找找。']),
- '医生：不踏实的感觉是真的，咱们一起想办法。先用不上瘾的止痛办法，下礼拜你带着药盒再来。|……您还是头一个没赶我走，也没给我开药的。|行吧，下礼拜。外头那辆摩托是我的，声音大，您别介意。']],
+ '大夫，忙着呢？我周小川。街上那些人跟您说过我吧。|说我爱打牌，干啥都干不长。职校念了两年，也没念完。……倒也没冤枉我。',
+ '医生：没人跟我说。你今天哪儿不舒服？|腰疼得厉害。以前那个大夫给我开过，吃了马上就不疼了。您直接给我开那个就行。',
+ talk(['先说说，疼在哪儿，疼几天了？','右边。……也可能在左边。一礼拜吧，不，昨天才开始疼得厉害。'],['做什么动作会更疼？受过伤没有？','没摔。坐着疼，走路也疼。昨天？上礼拜？我记不清了。您这儿有那种药吗？']),
+ '医生：你先躺上去，我查一下。药的事查完再说。',exam('backPill'),
+ '医生：骨头和神经没查出问题。那种药，你最近是不是吃得比以前勤了？',
+ talk(['我不是要说你，我得知道你现在怎么吃的','药盒丢了。|……其实我今天过来，也不全是因为腰疼。没吃那个的时候，心里总是不踏实。']),
+ talk(['那种药我现在不能开。咱们另约个时间，专门说这件事','以前那个大夫可比您好说话。','refusal'],['不吃的时候，你担心什么？下回带上药盒，一起看看','您也不开啊？行吧。药盒我回去找找。']),
+ '医生：腰疼我照样给你治，先用别的办法。下礼拜这个时间，我给你留个号。|来不来再说吧。|医生：你别自己一下子全停，也别加量。难受得厉害，先给我打电话。|……行。|外头那摩托是我的，打火声音大，您别嫌吵啊。']],
  15:[1,'咳嗽 · 拆老房子',[
- '大夫，又是我，刘师傅。上回那个腰，您还记得吧？|医生：记得。腰好些了吗？|习惯了，就是早上起床费点劲。上次药没买全，吃几天觉得好些就停了。',
- '今天是咳嗽。最近在城西拆房子，灰大，咳了一个多月，拖着老不好。夜里咳起来，我媳妇都睡不着。|医生：一个多月不能再拖了。先让我听听肺。',
+ '大夫，我，刘师傅。上回看腰那个。|医生：记得。腰怎么样了？|习惯了，就是早上起床费点劲。上次药没买全，吃几天觉得好些就停了。',
+ '今天是咳嗽。最近拆房子，灰大，咳一个多月了，拖着老不好。夜里也咳，我媳妇都没法睡。|医生：一个多月有点久了。您坐近点，我听听肺。',
  exam('dust'),
- '医生：先把防尘口罩戴起来，再去县里拍个胸片，查一下肺功能。|您帮我看看哪个是非做不可的，其他的我过两天再说。',
- cheap('把检查顺序和回诊时间写清楚','好，先把这张单子给我。'),
- '不好意思，我接个电话。喂，妈今天检查怎么样？……行，知道了。|我妈慢性肾病，最近重了，老往县医院跑。老太太以前身体挺好的，也不知道怎么就这样了。|医生：您去县医院陪她的时候，正好把自己的胸片拍了，一趟就够。|哎，这倒是。一趟的事儿。那我把单子收好，下回去就拍。']],
+ '医生：光听还不够，得去县里拍个胸片，再查个肺功能。活儿要是停不下来，防尘口罩一定得戴。|您帮我看看哪个是非做不可的，其他的我过两天再说。',
+ cheap('胸片先拍，这个不能省。肺功能可以往后放一放','那就先拍片子。……多少钱？行，有数了。','先做哪个、哪天回来找我，我都给您写上','好，先把这张单子给我。'),
+ '我接个电话啊。喂，妈今天检查怎么样？……行，知道了。|我妈慢性肾病，最近重了，老往县医院跑。老太太以前身体挺好的，也不知道怎么就这样了。|医生：您下回去陪她，顺道把胸片拍了吧，省得单跑一趟。|……哎，也是。|那我先走了，还得给她送饭去。']],
  18:[2,'半天假 · 他回来了',[
- '陈大夫，你看谁来了！这是我孙子。新衣裳我也穿上了，平时舍不得穿。|孙子：您好，我是她孙子，在城里做技术的。我妈说这次复查必须有人陪。',
- '我们家这个啊，念书的时候年年拿奖状……|孙子：奶奶，这些你都说多少遍了。|你前几天还在院子里说，工作忙完了就……|孙子：我前几天在外地出差，我怎么回来？你能不能别老说这些了？',
- '那天不是你啊？|孙子：……|孙子：医生，还得治多久？我只请了半天假，下午得赶车回去。',
- '医生：检查做得差不多了，方案也定了。药要按时吃，更要紧的是有人陪。',
- talk(['请他一起听完评估和照护安排','孙子：行，您说，我手机静音了。……原来她夜里是这样过的，我妈没跟我讲这么细。'],['先陪她坐一会儿，再谈复诊','孙子：奶奶，袖子这儿有个褶，我给您抻抻。……这件是我妈买的吧？好看。']),
- '医生：能不能定一个固定的时间，每个礼拜给她打个电话？|孙子：礼拜天晚上吧，礼拜天我一般不加班。|你忙你的，别耽误工作。|孙子：不耽误。奶奶，走吧，我先送您回家，还赶得上车。|哎。陈大夫，那我们回去了啊。']],
+ '陈大夫，你看谁来了！我孙子！|孙子：您好。我妈说这次复查得有人陪。|这件新衣裳，就是他买的那件，平时我都舍不得穿。',
+ '我们家这个，在城里做技术的。念书的时候啊，年年拿奖状……|孙子：奶奶，这些你都说多少遍了。|你前几天还在院子里说，工作忙完了就……|孙子：我前几天在外地出差，我怎么回来？你能不能别老说这些了？',
+ '……那天不是你啊？|孙子：……|孙子：医生，还得治多久？我只请了半天假，下午得赶车回去。',
+ '医生：多久我现在说不准。那边的检查结果我看过了，药得按时吃，身边也得有人。',
+ talk(['你坐下听几分钟，这些事家里人得知道','孙子：……行，您说。|孙子：她夜里是这样的？我妈没跟我说。'],['这个不急。你先陪奶奶坐一会儿','孙子：……奶奶，这衣服是我妈买的吧。|是你买的。|孙子：……嗯。挺好看的。']),
+ '医生：你要是能定个时间，每个礼拜给她打个电话，对她有好处。|孙子：礼拜天晚上吧，礼拜天一般不加班。|你忙你的，别耽误工作。|孙子：说了礼拜天了。走吧，我先送你回去，还得赶车。|哎。……陈大夫，我们走了啊。']],
  21:[0,'摔伤 · 奶奶的电话',[
- '朋友：大夫，麻烦您！他骑车摔了，膝盖破了，还说不用来。|没多大事，就蹭破点皮。大夫，又是我，周小川。|医生：坐下，裤腿卷起来。头撞到没有？|没撞头盔，就膝盖着的地。门口有片沙子，车一滑就倒了。',
+ '朋友：大夫！他骑车摔了，还跟我说不用来。|没事，蹭破点皮。……周小川，上回来过的。|医生：我记得。坐这儿，裤腿我帮你卷。头撞着没有？|没有。门口有片沙子，车一滑就趴那儿了。',
  exam('fall'),
- '医生：没伤到骨头。伤口包好了，后天来换一次药，别沾水。|谢了。……等一下，我奶奶打来的。|奶奶？吃着呢，外头吃饭呢。你先睡，我晚点儿就回去。|……大夫，能不能别告诉我奶奶？',
- talk(['我会尊重你的隐私。今晚谁能陪你？','我朋友。我爸妈早就在外地各有各的家了，一年也回不来几次。'],['我听你的。你平常跟谁住？','跟爷爷奶奶。我爸妈在外头各有了家，打小就不怎么回来。']),
- '她年纪大了，跟她说了也没用，又得一晚上睡不着。|医生：不告诉她可以，你自己得上心。发烧、头疼、伤口越来越肿，夜里也要去医院。|朋友：我记着，今晚我住他那儿，我盯着他。|对了，上回说的药盒，我找着了。后天换药一块儿带来。']],
+ '医生：骨头没事。伤口里的沙子洗干净了，后天来换药，这两天别沾水。|行。……等会儿，我奶奶。|奶奶？吃着呢，外头吃饭呢。你先睡，我晚点儿就回去。|……大夫，能不能别告诉我奶奶？',
+ talk(['我不说。不过今晚得有人看着你，谁能陪你？','他呗。我爸妈早就在外地各有各的家了，一年也回不来几次。'],['你不同意，我不会跟她说。你平常跟谁住？','跟爷爷奶奶。我爸妈在外头各有了家，打小就不怎么回来。']),
+ '她年纪大了，跟她说了也没用，又得一晚上睡不着。|医生：嗯。那你自己留意着点。头疼、想吐，或者伤口越来越肿，夜里也得去医院。|朋友：我今晚住他那儿，我盯着。|你呼噜那么响，谁盯谁啊。|……药盒找着了，后天给您带来。走了，大夫。']],
  25:[1,'手掌划伤 · 两份饭',[
- '大夫，快下班了吧？刘师傅。手让瓷片划了一下，我自己拿毛巾按着，血止住了。|医生：来，摊开我看看。',
+ '大夫，快下班了吧？手让瓷片划了一下。|血止住了，我拿毛巾按着来的。|医生：手给我，您别使劲，我看看里头。',
  exam('cut'),
- '多久能好？戴个手套还能干活吗？|医生：一个礼拜左右拆线，这几天别沾水，也别使劲。最近还是到处跑？|我妈现在固定要去透析，来回我得接送，只能找能随时走的活儿。|县医院门口的盒饭贵。后来我找着医院后头一家馒头店。|我妈吃医院的，我在外头吃，省得她看见又要分给我。',
- cheap('约好换药时间，说明伤口要保护','换药的钱也一块儿算算吧，我好留出来。'),
- '医生：后天来换药，那天您要是在县里，在那边换也行，我把情况写在单子上。|行，这回我听您的，针也打了，线也缝了。|换药是十五块，对吧？我记下了。大夫您也早点下班。']],
+ '多久能好？戴个手套还能干活吗？|医生：一个礼拜左右拆线。这几天别沾水，戴手套也不行，捂着容易坏。|我妈现在固定要去透析，来回我得接送，只能找能随时走的活儿。|县医院门口的盒饭贵。后来我找着医院后头一家馒头店。|我妈吃医院的，我在外头吃，省得她看见又要分给我。',
+ cheap('换药的钱我先给您算好，能省的都去掉了','两回是吧？行，我把钱留出来。','后天来换药。中间要是红了、肿了，提前来','换药的钱也一块儿算算吧，我好留出来。'),
+ '医生：后天您要是在县里陪阿姨，就在那边换，伤口情况我写在单子上。|行。|又打针又缝线的，今天花得不少。|医生：这个针不能省。|知道，没说不打。走了，大夫，您也早点下班。']],
  29:[2,'复诊 · 屋里静得很',[
- '陈大夫，下着雨我也来了，说好了今天复诊，我可没忘。|儿媳妇在门口停车，她让我先进来。药都是她给我一格一格分好的。',
- '医生：您记性真好。最近睡得怎么样？|挺好的，就是夜里醒了，屋里静得很。|医生：来，我再给您查一遍。',exam('quiet'),
- '医生：恢复得不错，药先照原来的吃，不要自己停。|大夫，我以前跟您说的那些事，是不是都不是真的？',
- talk(['那时您觉得有人陪着，一定很安心吧。','嗯。那天风挺凉，他怕我冷。'],['我没在那儿。您愿意再跟我讲讲那个院子吗？','院里那棵树，是他上学那年种的。'],['夜里醒着不好过。咱们聊聊能找谁说说话？','我也不想半夜吵人家睡觉。']),
- '不过他现在礼拜天晚上打电话来，有时候说五分钟，有时候说半个钟头。|这个是真的，儿媳妇也听见了。|医生：是真的。下回打电话，您问问他那棵树的事。|好，我问问。这两个橘子您拿着，路上买的，我自己挑的。']],
+ '陈大夫，是我。说好今天来的，我记着呢。|儿媳妇在停车，让我先进来。药是她分的，一格一格的。',
+ '医生：下着雨，您慢点。最近睡得怎么样？|挺好的，就是夜里醒了，屋里静得很。|医生：来，坐这儿，我再给您查一遍。',exam('quiet'),
+ '医生：比上回好。药先别停，也别自己减，下个月再来一趟。|大夫，我以前跟你说的那些事，是不是都不是真的？',
+ talk(['那时候觉得有人陪着，心里踏实吧。','嗯。那天风挺凉，他怕我冷。'],['我没在那儿，不敢说。您愿意再跟我讲讲那个院子吗？','院里那棵树，是他上学那年种的。'],['夜里醒了难受的话，有没有人能说说话？','我也不想半夜吵人家睡觉。']),
+ '他现在礼拜天晚上打电话来。上回说了五分钟，再上回长一点。|这个是真的吧？儿媳妇也听见的。|医生：是真的。|嗯。|橘子你拿着，两个。这回是我自己在路上买的。']],
  31:[3,'暑假 · 背完这一页',[
- '医生您好，等我把这个单词看完……好了。我叫龚一，在外地念大四，暑假回来备考研究生。|书放您桌角行吗？我排队的时候顺便背了两页。',
- '医生：放吧。你是来看什么的？|睡觉的事。早上七点起，学到夜里一两点。上床再背一会儿单词。可真要睡了，又睡不着。白天脑子不转。|有那种吃下去就能睡、第二天一点也不困的药吗？主要是现在时间不够用，等考完就好了。|医生：先不说药，我问你几个问题。',exam('examSleep'),
- talk(['把一天能留给睡眠的时间算一算','只有这么点儿啊。我一直觉得是我睡得太慢。'],['备考这件事，家里怎么说？','我爸已经跟好几个亲戚说了。']),
- '我要是考上了，就是我们家第一个研究生。|医生：那更得让脑子好好歇着。没有吃了不困的安眠药，但是有一张睡眠日记，你带回去记两周。|几点上床，几点睡着……行，这个跟做题打卡差不多。|那我先回去了，今天的英语还差一篇。……知道，十二点前睡。']],
+ '医生您好，稍等，我背完这一页。……好了。|我叫龚一，大四，暑假回来备考研究生。单词书能放您桌角吗？',
+ '医生：放吧。哪里不舒服？|睡觉。早上七点起，学到夜里一两点。上床再背一会儿单词。可真要睡了，又睡不着。白天脑子不转。|有那种吃下去就能睡、第二天一点也不困的药吗？主要是现在时间不够用，等考完就好了。|医生：这种药我没有。你先别急，我多问几句。',exam('examSleep'),
+ talk(['咱们算算，一天留给睡觉的有几个小时','两点到七点……五个小时。|只有这么点儿啊。我一直觉得是我睡得太慢。'],['备考这件事，家里怎么说？','我爸已经跟好几个亲戚说了。']),
+ '我要是考上了，就是我们家第一个研究生。|医生：嗯。那也不能一直这么熬。这张睡眠日记你带回去，几点躺下、几点睡着，记两个礼拜，拿来我看看。|要写多细？精确到分钟吗？|医生：大概就行。先试试十二点前躺下。|十二点……那英语得挪到早上。我回去重新排一下表。谢谢医生。']],
  33:[4,'毕业 · 家具店',[
- '大夫，还记得我吗？刘薇薇，寒假来看头疼的那个。|医生：记得，做设计图的。毕业了？|毕业了。我在外地找了一个月工作，房租倒是交了，工作没找着。我妈托人让我先在家具店做账。|暂时的，攒够钱就出去。',
- '头疼又来了，比上次还勤。止痛药我抽屉里放了一板，疼了就吃一片。|医生：一板多久吃完？我得仔细问问。',exam('headache2'),
- '医生：止痛药吃得太勤，头会更爱疼。先记头痛日记，把吃药的天数减下来，两周后来找我。|好。……不好意思，我看一眼手机。',
+ '大夫，刘薇薇！寒假头疼那个，还记得吧？|医生：记得，做设计图的。毕业了？|毕业了。我在外地找了一个月工作，房租倒是交了，工作没找着。我妈托人让我先在家具店做账。|暂时的啊，攒够钱就出去。',
+ '头又疼了，比上次还勤。止痛药我抽屉里放了一板，疼了就吃一片。|医生：这一板吃了多久？|……没数过。是不是吃多了？|医生：我先问清楚，再跟你说。',exam('headache2'),
+ '医生：是有点多。止痛药吃得太勤，头反而更容易疼。这个头痛日记你带回去，哪天疼、吃没吃药，记一笔，两个礼拜后给我看。|毕业了还有作业啊。……等下，我看眼手机。',
  talk(['在等消息？','投出去的简历，看看有没有人回。刚才是个快递短信。']),
- '您以前刚毕业的时候，找工作也这么难吗？|医生：我第一次去面试，在地铁里紧张得坐过了三站，到的时候人家都下班了。|真的假的？那后来呢？|医生：第二天又去了一次。|……那我也再投几家。谢谢大夫，两周后见。']],
+ '您以前刚毕业的时候，找工作也这么难吗？|医生：也不顺。第一次去面试，紧张，在地铁里坐过了三站。|啊？那人家还要您吗？|医生：到的时候人家下班了。我第二天又去了一趟。|哈哈，那您比我惨。|行，我今晚再投两家。两个礼拜后见啊，大夫。']],
  36:[0,'手部烫伤 · 后厨',[
- '大夫，手，手！让热油溅了。|医生：周小川？快过来，先放到水龙头底下。|我在县城一家馆子里当学徒，刚才颠勺没接住。师傅让我赶紧回镇上找您，说您这儿近。',exam('scald'),
- '医生：水疱别挑，纱布盖着，明天来换。|这手会不会耽误上灶？钱不多，吃住都包，我不想刚去就请假。',
- talk(['这回的工作怎么样？','我们师傅脾气不好，不过是真教东西。以前那些活干了半年，什么都没学会。']),
- '旁边服装店有个姑娘，老来吃我做的炒饭。她说米饭粒粒分开，挺好。|医生：这几天先切配，别碰热锅，一个礼拜差不多能上灶。这次疼得厉害吗？要不要开点止痛的？|不用，忍得住。那种药我也没再吃了。|对了大夫，您再查查，我以前在这儿还欠过钱没？今天一块儿给清了。']],
+ '大夫，手，手！油溅的！|医生：先过来冲水，手别缩。怎么弄的？|颠勺没接住。我在县城一家馆子里当学徒，今天跟师傅回镇上给人做席。',exam('scald'),
+ '医生：水疱别挑，纱布先盖着，明天来换。|这手会不会耽误上灶？钱不多，可吃住都包，我才去没几天，不想请假。',
+ talk(['这回的工作，干得还顺吗？','我们师傅脾气不好，不过是真教东西。以前那些活干了半年，什么都没学会。']),
+ '旁边服装店有个姑娘，老来吃我做的炒饭。她说米饭粒粒分开，挺好。|……您笑什么。|医生：没笑。这几天热锅别碰，让师傅给你换点别的活。不好开口的话，我给你写张单子。|单子就算了，他得念叨我半个月。|医生：疼得睡不着就跟我说，有你能用的药。|不用，忍得住。那种药我也没再吃了。|对了，您再查查，我以前在这儿还欠过钱没？今天一块儿给了。']],
  39:[1,'头晕乏力 · 早饭',[
- '大夫……我先靠一会儿啊。刘师傅。刚才在巷口搬柜子，眼前一黑，工友让我赶紧过来。|医生：别站着，坐下。手怎么这么凉？今天吃饭了吗？|没顾上。早饭经常顾不上，中午也没个准点。',exam('hungry'),
- '医生：是低血糖。先把这杯糖水喝了，十五分钟后再测一次。|……好多了，刚才手抖得杯子都端不住。|腰一直就那样，哪有空歇啊。',
+ '大夫……我先靠会儿。|刚才在巷口搬柜子，眼前一黑，工友把我扶过来的。|医生：您先坐下。手这么凉，今天吃饭了吗？|没顾上。早饭经常顾不上，中午也没个准点。',exam('hungry'),
+ '医生：血糖低了。这杯糖水您喝了，十五分钟后我再测一次。|……齁甜。|医生：腰呢，还疼吗？|腰一直就那样，哪有空歇啊。',
  talk(['阿姨最近怎么样？','现在还行，就是每个礼拜都得去。她老说不治了，我说你别管钱的事。']),
- '医生：您倒了，她怎么办？兜里放几块糖，早饭一定得吃。',
- f=>f.budget>=2?'您这儿的药其实也不贵。我以前不知道，还以为新装修了，什么都得涨价。|今天该拿的药您就给我拿上吧，跟单子放一个袋子里。我这还是第一次在您这儿拿药呢。|医生：好，袋子里我还放了两块糖，路上吃。':'药我就先不拿了，单子您给我开一张。|医生：单子给您，这两块糖也拿着，不要钱。|……那我拿着了。谢谢啊，大夫。']],
+ '医生：早饭您得吃上，馒头也行。兜里再放几块糖，心慌手抖就先吃一块。要是再犯，得来抽血查查。',
+ f=>f.budget>=2?'行。|您这儿的药其实也不贵。我以前不知道，还以为新装修了，什么都得涨价。|今天该拿的，您就给我拿上吧，跟单子放一个袋子里。|医生：好。糖我也放了几块，在袋子边上。':'行。|药我就先不拿了，单子给我开一张就行。|医生：好。这几块糖您拿着，不收钱。|……那我拿着了。谢谢啊，大夫。']],
  43:[3,'秋天 · 第三遍',[
- '医生，又来麻烦您。龚一，暑假记睡眠日记的那个。|日记我记了三周，后来就没记了。上回好了一阵，后来进度落下了，我把闹钟又调早了。',
- '以前背一遍就记住的东西，现在背三遍还是忘。|模考分数不行，还是不够用功吧。|医生：你眼睛都是红的，咖啡先放下。我想多问几句。',exam('mock'),
- talk(['你白天最难受的是什么？','一看见没背完的就心慌。坐下来，脑子里又全是分数。'],['能试着给睡眠多留一点时间吗？','我再少学一小时，这进度更赶不上了。']),
- '医生：记不住，是因为累，不是因为笨。咖啡减到上午一杯，我再帮你约一次心理咨询。|咨询……会不会让人觉得我不行？|我爸每天六点就起来干活了，我坐在屋里读书，有什么好累的。|医生：读书也会累，这不丢人。约在礼拜三下午，你先去一次看看。|……好，礼拜三。我把它写到计划表里。']],
+ '医生您好，又来麻烦您，我是龚一。|日记我记了三周，后面断了，不好意思。上回好了一阵，后来进度落下了，我把闹钟又调早了。',
+ '以前背一遍就记住的东西，现在背三遍还是忘。|模考分数不行，还是不够用功吧。|医生：先不说分数。你手里这杯咖啡，今天第几杯了？|第三杯。|医生：你坐，我问细一点。',exam('mock'),
+ talk(['白天最难受的是什么时候？','一看见没背完的就心慌。坐下来，脑子里又全是分数。'],['能不能再多留一点时间睡觉？','我再少学一小时，这进度更赶不上了。']),
+ '医生：你现在睡得太少，记不住跟这个有关系。咖啡先减到早上一杯。我再帮你约个心理咨询，礼拜三下午。|咨询一次要多久？|医生：差不多五十分钟。中间要是特别难受，别等礼拜三，马上给我打电话。|没到那个程度。|我爸每天六点就起来干活了，我坐在屋里读书，有什么好累的。|医生：你这个样子，就是累着了。先去一次，去完跟我说说怎么样。|……好。那我把礼拜三的数学挪到晚上。|医生：晚上也别排太满。']],
  49:[0,'两个人 · 一件新外套',[
- '大夫，今天不是我看病！是她，感冒了，我陪她来的。|女朋友：您好，我在服装店上班，就在他们饭馆隔壁。嗓子疼，流鼻涕，两天了。|医生：来，张嘴我看看。',exam('coldGirl'),
- '医生：就是普通感冒，多休息，多喝水，三五天就好。|女朋友：那我没事了。您能不能也给他看看？他老喊累，还老是青一块紫一块的。|厨房里磕的吧。以前天天在外头混也没什么事，现在正经上班了，反倒哪儿都不舒服。',
- '我现在能管几道菜了，老板说明年涨工资。我们攒着钱，开春就订婚。|医生：恭喜你们。不过袖子卷上去，让我看一眼。……这几块，不像是磕的。',
- talk(['征得同意，建议他尽快查血常规','行，我去查。明天有两桌酒，忙完我就去。','blood'],['说明淤青和乏力值得重视，帮忙联系医院','您把地址写这儿吧，我带着。','blood']),
- '医生：别拖，这两天就去。结果出来先给我打电话。|女朋友：我盯着他。周小川，你听见没有？|听见了听见了。大夫，开春您可得来喝喜酒啊。']],
+ '大夫，今天不是我，是她。嗓子疼，叫她来她还不来。|女朋友：您好。就是个感冒，他非拉我过来。|医生：来都来了，我看看。几天了？|女朋友：两天。流鼻涕，咽东西有点疼。',exam('coldGirl'),
+ '医生：目前看是普通感冒，多喝水，歇两天。要是烧起来，或者五六天还不见好，再过来。|女朋友：那您顺便看看他行吗？他老喊累，还老是青一块紫一块的。|厨房里磕的吧。以前天天在外头混也没什么事，现在正经上班了，反倒哪儿都不舒服。',
+ '我现在能管几道菜了，老板说明年涨工资。我们攒着钱，开春就订婚。|医生：恭喜你们。……袖子卷上去，我看一眼。|医生：这几块淤青，你记得是怎么磕的吗？|……不记得了。',
+ talk(['光看我看不准。现在抽个血查一下，行吗？','今天真不行，后厨等着我呢。明天有两桌酒，忙完我就来。','blood'],['这个得查血，别拖。去县医院也行，我帮你约','您把地址写这儿吧，我带着。明天有两桌酒，忙完我就去。','blood']),
+ '医生：最迟后天。你要是没去，我给你打电话。|女朋友：我盯着他。周小川，你听见没有？|听见了听见了。大夫，开春您可得来喝喜酒啊。']],
  55:[1,'肩痛 · 不急了',[
- '大夫，好几个月没来了吧。刘师傅。|医生：是有一阵子了。快坐，胳膊怎么了？|右肩膀，抬到这儿就上不去了。穿个外套，得穿半天。',exam('shoulder'),
- '医生：是肩袖劳损。药膏每天抹，再照这张图慢慢活动，别完全不动。|好。|我妈上个月走了。|走的时候倒没怎么受罪。',
- '医生：……您节哀。这几个月，您辛苦了。|嗯。药您看着开吧，都拿了，不用挑便宜的。',
+ '大夫。有几个月没来了。|医生：刘师傅，快坐。哪儿不舒服？|右肩膀。抬到这儿就上不去了，穿个外套得穿半天。',exam('shoulder'),
+ '医生：像是肩袖劳损。药膏先用着，这张图上的动作每天做几下，别一点不动。|好。|……我妈上个月走了。|走的时候倒没怎么受罪。',
+ '医生：……您节哀。|嗯。|药您看着开吧，都拿了。',
  talk(['最近先休息一阵，好吗？','嗯。最近也没什么急着用钱的地方了。']),
- '以前接送她，路上老嫌慢。现在骑车经过县医院，还是会往那边拐。|大夫，您说我这个腰，现在治还来得及吗？|医生：来得及。下礼拜您来，咱们从头好好看一次。|行，那就下礼拜。这回我有空。']],
+ '前两天骑车路过县医院，拐进去了。到门口才想起来。|医生：……嗯。|大夫，您说我这个腰，现在治还来得及吗？|医生：拖得久了点，我不敢说能全好。能治，咱们从头查一遍。您下礼拜哪天有空？|哪天都有空。|医生：那就礼拜一，我等您。|行。']],
  56:[3,'考前 · 倒计时',[
- '医生，我是龚一。您这儿还开着，太好了。|还有二十来天考试。心跳得快，手也抖，饭不想吃。朋友叫我出去吃饭，我推了好几次了。|我有时候坐在书桌前，一下午也看不进去几页书，但又不敢走。',
- '您说，有没有可能一个人突然变笨了？|医生：不会。你先坐，把手给我，咱们一样一样看。',exam('countdown'),
- '医生：心脏没有问题，是身体一直绷着。咖啡停掉，这个电话你存一下，夜里难受就打。|能不能把药开到考试结束以后？我实在不想再花时间来这儿了。|医生：不能一次开那么久。你下周来十分钟就行，我给你留最早的号。|……十分钟，行。|我爸昨天给我打电话，没问我学得怎么样，就问我吃饭没有。|医生：那你吃了没有？|还没。我现在就去吃。']],
+ '医生您好，我是龚一。您还没下班，太好了。|还有二十三天考试。心跳得快，手也抖，饭不想吃。朋友叫我出去吃饭，我推了好几次了。|我有时候坐在书桌前，一下午也看不进去几页书，但又不敢走。',
+ '您说，有没有可能一个人突然变笨了？|医生：我没觉得你变笨。你先坐，心跳快，我得查一下。',exam('countdown'),
+ '医生：心电图没看出问题。咖啡先停了。这个电话你存上，夜里难受就打，有人接。|能不能把药开到考试结束以后？我实在不想再花时间来这儿了。|医生：一次开那么久，我不放心。下礼拜你来一趟，我给你留第一个号，十分钟。|路上来回四十分钟，加起来五十……|行吧，我来。|医生：今天吃饭没有？|还没。|医生：街口那家面馆还开着，吃了再回去。|……好。']],
  59:[4,'年末 · 攒下来的钱',[
- '大夫，刘薇薇，家具店那个。这回不是头疼，头疼好多了，日记我真记了。|是心慌、胸闷，又睡不好。有不犯困的药吗？年底店里特别忙。|医生：先不急着吃药。胸闷要先查心脏。最近家里有什么事吗？|我爸病了一场，攒的钱拿去看病了。妈要照顾他，家里那些事儿我就接过来了。',
+ '大夫，我，刘薇薇。这回不是头疼，头疼好多了，日记我真记了，您看。|是心慌、胸闷，又睡不好。有不犯困的药吗？家具店年底特别忙。|医生：药先等等，胸闷得先看心脏。最近家里有什么事吗？|我爸病了一场，攒的钱拿去看病了。妈要照顾他，家里那些事儿我就接过来了。|没事，他现在能下地了。',
  exam('chest'),
- '医生：心脏和甲状腺都没事，是太累，觉又不够。下周来复查，胸痛就马上去医院。|好，那我今天早点回去。家里的账我明天再算。|对了，我谈了个男朋友。高中同学，在镇上开汽修店。|以前上学的时候还挺看不上他的，现在觉得他人其实蛮好的。|医生：他知道你最近不舒服吗？|知道，他就在外头等着呢，车都没熄火。那我走啦，大夫。']],
+ '医生：心脏和甲状腺这次没查出问题，多半跟累、睡不够有关系。下礼拜来复查。中间要是胸口疼、喘不上气，别等我，直接去医院。|好。那我今天早点睡，账明天再算。|对了，我谈了个男朋友。高中同学，在镇上开汽修店。|以前上学的时候还挺看不上他的，现在觉得他人其实蛮好的。|医生：他今天陪你来的？|在外头呢，车都没熄火，说了他也不听。走啦，大夫。']],
  63:[0,'反复发热 · 二十六号',[
- '大夫，是我，周小川。今天我一个人来的，没跟她说。|医生：你脸色怎么这么白？快坐下。|最近烧了好几回，刷牙老出血，腰带也松了两个眼。我还以为是厨房里太热，觉没睡够。',
- '上回说的检查，一直也没去。那两桌酒后来变成四桌，再后来就忘了。|您看，胳膊上又有新的了。|医生：别说话了，我马上给你抽血。',
+ '大夫，是我。她不知道我来。|医生：你坐。脸色怎么这么白，什么时候开始的？|有些日子了。最近烧了好几回，刷牙老出血，腰带也松了两个眼。|我还以为是厨房里太热，觉没睡够。',
+ '您打电话那两回，我都说忙完就来。那两桌酒，后来变成四桌了。|胳膊上又有新的了，您看。|医生：嗯，看见了。手给我，我先抽血。',
  exam('blood'),
- '医生：小川，你听我说完。这个结果不对劲，血小板太低，随时可能出血。要马上去有血液科的医院。|……是什么病？|医生：我这里确诊不了。要查的里面，有白血病。救护车已经在路上了。',
- talk(['把异常血象和出血情况写进转诊单','那得住院吗？','urgent']),
- '医生：得住院。先查清楚，才知道怎么治。|我这个月二十六号订婚，饭店都订好了。|能不能……先别告诉奶奶？|医生：先不说。可是路上得有人陪你，也得有人知道你在哪儿。|那给她打吧。我自己跟她讲。|……喂？你先别急，你听我说。']],
+ '医生：小川，这个结果很不好。血小板太低，随时可能出血，得马上去有血液科的医院。|……什么病？|医生：我这儿确诊不了，不敢跟你乱说。要查的里头，有白血病。救护车我已经叫了。',
+ talk(['转诊单我写好了，血象和出血的情况都在上头','那得住院吗？','urgent']),
+ '医生：得住。先查清楚，后面怎么治，那边的大夫会跟你说。|我这个月二十六号订婚，饭店都订好了。|能不能……先别告诉奶奶？|医生：奶奶那边我先不说。可路上得有人陪你，给你女朋友打个电话吧。|她今天上晚班。|医生：打吧。|……喂？没事，你先别急。我跟你说个事啊。……你先坐下。']],
  65:[0,'从县城来的电话',[
- '奶奶：喂，是陈大夫吧？我是小川他奶奶。你的号码是他写在本子上的，我照着按的。|医生：是我，奶奶。小川怎么样了？|奶奶：大夫，小川在大医院住下了。医生写的那几个字，我照着念给你听啊。急性……白血病。他们说要住很久。',
- '医生：您知道了？|奶奶：那姑娘跟我说的，说瞒着我我更急。她把店里的工作辞了，在医院旁边租了间房。孩子们说，饭店那边已经退了。|奶奶：他让我跟你说一声，那天幸亏你没让他回去。|医生：您自己也要按时吃饭，有事随时打给我。|奶奶：哎，哎。水开了，我去关火。你忙吧，陈大夫。']],
+ '奶奶：喂？是陈大夫吧？我是小川他奶奶。号码是他写本子上的，我按错了两回。|医生：奶奶，是我。小川怎么样了？|奶奶：大夫，小川在大医院住下了。医生写的那几个字，我照着念给你听啊。急性……白血病。他们说要住很久。',
+ '医生：……您知道了。|奶奶：那姑娘跟我说的，小川还不让她说。|奶奶：她把店里的工作辞了，在医院旁边租了间房。孩子们说，饭店那边已经退了。|医生：您自己呢，饭吃得下吗？有事就打这个号，夜里也行。|奶奶：吃得下，吃得下。……哎，水开了，我得去关火。你忙啊，陈大夫。']],
  71:[3,'春天 · 差了几分',[
- '医生，好久不见，我是龚一。今天不难受，就是路过，来还您的睡眠日记。|没考上，差几分。|医生：……这几个月，你是怎么过来的？|我爸妈没怪我，还说能再供我一年。|那天夜里我起来喝水，听见他俩在商量找谁借钱。我想先找个班上，等能自己养活自己了再考。',
+ '医生您好，我是龚一。今天不看病，路过，把睡眠日记还您。|没考上，差几分。|医生：……这阵子还好吗？|还行。我爸妈没怪我，还说能再供我一年。|那天夜里我起来喝水，听见他俩在商量找谁借钱。我想先找个班上，等能自己养活自己了再考。',
  '现在睡得挺好的。以前躺下就觉得还有东西没背，现在也没什么非得今天做完的事了。|家里还有几盒药。以后睡不着，能接着吃吗？',
- talk(['先带药盒核对，不要自行重新服用','好。下次路过我给您带来。','job']),
- '医生：工作找到了吗？|县城有家物流公司让我下礼拜去试试。送货，得早起。|早起我在行。|医生：那就祝你一路顺。哪天送货到这边，进来喝口水。|好，一定来。']],
- 73:[0,'消息 · 医院的饭',['大夫，我是小川。护士说今天可以玩一会儿手机。|第一个疗程做完了，头发掉光了，她说像个卤蛋。|医生：精神怎么样？吃得下吗？|最近胃口还行。就是这儿的饭实在太难吃了。|医生：能嫌饭难吃，是好事。']],
- 76:[0,'消息 · 出院以后',['大夫，在忙吗？今天血象上来一点了，医生说再观察几天。|医生：太好了。出院以后也要按时复查，别去人多的地方。|知道，她都记在本子上了。|等出院了我得自己做点东西。您吃不吃甜口的？|医生：吃。|那我知道做什么了。']],
- 79:[0,'消息 · 糖醋排骨',['大夫，翻手机翻出来一张以前在餐馆拍的，给您看看。','%糖醋排骨','这是我自己上灶做的第一道菜。师傅尝了一口，没骂我。|等我回去了，您来吃饭，我请客。|医生：好，我把那天空出来。']],
+ talk(['先别吃。药盒拿来我看看，看完再说','好。下次路过我给您带来。','job']),
+ '医生：工作有眉目了吗？|县城有家物流公司，下礼拜去试试。送货，五点半上班。|医生：这么早，睡得够吗？|九点睡就行，我算过了。|医生：那行。哪天送货到这边，进来坐坐。|好。医生再见。']],
+ 73:[0,'消息 · 医院的饭',['大夫，是我，小川。护士今天让玩会儿手机。|第一个疗程打完了。头发掉光了，她说像卤蛋。|医生：这两天发烧没有？吃得下东西吗？|没烧。最近胃口还行。就是这儿的饭实在太难吃了。|医生：外头买的先别吃，想吃什么，问过那边的大夫再说。|知道知道，您跟护士说的一模一样。']],
+ 76:[0,'消息 · 出院以后',['大夫，在忙吗？|今天血象上来一点了，医生说再观察几天，好的话能先回去歇一阵。|医生：那太好了。回去以后哪天复查，你记准了。要是发烧，马上回医院，别等天亮。|她都记本子上了。|等出院了我得自己做点东西。您吃不吃甜口的？|医生：吃。|行，那我想想做什么。']],
+ 79:[0,'消息 · 糖醋排骨',['大夫，翻手机翻到一张，以前在餐馆拍的。','%糖醋排骨','我自己上灶做的第一道菜。师傅尝了一口，没骂我。|等我回去了，您来吃饭，我请客。|医生：好，到时候你叫我。']],
  89:[4,'午饭 · 新刷的墙',[
- '大夫，是我，刘薇薇！这是我先生，就是开汽修店那个。|丈夫：您好您好，上回她心慌，我就在门口车里等着。|我怀孕了，九周。想来问问，平时用的那些药还能不能吃。家里的药盒我都带来了。|医生：恭喜。药盒拿出来，咱们一个一个看。',
+ '大夫，是我，刘薇薇。这是我先生。|丈夫：您好您好，开汽修店那个。|我怀孕了，九周。想问问平时用的那些药，还能不能吃。药盒我都带来了。|医生：恭喜你们。来，一盒一盒看。',
  exam('pregnancy'),
- '医生：叶酸接着吃，布洛芬收起来别碰，头疼了先问产科。|记住了。说来也怪，我现在觉睡得可好了，头也不疼了。|丈夫：那中午吃面？|昨天就吃的面。|丈夫：那你也不能吃辣呀。大夫，她还有什么得忌口的吗？|医生：生的别吃，酒别沾，别的正常吃就行。',
- '您这儿现在弄得越来越好了，墙也刷了。看来当初回来也挺好的。|医生：你呢？还想去大城市吗？|偶尔也想。不过前两天我给店里重新画了个招牌，好多人问是谁设计的。|丈夫：我说是我老婆。走吧，再不去面馆没位子了。|不是说了不吃面吗……大夫再见！']],
+ '医生：叶酸接着吃。布洛芬先收起来，要是已经吃过，产检的时候跟大夫说一声。以后头疼，先问产科。|嗯。最近倒是没怎么疼，觉也睡得好多了。|丈夫：中午吃面？|昨天就吃的面。|丈夫：那你也不能吃辣呀。大夫，她还有什么得忌口的吗？|医生：酒别碰，生的别吃。别的有拿不准的，打电话问我，或者问产科。',
+ '您这儿现在弄得越来越好了，墙也刷了。看来当初回来也挺好的。|医生：慢慢弄的。你呢，还画设计图吗？|偶尔。前两天给店里画了个招牌，还有人问是谁做的。|丈夫：我说是我老婆画的。|你别逢人就说。走吧，到底吃什么？|丈夫：……面？|大夫，我们走了啊。']],
  firstBox:[3,'送货单 · 县城物流',[
- '您好，陈大夫的货，麻烦开下门。……大夫，是我，龚一！|医生：你真来了。快进来，喝口水。|谢谢。我在县城物流公司上班了，这趟刚好分到这边。我看见单子上是您的名字，跟同事换的班。',
+ '您好，陈大夫的货，麻烦开下门。……大夫，是您啊！|医生：龚一？快进来，喝口水。|不喝了，每一站都卡着时间呢。我在县城物流公司上班，这趟刚好分到这边。',
  talk(['还打算考研吗？','今年应该来不及了。明年吧，明年看看。'],['最近干活还习惯吗？','路线记熟了，最近也不怎么跑错门了。']),
- '我爸问我累不累，我说比背单词轻松。|医生：手上这几道口子记得擦药。|小事。箱子给您放这儿，麻烦在手机上签个字。后头还有半车货，我先走啦。']],
+ '医生：手上这几道口子，回去冲干净，抹点药。|小口子，没事。箱子给您放这儿，麻烦在手机上签个字。|后头还有十一家，我先走了啊。']],
  // 赵德胜的支线不固定日期，按 zhaoDue() 的间隔一段接一段。
  zhao1:[5,'膝盖疼 · 旧椅子',[
- '有人在吗？门开着，我就进来了。|医生：您请进，坐这儿。以前来过？|来过，来得多了。这药柜还是老样子，墙倒是新刷的。',
+ '有人没有？门开着，我就进来了啊。|医生：有，您进来坐。以前来过？|来过。药柜没动，墙是新刷的。',
  '你就是老陈家的孙子？都长这么大了。|你小时候我还抱过你呢，抱着抱着就尿了我一身。你爷爷还在旁边笑。',
- '他的听诊器以前就搁在桌子那头，我一伸手就能摸着……|哦，换地方了。|医生：那儿现在放电脑了。听诊器在我这儿，还是他那一副。|好，好。我姓赵，赵德胜，跟你爷爷一块儿当过兵。今天来，是这膝盖不争气。',
- '医生：赵爷爷，您把裤腿卷上来，我看看。',exam('knee'),
- '医生：是膝骨关节炎。药膏每天抹，腿也要练，这张图您拿回去照着做。|行，听你的。你说话这个慢劲儿，跟你爷爷一样。|你在城里做什么工作？怎么突然回来了？',
- talk(['在互联网公司写程序，后来辞了','辞了？……可惜了。'],['一开始当医生，后来转了行，绕了一圈又回来了','绕一圈回来，也不容易。']),
- '你爷爷以前总跟我们说，他孙子以后是要在大城市做大事的。|医生：他没跟我说过这个。|他哪会当着你的面说。行了，药膏我揣好了，不耽误你下班。',
- f=>state.chair===false?'门口那把旧椅子还在不在？以前没事的时候，我就坐那儿跟他聊天。|医生：扩建的时候拆掉了。|哦，拆了。也是，旧了。|那我慢慢走回去。你忙吧。':'门口那把旧椅子还在不在？以前没事的时候，我就坐那儿跟他聊天。|医生：还在，就在门口。|在就好。|我出去坐一会儿再走，你不用管我。']],
+ '他那个听诊器，以前就搁这头……|哦，换成电脑了。|医生：听诊器在我这儿，还是爷爷那副。您怎么称呼？|赵德胜。跟你爷爷一块儿当过兵，他睡我上铺。|今天来，是这个膝盖。上下楼疼。',
+ '医生：赵爷爷，裤腿我帮您卷，您别弯腰。',exam('knee'),
+ '医生：目前看是膝骨关节炎。药膏抹着，图上的动作每天做几下，疼就停。药店的止痛片别自己买来吃，您血压也得留意。|知道了。|你在城里做什么工作？怎么突然回来了？',
+ talk(['在互联网公司写程序，后来辞了','辞了？……可惜了。'],['先当医生，后来转了行，现在又回来了','折腾这一圈。……可惜了。']),
+ '你爷爷以前总跟我们说，他孙子以后是要在大城市做大事的。|医生：……他没跟我说过这个。|那他不能跟你说。|行了，药膏我拿着了。',
+ f=>state.chair===false?'门口那把旧椅子还在不在？以前没事的时候，我就坐那儿跟他聊天。|医生：扩建的时候拆了。对不起，赵爷爷，我不知道。|……拆了啊。|没事，一把椅子。走了。':'门口那把旧椅子还在不在？以前没事的时候，我就坐那儿跟他聊天。|医生：在，一直没动。|在就行。|我出去坐会儿。你忙你的，不用管我。']],
  zhao2:[5,'气喘 · 省城的工作',[
- '小陈大夫……我，老赵。让我先扶着门框，喘口气。|医生：您别动，我来扶您。坐下，靠着。|上个坡就喘，腿也肿了，鞋都穿不进去。你看，鞋带我都没系。',
- '医生：以前查出过什么病吗？血压高不高？|血压？年轻时候就高。药嘛，想起来就吃一片。|医生：我给您好好查一查。',exam('failing'),
- '医生：赵爷爷，您这是心脏没力气了，水都存在腿上。先吃利尿的药，礼拜三我陪您去县医院做个心脏超声。|去县里啊。……行，去就去吧。',
- '说到出门，你爷爷退伍那年，本来要去省城的，你知道吧？工作都联系好了。|家里老人病重，走不开，就留下了。',
+ '小陈大夫……我，老赵。等会儿，我先喘口气。|医生：您先别说话，坐。我扶着您。|没那么邪乎。……就是上个坡，喘。腿也肿，鞋都快穿不进去了。',
+ '医生：以前查出过什么病没有？血压呢？|血压年轻时候就高。药嘛，想起来就吃一片。|医生：好。您坐着别动，我来查。',exam('failing'),
+ '医生：赵爷爷，可能是心脏的毛病，水都存到腿上了。我这儿确诊不了，得去县医院做个心脏超声。礼拜三我陪您去。|去县里？我自己能去。|医生：我正好也要去拿点东西。|……行。',
+ '你爷爷退伍以后，本来要去省城的，你知道吧？工作都联系好了。|后来家里老人病重，没走成。',
  talk(['他从来没跟我说过','他哪好意思跟你说。'],['他那时候甘心吗？','甘心什么呀。']),
- '他那时候脾气比你还倔。刚回来那几年，喝了酒就骂，说这破地方有什么好待的。|医生：我一直以为他从小就喜欢这儿。|哪儿啊。后来诊所开起来了，倒是有人叫他走，他也不走了。|单子我收好了，礼拜三，我记得。你给我把鞋带系上吧，我弯不下腰。|医生：好了。我送您到路口。']],
+ '他那时候脾气比你还倔。刚回来那几年，喝了酒就骂，说这破地方有什么好待的。|医生：……我一直以为他喜欢这儿。|后来诊所开起来了，倒是有人叫他走，他也不走了。|医生：这个药您早上吃。夜里要是躺不下、喘得厉害，别等礼拜三，马上打 120，再给我打电话。|啰嗦。跟你爷爷一个样。|……鞋带给我系一下，我够不着。']],
  zhao3:[5,'复查 · 一袋花生',[
- '小陈大夫，忙着呢？我自己走来的，没喘。|医生：赵爷爷，今天气色好多了。哪儿不舒服？|没什么不舒服，就是来给你看看。|自己种的花生，今年收得不多，你尝尝。|医生：谢谢您。来都来了，我给您复查一下。',exam('recheck'),
- '医生：恢复得真好。每天早上称体重，药一样都别停。|四种药，一格一格的，我数着吃呢。',
+ '忙着呢？我走着来的，没喘。|医生：赵爷爷，快坐。今天哪儿不舒服？|没有。不是你让我来复查的吗。|这个给你。自己种的花生，今年收得不多。|医生：谢谢赵爷爷。那我先给您查。',exam('recheck'),
+ '医生：比上回好多了。药还得接着吃，体重每天早上称一下，要是两三天里突然重了，就来找我。|称着呢，记在日历上了。',
  '最近几个老战友都联系不上了。前些年还有个微信群，现在也没什么人说话。|以前过年还挨个打电话，现在也不知道该打给谁了。',
- talk(['再坐会儿，喝口水','那就再坐会儿。'],['下一位患者到了','好，好，你忙你的。','','end']),
- '你爷爷年轻时候不会骑车。有一回借了队里的车，骑到坡底下刹不住，连人带车进了稻田。|回来跟我们说，是去看稻子的。',
- talk(['后来他学会了吗？','学会了，就是不敢下坡。镇上人都知道，陈大夫下坡是推着车走的。'],['下一位患者到了','好，好，你忙你的。','','end']),
- '他刚开诊所那会儿，字写得太潦草，药房的人拿着方子回来问他，他自己也认不出来。|后来他就买了支钢笔，一笔一画地写。就你桌上那支。',
- talk(['我一直不知道这支笔是这么来的','那你现在知道了。'],['下一位患者到了','好，好，你忙你的。']),
- '#end','这个布口袋我带走啊，下回还能装东西。|医生：您慢走。下个月复查，我等您。|哎，下个月。下回我再跟你讲别的。']],
+ talk(['不急着走，再坐会儿，我给您倒杯水','那再坐会儿。'],['赵爷爷，下一位到了，我得先看病','好，好，你忙你的。','','end']),
+ '你爷爷年轻时候不会骑车，你不知道吧。有一回借了队里的车，骑到坡底下刹不住，连人带车进了稻田。|回来跟我们说，是去看稻子的。',
+ talk(['后来学会了吗？','会了。下坡不敢骑，推着走。镇上人都看见过。'],['赵爷爷，下一位到了，我得先看病','好，好，你忙你的。','','end']),
+ '他刚开诊所那会儿，字写得太潦草。药房的人拿着方子回来问他，他自己也不认得。|后来才买的钢笔，一笔一画地写。就你桌上那支。',
+ talk(['我还以为他字一直这么工整','哪儿啊。那支笔，笔尖都换过两回了。'],['赵爷爷，下一位到了，我得先看病','好，好，你忙你的。']),
+ '#end','布口袋我带走，下回还装东西。|医生：您慢点走。下个月复查，记得来。|知道，下个月。']],
  zhao4:[5,'冬夜 · 等救护车',[
- '邻居：大夫，快看看老赵！他坐在院子里喘不上气，话都说不全。|医生：快扶到椅子上，别让他躺下。赵爷爷，看着我，慢慢吸气。|……躺……躺不下。|邻居：他弓着背坐了半宿了，我听见动静才过去的。',exam('acute'),
- '医生：救护车从县里过来，要二十多分钟。氧气先吸上，我一直在这儿。|邻居：血氧那个数上来了，八十九，九十一了。',
+ '邻居：大夫！快看看老赵！他坐在院子里喘不上气，话都说不全！|医生：扶他坐这儿，别躺。赵爷爷，我在呢，您先别说话。|……躺……躺不下。|邻居：我听见动静才过去的，也不知道他这样坐了多久。',exam('acute'),
+ '医生：救护车从县里过来，得二十多分钟。氧气别摘，我不走。|邻居：这个数上来了，九十一了。',
  '最近……生意怎么样？',
- talk(['还行，比刚开的时候好多了','你爷爷刚开那会儿，一个上午也没几个人。后来慢慢就好了。'],['您先别说话，省点力气','没事。|你爷爷刚开那会儿，一个上午也没几个人。后来慢慢就好了。']),
- '院子里还晾着衣服呢。晚上怕是要下雨，你帮我收一下。|邻居：知道了，知道了，你就别操心了。',
- '邻居：车来了，灯都看见了！|医生：赵爷爷，车上有大夫陪着。药盒和病历我都交给他们。|……门口……那椅子……|医生：给您留着，等您回来坐。']],
+ talk(['还行，比刚开的时候好点','你爷爷刚开那会儿，一个上午也没几个人。后来慢慢就好了。'],['还行。您歇着，先别说话','没事。|你爷爷刚开那会儿，一个上午也没几个人。后来慢慢就好了。']),
+ '院子里还晾着衣服呢。晚上怕是要下雨，你帮我收一下。|邻居：知道了，我回去就收。|还有……被单。|邻居：都收，都收。',
+ '邻居：车来了！|医生：药盒和病历我都交给车上的大夫了，情况也跟他们说了。您坐着，让他们来抬。|……衣服，别忘了。|邻居：忘不了。']],
  zhao5:[6,'老照片',[
- '您好，打扰了。请问您是陈大夫吧？|我是赵德胜的儿子，赵建平，在外地上班，回来办我爸的后事。|医生：您请坐。赵爷爷的事，我很难过。|您别这么说。邻居都跟我讲了，那天晚上多亏您。',
- '我爸的东西收拾得差不多了，翻出来一张照片。用信封装着，压在枕头底下。',
+ '您好，请问是陈大夫吧？|我姓赵，赵建平，赵德胜是我爸。我在外地上班，这次回来办他的事。|医生：您坐。……赵爷爷的事，我听说了。|邻居都跟我讲了，那天晚上麻烦您了。',
+ '我收拾我爸的东西，翻出来一张照片。',
  '&',
- '左边这个是我爸，右边那个，我猜是您爷爷。|医生：是他。我从来没见过他这么年轻的样子。',
+ '左边这个是我爸。右边这个，我猜是您爷爷。|医生：是他。……我没见过他这么年轻的时候。',
  '我爸以前总说起你爷爷。这张照片放您这儿吧，我也不认识上面其他的人。',
- talk(['把照片摆在诊所里','放药柜旁边挺好，一抬头就看得见。我爸要是知道，准得说摆歪了。','photo'],['先收好，以后再摆','也好。夹在您爷爷的门诊簿里，两个人还能做个伴。']),
- f=>state.chair===false?'门口原来是不是有把椅子？我爸老念叨。|医生：有。扩建的时候让我拆了。|没事，旧东西嘛。他就是爱念叨。':'门口那把椅子，我爸老念叨。|医生：还在原来的地方。您走的时候，可以坐一坐。|好，我坐一会儿再走。',
- '我还得赶下午的车。陈大夫，这几个月谢谢您听他说话。他在电话里跟我讲，镇上又有人能陪他聊天了。|医生：路上小心。以后回来，进来坐坐。']],
- rest1:[5,'门口的旧椅子',['大爷：大夫，我不看病，走累了，在你这椅子上坐会儿，成吧？|医生：您坐，想坐多久都行。要不要喝口水？|大爷：不用不用。这椅背让人摸得真滑溜，以前谁老坐这儿啊？|医生：一位姓赵的爷爷，我爷爷的战友。|大爷：哦，老赵。那我可得坐正点儿。……行，歇好了，走了啊。']],
- rest2:[5,'门口的旧椅子',['大爷：我说是八四年那场雪大，门都推不开！|大娘：八四年？明明是九一年，咱家猪圈都压塌了。|大爷：大夫，你给评评理，哪年大？|医生：我那会儿还没出生呢。|大娘：你看看，净问些没用的。走，回家做饭。|大爷：你坐了半天了，该换我坐会儿了。']],
- rest3:[5,'门口的旧椅子',['大娘：陈大夫，我在这儿择会儿菜，不碍事吧？家里没太阳，你这儿晒得着。|医生：不碍事。今天吃豆角？|大娘：焖面。你这儿还热闹，能听见里头叫号，我一个人在家，怪静的。|医生：那您常来坐。|大娘：行。这把豆角给你留着，别推，自己种的。']],
- nextBox:[3,'又一趟送货',['大夫，我又来啦！还是放柜台里头对吧？今天有两件，您点一下。|医生：没错。你最近睡得怎么样？|沾枕头就着。单词书放车上了，等装货的时候看两页，不赶。|医生：不赶就好。|您签个字。外头还有一车货，下回再聊！']]
+ talk(['那我摆在诊所里，行吗？','行，您看着放。药柜那边就挺好。','photo'],['我先收好，以后再摆出来','也好。放您这儿，比放我那儿强。']),
+ f=>state.chair===false?'门口原来是不是有把椅子？我爸老说。|医生：有。扩建的时候拆了。|噢，没事，我就是问问。':'门口那把椅子，就是我爸老说的那把吧？|医生：是。他来了常坐那儿。|……那我坐会儿再走，不耽误您吧？|医生：不耽误，您坐。',
+ '我还得赶下午的车。他在电话里老提您这儿，说又有人能陪他聊天了。谢谢您，陈大夫。|医生：您路上小心。']],
+ rest1:[5,'门口的旧椅子',['大爷：大夫，我不看病，走累了，在你这椅子上坐会儿，成不？|医生：成，您坐。想喝水跟我说。|大爷：不喝，喝了路上没处上厕所。|大爷：这扶手都磨亮了，谁老坐这儿啊？|医生：一位姓赵的爷爷。|大爷：哦，老赵啊。|大爷：……行，歇好了，走了。']],
+ rest2:[5,'门口的旧椅子',['大爷：八四年那场雪，门都推不开！|大娘：九一年。八四年你还在外头修水库呢。|大爷：大夫你说，是不是八四年？|医生：大爷，我那会儿还没出生。|大娘：你问他干什么。起来，回家做饭。|大爷：我还没说完呢。']],
+ rest3:[5,'门口的旧椅子',['大娘：陈大夫，我坐这儿择会儿菜啊。家里晒不着太阳。|医生：您坐。起风了就进屋来。|大娘：不冷。你忙你的，我听你们里头叫号，挺热闹的。|大娘：这把豆角给你留着，自己种的，别推。|医生：那我不客气了，谢谢您。']],
+ nextBox:[3,'又一趟送货',['大夫，是我。今天有两件，您点一下。还放柜台里面？|医生：对，放那儿就行。最近睡得怎么样？|九点半躺下，没多久就着了。单词书在车上，装货的时候看两页。|医生：别太赶。|不赶。您签个字，外头还有一车货。']]
 };
-
 // 走到哪一段：固定日期的来访优先，其次是赵德胜的支线，再其次是旧椅子上的老人。
 const taleOf=key=>state.diary?.find(r=>r.key===key);
 const isDelivery=key=>key==='firstBox'||key==='nextBox';
@@ -3777,7 +3980,7 @@ function windowArt(){
   return Array.from({length:s==='夏'?3:13},(_,i)=>`<rect class="drift" x="${(i*131)%320}" y="${30+(i*27)%300}" width="9" height="6" fill="${colors[i%3]}" style="animation-delay:-${i*.65}s;animation-duration:${5+i%6}s"/>`).join('');
 }
 function startTale(key){
-  state.tale={key,day:calendarDay(),pos:0,lines:[],script:2};state.flags??={};
+  state.tale={key,day:calendarDay(),pos:0,lines:[],script:3};state.flags??={};
   save();showTale();
 }
 function storyAfterClinic(){
@@ -3905,14 +4108,13 @@ function castFor(id){
     const fits=patients.flatMap((p,i)=>p[1]===base[1]&&Math.abs(p[2]-base[2])<=10&&!portraits.has(i)&&i!==previous?[i]:[]);
     const face=pick(fits)??c.p;
     portraits.add(face);
+    const age=Math.round((base[2]+patients[face][2])/2)+Math.floor(Math.random()*7)-3;
     let name;
     do{
-      const surname=pick([...'王陈刘赵钱孙韩梁朱秦沈宋徐冯何唐钟许周丁郑董']);
-      const given=pick((base[1]==='男'?'海涛 伟民 建平 晓东 远航 明哲 志刚 子杰 维新 成浩 江宁 浩然':'小梅 秀兰 佳宁 玲 敏 婷婷 晓雨 静 秋月 怡然 文慧 丽华').split(' '));
-      name=surname+given;
+      name=freshName(base[1],age);
     }while(names.has(name));
     names.add(name);
-    const person=[name,base[1],Math.round((base[2]+patients[face][2])/2)+Math.floor(Math.random()*7)-3,pick(jobPool[id].split('/'))];
+    const person=[name,base[1],age,pick(jobPool[id].split('/'))];
     const options=Object.keys(voices[id]).length;
     // Avoid the voices last heard for this case, then the ones already in today's queue.
     const recent=prior.map(h=>h.manner).filter(Boolean).slice(1-options);
@@ -3921,7 +4123,7 @@ function castFor(id){
     manners.push(manner);
     const [intro,...lines]=voices[id][manner].split('|');
     const ask=c.ask.map(([q],j)=>[q,lines[j]]);
-    return {person,face,intro,manner,ask,reply:lines[3],order:shuffle([0,1,2]),mods:dealMods(id,intro)};
+    return {person,face,outfit:Math.floor(Math.random()*3),intro,manner,ask,reply:lines[3],order:shuffle([0,1,2]),mods:dealMods(id,intro,person[2])};
 }
 
 
@@ -4073,7 +4275,6 @@ const labCatalog=[
  ['sono','腹部与盆腔超声',2,'床旁超声',()=>['肝胆胰脾|未见明显异常','双肾|无积水','腹盆腔|未见游离液体'],/超声/],
  ['bone','疼痛部位 X 线',2,'正侧位',()=>['骨皮质|连续，未见骨折','关节间隙|未见明显狭窄'],/骨.*X/,'bone']
 ];
-const tachy=note=>({ecg:{note}});
 // 编号对应 cases 的下标：{检查: {行名: 值, note: 提示}}
 const labFacts={
  0:{crp:{'超敏 C 反应蛋白':'6 mg/L ↑',note:'轻度升高，病毒感染也常见。'}},
@@ -4093,18 +4294,20 @@ const labFacts={
  53:{cbc:{平均红细胞体积:'102 fL ↑',note:'平均红细胞体积偏大，长期饮酒者常见。'},sono:{肝胆胰脾:'肝脏回声增强，符合脂肪肝',note:'脂肪肝。'},lipid:{甘油三酯:'2.6 mmol/L ↑',note:'甘油三酯偏高。'}},
  54:{stand:{'收缩压下降':'22 mmHg ↑',立位:'',note:'起立后下降超过 20，提示容量不足。'}}
 };
+// 需要学过哪些科目、适用哪些患者，由 hard.js 补全。
+const labNeeds={},labWhen={};
 const labKey=id=>100+labCatalog.findIndex(l=>l[0]===id);
 const labFor=k=>k>=100&&k<200?labCatalog[k-100]:null;
 function labOffered(l){
   const c=current(),need=l[6];
-  if(c.tests.some(([name])=>l[5].test(name)))return false;
+  if(!labOpen(l[0])||c.tests.some(([name])=>l[5].test(name)))return false;
   if(c.child&&['adult','fertile','bone'].includes(need))return false;
   if(need==='fertile')return !male()&&years()>=15&&years()<=50;
   if(need==='bone')return /腰|踝|脚|趾|膝|肩|手麻/.test(c.main);
-  return true;
+  return labWhen[need]?labWhen[need](c):true;
 }
 function labResult(l){
-  const [id,name,,kind,make]=l,fact=labFacts[caseId()]?.[id]||{};
+  const [id,name,,kind,make]=l,c=current(),fact=c.labPatch?.[id]||labFacts[caseId()]?.[id]||strayOf(c,id)||{};
   if(fact.refuse)return {name,kind,rows:['结果|未完成'],note:fact.refuse};
   let rows=make();
   if(id==='stand'&&fact['收缩压下降']){const [s,d]=current().v[2].split('/').map(Number);rows=[`卧位|${s+2}/${d} mmHg`,`立位 3 分钟|${s-20}/${d-6} mmHg`,'收缩压下降|22 mmHg ↑|＜ 20'];}
@@ -4112,17 +4315,20 @@ function labResult(l){
   return {name,kind:name+' · '+kind,rows,note:fact.note||'未见明显异常。'};
 }
 // 病例自带的检查归到哪一类。
-const tabOf=name=>/量表/.test(name)?3:/糖脂/.test(name)?0:/记录|日记|日志|核验|随身|既往|评估/.test(name)?4:/X 线|超声/.test(name)?2:/视力|荧光素|音叉|心电|指尖|卧立位|峰流速/.test(name)?1:0;
+const tabOf=name=>/量表/.test(name)?3:/糖脂/.test(name)?0:/记录|日记|日志|核验|随身|既往|评估/.test(name)?4:/X 线|超声/.test(name)?2:/视力|荧光素|音叉|心电|指尖|卧立位|峰流速|肺功能（|位置诱发/.test(name)?1:0;
+const labTabOpen=i=>i!==3||known(2)||hasScale(caseId());
 function showLabs(tab=labTab){
+  if(!labTabOpen(tab))tab=0;
   labTab=tab;
   const c=current();
   const row=(k,name)=>`<button type="button" class="lab-row ${has(k)?'done':''}" data-do="act:${k}"><span>${name}</span><small>${has(k)?'✓ 查看报告':'约 '+minutesOf(k)+' 分钟 ›'}</small></button>`;
-  const own=c.tests.flatMap(([name],i)=>tabOf(name)===tab?[row(6+i,name)]:[]);
   const rows=tab===3?
     (c.child?['<p>没有适合孩子的量表。</p>']:[...scaleIds.filter(scaleFits).map(id=>{const s=psyScales[id],r=state.visit.sheets?.[id];
       return `<button type="button" class="lab-row ${r?.total!=null?'done':''}" data-do="scale:${id}"><span><b>${s.name}</b>${s.tag}</span><small>${r?.total!=null?`✓ ${r.total} 分`:s.items.length+' 项 · '+minutesOf(scaleKey(id))+' 分钟 ›'}</small></button>`;}),...(known(2)?['<button type="button" class="lab-row" data-do="dsmLab"><span><b>诊断要点</b>逐条核对</span><small>手册 ›</small></button>']:[])]):
-    [...own,...labCatalog.flatMap((l,i)=>l[2]===tab&&labOffered(l)?[row(100+i,l[1])]:[])];
-  panel(icon('lab')+'辅助检查',`<div class="town-strip">现在 ${clock(state.now)}　17:30 关门<b>候诊 ${state.line.length-1-index()} 人</b></div><nav class="range-tabs" aria-label="检查分类">${labTabs.map(([n,img],i)=>`<button type="button" data-do="labs:${i}" aria-pressed="${i===tab}">${icon(img)}${n}</button>`).join('')}</nav>
+    // 2 级以后按名称排，不把本例要做的检查摆在最前面。
+    [...c.tests.flatMap(([name],i)=>tabOf(name)===tab?[[6+i,name]]:[]),...labCatalog.flatMap((l,i)=>l[2]===tab&&labOffered(l)?[[100+i,l[1]]]:[])]
+      .sort((a,b)=>hardCase(c)?a[1].localeCompare(b[1],'zh-CN'):0).map(x=>row(...x));
+  panel(icon('lab')+'辅助检查',`<div class="town-strip">现在 ${clock(state.now)}　17:30 关门<b>候诊 ${state.line.length-1-index()} 人</b></div><nav class="range-tabs" aria-label="检查分类">${labTabs.map(([n,img],i)=>!labTabOpen(i)?'':`<button type="button" data-do="labs:${i}" aria-pressed="${i===tab}">${icon(img)}${n}</button>`).join('')}</nav>
     <div class="lab-list">${rows.join('')||'<p>这位患者没有带来这类资料。</p>'}</div>`,'labs');
 }
 
@@ -4176,15 +4382,17 @@ function caseView(id,mods){
     c.ask=c.ask.map(([q,a],i)=>[q,x.ask?.[i]??a]);
     if(x.more)c.more=c.more.map((m,i)=>x.more[i]?[m[0],m[1],x.more[i][0],x.more[i][1],m[4]]:m);
     if(x.reports)c.reportPatch=x.reports;
+    if(x.labs)c.labPatch=x.labs;
     if(x.tests)c.tests=c.tests.map(([n,t],i)=>[n,x.tests[i]??t]);
   }
   for(const k of ['main','say','v'])if(mods[k])c[k]=mods[k];
   c.dodge=mods.dodge;
+  for(const k of ['hard','white','flaw','stray'])if(mods[k])c[k]=mods[k];
   return c;
 }
 const pickOne=a=>a[Math.floor(Math.random()*a.length)];
 // 按科目等级抽几样变化。急症只会说得含糊，不会乱指病名，也不会岔开话题。
-function dealMods(id,say){
+function dealMods(id,say,age=baseOf(id)[2]){
   const c=cases[id],lv=levelOf(trackOf(id)),m={say},urgent=c.tx[0]==='urgent';
   const psychotic=/精神病|精神分裂|躁狂/.test(c.dx[0]);
   const x=(variants[id]||[]).findIndex(v=>v.lv<=lv);
@@ -4192,17 +4400,361 @@ function dealMods(id,say){
   const grave=urgent||variants[id]?.[m.variant]?.tx?.[0]==='urgent',vague=c.vague||vagueTalk[id];
   const names=c.dx.slice(1).flatMap(n=>layName[n]?[layName[n]]:[]);
   const bag=shuffle([vague&&!m.main&&'vague',!grave&&!psychotic&&names.length&&'trap',!grave&&'dodge',!grave&&!psychotic&&c.mood!=='low'&&!c.child&&'chat'].filter(Boolean));
-  const count=[[0,1,1],[1,1,2],[1,2,2,3]][lv-1];
+  const count=[[0,1,1],[1,2,2],[2,2,3]][lv-1];
   const take=bag.slice(0,pickOne(count));
   if(take.includes('vague'))[m.main,m.say]=vague;
   if(take.includes('trap'))m.say+=pickOne(trapLines)(pickOne(names)).replace('我自己觉得',c.child?'我们自己觉得':'我自己觉得');
-  if(take.includes('chat'))m.say+=pickOne(chatter);
+  if(take.includes('chat'))m.say+=pickOne([...chatter,...(age>=60?elderChat:age>=32&&age<=48?grownChat:[]),...seasonChat[dateOf().season],...seasonChat[dateOf().season]]);
   if(take.includes('dodge'))m.dodge=[Math.floor(Math.random()*3),pickOne(c.child?parentDodges:dodges)];
   if(!m.v&&(c.brief[4]||'')==='体征平稳'){
     const near=(n,d)=>n+Math.floor(Math.random()*(2*d+1))-d,[s,d]=c.v[2].split('/').map(Number);
     m.v=[(+c.v[0]+pickOne([-.1,0,.1])).toFixed(1),Math.max(60,Math.min(98,near(+c.v[1],4))),near(s,4)+'/'+near(d,3),c.v[3]];
   }
+  return hardenMods(id,m);
+}
+
+</script>
+<script>
+// 科目升到 2 级以后的看诊：报告只写结果，标本会作废，紧张的人血压偏高，体检常带出无关的小异常，开药前要看肝肾功能。
+// 新情况第一次出现时，周岚提醒一句，以后不再重复。状态：state.tips、visit.flawed / redo / again。
+const hardCase=c=>!!c.hard;
+function tipOnce(key,title,text){
+  const tips=state.tips??={},at=state.history.length;
+  tips[key]??=at;
+  return tips[key]===at?tipLine(title,text):'';
+}
+
+// 目录里新增的检查。只能往后追加：编号是 100 加下标，已经写进存档。
+labCatalog.push(
+ ['strep','A 组链球菌快速抗原',0,'咽拭子',()=>['A 组链球菌|阴性|阴性'],/链球菌/],
+ ['hp','碳 13 呼气试验',0,'空腹',()=>['超基准值 DOB|1.2 ‰|＜ 4.0'],/呼气试验/,'adult'],
+ ['fob','便潜血',0,'粪便',()=>['潜血|阴性|阴性'],/潜血/,'adult'],
+ ['troponin','高敏肌钙蛋白 T',0,'血清 · 急件',()=>['高敏肌钙蛋白 T|6 ng/L|＜ 14'],/肌钙蛋白/,'adult'],
+ ['bnp','NT-proBNP',0,'血清',()=>['NT-proBNP|68 ng/L|＜ 125'],/proBNP/,'adult'],
+ ['ddimer','D-二聚体',0,'血浆',()=>['D-二聚体|0.28 mg/L FEU|'+(years()>50?'＜ '+(years()/100).toFixed(2):'＜ 0.50')],/二聚体/,'adult'],
+ ['ck','肌酸激酶',0,'血清',()=>[bySex('肌酸激酶|146 U/L|50–310','肌酸激酶|92 U/L|40–200')],/肌酸激酶/,'adult'],
+ ['psa','前列腺特异性抗原',0,'血清',()=>['总 PSA|1.4 ng/mL|＜ 4.0'],/前列腺特异/,'prostate'],
+ ['koh','皮屑真菌镜检',0,'氢氧化钾涂片',()=>['真菌菌丝|未见|未见'],/皮屑/,'skin'],
+ ['vision','视力检查',1,'标准视力表',()=>['右眼|5.0|≥ 5.0','左眼|5.0|≥ 5.0'],/视力/,'eye'],
+ ['spiro','肺功能（用药前后）',1,'吸入支气管舒张剂后',()=>['FEV1/FVC|0.81|≥ 0.70','FEV1 占预计值|94 %|≥ 80'],/肺功能（|峰流速/,'adult'],
+ ['turn','位置诱发试验',1,'双侧对比',()=>['右侧悬头位|未诱发眼震','左侧悬头位|未诱发眼震'],/位置诱发/,'dizzy']
+);
+// 检查跟着科目开放，数字是需要学过的科目，任意一科即可。2 级才出现的写在 labLate。
+Object.assign(labNeeds,{glucose:[1,4],lipid:[1,4],thyroid:[1,2],ferritin:[1],b12:[1,4],uric:[6],hcg:[7],stand:[1,3],sono:[1,7],bone:[6],troponin:[1],bnp:[1],ddimer:[1],ck:[1,4],spiro:[1],psa:[7],koh:[5]});
+const labLate=new Set(['strep','hp','fob','turn','vision']);
+const labOpen=id=>(labNeeds[id]||[0]).some(known)&&(!labLate.has(id)||levelOf(0)>=2||(labNeeds[id]||[]).some(known));
+Object.assign(labWhen,{prostate:c=>male()&&years()>=50,skin:c=>trackOf(c.source)===5||/疹|痒|斑|皮/.test(c.main),eye:c=>/眼/.test(c.main),dizzy:c=>/晕|旋/.test(c.main)});
+const moreFacts={
+ 6:{troponin:{'高敏肌钙蛋白 T':'62 ng/L ↑',note:'升高，支持心肌损伤。已耽误转运。'},ddimer:{'D-二聚体':'0.46 mg/L FEU',note:''}},
+ 18:{ddimer:{'D-二聚体':'1.34 mg/L FEU ↑',note:'感染和高龄都会升高，没有特异性。'},bnp:{'NT-proBNP':'420 ng/L ↑',note:'轻度升高，感染和高龄可见。'}},
+ 26:{ck:{肌酸激酶:'620 U/L ↑',note:'肌肉持续阵挛所致。'}},40:{ddimer:{'D-二聚体':'0.92 mg/L FEU ↑',note:'没有特异性。'}},
+ 62:{crp:{'超敏 C 反应蛋白':'18 mg/L ↑',note:'轻中度升高，病毒感染也可见。'},liver:{谷丙转氨酶:'86 U/L ↑',note:'EB 病毒感染常伴一过性转氨酶升高。'},sono:{肝胆胰脾:'脾长 13.4 cm，轻度增大 ↑',note:'脾大。'}},
+ 66:{bnp:{'NT-proBNP':'680 ng/L ↑',note:'房颤时可升高。'},ddimer:{'D-二聚体':'0.41 mg/L FEU',note:''},stand:{refuse:'心律不齐，读数波动大，未采用。'}},
+ 67:{troponin:{'高敏肌钙蛋白 T':'24 ng/L ↑',note:'轻度升高，右心负荷增加也可见。'},ddimer:{'D-二聚体':'4.20 mg/L FEU ↑',note:'明显升高。'},bnp:{'NT-proBNP':'410 ng/L ↑',note:'右心负荷增加也可升高。'},crp:{'超敏 C 反应蛋白':'22 mg/L ↑',note:'轻度升高。'},stand:{refuse:'起身即眼前发黑，未完成。'},spiro:{refuse:'吸气疼痛，无法配合。'}},
+ 68:{lipid:{总胆固醇:'6.8 mmol/L ↑',低密度脂蛋白:'4.6 mmol/L ↑',note:'甲状腺功能减退常伴胆固醇升高，先治原发病。'},ck:{肌酸激酶:'312 U/L ↑',note:'甲状腺功能减退可伴轻度升高。'},ferritin:{铁蛋白:'41 μg/L',note:'不缺铁。'}},
+ 69:{bnp:{'NT-proBNP':'96 ng/L',note:'不支持心力衰竭。'},ferritin:{}},
+ 72:{urine:{蛋白:'1+ ↑',note:'与慢性肾病相符。'},uric:{尿酸:'396 μmol/L ↑',note:'肾功能减退时可升高，关节没有急性红肿。'}},
+ 73:{finger:{随机血糖:'11.2 mmol/L ↑',note:'偏高。'}},
+ 76:{cbc:{白细胞:'14.6 ×10⁹/L ↑',note:'升高，没有特异性。'}},
+ 77:{urine:{隐血:'3+ ↑',note:'镜下红细胞不多，提示肌红蛋白。'},liver:{谷丙转氨酶:'96 U/L ↑',note:'肌肉损伤时也会升高。'},thyroid:{}}
+};
+for(const [id,x] of Object.entries(moreFacts))labFacts[id]={...labFacts[id],...x};
+
+// 与主诉无关的小异常。只加在本例没有特别结果的项目上。
+const strays=[
+ ['lipid',c=>({低密度脂蛋白:'3.7 mmol/L ↑'}),'低密度脂蛋白略高，约空腹复查，评估心血管风险'],
+ ['uric',c=>male()?{尿酸:'446 μmol/L ↑'}:null,'尿酸略高，没有关节症状时先调整饮食，不急着用药'],
+ ['sono',c=>({肝胆胰脾:'肝脏回声稍增强，余未见异常'}),'轻度脂肪肝，减重、少喝酒，定期复查'],
+ ['urine',c=>({隐血:'1+ ↑'}),'尿隐血 1+，过两周复查一次尿常规'],
+ ['liver',c=>({谷丙转氨酶:male()?'58 U/L ↑':'47 U/L ↑'}),'谷丙转氨酶略高，问清饮酒和用药后复查'],
+ ['bone',c=>years()>=45?{关节间隙:'轻度退行性改变'}:null,'影像上的退变很常见，不一定是疼痛的原因'],
+ ['crp',c=>({'超敏 C 反应蛋白':'4.2 mg/L ↑'}),'C 反应蛋白略高，没有特异性'],
+ ['thyroid',c=>({TSH:'6.3 mIU/L ↑'}),'TSH 略高、FT4 正常，两三个月后复查，不急着用药']
+];
+// 同一种病里新增的变体，2 级起出现。
+(variants[60]??=[]).push({lv:2,ask:{0:'今天中午才开始的，突然发冷，一量三十九度。浑身酸，头疼，走路都飘。'},brief:{0:'突发高热、全身酸痛，起病约 5 小时',6:'甲流、乙流、新冠抗原均阴性'},
+ reports:{0:['抗原检测 · 鼻拭子','甲型流感|阴性|阴性','乙型流感|阴性|阴性','新冠病毒|阴性|阴性']},tests:{0:'均为阴性。起病时间短，阴性不能排除。'},
+ why:'突发高热、全身酸痛，同事两天前确诊流感，临床上仍首先考虑流感。起病才几个小时，病毒量低，抗原可能是假阴性，不能单凭一次阴性就排除，症状持续可以次日复测。退热补液为主，抗生素无效。'});
+(variants[55]??=[]).push({lv:2,history:'高血压 2 年，服氨氯地平。慢性胃溃疡，去年出过血。无药物过敏。',brief:{3:'高血压；胃溃疡出血史'},tx:['paracetamol-for-adults','care'],
+ why:'双侧紧箍样、活动不加重、没有恶心怕光，神经系统检查正常，仍是紧张性头痛。他有溃疡出血史和高血压，不宜用布洛芬，需要时短期用对乙酰氨基酚。'});
+(variants[20]??=[]).push({lv:2,history:'长期膝痛，近三个月每天自服布洛芬。无药物过敏。',brief:{3:'近三个月每天服布洛芬'},labs:{fob:{潜血:'阳性 ↑',note:'提示消化道失血。'}},tx:['review'],
+ why:'小细胞贫血、铁蛋白低，是缺铁性贫血。补铁之前要先找失血的原因：她每天服布洛芬三个月，要警惕胃肠道慢性出血，应停用布洛芬，转诊查胃镜，便潜血阳性更支持。'});
+
+/* 抽取：在 dealMods 之后加上去，存进 cast.mods */
+function hardenMods(id,m){
+  const c=cases[id],track=trackOf(id);
+  if(!state.day||levelOf(track)<2)return m;
+  m.hard=true;
+  const x=variants[id]?.[m.variant],urgent=(x?.tx||c.tx)[0]==='urgent',age=baseOf(id)[2];
+  if(c.child)return m;
+  const [s,d]=(m.v||x?.v||c.v)[2].split('/').map(Number);
+  if(!urgent&&s>=106&&s<=134&&!/血压|冠脉|心力/.test(c.dx.join())&&Math.random()<.35)m.white=[14+Math.floor(Math.random()*12),7+Math.floor(Math.random()*8)];
+  if(!urgent&&Math.random()<.35)m.flaw=Math.random()<.7?'blood':'ecg';
+  if(!urgent&&Math.random()<.6)m.stray=shuffle(strays.map((_,i)=>i)).slice(0,2);
   return m;
+}
+const strayOf=(c,id)=>{
+  if(!c.stray||labFacts[c.source]?.[id]||c.labPatch?.[id])return null;
+  const i=c.stray.find(i=>strays[i][0]===id),fact=i==null?null:strays[i][1](c);
+  return fact?{...fact,note:strays[i][2]+'。',stray:true}:null;
+};
+// 第一次量的血压偏高，静坐后复测才是平时的水平。
+const nervous=(c,v)=>c.white&&!v.again;
+function vitalsNow(c){
+  if(!nervous(c,state.visit))return c;
+  const [s,d]=c.v[2].split('/').map(Number);
+  return {...c,v:[c.v[0],c.v[1],`${s+c.white[0]}/${d+c.white[1]}`,c.v[3]]};
+}
+/* 作废的标本 */
+const spoiled=(k,v=state.visit)=>v.flawed===k&&!v.redo;
+const didCheck=(v,k)=>v.seen.includes(k)&&!spoiled(k,v);
+function maybeSpoil(k){
+  const c=current(),v=state.visit;
+  if(!c.flaw||v.flawed!=null||k<6||k>=200||k>7&&k<100||k===6&&hasScale(caseId())||k<8&&(c.quick||[]).includes(k))return;
+  const name=testName(k);
+  if(c.flaw==='blood'?isBlood(k):/心电图/.test(name))v.flawed=k;
+}
+const flawText=()=>current().flaw==='ecg'?['描记|基线抖动，多个导联读不清','结论|本次不能判读']:['标本|溶血','结论|本次结果不可靠'];
+const redoTime=()=>owns(2)?6:12;
+// 某项检查的结果写成一行。
+function rowsOf(k){
+  const c=current(),lab=labFor(k);
+  if(spoiled(k))return flawText();
+  if(lab)return labResult(lab).rows;
+  if(k===5)return c.examRows||examRows[c.source];
+  return (c.reportPatch?.[k-6]||reports[c.source][k-6]).slice(1);
+}
+const rowLine=k=>rowsOf(k).map(r=>r.split('|').slice(0,2).join(' ')).join('，');
+function reportNotes(k){
+  const c=current(),v=state.visit;
+  if(spoiled(k))return `<div class="impression flawed"><b>需要重做</b>${c.flaw==='ecg'?'擦净皮肤，重新贴好电极。':'换一侧手臂重新采血。'}${btn('redo:'+k,`${c.flaw==='ecg'?'重新描记':'重新采样'} · 约 ${redoTime()} 分钟`,'text-btn')}</div>`+
+    tipOnce('flaw','标本','溶血会让钾和转氨酶假性升高，干扰重的心电图会误判心律。结果不可靠就重做，不要凭它下诊断。');
+  if(k===4&&c.white)return v.again?`<div class="impression"><b>复测</b>静坐 5 分钟后 ${c.v[2]} mmHg，第一次 ${v.again} mmHg。</div>`:
+    `<div class="impression"><b>第一次测量</b>${btn('again','静坐 5 分钟后复测','text-btn')}</div>`+tipOnce('white','血压','刚进诊室，紧张、走得急都会让血压偏高。静坐 5 分钟再量，不凭一次读数下结论。');
+  if(!hardCase(c)||k<4)return '';
+  const lab=labFor(k);
+  return (lab&&strayOf(c,lab[0])?tipOnce('stray','顺带查出的异常','不是每个箭头都和这次的不适有关。先想它能不能解释主诉，不能就记下来，约时间复查。'):'')||
+    tipOnce('plain','读报告','从现在起，这一科的报告只写结果。数值对照参考范围，再和病史、查体放在一起想。');
+}
+
+/* 开药前要看的化验：[检查, 病历里写明也算] */
+const rxLabs={metformin:['renal'],nitrofurantoin:['renal'],colchicine:['renal'],aciclovir:['renal'],furosemide:['renal'],'ibuprofen-for-adults':['renal'],diclofenac:['renal'],olanzapine:['glucose']};
+const rxWritten={renal:/肾功能|肌酐|eGFR|肾病/,glucose:/血糖|糖尿病/};
+function rxMissing(c,id,v=state.visit,age=patient()[2]){
+  if(!hardCase(c)||c.child)return [];
+  if(['ibuprofen-for-adults','diclofenac'].includes(id)&&age<60)return [];
+  return (rxLabs[id]||[]).filter(x=>{
+    const l=labCatalog.find(l=>l[0]===x),own=c.tests.findIndex(([n])=>l[5].test(n));
+    return !(own>=0?didCheck(v,6+own):didCheck(v,labKey(x)))&&!(v.seen.includes(3)&&rxWritten[x].test(c.history));
+  });
+}
+// 为了安全用药还差哪些检查，编号形式，供测试和处方核对使用。
+const rxSteps=(c,id)=>rxMissing(c,id).map(x=>{const l=labCatalog.find(l=>l[0]===x),own=c.tests.findIndex(([n])=>l[5].test(n));return own>=0?6+own:labKey(x);});
+const rxNames=list=>list.map(x=>labCatalog.find(l=>l[0]===x)[1]).join('、');
+
+// 升级时新开放的内容。
+const openNow=()=>[diagnoses.filter(availableDx),labCatalog.filter(l=>labOpen(l[0])).map(l=>l[1]),Object.keys(psyScales).filter(id=>known(2)&&availableDx(scaleFor[id])).map(id=>psyScales[id].name)];
+function openedText(before,limit=8){
+  const now=openNow(),fresh=now.map((list,i)=>list.filter(x=>!before[i].includes(x)));
+  const part=(name,list)=>list.length?`<p><b>${name}</b>　${list.slice(0,limit).join('、')}${list.length>limit?` 等 ${list.length} 项`:''}</p>`:'';
+  return part('新诊断',fresh[0])+part('新检查',fresh[1])+part('新量表',fresh[2]);
+}
+function strayReview(h,c){
+  if(!c.stray)return '';
+  const list=c.stray.filter(i=>{const id=strays[i][0];return h.v.seen.includes(labKey(id))&&!labFacts[c.source]?.[id]&&!c.labPatch?.[id];}).map(i=>strays[i][2]);
+  return list.length?`<p><b>顺带查出的异常　</b>${list.join('；')}。和这次的不适没有直接关系。</p>`:'';
+}
+
+</script>
+<script>
+// 普通患者的素材：名字、职业、说话方式、闲聊。病情事实必须和原病例一致，只换说法。
+// 名字按年纪分代取，避免六十岁的人叫“子涵”。
+const surnames=[...'王李张刘杨黄吴徐孙胡朱高林何郭马罗梁宋郑谢韩唐冯于董萧程曹袁邓许傅沈曾彭吕苏卢蒋蔡贾丁魏薛叶阎余潘杜戴夏钟汪田任姜范方石姚谭廖邹熊金陆郝孔白崔康毛邱秦江史顾侯邵孟龙万段雷钱汤尹黎易常武乔贺赖龚文庞樊兰殷施陶洪翟安颜倪严牛温芦季俞章鲁葛伍韦申尤毕聂焦向柳邢路岳齐梅莫庄辛管祝左涂谷祁耿牟卜路詹关苗凌费纪靳盛童欧甄项曲成游阳裴席卫查屈鲍覃霍翁隋甘景单包司柏宁柯阮桂闵'].concat(['欧阳','上官','司徒','诸葛']);
+const givenNames={
+ 男:['建国 国强 德全 福生 长贵 永年 宝山 树林 广发 金水 有田 根生 水生 万春 世昌 炳坤 兆祥 仁贵 守义 庆丰','志强 卫东 海涛 建军 立新 伟民 少华 文斌 劲松 国栋 向阳 晓东 宏伟 建平 学锋 春雷 泽林 永刚 庆华 家明','浩然 子轩 明哲 宇航 俊熙 一凡 博文 嘉豪 思源 远 晨 天佑 承泽 睿 梓豪 星河 亦舟 景行 知行 阿泽'],
+ 女:['桂英 秀兰 玉珍 淑芬 凤霞 翠花 素琴 月娥 金凤 巧云 兰芳 桂香 惠珍 彩莲 银花 秋菊 春桃 玉梅 招娣 美凤','丽华 红梅 海燕 晓红 艳 雪梅 慧芳 静 爱萍 文娟 丽娟 春燕 美玲 冬梅 雅琴 敏 秋云 小芳 玉洁 佩珊','佳怡 雨桐 思琪 欣然 梦瑶 可欣 诗涵 婉清 语嫣 若溪 晓雨 念 一诺 静姝 安然 知夏 沐晴 小满 阿宁 予安']
+};
+const givenFor=(sex,age)=>pickOne(givenNames[sex][age>=56?0:age>=34?1:2].split(' '));
+// 老人偶尔有老式的小名。
+const freshName=(sex,age)=>age>=60&&Math.random()<.12?pickOne(surnames.slice(0,120))+(sex==='男'?pickOne(['老栓','铁柱','石头','满仓','来福','大海']):pickOne(['大妮','小妹','喜凤','来弟','水仙','阿香'])):pickOne(surnames)+givenFor(sex,age);
+
+// 可以替换进各病例的职业。只收和对白不冲突的。
+const moreJobs={
+ 0:'奶茶店员/图书馆馆员/旅行社计调/宠物店店员',1:'网文作者/翻译/考研学生/漫画助理',2:'退休纺织工/合唱团领唱/退休护士/退休播报员',3:'统计员/审计员/资料员',4:'盆栽店主/农场技术员/茶园工人/公园养护工',5:'项目经理/物流调度/工地监理/采购主管',
+ 6:'货运站装卸工/铁匠铺师傅/屠宰户/鱼贩',7:'房产中介/服装批发商/婚庆主持',8:'便利店夜班店员/夜班护理员/电台导播',9:'退休木匠/退休渔民/退休邮递员/退休锅炉工',10:'药妆店员/售票员/图文店员',11:'动画师/字幕译者/调音师',
+ 12:'社区网格员/图书管理员/税务窗口文员',13:'实验室助理/见习律师/师范生',14:'五金店主/电梯维保员/汽修店老板',15:'跑腿员/冷链配送员/水果店送货员',16:'跆拳道教练/救生员/户外领队',17:'理发学徒/高三复读生/篮球裁判',18:'退休农技员/退休裁缝/老茶馆老板娘',
+ 19:'长途客车司机/工地食堂老板/混凝土车司机',20:'幼教老师/文具店主/讲解员',21:'退休测绘员/退休列车长/象棋馆老板',22:'售后客服/导购员/呼叫中心班长',23:'人事专员/档案员/保险内勤',24:'保险顾问/汽车销售/培训讲师',25:'退休泥瓦匠/门卫/退休船工',
+ 26:'报关员/统计员/房产文员',27:'退休播音员/广场舞领队/退休厨师',28:'退休药剂师/退休船厂工人/退休测量员',29:'甜品师/酒店服务员/插花师',30:'洗车工/宠物美容师/护士/豆腐坊工人',31:'外卖员/篮球教练/搬家工人',32:'退休营业员/早点铺老板/退休绣工',33:'滑板店员/快递员/武校学生',
+ 34:'海鲜批发商/酒水代理/火锅店老板',35:'绣花工/美发师/电子厂工人/剥虾工',36:'码头工/果园工/泥瓦工/冷库搬运工',37:'空乘/讲解员/售票员/地铁站务',38:'剧场场务/师范生/书店店员',39:'裁缝/茶楼服务员/保洁员',40:'房产中介/直播运营/会展销售',
+ 45:'市场专员/活动策划/人事',46:'质检员/微生物检验员/牙科助理',47:'货运司机/吊车司机/道路养护工',48:'出版社编辑/会计助理/资料员',49:'广告文案/自媒体编辑/产品经理',50:'档案员/校对员/图书编目员',53:'泥瓦匠/酒水批发商/吊顶师傅',54:'健身操教练/艺考生/平面模特',
+ 55:'校对员/剪辑师/客服主管/税务师',56:'导购员/研究生/剧本杀主持',57:'托管班老师/绘本馆老师/钢琴老师',58:'实验员/网管/宠物医院助理',59:'银行柜员/售票员/收费站收费员',60:'超市理货员/驾校教练/影院检票员',61:'家具厂工人/石雕师傅/伐木工/油漆工',
+ 62:'高三学生/舞蹈系学生/实验室助理',63:'夜市摊主/网吧夜班网管/货场看守',64:'绣坊老板/社区食堂厨师/退休售票员',65:'退休护士/菜场会计/退休播音员',66:'退休木匠/退休邮递员/钓具店老板',67:'游戏策划/翻译/证券分析师',68:'出纳/语文老师/书店店长',69:'铸造厂工人/粮站搬运工/砖窑师傅',
+ 70:'厨师学徒/职校学生/厂区宿管',71:'咖啡师/幼教老师/花艺师',72:'退休售货员/退休环卫工/退休厨师',73:'钢琴老师/裁缝/粉笔画老师',74:'退休司机/茶农/退休钳工',77:'出租车司机/菜场管理员/物业经理'
+};
+for(const [id,list] of Object.entries(moreJobs))jobPool[id]=[...new Set((jobPool[id]+'/'+list).split('/'))].join('/');
+
+// 第三种说法：开场|回答 1|回答 2|回答 3|检查后。
+const moreVoices={
+ 29:'大夫，不好意思，能不能先给我看？我实在痒得站不住。|一片待两三个钟头就平了，平了也不留印，可别处又起来了。|嘴不肿，嗓子也不紧，呼吸没问题，肚子不疼。|昨天午饭朋友请客，吃了大海虾，我以前没吃过这种。新药没有。|那我朋友还说下周再请我，我得推了。',
+ 30:'我这手都不敢伸出来给人看，您别嫌弃。|从小就有，一到冬天准犯，这回拖了一个多月。|两只手和胳膊弯，两边都有。抓狠了渗点水，没化脓，没发烧。|工作离不开洗手和酒精，一天几十遍。我鼻炎，我妈哮喘。|戴手套干活是不是能好点？',
+ 31:'这个地方长东西，我憋了三个礼拜才来。|就这么大一点起的，三周长成巴掌大了，外圈红，中间倒像好了。|用的激素药膏，朋友给的，两周多，停了就痒。|天天一身汗。室友有脚气，毛巾混着用过。|那毛巾我回去就扔。',
+ 32:'哎哟，衣服都不敢挨着，一蹭就跟针扎似的。|先疼了两天，我还以为是搬花盆闪的，昨天早上才看见泡。|就右边，从后背到肚子一溜，左边好好的。|脸上没有。水痘是小时候得过。这阵子天天带孙子，累。|膏药我以后可不乱贴了。',
+ 33:'没多大事，教练非说要来看看才让我归队。|抢球落地崴的，脚往里一翻，外面这块立马鼓起来了。|能走，就是一瘸一拐，刚才自己上的台阶。|脚踝外边靠前这里疼，脚趾头能动，不麻。|那我大概几天能跑？',
+ 34:'您轻点儿，风吹过来我都觉得疼。|昨儿后半夜，好好睡着给疼醒了，天亮就肿成这样。去年来过一回，一周自己消了。|没发烧，不打冷战，皮也没破。|前天陪客人，海鲜、啤酒一样没落。胃以前出过血，止痛药我不敢碰。|往后饭局我是不是只能喝茶了？',
+ 35:'医生您好，我手指麻了两个月，最近连瓶盖都拧不开，有点担心。|夜里会麻醒，甩几下能缓过来。骑车、举着手机也会麻。|拇指、食指、中指，无名指只有靠里那半边，小指没有感觉异常。|脖子不疼，转动时也没有变化。左手偶尔也会有一点。|好的，那我先把护腕戴起来。',
+ 36:'哎，扶我一把，这腿今天不听使唤。|五天前卸货闪的，先是右腿疼，今儿个两条腿都软了。|……昨晚到现在没尿出来。我当是水喝少了。|坐这儿屁股底下木木的，跟不是自己的似的。|非得今天去？我活儿还没交呢。',
+ 37:'医生，我想问个有点尴尬的事，门能关上吗？|两天了，老想去，去了又没多少，尿的时候刺着疼，尿看着浑。|没发烧，腰不疼，也不恶心。|月经上周刚完，没有怀孕，分泌物跟平时一样。|谢谢您，我还以为要解释很久。',
+ 38:'又请假了，这个学期第四回，每次都是这一天。|来月经第二年就开始了，头一天最厉害，第三天就没事。|量一直差不多，平时不疼，也没有乱出血。|没有怀孕。布洛芬吃过两次，管用，胃没不舒服，也没过敏。|早知道有办法，我就不扛这么多年了。',
+ 39:'我自己先查了好多，越查越怕，您直接告诉我吧。|抗生素停了没几天就痒，分泌物一块块的，像豆腐渣。|没有怪味，肚子不疼，没发烧，也没出血。|没怀孕，月经刚结束。喝水上厕所都跟平时一样。|原来不是洗得不够。',
+ 45:'我就是来开点助眠的，别的都还行……其实也不太行。|五个礼拜前，人事叫我进会议室那天开始的。之前真的都好好的。|一说到找工作就难受，跟朋友吃饭还是会笑，剧也看得下去。|没有。我就是不服气，也没想过要伤害自己。|所以我现在这样，是正常人会有的反应？',
+ 46:'能不能给我开点护手的？手都裂了。……洗手，是洗得多了点。|就是怕手上带了脏东西，回家传给家里人。我不愿意想，它自己冒出来。|不洗就坐立不安，洗完能松口气，过几分钟又不放心了，还得再来一遍。|洗手和检查加起来，一天三四个钟头，上班老迟到。|原来不是我太讲究。',
+ 55:'医生，我这头疼得有规律，下午两点，比开会还准时。|两边往里勒，后脑勺也紧，不是跳着疼。上下楼梯没影响。|没吐，不怕光，手脚说话都正常，也没发烧。|每天坐十个小时，睡五个多小时。止痛药只吃过一次，有效。|我是不是该先把觉补上？',
+ 56:'我说话有点大舌头，您将就听。嘴里破了。|两个，舌头边上和下嘴唇里头，绿豆那么大，今天第三天。|没发烧，手脚和别的地方都没长东西。|老毛病了，一年三四次，一熬夜就犯，七八天自己长好。|那我今晚早点睡，算治疗吧？',
+ 57:'我早上照镜子吓一跳，两只眼一红一粉。|右眼前天先红的，左眼今天也跟上了。眼屎黄黄的，早上糊得睁不开。|有点磨得慌，不疼，不怕光，擦干净看东西是清楚的。|不戴隐形。班里两个小朋友红眼，我帮他们擦过脸。|那我得跟园长说一声。',
+ 58:'我就想问一句，这个能不能自己挤掉？|前天有点痒，昨天肿了，今天冒了个小黄点。|看东西没问题，眼珠转着也不疼，没发烧。|没挤过，手倒是老去碰。去年也长过，敷几天就下去了。|好，我把手管住。',
+ 59:'医生，我这个问题……就是不太通畅，您明白吧？|三四天一回，干，费劲。换到新窗口上班以后开始的，一个多月。|没见过血，没瘦，肚子胀归胀，还能排气。|中午凑合吃个面包，水不敢多喝，怕离开窗口。药没吃。|原来憋着憋着就真没了。',
+ 60:'大夫您离我远点，我怕传给您。|昨儿傍晚正收拾东西，突然打冷战，一量三十九度，浑身骨头疼，脑袋也疼。|干咳两声，不喘，胸口不疼，水能喝。|一块儿上班的前天查出来流感。我身体一直好，药还没吃，疫苗也没打。|那我这两天自己睡一屋。',
+ 61:'您说话大点声，我右边这耳朵罢工了。|洗澡灌了点水就闷上了，我拿棉签掏，越掏越堵。三天了。|不疼，不流东西，头不晕，就是自己说话嗡嗡响。|耳朵以前没毛病，没开过刀。干活沾灰，我天天掏。|嘿，敢情是我自己给捅实的。'
+};
+for(const [id,text] of Object.entries(moreVoices))voices[id].third=text;
+Object.assign(voiceNames,{third:'平常'});
+
+chatter.push('来的路上碰见你们家周医生了，走得真快。','我手机快没电了，看完能不能充一会儿？','您这椅子比我家的舒服。','刚才排队的时候，把手里的号都捏皱了。','对面新开那家包子铺，您尝过没有？','我请了半天假，扣钱就扣钱吧。','这灯怪亮的，晃得我眼睛疼。','我中午还没吃饭呢，不碍事吧？','桥那头在修路，绕了好大一圈。','您看着真年轻，是新来的大夫吧？','上回那位老大夫，还坐诊吗？');
+// 只有这个年纪的人才会说的。
+const grownChat=['我孩子在外头写作业呢，一会儿还得检查。','家里那位让我把要问的都写纸上了，您等我找找。','我一会儿还得去接孩子。'],elderChat=['我孙女说您这儿看得仔细。','我自己坐车来的，没让孩子请假。','老街以前可没这么亮堂。'];
+const seasonChat={春:['柳絮飘得人直揉眼睛。','地里正忙，我是抽空来的。','今天早上下了场小雨，路上都是泥。'],夏:['外头热得地都烫脚，您这儿凉快。','知了叫了一中午，吵死了。','我出门忘了带伞，晒得够呛。'],秋:['满街桂花香，您闻见没有？','早晚凉了，我多套了件外衣。','刚收完稻子，腰都直不起来，不过今天不是为这个。'],冬:['手都冻僵了，让我先搓搓。','路上结冰，我是一步一步挪来的。','您这儿有暖气真好，外头风跟刀子似的。','我带了自己家种的橘子，放门口了。']};
+dodges.push('……您问这个干什么？','哎呀，这谁记得住。','这个家里人才清楚，今天没跟来。','就那样吧，跟平时差不多。','您先别管这个，我就想知道要不要紧。','好像有，又好像没有，我说不好。','这个不太好说，等会儿再讲行吗？','前两天的事了，我想想……算了，想不起来。');
+parentDodges.push('他自己说不清楚，我也只能猜。','白天在幼儿园，老师没跟我提。','这个得问他姥姥，她带得多。','我一着急全忘了，您让我缓缓。');
+trapLines.push(n=>`手机上做了个测试，说我九成是${n}。`,n=>`我们家有过${n}的，症状跟我一个样。`,n=>`药店的人听我一说，就讲是${n}，药我都买好了。`,n=>`您就写${n}吧，我单位那边好请假。`,n=>`我舅舅当过几年卫生员，他一看就说是${n}。`);
+Object.assign(layName,{传染性单核细胞增多症:'接吻病',消化性溃疡:'胃溃疡',良性阵发性位置性眩晕:'耳石症',心房颤动:'心律不齐',甲状腺功能减退:'甲减',慢性阻塞性肺疾病:'老慢支',疥疮:'长虫子',膝骨关节炎:'老寒腿',肩周炎:'五十肩',肩袖损伤:'筋拉伤了',前列腺增生:'前列腺的毛病',功能性便秘:'上火',单纯疱疹:'上火起泡',霰粒肿:'针眼',银屑病:'牛皮癣',腰椎间盘突出:'腰突',化脓性关节炎:'关节发炎',急性支气管炎:'气管炎',急性肾盂肾炎:'肾炎',细菌性阴道病:'妇科炎症',急性阑尾炎:'阑尾炎'});
+
+</script>
+<script>
+// 报告里的图：心电图、胸片、膝关节片和皮疹特写。全部按像素画出来，不用外部图片。
+// 图只画看得到的东西，不写结论。
+const pixelArt={};
+function pixelPicture(key,w,h,paint){
+  if(pixelArt[key])return pixelArt[key];
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  const g=cv.getContext('2d');
+  // 固定的随机数，同一张图每次打开都一样。
+  let seed=[...key].reduce((a,ch)=>(a*31+ch.charCodeAt(0))>>>0,7);
+  paint(g,()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296,w,h);
+  return pixelArt[key]=cv.toDataURL();
+}
+const artFigure=(src,name,cls='')=>`<figure class="chart-art ${cls}"><img src="${src}" alt="${name}"><figcaption>${name}</figcaption></figure>`;
+
+/* 心电图：走纸 25 mm/s，一小格 0.04 秒。x 每像素 0.02 秒，y 每像素 0.05 mV。 */
+function ecgPicture(kind,rate){
+  const w=300,h=74;
+  return pixelPicture(['ecg',kind,rate].join('-'),w,h,(g,rnd)=>{
+    g.fillStyle='#fff3ea';g.fillRect(0,0,w,h);
+    for(let x=0;x<w;x+=2){g.fillStyle=x%10?'#fbdfd2':'#f2b9a6';if(x%10===0||x%2===0&&x%4===0)g.fillRect(x,0,1,h);}
+    for(let y=4;y<h;y+=2)if(y%10===4||y%4===0){g.fillStyle=y%10===4?'#f2b9a6':'#fbdfd2';g.fillRect(0,y,w,1);}
+    const base=48,bump=(t,at,width,size)=>size*Math.exp(-(((t-at)/width)**2)),beats=[];
+    for(let t=.18;t<w*.02+1;){beats.push(t);t+=kind==='af'?60/rate*(.62+rnd()*.85):60/rate;}
+    let last=null;g.fillStyle='#2b2433';
+    for(let x=0;x<w;x++){
+      const t=x*.02;let mv=0;
+      for(const r of beats){
+        const d=t-r;if(d<-.4||d>.7)continue;
+        const st=kind==='st',long=Math.min(1,Math.sqrt(60/rate));
+        if(kind!=='af')mv+=bump(d,-.16,.026,.14);
+        mv+=bump(d,-.03,.012,st?-.2:-.09)+bump(d,0,.013,st?.75:1.05)+bump(d,.035,.013,st?-.05:-.24);
+        mv+=bump(d,.27*long,.05,st?.42:.27);
+        if(st&&d>.03&&d<.3)mv+=.34*Math.min(1,(d-.03)/.03)*Math.min(1,(.3-d)/.08);
+      }
+      if(kind==='af')mv+=.045*Math.sin(t*38+Math.sin(t*9)*2)+.03*Math.sin(t*61);
+      if(kind==='noise')mv+=(rnd()-.5)*.75+.3*Math.sin(t*2.4);
+      const y=Math.max(2,Math.min(h-3,Math.round(base-mv*32)));
+      const from=last==null?y:last;g.fillRect(x,Math.min(from,y),1,Math.abs(from-y)+2);last=y;
+    }
+    // 定标方波：1 mV，高 10 小格
+    g.fillStyle='#2b2433';g.fillRect(2,base-20,1,21);g.fillRect(2,base-20,5,1);g.fillRect(6,base-20,1,21);
+  });
+}
+/* 胸片 */
+function chestPicture(kind){
+  return pixelPicture('chest-'+kind,96,92,(g,rnd,w,h)=>{
+    const flat=kind==='copd',shade=(v,c=0)=>{const n=Math.max(8,Math.min(236,Math.round(v)));return `rgb(${n-c},${n},${Math.min(255,n+8)})`;};
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+      const cx=(x-47.5),side=Math.sign(cx)||1,ax=Math.abs(cx);
+      let v=26;
+      const shoulder=y<16?20+y*1.9:47;
+      if(ax<shoulder)v=126-ax*.55;
+      const topY=flat?9:13,low=flat?80-(ax-18)*.1:(side<0?67:71)+Math.pow((ax-20)/16,2)*7-4,wide=flat?39:35,mid=(topY+low)/2;
+      const inner=6.5+(y>mid?3:0),e=((ax-(inner+wide)/2)/((wide-inner)/2)),q=(y-mid)/((low-topY)/2);
+      if(Math.abs(q)<1&&Math.pow(Math.abs(e),2.6)+Math.pow(Math.abs(q),3.2)<1){
+        v=flat?34:54;
+        const rib=Math.sin((y+ax*(ax>20?-.36:.24))*.82);if(rib>.45)v+=flat?18:22;
+        const hilum=Math.max(0,1-Math.hypot(ax-11,(y-42)*.8)/13);v+=hilum*46;
+        if(kind==='patch'&&side<0){const p=Math.hypot((ax-22)*.85,y-60)+rnd()*4;if(p<14)v+=74*(1-p/19);}
+      }
+      if(ax<5)v=158-(Math.floor(y/5)%2)*11;
+      const heartW=flat?9:side>0?22:10,hr=Math.hypot((side>0?ax:ax)/heartW,(y-(flat?60:58))/(flat?17:15));
+      if(hr<1)v=Math.max(v,168);
+      if(y>(flat?79:74)&&ax<44)v=Math.max(v,150-(y-74));
+      const clav=Math.abs(y-(12+ax*-.08))<1.4&&ax>7&&ax<34;if(clav)v=Math.max(v,150);
+      g.fillStyle=shade(Math.round((v+(rnd()-.5)*7)/9)*9,6);g.fillRect(x,y,1,1);
+    }
+    // 右侧标记 R
+    g.fillStyle='#e8f1ee';for(const [x,y] of [[4,4],[4,5],[4,6],[4,7],[4,8],[5,4],[6,4],[7,5],[5,6],[6,6],[6,7],[7,8]])g.fillRect(x,y,1,1);
+  });
+}
+/* 膝关节正位片 */
+function kneePicture(){
+  return pixelPicture('knee-oa',120,80,(g,rnd,w,h)=>{
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+      const left=x<60,cx=left?30:90,d=(x-cx)*(left?1:-1);// d>0 为内侧
+      let v=16;const ax=Math.abs(d);
+      if(ax<25-Math.abs(y-40)*.05)v=52;
+      const shaft=y<22?10:y<38?10+(y-22)*.62:0,plate=y>45?(y<56?19.5-(y-45)*.75:11.2):0;
+      const gap=39+(d>0?1.6:0),under=d>2?42:45.4;
+      if(y<gap&&ax<shaft+(y>32?1.4:0))v=ax>shaft-3?190:146+Math.sin(x*1.7+y)*9;
+      if(y>under&&ax<(plate||19.8))v=ax>(plate||19.8)-3||y<under+2?196:150+Math.sin(x*1.3-y)*9;
+      if(d>17&&d<23&&(Math.abs(y-38)<2.2||Math.abs(y-45)<2.2))v=172;// 骨赘
+      if(d<-15&&d>-22&&y>50)v=Math.max(v,134);// 腓骨
+      g.fillStyle=(n=>`rgb(${n-5},${n},${Math.min(255,n+8)})`)(Math.max(8,Math.min(232,Math.round((v+(rnd()-.5)*8)/9)*9)));g.fillRect(x,y,1,1);
+    }
+  });
+}
+/* 皮疹特写 */
+const skinPictures={29:'wheal',30:'eczema',31:'ring',32:'band',41:'hands',70:'burrow',71:'herald'};
+function skinPicture(kind){
+  return pixelPicture('skin-'+kind,112,64,(g,rnd,w,h)=>{
+    const base=[236,184,145],mix=(a,b,t)=>a.map((n,i)=>n+(b[i]-n)*t),px=Array.from({length:w*h},()=>base.slice());
+    const red=[205,88,78],pale=[250,214,184],scale=[250,240,222],dark=[158,72,62];
+    const each=fn=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++)px[y*w+x]=fn(px[y*w+x],x,y)||px[y*w+x];};
+    each((c,x,y)=>mix(c,[214,152,116],Math.max(0,(x/w+y/h)/2-.35)*.7+(rnd()<.05?.18:0)));
+    const oval=(cx,cy,rx,ry,turn,fn)=>each((c,x,y)=>{const a=x-cx,b=y-cy,u=(a*Math.cos(turn)+b*Math.sin(turn))/rx,v=(b*Math.cos(turn)-a*Math.sin(turn))/ry,r=Math.hypot(u,v);return fn(c,r+(rnd()-.5)*.05,x,y);});
+    const blister=(x,y,r=2)=>oval(x,y,r+1.6,r+1.6,0,(c,q)=>q<.62?mix([244,226,190],[255,250,236],q<.3?.8:0):q<1?mix(c,red,.75):null);
+    if(kind==='wheal')for(const [x,y,a,b,t] of [[26,22,17,11,.3],[62,40,22,12,-.2],[92,17,13,8,.6],[38,52,10,6,0],[72,14,8,5,0]])oval(x,y,a,b,t,(c,q)=>q<.66?mix(c,pale,.62):q<.9?mix(c,[232,128,108],.85):q<1.2?mix(c,red,.32):null);
+    if(kind==='eczema'){oval(54,33,46,25,-.08,(c,q)=>q<1.15&&rnd()<1.1-q*.55?mix(c,red,.42+rnd()*.2):null);
+      each((c,x,y)=>Math.hypot((x-54)/44,(y-33)/24)<1&&rnd()<.17?mix(c,scale,.75):null);
+      for(let i=0;i<7;i++){const y0=14+i*6,x0=26+(i*17)%30;for(let j=0;j<16;j++){const x=x0+j,y=Math.round(y0+j*.35);if(y<h)px[y*w+x]=dark.slice();}}}
+    if(kind==='ring')oval(56,32,32,24,.15,(c,q)=>q<.68?mix(c,red,.16):q<.86?mix(c,red,.52):q<1.02?(rnd()<.38?scale:mix(c,dark,.6)):null);
+    if(kind==='band'){for(let i=0;i<9;i++){const x=10+i*12,y=16+i*4+(i%3)*5;oval(x,y,10,7,.3,(c,q)=>q<1?mix(c,red,.6):null);for(const [a,b] of [[-4,-2],[1,1],[4,-3],[-1,4]])blister(x+a+(i%2),y+b,1.5);}}
+    if(kind==='hands'){for(const [x,y] of [[16,14],[30,40],[44,20],[58,48],[66,16],[80,34],[96,20],[100,50],[14,54]])blister(x,y,2.2);for(const [x,y] of [[36,8],[52,34],[74,52],[90,40]])oval(x,y,3,3,0,(c,q)=>q<1?mix(c,red,.7):null);}
+    if(kind==='burrow'){for(const [x,y] of [[20,18],[34,48],[58,24],[76,46],[94,20],[88,54],[14,40]])oval(x,y,3.4,3.4,0,(c,q)=>q<.5?mix(c,dark,.6):q<1?mix(c,red,.7):null);
+      for(const [x0,y0,n] of [[40,18,15],[66,38,13],[20,30,11]]){for(let j=0;j<n;j++){const x=x0+j,y=y0+Math.round(Math.sin(j*.8)*1.6);px[y*w+x]=[150,128,120];px[(y+1)*w+x]=[222,206,190];}blister(x0+n+1,y0,1);}}
+    if(kind==='herald'){const spot=(x,y,a,b,t)=>oval(x,y,a,b,t,(c,q)=>q<.62?mix(c,[226,140,112],.55):q<.82?mix(c,scale,.72):q<1?mix(c,red,.6):null);spot(24,40,15,11,.4);for(const [x,y] of [[52,14],[62,34],[56,54],[80,18],[86,40],[100,28],[78,56],[102,52],[36,12]])spot(x,y,6,3.6,.55);}
+    px.forEach((c,i)=>{g.fillStyle=`rgb(${c.map(n=>Math.round(n/8)*8).join()})`;g.fillRect(i%w,Math.floor(i/w),1,1);});
+  });
+}
+// 哪份报告配哪张图。
+function chartArt(k,rows){
+  const c=current(),id=c.source,text=rows.join(),name=k>=6&&k<200?testName(k):'';
+  if(k===5){
+    const kind=skinPictures[id];
+    return kind?artFigure(skinPicture(kind),'皮肤特写','skin'):'';
+  }
+  if(/心电图/.test(name)&&!/既往/.test(name)){
+    const rate=+(text.match(/率\|(\d+)/)?.[1]||c.v[1]),kind=spoiled(k)?'noise':/抬高/.test(text)&&!/无 ?ST|未见 ?ST/.test(text)?'st':/绝对不齐/.test(text)?'af':'sinus';
+    return artFigure(ecgPicture(kind,rate),'Ⅱ 导联　25 mm/s　10 mm/mV','ecg')+tipOnce('ecg','看心电图','先看快慢，再看间距齐不齐，每个波前面有没有小小的 P 波，最后看 ST 段有没有抬高。');
+  }
+  if(/胸部 X/.test(name)&&!spoiled(k))return artFigure(chestPicture(/斑片|实变(?!影)/.test(text)&&!/未见实变/.test(text)?'patch':/透亮|过度充气/.test(text)?'copd':'clear'),'后前位　R 为患者右侧','film')+tipOnce('film','看胸片','先看两侧肺野一样不一样黑，再看心影大小和膈肌的位置。片子的左边是患者的右边。');
+  if(id===72&&k===6)return artFigure(kneePicture(),'双膝负重正位','film knee');
+  return '';
 }
 
 </script>
@@ -4234,10 +4786,10 @@ function showExam(){
 }
 function examResult(){
   const {track:i,qs}=paper,score=qs.filter(q=>answered(q).every(Boolean)).length,pass=score===qs.length;
-  if(pass&&!paper.paid&&canStudy(i)){paper.paid=true;state.cash-=fees[i];state.unlocked.push(i);save();}
+  if(pass&&!paper.paid&&canStudy(i)){paper.paid=true;const before=openNow();state.cash-=fees[i];state.unlocked.push(i);paper.opened=openedText(before);save();}
   const list=qs.map(q=>{const c=cases[q.id],[d,t]=answered(q);return `<article class="exam-mark ${d&&t?'ok':''}"><b>${d&&t?'✓':'✗'}　${baseOf(q.id)[0]}　${c.dx[0]}</b>
     ${d?'':`<p>你选的诊断：${q.pickDx}</p>`}${t?'':`<p>你选的处置：${planText(q.pickTx)}　可选：${c.tx.map(planText).join('、')}</p>`}<p>${c.why}</p></article>`;}).join('');
-  panel(icon(pass?'star':'pen')+(pass?'考试通过':'这次没过'),`<h3>${tracks[i].name}　${score} / ${qs.length}</h3>${pass?`<p>已付学费 ¥${fees[i]}，余额 ¥${state.cash}。这一科的患者会开始来诊。</p><p>新药品　${drugs.filter(d=>drugTracks(d).includes(i)).map(d=>d.cn).join('、')||'沿用已有药品'}</p>`:''}${list}`,'lesson exam',
+  panel(icon(pass?'star':'pen')+(pass?'考试通过':'这次没过'),`<h3>${tracks[i].name}　${score} / ${qs.length}</h3>${pass?`<p>已付学费 ¥${fees[i]}，余额 ¥${state.cash}。这一科的患者会开始来诊。</p>${paper.opened||''}<p>新药品　${drugs.filter(d=>drugTracks(d).includes(i)).map(d=>d.cn).join('、')||'沿用已有药品'}</p>`:''}${list}`,'lesson exam',
     pass?btn('office:0','看看明天的门诊','primary'):btn('lesson:'+i,'回去看课','text-btn')+btn('examAgain','再考一次','primary'),pass?'office:0':'office:1');
   dialog.querySelector('.inner').scrollTop=0;
 }
@@ -4277,6 +4829,10 @@ const listenIds=[0,2,8,11,18];
 // 病历、日记和量表不需要采样步骤。
 const paperwork=/记录|日记|日志|核验|随身|既往|报告|量表|评估$|胃镜/;
 const labKits=[
+ [/呼气试验/,['核对空腹和用药','吹第一袋气','服下试剂，等 30 分钟','吹第二袋气']],
+ [/肺功能（/,['示范用力吹气','吹第一次','吸入舒张剂','等待后复测']],
+ [/位置诱发/,['说明会短暂头晕','头转向一侧','快速躺下观察眼睛','坐起，换另一侧']],
+ [/潜血/,['核对饮食和用药','取标本','滴入试剂','读取显色']],
  [/心电图/,['擦净皮肤','贴胸前导联','接肢体导联','静卧走纸']],
  [/抗原|拭子/,['核对姓名','采集拭子','滴入试剂','等待读线']],
  [/卧立位/,['平卧五分钟','卧位测量','扶患者起立','站立复测']],
@@ -4295,7 +4851,7 @@ const labKits=[
 ];
 const pumpGoal=4;
 // 每一项在游戏里花多少分钟。抽血要等结果，同一管血加做别的项目只多几分钟。
-const labTime=[[/视力|荧光素|音叉/,5],[/心电图/,8],[/抗原|拭子/,15],[/卧立位/,12],[/峰流速/,20],[/指尖|随机血糖/,3],[/X 线/,25],[/超声/,20],[/皮屑|分泌物|便常规/,15],[/尿/,10],[/./,20]];
+const labTime=[[/呼气试验/,35],[/肺功能（/,20],[/位置诱发/,5],[/潜血/,10],[/视力|荧光素|音叉/,5],[/心电图/,8],[/抗原|拭子/,15],[/卧立位/,12],[/峰流速/,20],[/指尖|随机血糖/,3],[/X 线/,25],[/超声/,20],[/皮屑|分泌物|便常规/,15],[/尿/,10],[/./,20]];
 const isBlood=k=>(k===6||k===7||k>=100&&k<200)&&!paperwork.test(testName(k))&&labTime.find(([t])=>t.test(testName(k)))[1]===20&&!/峰流速|超声/.test(testName(k));
 function minutesOf(k){
   if(isAsk(k))return 2;
@@ -4504,6 +5060,10 @@ function wallCalendar(){
   return `<g transform="translate(852 126)">${sprite('calendar',0,0)+label(111,141,72,'#2c3247',cn(t.month)+'月')+label(111,195,36,t.festival?'#c4322a':'#8a5a3c',t.festival||'第'+cn(t.year)+'年')+cells}</g>`;
 }
 let roomCount=0;
+// 白天阳光里的浮尘，天黑后随光线淡掉。
+const sunDust=()=>`<svg class="room-art dust" viewBox="0 0 1672 941" preserveAspectRatio="none" shape-rendering="crispEdges">${Array.from({length:22},(_,i)=>`<rect width="${i%4?3:6}" height="${i%4?3:6}" x="${380+(i*173)%780}" y="${170+(i*97)%420}" style="animation-delay:-${(i*1.7%11).toFixed(1)}s;animation-duration:${9+i%6}s"/>`).join('')}</svg>`;
+// 窗台上的猫。三张图轮流显示，夜里睡着。
+const windowCat=()=>`<g class="cat">${[0,1,2].map(i=>`<g class="cat-day cat${i}">${sprite('cat'+i,6,492)}</g>`).join('')}<g class="cat-night">${sprite('cat3',6,492)}<text class="pixel" x="50" y="484">z</text><text class="pixel late" x="66" y="468">z</text></g></g>`;
 function roomArt(min,{calendar=false,rain=rainy()}={}){
   const marks=Array.from({length:12},(_,i)=>`<path d="M0 -61v${i%3?7:10}" transform="rotate(${i*30})" stroke-width="${i%3?2:4}"/>`).join('');
   const big=festival()?.moon,uid=++roomCount;
@@ -4511,7 +5071,7 @@ function roomArt(min,{calendar=false,rain=rainy()}={}){
   return `<svg class="room-art" ${frame}>${windowClip}<g clip-path="url(#outdoors)"><path class="sky-dusk" d="M0 0h340v520H0z"/>
       ${big?`<g class="night-only">${sprite('moonFull',240,150)}</g>`:''}${windowArt()}
       ${rain?`<path class="haze" d="M0 0h340v520H0z"/>${Array.from({length:48},(_,i)=>`<rect class="rain" x="${(i*61)%340-(i*61)%340%3}" y="${(i*12)%90}" width="3" height="24" style="animation-delay:-${((i*.382%1)*.75).toFixed(2)}s"/>`).join('')}`:''}</g></svg>
-    <svg class="room-art things" ${frame}>${calendar?wallCalendar():wallArt()}${gearArt.map((draw,i)=>owns(i)?draw():'').join('')}${state.photo&&!/mugwort|balloons/.test(festival()?.decor)?sprite('photoFrame',750,258):''}${decor()}
+    ${sunDust()}<svg class="room-art things" ${frame}>${calendar?wallCalendar():wallArt()}${gearArt.map((draw,i)=>owns(i)?draw():'').join('')}${state.photo&&!/mugwort|balloons/.test(festival()?.decor)?sprite('photoFrame',750,258):''}${decor()}${windowCat()}
     <g transform="translate(697 151)" stroke="#2e211b"><circle r="66" fill="#f6e6cc" stroke="none"/>${marks}<path class="hour" d="M0 6V-36" stroke-width="7" transform="rotate(${min/2})"/><path class="minute" d="M0 5V-52" stroke-width="4" transform="rotate(${min*6})"/><circle r="5" fill="#cf482d" stroke-width="2"/></g>
     </svg><i class="tint dusk"></i>`
     // The room behind a hidden screen keeps its own window outline, so ids must differ.
@@ -4689,7 +5249,7 @@ function showTale(archive=-1){
   if(archive>=0)return readTale(archive);
   let r=state.tale;if(!r)return;
   // 剧情文本改过，旧存档停在半路的从这一段开头重来。
-  if(r.script!==2)r=state.tale={key:r.key,day:r.day,pos:0,lines:[],script:2};
+  if(r.script!==3)r=state.tale={key:r.key,day:r.day,pos:0,lines:[],script:3};
   const {key,lines}=r,[who,title,script]=stories[key],[name,arc]=neighbours[who];
   if(String(script[r.pos])[0]==='#')r.pos++;
   let block=script[r.pos];
@@ -4900,7 +5460,7 @@ const today=()=>state.history.filter(h=>h.day===state.day);
 const index=()=>today().length-(state.phase==='visit'?0:1);
 const caseId=()=>state.line[index()];
 const modsOf=cast=>cast&&{...cast.mods,say:cast.mods?.say??cast.say,ask:cast.ask};
-const current=()=>caseView(caseId(),modsOf(castOf()));
+const current=()=>vitalsNow(caseView(caseId(),modsOf(castOf())));
 const patient=()=>castOf()?.person||baseOf(caseId());
 const number=()=>state.history.length+(state.phase==='visit'?1:0);
 const dayNum=()=>state.day+1;
@@ -4920,6 +5480,8 @@ function actions(c){
   if(c.source===caseId()&&state.visit){
     state.visit.seen.forEach(k=>{const lab=labFor(k);if(lab){const x=labResult(lab);a[k]=[x.name,x.rows.map(r=>r.split('|').slice(0,2).join(' ')).join('，')+'。'+x.note];}});
     scaleIds.forEach((id,i)=>{const text=sheetText(id);if(!text)return;if(fixedSheets[caseId()]?.[0]===id)a[6]=[a[6][0],text];else a[200+i]=[psyScales[id].name+' '+psyScales[id].tag,text];});
+    // 2 级以后只写结果，不附解释。
+    state.visit.seen.forEach(k=>{if(k>=5&&k<200&&a[k]&&!isAsk(k)&&(c.hard||spoiled(k))&&!(k===6&&hasScale(caseId())))a[k]=[a[k][0],rowLine(k)+'。'];});
   }
   return a;
 }
@@ -4927,6 +5489,7 @@ const isAsk=k=>k<3||k>=20&&k<40;
 const kindOf=k=>isAsk(k)?'问诊':k===3?'病史':k===4||k===5?'查体':k>=200?'量表':'辅助';
 // 重点标记笔列出的一句话要点。
 function briefOf(c,k){
+  if((k===6||k===7||k>=100&&k<200)&&(c.hard||spoiled(k))&&!(k===6&&hasScale(caseId())))return testName(k)+'　'+rowLine(k);
   if(k<8)return k===6&&hasScale(caseId())?sheetText(fixedSheets[caseId()][0])||c.brief[6]:c.brief[k];
   if(k<30)return c.more[k-20][3];
   if(k<40)return '没有正面回答，要换个方式再问';
@@ -5001,16 +5564,17 @@ function renderSpeech(){
   document.querySelectorAll('.hinted').forEach(el=>el.classList.remove('hinted'));
   $('coach').innerHTML=guidance();
 }
-const faceStyle=p=>`background-image:url('${atlas[Math.floor(p/4)]}');background-position:${['0% 0%','100% 0%','0% 100%','100% 100%'][p%4]}`;
+const faceStyle=(p,outfit)=>`background-image:url('${outfit?outfitArt[Math.floor(p/4)][outfit-1]:`${atlas[Math.floor(p/4)]}`}');background-position:${['0% 0%','100% 0%','0% 100%','100% 100%'][p%4]}`;
 // Movement hints at the condition. The diagnosis is still the player's to make.
 const patientMood={...Object.fromEntries(extraCases.map((c,i)=>[firstExtra+i,c.mood])),1:'tired',3:'low',5:'uneasy',6:'pain',7:'restless',9:'tremble',12:'low',15:'tired'};
 function render(){
   document.body.classList.toggle('still',!state.motion);
   const p=castOf()?.face??current().p;
-  if(actorId!==p){
-    actorId=p;
+  const outfit=castOf()?.outfit||0,look=p+'-'+outfit;
+  if(actorId!==look){
+    actorId=look;
     const before=$('actor').querySelector('.person:not(.leaving)');
-    $('actor').innerHTML=`<div class="person"><div class="sprite" style="${faceStyle(p)}"></div><img class="sweat" src="${pixels.drop[0]}" alt=""></div>`;
+    $('actor').innerHTML=`<div class="person"><div class="sprite" style="${faceStyle(p,outfit)}"></div><img class="sweat" src="${pixels.drop[0]}" alt=""><img class="emote" id="emote" alt="" hidden></div>`;
     if(before&&!still()){before.classList.add('leaving');$('actor').append(before);before.onanimationend=e=>e.target===before&&before.remove();}
   }
   $('actor').dataset.mood=patientMood[caseId()]||'';
@@ -5018,12 +5582,20 @@ function render(){
   for(const draw of [renderHud,renderChart,renderSpeech])try{draw();}catch(e){console.error(e);}
   save();
 }
+// 说不清时冒省略号，碰到痛处时冒感叹号。
+function emote(k){
+  const box=$('actor').querySelector('.person:not(.leaving) .emote');if(!box||still())return;
+  const name=k>=30&&k<40?'hesitate':k===5&&patientMood[caseId()]==='pain'?'startle':'';
+  box.hidden=!name;if(!name)return;
+  box.src=pixels[name][0];box.style.animation='none';void box.offsetWidth;box.style.animation='';
+}
 function act(k){
   if(!has(k)){
     state.now+=minutesOf(k);state.visit.seen.push(k);
     (state.visit.stamps??={})[k]=state.now;
+    maybeSpoil(k);
   }
-  const ask=isAsk(k);reportKey=ask?null:k;menu='';displaying=k;animated=true;render();
+  const ask=isAsk(k);reportKey=ask?null:k;menu='';displaying=k;animated=true;render();emote(k);
   if(!dialog.open&&mobile()){if(!ask)$('clipboard').scrollIntoView({block:'center'});else window.scrollTo(0,0);}
 }
 function panel(title,html,cls='',foot='',exit='close'){
@@ -5052,11 +5624,12 @@ function rxCheck(d){
   if(([7,14].includes(caseId())||caseId()===24&&has(1))&&d.group===0)issues.push('有过情绪高涨的时期，单用抗抑郁药可能诱发躁狂。');
   if(d.id==='amoxicillin'&&has(3)&&!/青霉素|药物过敏|无过敏/.test(c.history))issues.push('先确认有没有青霉素过敏。');
   if(['ibuprofen-for-adults','diclofenac'].includes(d.id)&&/高血压/.test(has(3)?c.history:''))issues.push('有高血压，非甾体抗炎药可能使血压升高。');
+  const labs=rxMissing(c,d.id),tip=labs.length?tipOnce('rxlab','开药之前',`这种药要看${rxNames(labs)}。没有近期结果就先查，病历里写明了也算。`):'';
   const ask=needAsk(c).filter(k=>!has(k));if(ask.length)issues.push('签字前请回到问诊，核实'+ask.map(k=>actions(c)[k][0]).join('、'));
   if(has(2)&&(c.source??cases.indexOf(c))===15&&d.id==='cetirizine')issues.push('患者需要骑车送货，请关注用药后的困倦及交通安全。');
   const med=has(3)?c.history:'';
   return `<div class="rxcheck"><b>处方核对</b>　${med}
-    ${issues.length?`<span>${issues.join(' ')}</span>`:''}
+    ${issues.length?`<span>${issues.join(' ')}</span>`:''}${tip}
     ${has(3)?'':btn('verify','查阅既往病历 ›','text-btn')}
     <div>${d.cn}　${d.risk}</div></div>`;
 }
@@ -5085,11 +5658,11 @@ function grade(c,v){
   const plan=v.tx==='rx'?v.med:v.tx,correct=c.tx.includes(plan);
   const fast=correct&&plan==='urgent';
   const delay=fast&&(elapsed()>urgentLimit)||fast&&v.seen.some(k=>(k===6||k===7||k>=100)&&!(c.quick||{6:[6],9:[7]}[c.source??cases.indexOf(c)]||[]).includes(k));
-  const found=c.key.filter(i=>v.seen.includes(i)).length;
+  const found=c.key.filter(i=>didCheck(v,i)).length;
   const clues=fast?(delay?10:25):c.key.length?Math.round(25*found/c.key.length):0;
   const danger=c.tx[0]==='urgent'&&!correct;
   const dx=v.label===c.dx[0]||(!v.label&&fast);
-  const unsafe=v.tx==='rx'&&(!v.seen.includes(3)||needAsk(c).some(k=>!v.seen.includes(k)));
+  const unsafe=v.tx==='rx'&&(!v.seen.includes(3)||needAsk(c).some(k=>!v.seen.includes(k))||rxMissing(c,v.med,v).length>0);
   const points=[dx?35:0,correct?(unsafe?10:40):0,clues];
   const score=Math.min(danger?25:100,points.reduce((a,b)=>a+b,0));
   return {score,danger,points,found,fast,delay,unsafe};
@@ -5104,7 +5677,9 @@ function sign(){
   const delta=right?1+tier-Number(!!result.delay):result.danger?-6:-3;
   const n=Math.min(100,Math.max(0,state.points+delta));
   const h={id:caseId(),person:patient(),face:castOf()?.face,reply:castOf()?.reply,intro:castOf()?.intro,mods:modsOf(castOf()),manner:castOf()?.manner,v,day:state.day,...result,right,delta:n-state.points,took:elapsed(),over:(v.began||0)>=closing};
-  h.income=income(h);h.xp=Math.round(xpBase[tier-1]*result.score/100)+bonusOf(v,c);h.up=gainXp(track,h.xp);
+  const before=openNow();
+  if(v.tx==='rx')h.needLabs=rxNames(rxMissing(c,v.med,v));
+  h.income=income(h);h.xp=Math.round(xpBase[tier-1]*result.score/100)+bonusOf(v,c);h.up=gainXp(track,h.xp);if(h.up)h.opened=openedText(before);
   state.history.push(h);state.points=n;state.phase='result';state.now+=8;
   render();resultPanel(h);
   if(state.motion&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
@@ -5204,6 +5779,8 @@ function route(cmd){
   if(op==='askTab'){askTab=id;return renderSpeech();}
   if(op==='menu'||op==='cancel'){if(mobile())window.scrollTo(0,0);menu=op==='cancel'||menu===id?'':id;return renderSpeech();}
   if(op==='chart'){reportKey=null;displaying='';render();if(mobile())window.scrollTo(0,0);return;}
+  if(op==='redo'){if(spoiled(+id)){v.redo=true;state.now+=redoTime();v.stamps[id]=state.now;reportKey=+id;render();}return;}
+  if(op==='again'){const c=current();if(nervous(c,v)&&has(4)){const first=c.v[2];v.again=first;state.now+=5;v.stamps[4]=state.now;reportKey=4;render();}return;}
   if(op==='act'){
     const k=+id;if(!has(k)&&k>=100&&!labFor(k))return;
     if(dialog.open&&dialog.classList.contains('labs'))closePanel();

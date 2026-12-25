@@ -51,7 +51,7 @@ const today=()=>state.history.filter(h=>h.day===state.day);
 const index=()=>today().length-(state.phase==='visit'?0:1);
 const caseId=()=>state.line[index()];
 const modsOf=cast=>cast&&{...cast.mods,say:cast.mods?.say??cast.say,ask:cast.ask};
-const current=()=>caseView(caseId(),modsOf(castOf()));
+const current=()=>vitalsNow(caseView(caseId(),modsOf(castOf())));
 const patient=()=>castOf()?.person||baseOf(caseId());
 const number=()=>state.history.length+(state.phase==='visit'?1:0);
 const dayNum=()=>state.day+1;
@@ -71,6 +71,8 @@ function actions(c){
   if(c.source===caseId()&&state.visit){
     state.visit.seen.forEach(k=>{const lab=labFor(k);if(lab){const x=labResult(lab);a[k]=[x.name,x.rows.map(r=>r.split('|').slice(0,2).join(' ')).join('，')+'。'+x.note];}});
     scaleIds.forEach((id,i)=>{const text=sheetText(id);if(!text)return;if(fixedSheets[caseId()]?.[0]===id)a[6]=[a[6][0],text];else a[200+i]=[psyScales[id].name+' '+psyScales[id].tag,text];});
+    // 2 级以后只写结果，不附解释。
+    state.visit.seen.forEach(k=>{if(k>=5&&k<200&&a[k]&&!isAsk(k)&&(c.hard||spoiled(k))&&!(k===6&&hasScale(caseId())))a[k]=[a[k][0],rowLine(k)+'。'];});
   }
   return a;
 }
@@ -78,6 +80,7 @@ const isAsk=k=>k<3||k>=20&&k<40;
 const kindOf=k=>isAsk(k)?'问诊':k===3?'病史':k===4||k===5?'查体':k>=200?'量表':'辅助';
 // 重点标记笔列出的一句话要点。
 function briefOf(c,k){
+  if((k===6||k===7||k>=100&&k<200)&&(c.hard||spoiled(k))&&!(k===6&&hasScale(caseId())))return testName(k)+'　'+rowLine(k);
   if(k<8)return k===6&&hasScale(caseId())?sheetText(fixedSheets[caseId()][0])||c.brief[6]:c.brief[k];
   if(k<30)return c.more[k-20][3];
   if(k<40)return '没有正面回答，要换个方式再问';
@@ -152,16 +155,17 @@ function renderSpeech(){
   document.querySelectorAll('.hinted').forEach(el=>el.classList.remove('hinted'));
   $('coach').innerHTML=guidance();
 }
-const faceStyle=p=>`background-image:url('assets/people${Math.floor(p/4)}.png');background-position:${['0% 0%','100% 0%','0% 100%','100% 100%'][p%4]}`;
+const faceStyle=(p,outfit)=>`background-image:url('${outfit?outfitArt[Math.floor(p/4)][outfit-1]:`assets/people${Math.floor(p/4)}.png`}');background-position:${['0% 0%','100% 0%','0% 100%','100% 100%'][p%4]}`;
 // Movement hints at the condition. The diagnosis is still the player's to make.
 const patientMood={...Object.fromEntries(extraCases.map((c,i)=>[firstExtra+i,c.mood])),1:'tired',3:'low',5:'uneasy',6:'pain',7:'restless',9:'tremble',12:'low',15:'tired'};
 function render(){
   document.body.classList.toggle('still',!state.motion);
   const p=castOf()?.face??current().p;
-  if(actorId!==p){
-    actorId=p;
+  const outfit=castOf()?.outfit||0,look=p+'-'+outfit;
+  if(actorId!==look){
+    actorId=look;
     const before=$('actor').querySelector('.person:not(.leaving)');
-    $('actor').innerHTML=`<div class="person"><div class="sprite" style="${faceStyle(p)}"></div><img class="sweat" src="${pixels.drop[0]}" alt=""></div>`;
+    $('actor').innerHTML=`<div class="person"><div class="sprite" style="${faceStyle(p,outfit)}"></div><img class="sweat" src="${pixels.drop[0]}" alt=""><img class="emote" id="emote" alt="" hidden></div>`;
     if(before&&!still()){before.classList.add('leaving');$('actor').append(before);before.onanimationend=e=>e.target===before&&before.remove();}
   }
   $('actor').dataset.mood=patientMood[caseId()]||'';
@@ -169,12 +173,20 @@ function render(){
   for(const draw of [renderHud,renderChart,renderSpeech])try{draw();}catch(e){console.error(e);}
   save();
 }
+// 说不清时冒省略号，碰到痛处时冒感叹号。
+function emote(k){
+  const box=$('actor').querySelector('.person:not(.leaving) .emote');if(!box||still())return;
+  const name=k>=30&&k<40?'hesitate':k===5&&patientMood[caseId()]==='pain'?'startle':'';
+  box.hidden=!name;if(!name)return;
+  box.src=pixels[name][0];box.style.animation='none';void box.offsetWidth;box.style.animation='';
+}
 function act(k){
   if(!has(k)){
     state.now+=minutesOf(k);state.visit.seen.push(k);
     (state.visit.stamps??={})[k]=state.now;
+    maybeSpoil(k);
   }
-  const ask=isAsk(k);reportKey=ask?null:k;menu='';displaying=k;animated=true;render();
+  const ask=isAsk(k);reportKey=ask?null:k;menu='';displaying=k;animated=true;render();emote(k);
   if(!dialog.open&&mobile()){if(!ask)$('clipboard').scrollIntoView({block:'center'});else window.scrollTo(0,0);}
 }
 function panel(title,html,cls='',foot='',exit='close'){
@@ -203,11 +215,12 @@ function rxCheck(d){
   if(([7,14].includes(caseId())||caseId()===24&&has(1))&&d.group===0)issues.push('有过情绪高涨的时期，单用抗抑郁药可能诱发躁狂。');
   if(d.id==='amoxicillin'&&has(3)&&!/青霉素|药物过敏|无过敏/.test(c.history))issues.push('先确认有没有青霉素过敏。');
   if(['ibuprofen-for-adults','diclofenac'].includes(d.id)&&/高血压/.test(has(3)?c.history:''))issues.push('有高血压，非甾体抗炎药可能使血压升高。');
+  const labs=rxMissing(c,d.id),tip=labs.length?tipOnce('rxlab','开药之前',`这种药要看${rxNames(labs)}。没有近期结果就先查，病历里写明了也算。`):'';
   const ask=needAsk(c).filter(k=>!has(k));if(ask.length)issues.push('签字前请回到问诊，核实'+ask.map(k=>actions(c)[k][0]).join('、'));
   if(has(2)&&(c.source??cases.indexOf(c))===15&&d.id==='cetirizine')issues.push('患者需要骑车送货，请关注用药后的困倦及交通安全。');
   const med=has(3)?c.history:'';
   return `<div class="rxcheck"><b>处方核对</b>　${med}
-    ${issues.length?`<span>${issues.join(' ')}</span>`:''}
+    ${issues.length?`<span>${issues.join(' ')}</span>`:''}${tip}
     ${has(3)?'':btn('verify','查阅既往病历 ›','text-btn')}
     <div>${d.cn}　${d.risk}</div></div>`;
 }
@@ -236,11 +249,11 @@ function grade(c,v){
   const plan=v.tx==='rx'?v.med:v.tx,correct=c.tx.includes(plan);
   const fast=correct&&plan==='urgent';
   const delay=fast&&(elapsed()>urgentLimit)||fast&&v.seen.some(k=>(k===6||k===7||k>=100)&&!(c.quick||{6:[6],9:[7]}[c.source??cases.indexOf(c)]||[]).includes(k));
-  const found=c.key.filter(i=>v.seen.includes(i)).length;
+  const found=c.key.filter(i=>didCheck(v,i)).length;
   const clues=fast?(delay?10:25):c.key.length?Math.round(25*found/c.key.length):0;
   const danger=c.tx[0]==='urgent'&&!correct;
   const dx=v.label===c.dx[0]||(!v.label&&fast);
-  const unsafe=v.tx==='rx'&&(!v.seen.includes(3)||needAsk(c).some(k=>!v.seen.includes(k)));
+  const unsafe=v.tx==='rx'&&(!v.seen.includes(3)||needAsk(c).some(k=>!v.seen.includes(k))||rxMissing(c,v.med,v).length>0);
   const points=[dx?35:0,correct?(unsafe?10:40):0,clues];
   const score=Math.min(danger?25:100,points.reduce((a,b)=>a+b,0));
   return {score,danger,points,found,fast,delay,unsafe};
@@ -255,7 +268,9 @@ function sign(){
   const delta=right?1+tier-Number(!!result.delay):result.danger?-6:-3;
   const n=Math.min(100,Math.max(0,state.points+delta));
   const h={id:caseId(),person:patient(),face:castOf()?.face,reply:castOf()?.reply,intro:castOf()?.intro,mods:modsOf(castOf()),manner:castOf()?.manner,v,day:state.day,...result,right,delta:n-state.points,took:elapsed(),over:(v.began||0)>=closing};
-  h.income=income(h);h.xp=Math.round(xpBase[tier-1]*result.score/100)+bonusOf(v,c);h.up=gainXp(track,h.xp);
+  const before=openNow();
+  if(v.tx==='rx')h.needLabs=rxNames(rxMissing(c,v.med,v));
+  h.income=income(h);h.xp=Math.round(xpBase[tier-1]*result.score/100)+bonusOf(v,c);h.up=gainXp(track,h.xp);if(h.up)h.opened=openedText(before);
   state.history.push(h);state.points=n;state.phase='result';state.now+=8;
   render();resultPanel(h);
   if(state.motion&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
@@ -355,6 +370,8 @@ function route(cmd){
   if(op==='askTab'){askTab=id;return renderSpeech();}
   if(op==='menu'||op==='cancel'){if(mobile())window.scrollTo(0,0);menu=op==='cancel'||menu===id?'':id;return renderSpeech();}
   if(op==='chart'){reportKey=null;displaying='';render();if(mobile())window.scrollTo(0,0);return;}
+  if(op==='redo'){if(spoiled(+id)){v.redo=true;state.now+=redoTime();v.stamps[id]=state.now;reportKey=+id;render();}return;}
+  if(op==='again'){const c=current();if(nervous(c,v)&&has(4)){const first=c.v[2];v.again=first;state.now+=5;v.stamps[4]=state.now;reportKey=4;render();}return;}
   if(op==='act'){
     const k=+id;if(!has(k)&&k>=100&&!labFor(k))return;
     if(dialog.open&&dialog.classList.contains('labs'))closePanel();

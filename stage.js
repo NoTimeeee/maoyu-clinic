@@ -19,6 +19,10 @@ function wallCalendar(){
   return `<g transform="translate(852 126)">${sprite('calendar',0,0)+label(111,141,72,'#2c3247',cn(t.month)+'月')+label(111,195,36,t.festival?'#c4322a':'#8a5a3c',t.festival||'第'+cn(t.year)+'年')+cells}</g>`;
 }
 let roomCount=0;
+// 白天阳光里的浮尘，天黑后随光线淡掉。
+const sunDust=()=>`<svg class="room-art dust" viewBox="0 0 1672 941" preserveAspectRatio="none" shape-rendering="crispEdges">${Array.from({length:22},(_,i)=>`<rect width="${i%4?3:6}" height="${i%4?3:6}" x="${380+(i*173)%780}" y="${170+(i*97)%420}" style="animation-delay:-${(i*1.7%11).toFixed(1)}s;animation-duration:${9+i%6}s"/>`).join('')}</svg>`;
+// 窗台上的猫。三张图轮流显示，夜里睡着。
+const windowCat=()=>`<g class="cat">${[0,1,2].map(i=>`<g class="cat-day cat${i}">${sprite('cat'+i,6,492)}</g>`).join('')}<g class="cat-night">${sprite('cat3',6,492)}<text class="pixel" x="50" y="484">z</text><text class="pixel late" x="66" y="468">z</text></g></g>`;
 function roomArt(min,{calendar=false,rain=rainy()}={}){
   const marks=Array.from({length:12},(_,i)=>`<path d="M0 -61v${i%3?7:10}" transform="rotate(${i*30})" stroke-width="${i%3?2:4}"/>`).join('');
   const big=festival()?.moon,uid=++roomCount;
@@ -26,7 +30,7 @@ function roomArt(min,{calendar=false,rain=rainy()}={}){
   return `<svg class="room-art" ${frame}>${windowClip}<g clip-path="url(#outdoors)"><path class="sky-dusk" d="M0 0h340v520H0z"/>
       ${big?`<g class="night-only">${sprite('moonFull',240,150)}</g>`:''}${windowArt()}
       ${rain?`<path class="haze" d="M0 0h340v520H0z"/>${Array.from({length:48},(_,i)=>`<rect class="rain" x="${(i*61)%340-(i*61)%340%3}" y="${(i*12)%90}" width="3" height="24" style="animation-delay:-${((i*.382%1)*.75).toFixed(2)}s"/>`).join('')}`:''}</g></svg>
-    <svg class="room-art things" ${frame}>${calendar?wallCalendar():wallArt()}${gearArt.map((draw,i)=>owns(i)?draw():'').join('')}${state.photo&&!/mugwort|balloons/.test(festival()?.decor)?sprite('photoFrame',750,258):''}${decor()}
+    ${sunDust()}<svg class="room-art things" ${frame}>${calendar?wallCalendar():wallArt()}${gearArt.map((draw,i)=>owns(i)?draw():'').join('')}${state.photo&&!/mugwort|balloons/.test(festival()?.decor)?sprite('photoFrame',750,258):''}${decor()}${windowCat()}
     <g transform="translate(697 151)" stroke="#2e211b"><circle r="66" fill="#f6e6cc" stroke="none"/>${marks}<path class="hour" d="M0 6V-36" stroke-width="7" transform="rotate(${min/2})"/><path class="minute" d="M0 5V-52" stroke-width="4" transform="rotate(${min*6})"/><circle r="5" fill="#cf482d" stroke-width="2"/></g>
     </svg><i class="tint dusk"></i>`
     // The room behind a hidden screen keeps its own window outline, so ids must differ.
@@ -204,7 +208,7 @@ function showTale(archive=-1){
   if(archive>=0)return readTale(archive);
   let r=state.tale;if(!r)return;
   // 剧情文本改过，旧存档停在半路的从这一段开头重来。
-  if(r.script!==2)r=state.tale={key:r.key,day:r.day,pos:0,lines:[],script:2};
+  if(r.script!==3)r=state.tale={key:r.key,day:r.day,pos:0,lines:[],script:3};
   const {key,lines}=r,[who,title,script]=stories[key],[name,arc]=neighbours[who];
   if(String(script[r.pos])[0]==='#')r.pos++;
   let block=script[r.pos];

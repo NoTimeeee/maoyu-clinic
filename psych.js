@@ -203,7 +203,11 @@ const scaleSpan=id=>psyScales[id].items.reduce(([a,b],x)=>[a+Math.min(...x.vals)
 const psyBase={phq9:2,gad7:2,pcl5:4,audit:1,epds:4,asrs:5,bprs:20};
 const fixedSheets={3:['phq9',[3,3,3,2,2,2,1,1,0]],5:['gad7',[3,3,3,2,1,2,1]],24:['phq9',[3,3,3,2,2,2,2,1,0]]};
 // 产后量表只给孕期和产后的患者。
-const scaleFits=id=>id!=='epds'||!!current().psy?.epds||/产后|怀孕|孕 ?\d/.test(patient()[3]+current().main);
+// 量表跟着它对应的诊断一起开放。
+const scaleFor={phq9:'重性抑郁障碍',gad7:'广泛性焦虑障碍',pcl5:'创伤后应激障碍',audit:'酒精使用障碍',epds:'产后情绪低落',asrs:'注意缺陷多动障碍',bprs:'精神分裂症样障碍'};
+const scaleOpen=id=>availableDx(scaleFor[id])||fixedSheets[caseId()]?.[0]===id;
+const scaleFits=id=>scaleOpen(id)&&scaleSuits(id);
+const scaleSuits=id=>id!=='epds'||!!current().psy?.epds||/产后|怀孕|孕 ?\d/.test(patient()[3]+current().main);
 // 答卷在第一次打开时生成并存进本次接诊，总分在同一档内略有浮动。
 function sheetFor(id){
   const v=state.visit,s=psyScales[id];v.sheets??={};
@@ -374,7 +378,12 @@ function tickDsm(i,el){
   const b=dialog.querySelector(`[data-do="dsmTick:${i}"]`);b.setAttribute('aria-pressed',at<0);
   $('dsmCount').textContent=dsmCount(row[0],dsmLines(row).items.length);
 }
+// 条目跟着诊断开放。没有对应病例的条目，精神心理到 2 级再出现。
+const dsmOpen=(i,j)=>i===0||(n=>n?availableDx(n):levelOf(2)>=2)(diagnoses.find(n=>n.replace(/（.*/,'')===dsmGuide[i][2][j][0]));
+const dsmTabOpen=i=>dsmGuide[i][2].some((_,j)=>dsmOpen(i,j));
 function showDsm(){
+  if(!dsmTabOpen(dsmTab))dsmTab=0;
+  if(!dsmGuide[dsmTab][2][dsmPick]||!dsmOpen(dsmTab,dsmPick))dsmPick=dsmGuide[dsmTab][2].findIndex((_,j)=>dsmOpen(dsmTab,j));
   const row=dsmGuide[dsmTab][2][dsmPick]||dsmGuide[dsmTab][2][0],[name,en,core,course,out,types,care]=row,method=dsmTab===0;
   const text=(label,t)=>t?`<section><b>${label}</b><p>${t}</p></section>`:'';
   let body;
@@ -383,7 +392,7 @@ function showDsm(){
     const {need,items}=dsmLines(row),on=dsmTicks(name);
     body=`<section class="dsm-check"><b>诊断要点</b><span id="dsmCount">${on?dsmCount(name,items.length):''}</span><p>${need}</p>${items.map((t,i)=>on?`<button type="button" data-do="dsmTick:${i}" aria-pressed="${on.includes(i)}"><i></i><span>${t}</span></button>`:`<div><span>${t}</span></div>`).join('')}</section>${text('类型与标注',types)}${text('治疗方向',care)}`;
   }
-  panel(icon('book')+'手册',`${bookTabs(2)}<nav class="range-tabs" aria-label="诊断分类">${dsmGuide.map(([n],i)=>`<button type="button" data-do="dsm:${i}" aria-pressed="${i===dsmTab}">${n}</button>`).join('')}</nav>
-   <div class="dsm"><nav aria-label="条目">${dsmGuide[dsmTab][2].map(([n],i)=>`<button type="button" data-do="dsmItem:${i}" aria-pressed="${i===dsmPick}">${n}</button>`).join('')}</nav>
+  panel(icon('book')+'手册',`${bookTabs(2)}<nav class="range-tabs" aria-label="诊断分类">${dsmGuide.map(([n],i)=>!dsmTabOpen(i)?'':`<button type="button" data-do="dsm:${i}" aria-pressed="${i===dsmTab}">${n}</button>`).join('')}</nav>
+   <div class="dsm"><nav aria-label="条目">${dsmGuide[dsmTab][2].map(([n],i)=>!dsmOpen(dsmTab,i)?'':`<button type="button" data-do="dsmItem:${i}" aria-pressed="${i===dsmPick}">${n}</button>`).join('')}</nav>
    <article><h3>${name}</h3><small lang="en">${en}</small>${body}</article></div>`,'book-modal dsm-book','<small>来源：DSM-5</small>',bookFrom||'close');
 }
