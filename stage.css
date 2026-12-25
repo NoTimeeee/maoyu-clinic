@@ -915,3 +915,13 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
 .with-kid>.sprite{translate:-13% 0}
 .kid{position:absolute;right:-9%;bottom:0;width:66%;height:66%;filter:drop-shadow(-.2rem .15rem 0 #33213438)}
 .with-kid .emote{left:52%}
+
+/* 分期与镇上的活动 */
+.loan{margin:.7rem 0;padding:.6rem .9rem;background:#f3e4bd;border:.13rem solid #c9ac72}
+.loan p{display:flex;justify-content:space-between;margin:.2rem 0}
+.loan-line{margin:0;padding:.45rem .8rem;background:#f3e4bd;border-left:.3rem solid #c98a3c}.loan-line b{margin-right:.4rem}
+.no-score,.gear-worth small{color:#8a5a2b}
+.deed-note{margin:.1rem 0 .7rem;color:#6b5f4c}
+.shelf-list>h3{margin-top:1.3rem}
+.review-line small{flex-basis:100%;color:#6b5f4c}
+.books .deep{color:#1b5a4a;font-weight:bold}

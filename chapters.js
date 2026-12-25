@@ -136,6 +136,9 @@ function mainAfter(key){
   }
   if(id==='c6'&&flagged('reportNow'))m.few=[calendarDay()+1,calendarDay()+5];
   if(id==='c9'&&flagged('skipZhao'))state.extra={day:state.day,name:'出诊费',note:'南边村里，晚上去的',sum:180};
+  const passed=/^exam(\d)$/.exec(id);
+  if(passed)payGrant(passed[1]-1);
+  if(id==='snow')payGrant(3);
   if(id==='autumn'&&flagged('face'))return 'face';
   if(id==='exam3'&&flagged('half')&&!mainDone('half'))return 'half';
   return null;
@@ -162,11 +165,11 @@ function nextReview(){
   if(!mainDone('he1')&&!mainDone('he1b')||mainDone('snow'))return null;
   const n=reviews.findIndex((_,i)=>!mainDone('exam'+(i+1)));if(n<0)return null;
   const [name,d,need]=reviews[n],date=dateOf(mainDate(d));
-  return {name,need,date,left:mainDate(d)-calendarDay(),gap:Math.max(0,need-gearScore())};
+  return {name,need,n,date,left:mainDate(d)-calendarDay(),gap:Math.max(0,need-gearScore())};
 }
 function reviewLine(){
   const r=nextReview();if(!r)return '';
-  return `<div class="review-line ${r.gap?'short':''}">${icon('folder')}<span><b>${r.name}</b>${r.left>0?`${r.date.short}，还有 ${r.left} 天`:'就在今天傍晚'}</span><span>要到 ${r.need} 分，现在 ${gearScore()} 分</span><strong>${r.gap?`还差 ${r.gap} 分`:'已经达标'}</strong></div>`;
+  return `<div class="review-line ${r.gap?'short':''}">${icon('folder')}<span><b>${r.name}</b>${r.left>0?`${r.date.short}，还有 ${r.left} 天`:'就在今天傍晚'}</span><span>要到 ${r.need} 分，现在 ${gearScore()} 分</span><small>达标补助 ¥${grants[r.n]}，到 ${Math.min(100,r.need+grantOver)} 分以上 ¥${grants[r.n]*2}</small><strong>${r.gap?`还差 ${r.gap} 分`:'已经达标'}</strong></div>`;
 }
 const reviewOn=(month,d)=>{const r=nextReview();return r&&r.date.month===month&&r.date.d===d&&r.left>0&&r.left<=9?r.name:'';};
 // 上报以后的五天，来看病的人少一些。

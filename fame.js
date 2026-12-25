@@ -24,7 +24,7 @@ const fameCrowd=(n=state.points)=>.6+n/100*.8;
 // 病例难度的比例：基础的随声望减少，复杂和疑难的随声望增加。
 const famePull=(tier,n=state.points)=>{const r=n/100;return [1.5-.95*r,.35+1.15*r,.08+1.9*r][tier-1]??1;};
 // 诊费：按病的难度算，误诊只收基本的。
-const tierFee=[85,115,160],missFee=40;
+const tierFee=[85,110,150],missFee=40;
 function fameBar(){
   const at=fameRank(),[from,name,text]=fameRanks[at],next=fameRanks[at+1];
   return `<div class="fame"><div class="xp"><span>${icon('star')}声望</span><em class="lv${Math.min(3,1+(at>1)+(at>2))}">${name}</em><i><b style="width:${state.points}%"></b></i><small>${state.points} / 100</small></div><p>${text}${next?`到 ${next[0]} 是「${next[1]}」。`:''}</p></div>`;

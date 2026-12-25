@@ -271,12 +271,12 @@ const payNote=cost=>`<div class="lease"><strong>支付后余额 · ¥${state.cas
 function keepLedger(){
   const key=dateOf().year;
   state.ledger??={};const ledger=state.ledger[key]??={revenue:0,days:0,patients:0};
-  ledger.days++;ledger.patients+=state.line.length;ledger.revenue+=state.reward;
+  ledger.days++;ledger.patients+=state.line.length;ledger.revenue+=state.reward+(state.loanPaid?.sum||0);
 }
 function annual(){
   const {year}=dateOf(),r=state.ledger?.[year];
   if(!r||calendarDay()%60)return '';
-  return `<section class="yearbook"><b>第${cn(year)}年 · 年终手记</b><p>开诊 ${r.days} 天，接诊 ${r.patients} 人，收入 ¥${r.revenue}。</p>
+  return `<section class="yearbook"><b>第${cn(year)}年 · 年终手记</b><p>开诊 ${r.days} 天，接诊 ${r.patients} 人，收入 ¥${r.revenue}。${deedsNow().length?`办了 ${deedsNow().length} 次镇上的活动。`:''}</p>
   <p>爷爷的旧账本又写满了一本。明天要换一本新日历了。</p></section>`;
 }
 // 四季背景图由 stage.js 的 drawRoom 按季节换。这里只画窗外会动的东西。

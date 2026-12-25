@@ -367,7 +367,7 @@ function route(cmd){
     closePanel();op=id;id=undefined;cmd=op;
   }else if(cheerDue(op,id))return showLevelUp(op);
   if(devRoute(op,id))return;
-  if(procedureRoute(op,id)||localRoute(op,id)||handleSchool(op,id))return;
+  if(procedureRoute(op,id)||localRoute(op,id)||handleSchool(op,id)||handleEconomy(op,id))return;
   if(op==='close')return closePanel();
   if(op==='settings')return settings();
   if(op==='motion'){state.motion=!state.motion;document.body.classList.toggle('still',!state.motion);save();return settings();}
