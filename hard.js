@@ -1,5 +1,5 @@
-// 科目升到 2 级以后的看诊：报告只写结果，标本会作废，紧张的人血压偏高，体检常带出无关的小异常，开药前要看肝肾功能。
-// 新情况第一次出现时，周岚提醒一句，以后不再重复。状态：state.tips、visit.flawed / redo / again。
+// 科目升到 2 级以后的看诊：报告只写结果，体检常带出无关的小异常，开药前要看肝肾功能。
+// 新情况第一次出现时，周岚提醒一句，以后不再重复。状态：state.tips。每项检查做一次就有结果，没有需要重做的步骤。
 const hardCase=c=>!!c.hard;
 function tipOnce(key,title,text){
   const tips=state.tips??={},at=state.history.length;
@@ -68,11 +68,8 @@ function hardenMods(id,m){
   const c=cases[id],track=trackOf(id);
   if(!state.day||levelOf(track)<2)return m;
   m.hard=true;
-  const x=variants[id]?.[m.variant],urgent=(x?.tx||c.tx)[0]==='urgent',age=baseOf(id)[2];
+  const x=variants[id]?.[m.variant],urgent=(x?.tx||c.tx)[0]==='urgent';
   if(c.child)return m;
-  const [s,d]=(m.v||x?.v||c.v)[2].split('/').map(Number);
-  if(!urgent&&s>=106&&s<=134&&!/血压|冠脉|心力/.test(c.dx.join())&&Math.random()<.35)m.white=[14+Math.floor(Math.random()*12),7+Math.floor(Math.random()*8)];
-  if(!urgent&&Math.random()<.35)m.flaw=Math.random()<.7?'blood':'ecg';
   if(!urgent&&Math.random()<.6)m.stray=shuffle(strays.map((_,i)=>i)).slice(0,2);
   return m;
 }
@@ -81,39 +78,16 @@ const strayOf=(c,id)=>{
   const i=c.stray.find(i=>strays[i][0]===id),fact=i==null?null:strays[i][1](c);
   return fact?{...fact,note:strays[i][2]+'。',stray:true}:null;
 };
-// 第一次量的血压偏高，静坐后复测才是平时的水平。
-const nervous=(c,v)=>c.white&&!v.again;
-function vitalsNow(c){
-  if(!nervous(c,state.visit))return c;
-  const [s,d]=c.v[2].split('/').map(Number);
-  return {...c,v:[c.v[0],c.v[1],`${s+c.white[0]}/${d+c.white[1]}`,c.v[3]]};
-}
-/* 作废的标本 */
-const spoiled=(k,v=state.visit)=>v.flawed===k&&!v.redo;
-const didCheck=(v,k)=>v.seen.includes(k)&&!spoiled(k,v);
-function maybeSpoil(k){
-  const c=current(),v=state.visit;
-  if(!c.flaw||v.flawed!=null||k<6||k>=200||k>7&&k<100||k===6&&hasScale(caseId())||k<8&&(c.quick||[]).includes(k))return;
-  const name=testName(k);
-  if(c.flaw==='blood'?isBlood(k):/心电图/.test(name))v.flawed=k;
-}
-const flawText=()=>current().flaw==='ecg'?['描记|基线抖动，多个导联读不清','结论|本次不能判读']:['标本|溶血','结论|本次结果不可靠'];
-const redoTime=()=>owns(2)?6:12;
 // 某项检查的结果写成一行。
 function rowsOf(k){
   const c=current(),lab=labFor(k);
-  if(spoiled(k))return flawText();
   if(lab)return labResult(lab).rows;
   if(k===5)return c.examRows||examRows[c.source];
   return (c.reportPatch?.[k-6]||reports[c.source][k-6]).slice(1);
 }
 const rowLine=k=>rowsOf(k).map(r=>r.split('|').slice(0,2).join(' ')).join('，');
 function reportNotes(k){
-  const c=current(),v=state.visit;
-  if(spoiled(k))return `<div class="impression flawed"><b>需要重做</b>${c.flaw==='ecg'?'擦净皮肤，重新贴好电极。':'换一侧手臂重新采血。'}${btn('redo:'+k,`${c.flaw==='ecg'?'重新描记':'重新采样'} · 约 ${redoTime()} 分钟`,'text-btn')}</div>`+
-    tipOnce('flaw','标本','溶血会让钾和转氨酶假性升高，干扰重的心电图会误判心律。结果不可靠就重做，不要凭它下诊断。');
-  if(k===4&&c.white)return v.again?`<div class="impression"><b>复测</b>静坐 5 分钟后 ${c.v[2]} mmHg，第一次 ${v.again} mmHg。</div>`:
-    `<div class="impression"><b>第一次测量</b>${btn('again','静坐 5 分钟后复测','text-btn')}</div>`+tipOnce('white','血压','刚进诊室，紧张、走得急都会让血压偏高。静坐 5 分钟再量，不凭一次读数下结论。');
+  const c=current();
   if(!hardCase(c)||k<4)return '';
   const lab=labFor(k);
   return (lab&&strayOf(c,lab[0])?tipOnce('stray','顺带查出的异常','不是每个箭头都和这次的不适有关。先想它能不能解释主诉，不能就记下来，约时间复查。'):'')||
@@ -128,7 +102,7 @@ function rxMissing(c,id,v=state.visit,age=patient()[2]){
   if(['ibuprofen-for-adults','diclofenac'].includes(id)&&age<60)return [];
   return (rxLabs[id]||[]).filter(x=>{
     const l=labCatalog.find(l=>l[0]===x),own=c.tests.findIndex(([n])=>l[5].test(n));
-    return !(own>=0?didCheck(v,6+own):didCheck(v,labKey(x)))&&!(v.seen.includes(3)&&rxWritten[x].test(c.history));
+    return !(v.seen.includes(own>=0?6+own:labKey(x)))&&!(v.seen.includes(3)&&rxWritten[x].test(c.history));
   });
 }
 // 为了安全用药还差哪些检查，编号形式，供测试和处方核对使用。

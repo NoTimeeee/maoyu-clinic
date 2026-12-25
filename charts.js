@@ -117,10 +117,10 @@ function chartArt(k,rows){
     return kind?artFigure(skinPicture(kind),'皮肤特写','skin'):'';
   }
   if(/心电图/.test(name)&&!/既往/.test(name)){
-    const rate=+(text.match(/率\|(\d+)/)?.[1]||c.v[1]),kind=spoiled(k)?'noise':/抬高/.test(text)&&!/无 ?ST|未见 ?ST/.test(text)?'st':/绝对不齐/.test(text)?'af':'sinus';
+    const rate=+(text.match(/率\|(\d+)/)?.[1]||c.v[1]),kind=/抬高/.test(text)&&!/无 ?ST|未见 ?ST/.test(text)?'st':/绝对不齐/.test(text)?'af':'sinus';
     return artFigure(ecgPicture(kind,rate),'Ⅱ 导联　25 mm/s　10 mm/mV','ecg')+tipOnce('ecg','看心电图','先看快慢，再看间距齐不齐，每个波前面有没有小小的 P 波，最后看 ST 段有没有抬高。');
   }
-  if(/胸部 X/.test(name)&&!spoiled(k))return artFigure(chestPicture(/斑片|实变(?!影)/.test(text)&&!/未见实变/.test(text)?'patch':/透亮|过度充气/.test(text)?'copd':'clear'),'后前位　R 为患者右侧','film')+tipOnce('film','看胸片','先看两侧肺野一样不一样黑，再看心影大小和膈肌的位置。片子的左边是患者的右边。');
+  if(/胸部 X/.test(name))return artFigure(chestPicture(/斑片|实变(?!影)/.test(text)&&!/未见实变/.test(text)?'patch':/透亮|过度充气/.test(text)?'copd':'clear'),'后前位　R 为患者右侧','film')+tipOnce('film','看胸片','先看两侧肺野一样不一样黑，再看心影大小和膈肌的位置。片子的左边是患者的右边。');
   if(id===72&&k===6)return artFigure(kneePicture(),'双膝负重正位','film knee');
   return '';
 }

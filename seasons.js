@@ -234,7 +234,7 @@ function townNews(){
   const name=patient()[0],box=$('conversation');
   $('actor').dataset.mood='';
   box.innerHTML=`<div class="speech frame news"><div class="tag">${name}</div><div aria-live="polite" id="words"></div>${btn('next','接诊下一位 ›','primary')}</div>`;
-  typeInto($('words'),'老赵走了，你知道吧？他儿子昨天回来了。');
+  speakAs('周岚');typeInto($('words'),'老赵走了，你知道吧？他儿子昨天回来了。');
   $('tools').innerHTML='';$('coach').innerHTML='';
   return true;
 }

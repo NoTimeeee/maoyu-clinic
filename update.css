@@ -1,6 +1,6 @@
 [hidden]{display:none!important}
 /* The street view is shared by the title, prologue and deliveries, and embedded once. */
-#title,.set.front{background:url('assets/front.png') center/cover}
+#title,.set.front{background:url('assets/front.webp') center/cover}
 #title{min-height:100vh;min-height:100dvh;isolation:isolate;position:relative;display:flex;align-items:center;color:#fff4d3}
 #title::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0c243abf,#0e243353 36%,transparent 61%);z-index:-1}
 .main-menu{text-align:center;width:34vw;margin:3vh 0 4vh 6vw;filter:drop-shadow(0 .22rem .02rem #14233877)}
@@ -308,8 +308,8 @@ dialog.diagnosis .inner{display:block}
 .tale-body aside small{font-size:.94rem}
 .art-bg{width:92%;aspect-ratio:1;margin-bottom:.65rem;overflow:hidden;background:linear-gradient(#99c8cb 0 48%,#c1dcce 48% 54%,#73988b 54% 57%,#f5deac 57% 89%,#b88257 89%);box-shadow:0 0 0 .17rem #334353,.19rem .28rem #667863}
 .town-face{width:100%;aspect-ratio:1;background-size:200% 200%;image-rendering:pixelated;clip-path:inset(1%);transform:scale(1.025)}
-.sheet0{background-image:url('assets/neighbours0.png')}
-.sheet1{background-image:url('assets/neighbours1.png')}
+.sheet0{background-image:url('assets/neighbours0.webp')}
+.sheet1{background-image:url('assets/neighbours1.webp')}
 .tale-body>section{min-height:0;display:flex;flex-direction:column;overflow:hidden}
 .tale-body h3{padding:1rem 1.38rem .86rem;margin:0;color:var(--navy);border-bottom:1px dashed #c9aa79;font-size:1.14rem}
 .thread{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#aa9571 transparent;padding:.34rem 1.28rem 1rem}
@@ -320,7 +320,7 @@ dialog.diagnosis .inner{display:block}
 .thread .narrate{padding:.12rem .76rem;color:#715c40;border-left:.24rem solid #ccaa6e;line-height:1.75;margin:.95rem 0}
 .case-slip{border-radius:0;border:2px solid #bb6f59;background:#fffdf4;color:#853824}
 .case-slip b{display:flex;gap:.4rem;align-items:center;border-bottom:1px dashed;padding-bottom:.38rem;margin-bottom:.5rem}
-.dish-pic{width:min(95%,14rem);aspect-ratio:1;background:url('assets/dish.png') 100% 100%/300% 200% no-repeat;image-rendering:pixelated;border:.37rem solid #fffdf4;box-shadow:0 .15rem .25rem #59412077;margin:.68rem}
+.dish-pic{width:min(95%,14rem);aspect-ratio:1;background:url('assets/dish.webp') 100% 100%/300% 200% no-repeat;image-rendering:pixelated;border:.37rem solid #fffdf4;box-shadow:0 .15rem .25rem #59412077;margin:.68rem}
 .tale-actions{display:flex;flex-direction:column;align-items:flex-end;width:100%;gap:.5rem;max-height:38dvh;overflow:auto;padding:.15rem .26rem .28rem}
 .tale-actions .answer{width:100%;padding:.63rem 1rem;border:.14rem solid #315562;box-shadow:0 .17rem #315562;background:#e1f2df;border-radius:.43rem;text-align:left;line-height:1.5;font-size:1.02rem;color:#244e4b;font-weight:700}
 .tale-actions .answer:before{content:'›';margin-right:.62rem}
@@ -353,7 +353,7 @@ dialog.diagnosis .inner{display:block}
 .scale-grid div{background:#f5e8c8;padding:.5rem .72rem;border-radius:.32rem}
 .scale-grid strong{color:#215e57;display:block;margin-top:.24rem}
 .seal{pointer-events:none;position:absolute;z-index:4;top:35%;left:50%;font-size:1.65rem;letter-spacing:.12rem;font-weight:900;color:#ae3327;border:.42rem double;border-radius:.35rem;background:#fff7e1e8;white-space:nowrap;padding:.6rem 1rem;animation:ink 1.15s both}
-@keyframes ink{0%{transform:translateX(-50%) scale(2.3) rotate(-22deg);opacity:0}20%{transform:translateX(-50%) scale(.92) rotate(-11deg);opacity:1}30%,72%{transform:translateX(-50%) rotate(-11deg);opacity:1}100%{opacity:0;transform:translateX(-50%) rotate(-11deg)}}
+@keyframes ink{0%{transform:translateX(-50%) scale(1.8) rotate(-20deg);opacity:1}9%{transform:translateX(-50%) scale(.92) rotate(-11deg);opacity:1}30%,72%{transform:translateX(-50%) rotate(-11deg);opacity:1}100%{opacity:0;transform:translateX(-50%) rotate(-11deg)}}
 @media(min-width:900px){
  dialog.book-modal{width:68rem;height:91dvh;max-height:94dvh}
  dialog.book-modal .inner{padding:.75rem 1.16rem;gap:.54rem;flex:1;min-height:0}

@@ -273,8 +273,8 @@ function report(k){
     <div class="report-id">${name}　${patient()[1]}　${patient()[2]} 岁<span>No. ${serial(number())} · ${clock(state.visit.stamps?.[k]??state.now)}</span></div>
     <div class="type-line">${kind}${k===6&&hasScale(id)?btn('scale:'+fixedSheets[id][0],'复核答卷','text-btn'):''}</div>
     <table><thead><tr><th>项目</th><th>结果</th>${ref?'<th>本院参考</th>':''}</tr></thead>
-    <tbody>${(spoiled(k)?rowsOf(k):rows).map(row=>{const [label,value,range]=row.split('|');return `<tr><td>${label}</td><td class="${value==='阳性'||/[↑↓]/.test(value)||value.includes('抬高')||value.includes('→')?'flag':''}">${value}</td>${ref?`<td>${range||'—'}</td>`:''}</tr>`;}).join('')}</tbody></table>
-    ${chartArt(k,rows)}${k>3&&(c.hard||spoiled(k)||c.white&&k===4)?'':`<div class="impression"><b>${k===3?'既往摘要':k===5?'查体提示':'报告提示'}</b>${summary}</div>`}
+    <tbody>${rows.map(row=>{const [label,value,range]=row.split('|');return `<tr><td>${label}</td><td class="${value==='阳性'||/[↑↓]/.test(value)||value.includes('抬高')||value.includes('→')?'flag':''}">${value}</td>${ref?`<td>${range||'—'}</td>`:''}</tr>`;}).join('')}</tbody></table>
+    ${chartArt(k,rows)}${k>3&&c.hard?'':`<div class="impression"><b>${k===3?'既往摘要':k===5?'查体提示':'报告提示'}</b>${summary}</div>`}
     ${reportNotes(k)}
     ${coaching()&&mobile()?btn(guideStep().target,'带教下一步 · '+guideStep().label+' ›','text-btn report-guide'):''}
   </div>`;
@@ -433,8 +433,8 @@ examRows.push(...extraCases.map(c=>c.rows));
 function chartMessage(k,c){
   if(k===3)return ['病历已调取',c.history];
   if(k===4)return ['体征已记录',`体温 ${c.v[0]} ℃，血压 ${c.v[2]} mmHg，心率 ${c.v[1]} 次/分。拿不准时对照手册里的指标范围。`];
-  if(k===5)return [c.child?'家长':patient()[0],castOf()?.reply||replies[caseId()]];
-  if(k>=6&&k<200&&(c.hard||spoiled(k))&&!(k===6&&hasScale(caseId())))return ['报告已归档',spoiled(k)?testName(k)+'　这份结果不能用，要重做。':testName(k)+'　报告出来了。'];
+  if(k===5)return [c.child?'家长':patient()[0],castOf()?.mods?.reply||castOf()?.reply||replies[caseId()]];
+  if(k>=6&&k<200&&c.hard&&!(k===6&&hasScale(caseId())))return ['报告已归档',testName(k)+'　报告出来了。'];
   const lab=labFor(k);if(lab){const x=labResult(lab);return ['报告已归档',x.name+'　'+x.note];}
   if(k>=6&&k<8)return ['报告已归档',c.tests[k-6][0]+'　'+c.tests[k-6][1]];
 }

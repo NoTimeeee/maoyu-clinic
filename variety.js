@@ -13,8 +13,8 @@ const vagueTalk={
 const layName={紧张性头痛:'神经性头痛',偏头痛:'偏头痛',过敏性结膜炎:'眼睛过敏',麦粒肿:'针眼',急性中耳炎:'中耳炎',口腔念珠菌病:'真菌感染',流行性感冒:'流感',过敏性鼻炎:'鼻炎',急性细菌性扁桃体炎:'扁桃体发炎',肺炎:'肺炎',广泛性焦虑障碍:'焦虑症',睡眠呼吸暂停:'睡眠呼吸暂停',心力衰竭:'心脏不好',惊恐发作:'心脏病',急性咽炎:'咽炎',普通感冒:'感冒',胃食管反流:'胃病',急性胃肠炎:'吃坏了肚子',低血糖:'低血糖',高血压急症:'血压太高了',单纯焦虑:'太焦虑了',甲状腺功能亢进:'甲亢',慢性失眠:'失眠症',尿路感染:'尿路感染',颈椎病:'颈椎病',重性抑郁障碍:'抑郁症',缺铁性贫血:'贫血',湿疹:'湿疹',体癣:'癣',急性荨麻疹:'过敏',接触性皮炎:'皮肤过敏',踝部骨折:'骨折',踝关节扭伤:'扭着了',糖尿病周围神经病变:'糖尿病引起的',肾结石:'肾结石',急性膀胱炎:'尿路感染',子宫内膜异位症:'子宫内膜异位',水痘:'水痘',外耳道炎:'外耳道发炎',创伤后应激障碍:'创伤后应激障碍',惊恐障碍:'惊恐障碍',适应障碍:'心情不好而已',流行性感冒:'流感',单纯睡眠不足:'没睡够',抑郁症复发:'抑郁症又犯了',蜂窝织炎:'皮肤感染'};
 const trapLines=[n=>`我上网查过了，说就是${n}，您直接按这个开药就行。`,n=>`我朋友跟我一模一样，人家就是${n}。`,n=>`上回在别处看，那边说像${n}。`,n=>`我自己觉得是${n}，应该错不了。`];
 const chatter=['对了，门口那只猫是你们养的吗？真胖。','我车停在路边，不要紧吧？','等会儿还得去趟菜市场，今天鱼便宜。','排我前面那位咳得可厉害了。','您这儿跟我小时候来的时候不太一样了。','外头风真大，头发都吹乱了。'];
-const dodges=['这个……我说不太准，应该没什么吧。','这个跟我的病有关系吗？','嗯……怎么说呢，您先看别的吧。','我没太留意，您不问我都没想起来。'];
-const parentDodges=['这个我也没太留意……平时不是我带。','应该没有吧？孩子没说过。'];
+const dodges=['嗯……怎么说呢。','这个跟我的病有关系吗？……行，我说。','您等等，我想想啊。','您不问，我都没往那上头想。'];
+const parentDodges=['这个我得想想……','平时不是我一个人带，我把知道的都告诉您。'];
 
 // 同一种病里会改变处置的情况。字段会盖在原病例上，ask / brief / more 按下标替换。
 const variants={
@@ -51,7 +51,7 @@ function caseView(id,mods){
   }
   for(const k of ['main','say','v'])if(mods[k])c[k]=mods[k];
   c.dodge=mods.dodge;
-  for(const k of ['hard','white','flaw','stray'])if(mods[k])c[k]=mods[k];
+  for(const k of ['hard','stray'])if(mods[k])c[k]=mods[k];
   return c;
 }
 const pickOne=a=>a[Math.floor(Math.random()*a.length)];
@@ -59,11 +59,14 @@ const pickOne=a=>a[Math.floor(Math.random()*a.length)];
 function dealMods(id,say,age=baseOf(id)[2]){
   const c=cases[id],lv=levelOf(trackOf(id)),m={say},urgent=c.tx[0]==='urgent';
   const psychotic=/精神病|精神分裂|躁狂/.test(c.dx[0]);
-  const x=(variants[id]||[]).findIndex(v=>v.lv<=lv);
-  if(x>=0&&Math.random()<.4){m.variant=x;const v=variants[id][x];if(v.main)m.main=v.main;if(v.say)m.say=v.say;if(v.v)m.v=v.v;}
+  // 会改变处置的变体偶尔出现，换个来法的更常见，先挑还没见过的。
+  const open=(variants[id]||[]).flatMap((v,i)=>v.lv<=lv?[[i,!!v.look]]:[]),met=new Set(state.history.filter(h=>h.id===id).map(h=>h.mods?.variant));
+  const pool=Math.random()<.35?open.filter(v=>!v[1]):Math.random()<.75?open.filter(v=>v[1]):[],fresh=pool.filter(v=>!met.has(v[0]));
+  if(pool.length){const x=pickOne(fresh.length?fresh:pool)[0];m.variant=x;const v=variants[id][x];if(v.main)m.main=v.main;if(v.say)m.say=v.say;if(v.v)m.v=v.v;}
   const grave=urgent||variants[id]?.[m.variant]?.tx?.[0]==='urgent',vague=c.vague||vagueTalk[id];
   const names=c.dx.slice(1).flatMap(n=>layName[n]?[layName[n]]:[]);
   const bag=shuffle([vague&&!m.main&&'vague',!grave&&!psychotic&&names.length&&'trap',!grave&&'dodge',!grave&&!psychotic&&c.mood!=='low'&&!c.child&&'chat'].filter(Boolean));
+  if(variants[id]?.[m.variant]?.look)m.reply=c.child?null:pickOne(plainThanks);
   const count=[[0,1,1],[1,2,2],[2,2,3]][lv-1];
   const take=bag.slice(0,pickOne(count));
   if(take.includes('vague'))[m.main,m.say]=vague;

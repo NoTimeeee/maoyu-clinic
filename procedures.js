@@ -4,7 +4,7 @@ const listenIds=[0,2,8,11,18];
 const paperwork=/记录|日记|日志|核验|随身|既往|报告|量表|评估$|胃镜/;
 const labKits=[
  [/呼气试验/,['核对空腹和用药','吹第一袋气','服下试剂，等 30 分钟','吹第二袋气']],
- [/肺功能（/,['示范用力吹气','吹第一次','吸入舒张剂','等待后复测']],
+ [/肺功能（/,['示范用力吹气','吹第一次','吸入舒张剂','用药后再吹']],
  [/位置诱发/,['说明会短暂头晕','头转向一侧','快速躺下观察眼睛','坐起，换另一侧']],
  [/潜血/,['核对饮食和用药','取标本','滴入试剂','读取显色']],
  [/心电图/,['擦净皮肤','贴胸前导联','接肢体导联','静卧走纸']],
@@ -13,7 +13,7 @@ const labKits=[
  [/视力/,['站好距离','遮住一只眼','逐行辨认','换另一只眼']],
  [/荧光素/,['核对过敏史','滴入染色剂','蓝光下观察','冲洗干净']],
  [/音叉/,['敲响音叉','放在耳旁','贴住耳后','放在额头中央']],
- [/峰流速/,['示范吹气','吹第一次','吸入舒张剂','等待后复测']],
+ [/峰流速/,['示范吹气','吹第一次','吸入舒张剂','用药后再吹']],
  [/指尖|随机血糖/,['消毒指腹','采血','弃去首滴','试纸读数']],
  [/X 线/,['核对姓名和孕情','取下金属物品','摆好体位','曝光出片']],
  [/超声/,['说明并征得同意','涂耦合剂','逐区扫查','记录图像']],
@@ -55,8 +55,8 @@ function manualCheck(k){
 }
 const checksOf=()=>current().examRows||examRows[caseId()];
 function benchKit(k){
-  if(k===4)return {title:'测量台 · 生命体征',icon:'heart',pump:2,steps:['夹好体温计','绑紧袖带','充气','缓慢放气','隔一分钟复测','夹上血氧夹'],
-    help:['患者静坐休息后，把体温计夹在腋下。','袖带绑在裸露的上臂，和心脏同高。','连按气囊，把压力打到听不见脉搏音以上。','缓慢放气，听脉搏音出现和消失的读数。','再量一次，取两次平均。','夹住食指，等数值稳定后记录。']};
+  if(k===4)return {title:'测量台 · 生命体征',icon:'heart',pump:2,steps:['夹好体温计','绑紧袖带','充气','缓慢放气','夹上血氧夹'],
+    help:['患者静坐休息后，把体温计夹在腋下。','袖带绑在裸露的上臂，和心脏同高。','连按气囊，把压力打到听不见脉搏音以上。','缓慢放气，听脉搏音出现和消失的读数。','夹住食指，等数值稳定后记录。']};
   const lung=k===5&&(listenIds.includes(caseId())||/肺部|双肺/.test(current().exam[0]));
   if(lung)return {title:'听诊器 · 双肺对照',icon:'exam',lungs:true,steps:['左上','右上','左中','右中','左下','右下'],
     help:Array.from({length:6},(_,i)=>i%2?'同一高度换到对侧，听完一次完整的呼吸，左右对照。':['从上往下听，先听左上。请他张口深呼吸。','往下移一格。','再往下，听肺底。'][i/2])};
@@ -65,9 +65,9 @@ function benchKit(k){
   return {title:'检验台 · '+name,icon:'lab',steps,help:['先核对信息，再按顺序完成采样。']};
 }
 function workstation(k,fresh){
-  if(fresh){clearTimeout(bench?.timer);bench={k,step:0,pump:0};}
-  const kit=benchKit(k),{step,pump,busy}=bench,at=kit.pump??-1,cuff=k===4&&step>=at&&step<=at+2;
-  const pads=kit.steps.map((t,i)=>`<button class="pad ${i<step?'done':''} ${busy&&i===step?'busy':''}" ${busy&&i===step?`style="--wait:${busy}ms"`:''} data-do="sensor:${k*10+i}" ${i===step&&!busy?'':'disabled'}>${i<step?'✓ ':''}${t}${i===at&&step===at?`<small>${pump} / ${pumpGoal}</small>`:''}</button>`).join('');
+  if(fresh){bench={k,step:0,pump:0};}
+  const kit=benchKit(k),{step,pump}=bench,at=kit.pump??-1,cuff=k===4&&step>=at&&step<=at+2;
+  const pads=kit.steps.map((t,i)=>`<button class="pad ${i<step?'done':''} ${i===step-1?'just':''}" data-do="sensor:${k*10+i}" ${i===step?'':'disabled'}>${i<step?'✓ ':''}${t}${i===at&&step===at?`<small>${pump} / ${pumpGoal}</small>`:''}</button>`).join('');
   const level=step===at?pump/pumpGoal:step>at?.35:0;
   panel(icon(kit.icon)+kit.title,`<div class="town-strip">${patient()[0]}　用时约 ${minutesOf(k)} 分钟 <b>${Math.min(step+1,kit.steps.length)} / ${kit.steps.length}</b></div>
   <div class="device ${kit.lungs?'lungs':'bench'}">${kit.lungs?'<svg viewBox="0 0 300 180"><path fill="#49687a" d="M119 5H181V22L244 40 275 89 230 111V178H70V111L25 89 56 40 119 22Z"/><path stroke="#f9ddae" stroke-width="7" fill="none" d="M150 27V68L110 112M150 68L190 112"/><path fill="#92c9bd" d="M140 55Q78 54 81 153L140 137ZM160 55Q222 54 219 153L160 137Z"/></svg>':''}${pads}
@@ -75,16 +75,12 @@ function workstation(k,fresh){
   ${kit.found&&step?`<ul class="findings">${kit.found.slice(0,step).map((f,i)=>`<li><b>${kit.steps[i]}</b>${f}</li>`).join('')}</ul>`:''}
   <p>${kit.help[Math.min(step,kit.help.length-1)]}</p>`,'procedure');
 }
-// 每一步有个很短的停顿，全部做完再把时钟拨过去。
+// 点一下马上打勾，全部做完再把时钟拨过去。
 function runStep(k){
-  const b=bench,next=()=>{
-    if(bench!==b||!dialog.open||!dialog.classList.contains('procedure')||state.phase!=='visit')return;
-    b.busy=0;b.step++;
-    if(b.step<benchKit(k).steps.length)return workstation(k),refreshGuide();
-    bench=null;closePanel();act(k);refreshGuide();
-  };
-  if(still())return next();
-  b.busy=350;workstation(k);b.timer=setTimeout(next,b.busy);
+  const kit=benchKit(k);play(stepSound(k===5&&!kit.lungs?kit.title+kit.steps[bench.step]:kit.steps[bench.step],kit.lungs));
+  bench.step++;
+  if(bench.step<kit.steps.length){workstation(k);return refreshGuide();}
+  bench=null;closePanel();act(k);refreshGuide();
 }
 // 呼叫 120 不需要先写诊断，在接诊的任何时候都能用。
 const callSteps=['报清地址','说明病情','安排陪护'];
@@ -99,10 +95,10 @@ function ambulance(step=0){
 const hasScale=id=>!!fixedSheets[id];
 // Extra walk-ins have their own record and never count towards course completion.
 const screenings=[
- ['叶芳','单位让带一张血压记录，我没有哪里不舒服。','118/76　·　复测 116/74','无不适。记录两次结果，说明定期监测。',0],
- ['冯斌','最近家里量了好几回都偏高，今天想再测一下。','162/98　·　复测 160/96','反复明显升高，当前无急症表现。尽快就医评估，带上家庭记录。',1],
+ ['叶芳','单位让带一张血压记录，我没有哪里不舒服。','118/76','无不适。记录结果，说明定期监测。',0],
+ ['冯斌','最近家里量了好几回都偏高，今天想再测一下。','162/98','反复明显升高，当前无急症表现。尽快就医评估，带上家庭记录。',1],
  ['孙林','我想量个血压……现在胸口突然压得难受，还直冒冷汗。','196/120　·　突发胸痛、冷汗','胸痛伴冷汗是急症警报。立即呼叫 120，安排陪护和交接，不等待复测。',2],
- ['何琴','刚换了工作，想做个基础体检。最近睡得还不错。','122/78　·　复测 120/76','本次基础检查未见明显异常，说明检查范围并归档。',0]
+ ['何琴','刚换了工作，想做个基础体检。最近睡得还不错。','122/78','本次基础检查未见明显异常，说明检查范围并归档。',0]
 ];
 function checkIn(){
   const s=state.screen,[name,msg,bp,note,right]=screenings[s.id],urgent=right===2;
@@ -112,7 +108,7 @@ function checkIn(){
   const detail=`<div class="town-strip">${name}　·　${s.id===3?'基础体检':'血压测量'}<b>${partOfDay()}</b></div><p>“${msg}”</p>`+
   (measured?`<section class="meter"><small>血压　mmHg</small><h2>${bp}</h2>${s.id===3?'心率 74 次/分　·　血氧 98%　·　体温 36.5 ℃':''}</section>`:'')+
   (s.choice!=null?tipLine(fee?'处置妥当 · +¥50':'处置需要调整',note):urgent?'<p class="caution">出现急症信号可直接呼救，不要为了获得读数延误转运。</p>':'<p>本次无需处方。结合症状和读数，选择记录或转介。</p>');
-  const buttons=s.choice!=null?btn('screenEnd','继续下午门诊','primary'):(!measured?btn('screenRead',methods?'自动测量':s.ready?'复测并记录':'静坐后安放袖带','option'):btn('screenPick:0','记录并随访','option')+btn('screenPick:1','转医院评估','option'))+btn('screenPick:2','呼叫 120','primary');
+  const buttons=s.choice!=null?btn('screenEnd','继续下午门诊','primary'):(!measured?btn('screenRead',methods?'自动测量':s.ready?'测量并记录':'安放袖带','option'):btn('screenPick:0','记录并随访','option')+btn('screenPick:1','转医院评估','option'))+btn('screenPick:2','呼叫 120','primary');
   panel(icon('heart')+'临时加号 · 健康检查',detail,'procedure',buttons,'');
   save();
 }
@@ -122,8 +118,8 @@ function procedureRoute(op,id){
   switch(op){
     case 'sensor':{
       const k=Math.floor(n/10),i=n%10;
-      if(!bench||bench.busy||bench.k!==k||i!==bench.step)break;
-      if(k===4&&i===benchKit(4).pump&&++bench.pump<pumpGoal){workstation(k);break;}
+      if(!bench||bench.k!==k||i!==bench.step)break;
+      if(k===4&&i===benchKit(4).pump&&++bench.pump<pumpGoal){play('pump');workstation(k);break;}
       runStep(k);break;
     }
     case 'dial':if(state.phase==='visit')ambulance(n+1);break;

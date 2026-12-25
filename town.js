@@ -139,7 +139,7 @@ function review(h,archived){
   const c=caseView(h.id,h.mods),v=h.v,applied=v.tx==='rx'?v.med:v.tx;
   const legacy=h.points.length===4,labels=legacy?['诊断','处置','指导','线索']:['诊断','处置',h.fast?'时效':'线索'];
   const max=legacy?[25,35,15,25]:[35,40,25],right=isRight(h),track=trackOf(h.id);
-  const gaps=h.fast?[]:c.key.filter(k=>!didCheck(v,k));
+  const gaps=h.fast?[]:c.key.filter(k=>!v.seen.includes(k));
   const bars=h.points.map((p,i)=>i===0?`<div class="${right?'hit':'miss'}"><small>诊断</small><b>${right?'✓ 正确':'✗ 有出入'}</b></div>`:`<div><small>${labels[i]}</small><b>${p} / ${max[i]}</b><progress max="${max[i]}" value="${p}"></progress></div>`).join('');
   const notes=[h.danger?'这是急症，需要立即呼叫 120。处置延误，经验大幅减少。':'',h.delay?`从坐下到叫救护车用了 ${h.took??'较长'} 分钟。急症超过 ${urgentLimit} 分钟，或者先做了不必要的检查，都算延误。`:'',h.unsafe?'处方核对遗漏了'+[...[3,...needAsk(c)].filter(k=>!v.seen.includes(k)).map(k=>actions(c)[k][0]),h.needLabs].filter(Boolean).join('、'):'',gaps.length?'遗漏线索　'+gaps.map(k=>actions(c)[k][0]).join('、'):'',!h.points[0]?'对照下方依据，重新判断病名。':'',!h.points[1]?'处置不符合本例，复习可选方案。':''].filter(Boolean);
   panel(icon('folder')+(archived?'病历回顾':'接诊复盘'),`<div class="receipt"><div><b>${recordPatient(h)[0]}　·　${c.dx[0]}</b><p>声望 ${addSign(h.delta)}　${h.income!=null?'本例收入 ¥'+h.income:''}</p></div>${h.xp!=null?`<strong>+${h.xp} <small>经验</small></strong>`:`<strong>${h.score} <small>/ 100</small></strong>`}</div>

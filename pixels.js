@@ -60,5 +60,6 @@ const pixels={
  hesitate:['assets/pixel/hesitate.png',19,15],
  startle:['assets/pixel/startle.png',19,15]
 };
-// 换了衣服颜色的人物图集，由 outfits.py 生成。[图集][换装]
-const outfitArt=[['assets/people0-b.webp','assets/people0-c.webp'],['assets/people1-b.webp','assets/people1-c.webp'],['assets/people2-b.webp','assets/people2-c.webp']];
+// 人物图集：[图集][0 原来的衣服，1、2 换了颜色]。换色由 outfits.py 生成。
+const peopleArt=[
+ ['assets/people0.webp','assets/people0-b.webp','assets/people0-c.webp'],['assets/people1.webp','assets/people1-b.webp','assets/people1-c.webp'],['assets/people2.webp','assets/people2-b.webp','assets/people2-c.webp']];

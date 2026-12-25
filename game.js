@@ -51,7 +51,7 @@ const today=()=>state.history.filter(h=>h.day===state.day);
 const index=()=>today().length-(state.phase==='visit'?0:1);
 const caseId=()=>state.line[index()];
 const modsOf=cast=>cast&&{...cast.mods,say:cast.mods?.say??cast.say,ask:cast.ask};
-const current=()=>vitalsNow(caseView(caseId(),modsOf(castOf())));
+const current=()=>caseView(caseId(),modsOf(castOf()));
 const patient=()=>castOf()?.person||baseOf(caseId());
 const number=()=>state.history.length+(state.phase==='visit'?1:0);
 const dayNum=()=>state.day+1;
@@ -65,14 +65,14 @@ function actions(c){
   // 0–2 主要问诊，3 病历，4 体征，5 查体，6–7 自带检查，20 起补充问诊，30 起没答清楚的那一问，100 起通用化验，200 起量表。
   const a=[...c.ask,['既往病历',c.history],['测量生命体征',`体温 ${c.v[0]} ℃，心率 ${c.v[1]} 次/分，血压 ${c.v[2]} mmHg，血氧饱和度 ${c.v[3]}%。`],c.exam,...c.tests];
   (c.more||[]).forEach((m,i)=>a[20+i]=[m[1],m[2]]);
-  if(c.dodge)a[30+c.dodge[0]]=[c.ask[c.dodge[0]][0],c.dodge[1]];
+  if(c.dodge){const [i,lead]=c.dodge;a[30+i]=[c.ask[i][0],lead];a[i]=[a[i][0],lead+a[i][1]];}
   // 名称总要给全。签字后病历仍会列出做过的化验和量表。
   labCatalog.forEach((l,i)=>a[100+i]=[l[1],'']);scaleIds.forEach((id,i)=>a[200+i]=[psyScales[id].name+' '+psyScales[id].tag,'']);
   if(c.source===caseId()&&state.visit){
     state.visit.seen.forEach(k=>{const lab=labFor(k);if(lab){const x=labResult(lab);a[k]=[x.name,x.rows.map(r=>r.split('|').slice(0,2).join(' ')).join('，')+'。'+x.note];}});
     scaleIds.forEach((id,i)=>{const text=sheetText(id);if(!text)return;if(fixedSheets[caseId()]?.[0]===id)a[6]=[a[6][0],text];else a[200+i]=[psyScales[id].name+' '+psyScales[id].tag,text];});
     // 2 级以后只写结果，不附解释。
-    state.visit.seen.forEach(k=>{if(k>=5&&k<200&&a[k]&&!isAsk(k)&&(c.hard||spoiled(k))&&!(k===6&&hasScale(caseId())))a[k]=[a[k][0],rowLine(k)+'。'];});
+    state.visit.seen.forEach(k=>{if(k>=5&&k<200&&a[k]&&!isAsk(k)&&c.hard&&!(k===6&&hasScale(caseId())))a[k]=[a[k][0],rowLine(k)+'。'];});
   }
   return a;
 }
@@ -80,10 +80,10 @@ const isAsk=k=>k<3||k>=20&&k<40;
 const kindOf=k=>isAsk(k)?'问诊':k===3?'病史':k===4||k===5?'查体':k>=200?'量表':'辅助';
 // 重点标记笔列出的一句话要点。
 function briefOf(c,k){
-  if((k===6||k===7||k>=100&&k<200)&&(c.hard||spoiled(k))&&!(k===6&&hasScale(caseId())))return testName(k)+'　'+rowLine(k);
+  if((k===6||k===7||k>=100&&k<200)&&c.hard&&!(k===6&&hasScale(caseId())))return testName(k)+'　'+rowLine(k);
   if(k<8)return k===6&&hasScale(caseId())?sheetText(fixedSheets[caseId()][0])||c.brief[6]:c.brief[k];
   if(k<30)return c.more[k-20][3];
-  if(k<40)return '没有正面回答，要换个方式再问';
+  if(k<40)return '没有正面回答';
   const lab=labFor(k);if(lab){const x=labResult(lab);return x.name+'　'+x.note;}
   const id=scaleIds[k-200];return psyScales[id].name+'　'+sheetText(id);
 }
@@ -137,14 +137,12 @@ function renderSpeech(){
       options=all.filter(x=>x[0]===askTab).map(x=>x[1]);
       tabs=`<nav class="ask-tabs" aria-label="问诊分类">${names.map(g=>`<button type="button" data-do="askTab:${g}" aria-pressed="${g===askTab}">${g}${all.filter(x=>x[0]===g).every(x=>has(x[1]))?' ✓':''}</button>`).join('')}</nav>`;
     }
-    // 上一次没答清楚的问题可以再问。
-    const dodging=i=>c.dodge?.[0]===i&&!has(i),cmd=i=>dodging(i)&&!has(30+i)?30+i:i;
     box.innerHTML=`<div class="choices frame"><div class="tag">${title}</div>${btn('cancel','×','close','收起')}${tabs}
-     ${options.map(i=>btn('act:'+cmd(i),`<span>${a[i][0]}</span><small>${has(i)?'✓ 已完成':dodging(i)&&has(30+i)?'没说清，再问问':i>=3&&!isAsk(i)?'约 '+minutesOf(i)+' 分钟':''}</small>`,has(i)?'done':'')).join('')}</div>`;
+     ${options.map(i=>btn('act:'+i,`<span>${a[i][0]}</span><small>${has(i)?'✓ 已完成':i>=3&&!isAsk(i)?'约 '+minutesOf(i)+' 分钟':''}</small>`,has(i)?'done':'')).join('')}</div>`;
   }else{
     box.innerHTML=`<div class="speech frame"><div class="tag ${voice?'':'result-tag'}">${label}</div>
       <div aria-live="polite" id="words"></div></div>`;
-    if(animated)typeInto($('words'),msg);else{finishTyping();$('words').textContent=msg;}
+    if(animated){speakAs(name,voice?patient():null);typeInto($('words'),msg);}else{finishTyping();$('words').textContent=msg;}
   }
   animated=false;
   $('tools').innerHTML=[...Object.keys(menus),'folder'].map((key,i)=>{
@@ -155,7 +153,8 @@ function renderSpeech(){
   document.querySelectorAll('.hinted').forEach(el=>el.classList.remove('hinted'));
   $('coach').innerHTML=guidance();
 }
-const faceStyle=(p,outfit)=>`background-image:url('${outfit?outfitArt[Math.floor(p/4)][outfit-1]:`assets/people${Math.floor(p/4)}.png`}');background-position:${['0% 0%','100% 0%','0% 100%','100% 100%'][p%4]}`;
+const faceArt=(p,outfit=0)=>peopleArt[Math.floor(p/4)][outfit];
+const faceStyle=(p,outfit)=>`background-image:url('${faceArt(p,outfit)}');background-position:${['0% 0%','100% 0%','0% 100%','100% 100%'][p%4]}`;
 // Movement hints at the condition. The diagnosis is still the player's to make.
 const patientMood={...Object.fromEntries(extraCases.map((c,i)=>[firstExtra+i,c.mood])),1:'tired',3:'low',5:'uneasy',6:'pain',7:'restless',9:'tremble',12:'low',15:'tired'};
 function render(){
@@ -166,6 +165,9 @@ function render(){
     actorId=look;
     const before=$('actor').querySelector('.person:not(.leaving)');
     $('actor').innerHTML=`<div class="person"><div class="sprite" style="${faceStyle(p,outfit)}"></div><img class="sweat" src="${pixels.drop[0]}" alt=""><img class="emote" id="emote" alt="" hidden></div>`;
+    if(state.phase==='visit'&&$('title').hidden)play('arrive');
+    // 画像没下载完就先等着，到了再走进来，不会走到一半才显出人。
+    whenReady(faceArt(p,outfit),$('actor').querySelector('.person'));
     if(before&&!still()){before.classList.add('leaving');$('actor').append(before);before.onanimationend=e=>e.target===before&&before.remove();}
   }
   $('actor').dataset.mood=patientMood[caseId()]||'';
@@ -176,17 +178,18 @@ function render(){
 // 说不清时冒省略号，碰到痛处时冒感叹号。
 function emote(k){
   const box=$('actor').querySelector('.person:not(.leaving) .emote');if(!box||still())return;
-  const name=k>=30&&k<40?'hesitate':k===5&&patientMood[caseId()]==='pain'?'startle':'';
+  const name=k<3&&current().dodge?.[0]===k?'hesitate':k===5&&patientMood[caseId()]==='pain'?'startle':'';
   box.hidden=!name;if(!name)return;
+  play(name);
   box.src=pixels[name][0];box.style.animation='none';void box.offsetWidth;box.style.animation='';
 }
 function act(k){
   if(!has(k)){
     state.now+=minutesOf(k);state.visit.seen.push(k);
     (state.visit.stamps??={})[k]=state.now;
-    maybeSpoil(k);
   }
   const ask=isAsk(k);reportKey=ask?null:k;menu='';displaying=k;animated=true;render();emote(k);
+  if(k>3&&!ask)play('report');else if(k===3)play('page');
   if(!dialog.open&&mobile()){if(!ask)$('clipboard').scrollIntoView({block:'center'});else window.scrollTo(0,0);}
 }
 function panel(title,html,cls='',foot='',exit='close'){
@@ -249,7 +252,7 @@ function grade(c,v){
   const plan=v.tx==='rx'?v.med:v.tx,correct=c.tx.includes(plan);
   const fast=correct&&plan==='urgent';
   const delay=fast&&(elapsed()>urgentLimit)||fast&&v.seen.some(k=>(k===6||k===7||k>=100)&&!(c.quick||{6:[6],9:[7]}[c.source??cases.indexOf(c)]||[]).includes(k));
-  const found=c.key.filter(i=>didCheck(v,i)).length;
+  const found=c.key.filter(i=>v.seen.includes(i)).length;
   const clues=fast?(delay?10:25):c.key.length?Math.round(25*found/c.key.length):0;
   const danger=c.tx[0]==='urgent'&&!correct;
   const dx=v.label===c.dx[0]||(!v.label&&fast);
@@ -267,12 +270,13 @@ function sign(){
   // 声望只看诊断：答对加分，答错扣分，漏掉急症扣得更多。
   const delta=right?1+tier-Number(!!result.delay):result.danger?-6:-3;
   const n=Math.min(100,Math.max(0,state.points+delta));
-  const h={id:caseId(),person:patient(),face:castOf()?.face,reply:castOf()?.reply,intro:castOf()?.intro,mods:modsOf(castOf()),manner:castOf()?.manner,v,day:state.day,...result,right,delta:n-state.points,took:elapsed(),over:(v.began||0)>=closing};
+  const h={id:caseId(),person:patient(),face:castOf()?.face,reply:castOf()?.mods?.reply||castOf()?.reply,intro:castOf()?.intro,mods:modsOf(castOf()),manner:castOf()?.manner,v,day:state.day,...result,right,delta:n-state.points,took:elapsed(),over:(v.began||0)>=closing};
   const before=openNow();
   if(v.tx==='rx')h.needLabs=rxNames(rxMissing(c,v.med,v));
   h.income=income(h);h.xp=Math.round(xpBase[tier-1]*result.score/100)+bonusOf(v,c);h.up=gainXp(track,h.xp);if(h.up)h.opened=openedText(before);
   state.history.push(h);state.points=n;state.phase='result';state.now+=8;
   render();resultPanel(h);
+  play('stamp');play(right?'right':'wrong');if(h.up)setTimeout(()=>play('level'),700);
   if(state.motion&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
     const mark=document.createElement('div');mark.className='seal';mark.textContent='猫鱼诊所 · 已签发';
     dialog.append(mark);mark.onanimationend=()=>mark.remove();
@@ -322,6 +326,7 @@ function settings(){
   const office=stageOpen()&&stage.classList.contains('after-hours')||closed();
   panel(icon('gear')+'设置',`<h3>${dateOf().full}</h3>
     ${practiceSave?'':btn('journal','翻阅镇民手记','text-btn')}
+    ${volumeMenu()}
     <p>快捷键　1–4 接诊工具　D 诊断　B 手册　Esc 返回</p>
     <div class="caution">虚构病例，仅供游戏学习。选项和检查步骤经简化。请勿据此诊断、调药或停药。急症请联系当地急救服务。</div>
     <p>${practiceSave?'练习不会保存。离开后保留原来的执业进度。':'进度自动保存在本浏览器。'}</p>
@@ -370,8 +375,6 @@ function route(cmd){
   if(op==='askTab'){askTab=id;return renderSpeech();}
   if(op==='menu'||op==='cancel'){if(mobile())window.scrollTo(0,0);menu=op==='cancel'||menu===id?'':id;return renderSpeech();}
   if(op==='chart'){reportKey=null;displaying='';render();if(mobile())window.scrollTo(0,0);return;}
-  if(op==='redo'){if(spoiled(+id)){v.redo=true;state.now+=redoTime();v.stamps[id]=state.now;reportKey=+id;render();}return;}
-  if(op==='again'){const c=current();if(nervous(c,v)&&has(4)){const first=c.v[2];v.again=first;state.now+=5;v.stamps[4]=state.now;reportKey=4;render();}return;}
   if(op==='act'){
     const k=+id;if(!has(k)&&k>=100&&!labFor(k))return;
     if(dialog.open&&dialog.classList.contains('labs'))closePanel();
@@ -429,3 +432,4 @@ document.addEventListener('keydown',e=>{
   if(cmd){e.preventDefault();attempt(cmd);setTimeout(refreshGuide);}
 });
 titleScreen();
+prepareArt();

@@ -5,6 +5,33 @@ const stage=document.getElementById('stage');
 const stageOpen=()=>!stage.hidden;
 const ramp=(v,a,b)=>Math.min(1,Math.max(0,(v-a)/(b-a)));
 
+/* 图片先下载好再用。没下载完的角色先不出场，免得动画放完了人才出现。 */
+const readyArt=new Map();
+function fetchArt(src){
+  if(!readyArt.has(src)){
+    const img=new Image(),entry={img,done:false};readyArt.set(src,entry);
+    entry.wait=new Promise(ok=>{img.onload=img.onerror=ok;}).then(()=>img.decode?.().catch(()=>{})).then(()=>{entry.done=true;});
+    img.src=src;
+  }
+  return readyArt.get(src);
+}
+function whenReady(src,el){
+  const art=fetchArt(src);if(!el||art.done)return;
+  el.classList.add('waiting');
+  Promise.race([art.wait,new Promise(ok=>setTimeout(ok,4000))]).then(()=>el.classList.remove('waiting'));
+}
+// 样式表里的图片从样式里读地址，不在脚本里再写一份。
+function styleArt(cls,pseudo){
+  const el=document.createElement('div');el.className=cls;el.style.display='none';document.body.append(el);
+  const src=getComputedStyle(el,pseudo).backgroundImage.match(/url\("?(.+?)"?\)/)?.[1];el.remove();return src;
+}
+async function prepareArt(){
+  const now=seasonClass[dateOf().season],room=s=>[styleArt('room '+s),styleArt('room '+s,'::before')];
+  const queue=[...room(now),...peopleArt.map(a=>a[0]),...Object.values(pixels).map(p=>p[0]),styleArt('town-face sheet0'),styleArt('town-face sheet1'),...peopleArt.flatMap(a=>a.slice(1)),...Object.values(seasonClass).flatMap(room),styleArt('dish-pic'),styleArt('morning')].filter(Boolean);
+  // 四张四张地下载，先要用的排前面。
+  for(let i=0;i<queue.length;i+=4)await Promise.all(queue.slice(i,i+4).map(src=>fetchArt(src).wait));
+}
+
 /* The clinic room */
 const gearArt=[
  ()=>sprite('computer',330,606),()=>sprite('monitor',783,474),()=>sprite('microscope',1122,618),()=>sprite('markers',318,798),
@@ -97,14 +124,14 @@ function tween(ms,step,done){
 }
 
 /* Settlement: the light goes, the lamp comes on and the takings are counted. */
-function settlement({rows,total,balance,notes,foot,play}){
+function settlement({rows,total,balance,notes,foot,play:animate}){
   openStage('settle',`${setHtml}<div class="evening"><time></time><h2>${dateOf().short}</h2><p>今日营业结束</p></div>
     <section class="bill" aria-label="今日账单"><h3>今日账单</h3><div class="bill-rows">${rows.join('')}</div>
     <div class="bill-total"><span>今日入账<b class="takings">+¥${total}</b></span><span>余额<b>¥${balance}</b></span></div>
     <div class="bill-notes">${notes}</div><div class="bill-foot">${foot}</div></section>`);
   const room=stage.querySelector('.room'),time=stage.querySelector('time'),end=1260;
   drawRoom(room,end,{calendar:true});time.textContent=clock(end);
-  if(!play||still())return;
+  if(!animate||still())return;
   const from=Math.min(1200,Math.max(state.now,870)),items=[...stage.querySelectorAll('.bill-rows>*')],takings=stage.querySelector('.takings');
   stage.classList.add('running');
   const finish=()=>{stage.classList.remove('running');stage.onclick=null;setLight(room,end);time.textContent=clock(end);takings.textContent='+¥'+total;items.forEach(el=>el.classList.add('in'));};
@@ -112,9 +139,9 @@ function settlement({rows,total,balance,notes,foot,play}){
   tween(5600,(t,raw)=>{
     if(!stage.classList.contains('running'))return;
     const min=from+(end-from)*t;setLight(room,min);time.textContent=clock(Math.floor(min));
-    const count=Math.min(items.length,Math.floor(ramp(raw,.24,.8)*(items.length+.99)));
-    for(;seen<count;seen++)items[seen].classList.add('in');
-    takings.textContent='+¥'+Math.round(total*ramp(raw,.28,.86));
+    const count=Math.min(items.length,1+Math.floor(ramp(raw,0,.7)*(items.length-.01)));
+    for(;seen<count;seen++){items[seen].classList.add('in');play('coin');}
+    takings.textContent='+¥'+Math.round(total*ramp(raw,.03,.76));
   },()=>stage.classList.contains('running')&&finish());
   stage.onclick=e=>{e.stopPropagation();finish();};
 }
@@ -156,17 +183,26 @@ function feeling(line){
 const emotes={heavy:'…',pain:'×',worry:'!',pause:'…',bright:'♪'};
 let typing=null;
 // Reveal text a few characters at a time. finishTyping() shows the rest at once.
-function typeInto(el,text){
+function typeInto(el,text,then){
   finishTyping();
   if(!el)return;
-  if(still()){el.textContent=text;return;}
+  if(still()){el.textContent=text;return then?.();}
   let n=0;el.textContent='';el.classList.add('typing');
-  const timer=setInterval(()=>{n+=1;el.textContent=text.slice(0,n);if(n>=text.length||!el.isConnected)finishTyping();},26);
-  typing={el,text,timer};
+  // 第一个字立刻出现，后面每 26 毫秒一个。
+  const step=()=>{n+=1;el.textContent=text.slice(0,n);letterSound(text[n-1]);if(n>=text.length||!el.isConnected)endLine();},timer=setInterval(step,26);
+  typing={el,text,timer,then};step();
 }
+function endLine(){
+  if(!typing)return;
+  const {el,text,timer,then}=typing;
+  clearInterval(timer);el.textContent=text;el.classList.remove('typing');typing=null;
+  if(el.isConnected)then?.();
+}
+// 点一下直接显示全部，后面还有一段的也一起显示。
 function finishTyping(){
   if(!typing)return false;
-  clearInterval(typing.timer);typing.el.textContent=typing.text;typing.el.classList.remove('typing');typing=null;return true;
+  while(typing){const t=typing;endLine();if(typing===t)break;}
+  return true;
 }
 function storyScene({key,bg='room',sitting=false,hour=1040,rain,title='',sub='',actor='',other=null,speaking='',line,name,controls,opening}){
   const id=key+'/'+bg;
@@ -202,7 +238,7 @@ function storyScene({key,bg='room',sitting=false,hour=1040,rain,title='',sub='',
   const caption=kind==='result'?'检查结果和接下来的安排，我都写在病历上了。':line[0]==='&'?'您看，就是这张。边都黄了，背面也没写字。':kind==='photo'?'就是这盘。':'',teller=kind==='result'?'医生':caption?name:speaking;
   const box=stage.querySelector('.dialogue');box.className='dialogue '+(caption||kind==='speech'?'said':kind);
   box.innerHTML=`${(caption||kind==='speech')&&teller?`<div class="tag ${teller==='医生'?'result-tag':''}">${teller}</div>`:''}<p></p><div class="tale-actions">${controls}</div>`;
-  typeInto(box.querySelector('p'),caption||text);
+  speakAs(teller||name);typeInto(box.querySelector('p'),caption||text);
 }
 function showTale(archive=-1){
   if(archive>=0)return readTale(archive);
@@ -269,7 +305,7 @@ function townIntro(step=0){
   openStage('intro',`${step===2?frontSet():introArt(step)}<div class="intro-title"><small>${time}</small><h2>${title}</h2></div>
     <section class="dialogue narration"><p></p><p></p><div class="tale-actions">${btn(again?'leaveIntro':'welcome',again?'结束回顾':'跳过剧情','text-btn')}${step===2&&again?'':btn(step===2?'welcome':'story:'+(step+1),action,'primary')}</div></section>`);
   const [first,second]=stage.querySelectorAll('.dialogue>p');
-  second.textContent=paragraphs[1];second.classList.add('later');typeInto(first,paragraphs[0]);
+  speakAs('医生');typeInto(first,paragraphs[0],()=>typeInto(second,paragraphs[1]));
 }
 function leaveIntro(){
   if(introFrom==='office')career();
@@ -357,7 +393,13 @@ function drawGuide(){
 }
 let guideTimer;
 // 页面还没加载完时窗口也可能变化，等存档读好再画指引。
-function refreshGuide(){if(typeof state==='undefined')return;drawGuide();clearTimeout(guideTimer);guideTimer=setTimeout(drawGuide,220);}
+function refreshGuide(){if(typeof state==='undefined')return;drawGuide();clearTimeout(guideTimer);guideTimer=setTimeout(settleGuide,170);}
+// 弹窗滑入后位置有零头，只有真的挪了才重画，不然黄框会闪一下。
+function settleGuide(){
+  const ring=$('guideRing'),el=ring&&guideTarget()?.el;
+  if(el){const a=ring.getBoundingClientRect(),b=el.getBoundingClientRect();if(Math.abs(a.left+8-b.left)<3&&Math.abs(a.top+8-b.top)<3&&Math.abs(a.width-16-b.width)<3)return;}
+  drawGuide();
+}
 document.addEventListener('click',()=>setTimeout(refreshGuide));
 document.addEventListener('input',refreshGuide);
 document.addEventListener('scroll',()=>{if($('guideRing'))drawGuide();},true);

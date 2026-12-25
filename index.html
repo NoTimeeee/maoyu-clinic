@@ -297,7 +297,7 @@ dialog .foot{justify-content:flex-end;padding:.78rem 1.58rem 1rem;border-top:1px
 </style>
   <style>[hidden]{display:none!important}
 /* The street view is shared by the title, prologue and deliveries, and embedded once. */
-#title,.set.front{background:url('assets/front.png?v=3267e59ec9') center/cover}
+#title,.set.front{background:url('assets/front.webp?v=bd329b2bdd') center/cover}
 #title{min-height:100vh;min-height:100dvh;isolation:isolate;position:relative;display:flex;align-items:center;color:#fff4d3}
 #title::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0c243abf,#0e243353 36%,transparent 61%);z-index:-1}
 .main-menu{text-align:center;width:34vw;margin:3vh 0 4vh 6vw;filter:drop-shadow(0 .22rem .02rem #14233877)}
@@ -605,8 +605,8 @@ dialog.diagnosis .inner{display:block}
 .tale-body aside small{font-size:.94rem}
 .art-bg{width:92%;aspect-ratio:1;margin-bottom:.65rem;overflow:hidden;background:linear-gradient(#99c8cb 0 48%,#c1dcce 48% 54%,#73988b 54% 57%,#f5deac 57% 89%,#b88257 89%);box-shadow:0 0 0 .17rem #334353,.19rem .28rem #667863}
 .town-face{width:100%;aspect-ratio:1;background-size:200% 200%;image-rendering:pixelated;clip-path:inset(1%);transform:scale(1.025)}
-.sheet0{background-image:url('assets/neighbours0.png?v=7cfb28a4bc')}
-.sheet1{background-image:url('assets/neighbours1.png?v=cf82627b1b')}
+.sheet0{background-image:url('assets/neighbours0.webp?v=c71329b68a')}
+.sheet1{background-image:url('assets/neighbours1.webp?v=56fe25836e')}
 .tale-body>section{min-height:0;display:flex;flex-direction:column;overflow:hidden}
 .tale-body h3{padding:1rem 1.38rem .86rem;margin:0;color:var(--navy);border-bottom:1px dashed #c9aa79;font-size:1.14rem}
 .thread{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#aa9571 transparent;padding:.34rem 1.28rem 1rem}
@@ -617,7 +617,7 @@ dialog.diagnosis .inner{display:block}
 .thread .narrate{padding:.12rem .76rem;color:#715c40;border-left:.24rem solid #ccaa6e;line-height:1.75;margin:.95rem 0}
 .case-slip{border-radius:0;border:2px solid #bb6f59;background:#fffdf4;color:#853824}
 .case-slip b{display:flex;gap:.4rem;align-items:center;border-bottom:1px dashed;padding-bottom:.38rem;margin-bottom:.5rem}
-.dish-pic{width:min(95%,14rem);aspect-ratio:1;background:url('assets/dish.png?v=9631d762ac') 100% 100%/300% 200% no-repeat;image-rendering:pixelated;border:.37rem solid #fffdf4;box-shadow:0 .15rem .25rem #59412077;margin:.68rem}
+.dish-pic{width:min(95%,14rem);aspect-ratio:1;background:url('assets/dish.webp?v=316827f31c') 100% 100%/300% 200% no-repeat;image-rendering:pixelated;border:.37rem solid #fffdf4;box-shadow:0 .15rem .25rem #59412077;margin:.68rem}
 .tale-actions{display:flex;flex-direction:column;align-items:flex-end;width:100%;gap:.5rem;max-height:38dvh;overflow:auto;padding:.15rem .26rem .28rem}
 .tale-actions .answer{width:100%;padding:.63rem 1rem;border:.14rem solid #315562;box-shadow:0 .17rem #315562;background:#e1f2df;border-radius:.43rem;text-align:left;line-height:1.5;font-size:1.02rem;color:#244e4b;font-weight:700}
 .tale-actions .answer:before{content:'›';margin-right:.62rem}
@@ -650,7 +650,7 @@ dialog.diagnosis .inner{display:block}
 .scale-grid div{background:#f5e8c8;padding:.5rem .72rem;border-radius:.32rem}
 .scale-grid strong{color:#215e57;display:block;margin-top:.24rem}
 .seal{pointer-events:none;position:absolute;z-index:4;top:35%;left:50%;font-size:1.65rem;letter-spacing:.12rem;font-weight:900;color:#ae3327;border:.42rem double;border-radius:.35rem;background:#fff7e1e8;white-space:nowrap;padding:.6rem 1rem;animation:ink 1.15s both}
-@keyframes ink{0%{transform:translateX(-50%) scale(2.3) rotate(-22deg);opacity:0}20%{transform:translateX(-50%) scale(.92) rotate(-11deg);opacity:1}30%,72%{transform:translateX(-50%) rotate(-11deg);opacity:1}100%{opacity:0;transform:translateX(-50%) rotate(-11deg)}}
+@keyframes ink{0%{transform:translateX(-50%) scale(1.8) rotate(-20deg);opacity:1}9%{transform:translateX(-50%) scale(.92) rotate(-11deg);opacity:1}30%,72%{transform:translateX(-50%) rotate(-11deg);opacity:1}100%{opacity:0;transform:translateX(-50%) rotate(-11deg)}}
 @media(min-width:900px){
  dialog.book-modal{width:68rem;height:91dvh;max-height:94dvh}
  dialog.book-modal .inner{padding:.75rem 1.16rem;gap:.54rem;flex:1;min-height:0}
@@ -701,9 +701,10 @@ dialog.diagnosis .inner{display:block}
 @keyframes steam{0%{opacity:1}33.4%,100%{opacity:0}}
 
 /* Patients walk in, breathe and walk out */
-.person{position:relative;animation:walkIn .62s steps(9) both}
+.person{position:relative;animation:walkIn .5s steps(9) both}
+.person.waiting{visibility:hidden;animation:none}
 .person.leaving{position:absolute;bottom:0;animation:walkOut .5s steps(8) both}
-@keyframes walkIn{from{opacity:0;transform:translateX(34%)}40%{opacity:1}55%{transform:translate(12%,-1.4%)}100%{transform:none}}
+@keyframes walkIn{from{opacity:.4;transform:translateX(30%)}10%{opacity:1}55%{transform:translate(12%,-1.4%)}100%{transform:none}}
 @keyframes walkOut{to{opacity:0;transform:translateX(-46%)}}
 .sprite,.figure .town-face{animation:breathe 3.8s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes breathe{50%{transform:scale(1.004,1.013)}}
@@ -758,7 +759,7 @@ dialog.diagnosis .inner{display:block}
 .bill-notes p{margin:.3rem 0;font-size:.95rem;line-height:1.6}
 .bill-foot{display:flex;justify-content:flex-end;padding:.6rem 0 .5rem}
 .running .bill-rows>*{opacity:0;transform:translateX(1.4rem)}
-.running .bill-rows>.in{opacity:1;transform:none;transition:opacity .25s,transform .25s}
+.running .bill-rows>.in{opacity:1;transform:none;transition:transform .15s}
 .running .bill-notes,.running .bill-foot{opacity:0;pointer-events:none}
 .bill-notes,.bill-foot{transition:opacity .4s}
 
@@ -815,15 +816,15 @@ dialog.diagnosis .inner{display:block}
 .story .set{animation:drawNear 16s ease-out both}
 @keyframes drawNear{to{transform:translate(-50%,-50%) scale(1.045)}}
 .cast{position:absolute;z-index:2;inset:0 0 0;pointer-events:none}
-.figure{position:absolute;bottom:calc(11.5rem - 1vh);height:min(68vh,58vw);aspect-ratio:1;transition:filter .3s,transform .3s;filter:drop-shadow(.4rem .3rem 0 #0b112266)}
-.figure.main{left:50%;margin-left:calc(min(68vh,58vw)/-2);animation:figureIn .6s ease-out both}
-.figure.guest{animation:guestIn .6s ease-out both}
+.figure{position:absolute;bottom:calc(11.5rem - 1vh);height:min(68vh,58vw);aspect-ratio:1;transition:filter .1s,transform .1s;filter:drop-shadow(.4rem .3rem 0 #0b112266)}
+.figure.main{left:50%;margin-left:calc(min(68vh,58vw)/-2);animation:figureIn .24s ease-out both}
+.figure.guest{animation:guestIn .24s ease-out both}
 .cast:has(.guest) .main{left:33%}
 .figure.guest{left:67%;margin-left:calc(min(68vh,58vw)/-2)}
 .figure .town-face{height:100%;background-size:200% 200%;image-rendering:pixelated;clip-path:inset(.6% .8% 2.2%)}
 .figure.dim{filter:brightness(.58) saturate(.8);transform:scale(.97)}
-@keyframes figureIn{from{opacity:0;transform:translateY(3%)}}
-@keyframes guestIn{from{opacity:0;transform:translateX(14%)}}
+@keyframes figureIn{from{opacity:.5;transform:translateY(3%)}}
+@keyframes guestIn{from{opacity:.5;transform:translateX(14%)}}
 .figure em{position:absolute;left:72%;top:4%;min-width:3.1rem;height:2.9rem;display:grid;place-items:center;font-size:2.4rem;line-height:1;background:#fffaf0;color:#34405a;border:.2rem solid var(--ink);box-shadow:.2rem .2rem #0b112266;animation:pop .28s steps(4)}
 .figure em:empty{display:none}
 @keyframes pop{from{transform:scale(.2)}70%{transform:scale(1.15)}}
@@ -833,11 +834,11 @@ dialog.diagnosis .inner{display:block}
 .figure[data-mood=bright] .town-face{animation:cheer .5s ease-out 2}
 @keyframes cheer{50%{transform:translateY(-2.4%)}}
 .insert{position:absolute;z-index:3;left:50%;top:44%;transform:translate(-50%,-50%);color:var(--text)}
-.prop{animation:propIn .4s steps(5) both;background:#fff3d2;border:.26rem solid var(--ink);box-shadow:.3rem .4rem #0b112288;padding:.9rem;margin-left:min(58vw,46rem)}
+.prop{animation:propIn .2s steps(4) both;background:#fff3d2;border:.26rem solid var(--ink);box-shadow:.3rem .4rem #0b112288;padding:.9rem;margin-left:min(58vw,46rem)}
 .prop img{display:block;width:clamp(6rem,8.7vw,11rem)}
-@keyframes propIn{from{opacity:0;transform:translateY(1.6rem)}}
-.insert .case-slip{max-width:none;width:min(34rem,70vw);padding:1.5rem 1.8rem;font-size:1.15rem;animation:propIn .4s steps(5) both;box-shadow:.4rem .5rem #0b112299}
-.insert .dish-pic{width:min(46vh,40vw);animation:propIn .6s ease-out both}
+@keyframes propIn{from{transform:translateY(1rem)}}
+.insert .case-slip{max-width:none;width:min(34rem,70vw);padding:1.5rem 1.8rem;font-size:1.15rem;animation:propIn .2s steps(4) both;box-shadow:.4rem .5rem #0b112299}
+.insert .dish-pic{width:min(46vh,40vw);animation:propIn .2s ease-out both}
 .dialogue{position:absolute;z-index:4;left:50%;bottom:2.4vh;transform:translateX(-50%);width:min(74rem,92vw);min-height:11rem;padding:1.7rem 2.2rem 1.1rem;display:flex;flex-direction:column;background:#22304bf4;border:.24rem solid #151b30;box-shadow:inset 0 0 0 .14rem #8b9bae,inset 0 0 0 .28rem #394c68,0 .3rem #0b112299;border-radius:.6rem}
 .dialogue>p{flex:1 0 auto;margin:0;font-size:1.3rem;line-height:1.75;letter-spacing:.03em;text-wrap:pretty}
 .dialogue.narration>p{color:#d8dfec}
@@ -845,17 +846,16 @@ dialog.diagnosis .inner{display:block}
 .dialogue .tale-actions{flex-shrink:0;max-height:none;overflow:visible;margin-top:.5rem}
 .intro .dialogue .tale-actions{flex-direction:row;justify-content:space-between;align-items:center}
 .intro .dialogue .text-btn{color:#b9d9d2}
-.phone{position:absolute;left:50%;top:5vh;bottom:14rem;width:min(25rem,84vw);transform:translateX(-50%);background:#f4ecd8;border:.7rem solid #1b2234;border-top-width:2rem;border-bottom-width:1.4rem;border-radius:.5rem;box-shadow:inset 0 0 0 .2rem #151b30,0 0 0 .24rem #4c5876,0 0 0 .44rem #0b1122;animation:propIn .5s ease-out both}
+.phone{position:absolute;left:50%;top:5vh;bottom:14rem;width:min(25rem,84vw);transform:translateX(-50%);background:#f4ecd8;border:.7rem solid #1b2234;border-top-width:2rem;border-bottom-width:1.4rem;border-radius:.5rem;box-shadow:inset 0 0 0 .2rem #151b30,0 0 0 .24rem #4c5876,0 0 0 .44rem #0b1122;animation:propIn .2s ease-out both}
 .phone i{position:absolute;top:-1.25rem;left:50%;width:4rem;height:.4rem;margin-left:-2rem;background:#4c5876}
 .phone-log{height:100%;overflow:auto;padding:.6rem .9rem;color:var(--text)}
-.phone-log .bubble{animation:propIn .3s ease-out both}
+.phone-log .bubble{animation:propIn .16s ease-out both}
 .intro-art{position:absolute;inset:0;width:100%;height:100%}
-.intro-title{position:absolute;z-index:2;left:6vw;top:7vh;padding:1.1rem 1.6rem 1.2rem;background:#22304b;border:.24rem solid #151b30;box-shadow:inset 0 0 0 .14rem #8b9bae,.3rem .4rem 0 #0b112299;animation:figureIn .8s ease-out both}
+.intro-title{position:absolute;z-index:2;left:6vw;top:7vh;padding:1.1rem 1.6rem 1.2rem;background:#22304b;border:.24rem solid #151b30;box-shadow:inset 0 0 0 .14rem #8b9bae,.3rem .4rem 0 #0b112299;animation:figureIn .24s ease-out both}
 .intro-title small{font-size:1.4rem}
 .intro-title h2{font-size:3.3rem;line-height:1.1;margin-top:.5rem;color:#fff3c4}
 .intro .dialogue>p{font-size:1.16rem;flex:none}
 .intro .dialogue>p+p{margin-top:.5rem;margin-bottom:.4rem}
-.later{animation:fadeIn .8s 1.6s both}
 @keyframes fadeIn{from{opacity:0}}
 @keyframes twinkle{50%{opacity:.45}}
 .blink{animation:twinkle 4s steps(2) infinite}
@@ -873,7 +873,7 @@ dialog.diagnosis .inner{display:block}
 .leaf small{font-size:1.4rem;color:#7a6242}
 .leaf b{font-size:4.2rem;line-height:1.1;font-weight:400}
 .leaf span{font-size:1.4rem;color:#c23b30}
-.leaf.old{animation:flip .6s .5s steps(7) both}
+.leaf.old{animation:flip .6s .08s steps(7) both}
 @keyframes flip{75%{opacity:1}to{transform:translate(1.4rem,-11rem);opacity:0}}
 .morning,.noon{inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2rem;color:#fff4d6;text-align:center}
 .morning{background:url('assets/pixel/dawn.png?v=5332c12f79') center/100% 100%;image-rendering:pixelated;animation:daybreak 2.7s both}
@@ -1085,7 +1085,7 @@ button.chip.drug:hover{background:#d9f0df}
 .town-face.zhao{background-image:url('assets/pixel/zhao.png?v=d8a8662d71')!important;background-size:100% 100%!important;background-position:0 0!important}
 .set.front svg{position:absolute;inset:0;width:100%;height:100%}
 .set.front svg image{image-rendering:pixelated}
-.old-photo{animation:propIn .5s steps(5) both}
+.old-photo{animation:propIn .2s steps(4) both}
 .old-photo img{display:block;image-rendering:pixelated;width:min(33rem,72vw,62vh);box-shadow:.4rem .5rem #0b112299}
 .thread .old-photo img{width:14rem;box-shadow:none}
 .speech.news{display:flex;flex-direction:row;justify-content:space-between;gap:1rem}
@@ -1211,9 +1211,8 @@ button.chip.drug:hover{background:#d9f0df}
 .dsm article h3{margin:.1rem 0}
 .dsm section{border-top:1px dashed #cfbc91;padding:.45rem 0}.dsm section p{margin:.2rem 0;line-height:1.65}
 .dsm section b{color:#775931}
-.pad.busy:disabled{position:relative;overflow:hidden;opacity:1;background:#2b4a5c;color:#fff4d6}
-.pad.busy::after{content:"";position:absolute;left:0;bottom:0;height:.35rem;width:100%;background:#ffcf67;transform-origin:0 50%;animation:waiting var(--wait,900ms) linear both}
-@keyframes waiting{from{transform:scaleX(0)}}
+.pad.just{animation:pressed .16s steps(3)}
+@keyframes pressed{from{transform:translateY(.18rem);background:#ffcf67}}
 @media(max-width:760px),(max-aspect-ratio:9/10){
  .lab-list,.exam-pick{grid-template-columns:1fr}
  .labs{width:93vw;height:78dvh}.labs .range-tabs button{padding:.38rem .5rem}
@@ -1231,13 +1230,11 @@ button.chip.drug:hover{background:#d9f0df}
 .chart-art{margin:.5rem 0 .2rem;text-align:center}
 .chart-art img{display:block;margin:0 auto;image-rendering:pixelated;border:.14rem solid #3b2b2b;box-shadow:.16rem .16rem 0 #3321341f;background:#fff3ea}
 .chart-art figcaption{margin-top:.25rem;font-size:.72rem;color:#7a6650}
-.chart-art.ecg img{width:100%;animation:trace 1.6s steps(30) both}
+.chart-art.ecg img{width:100%;animation:trace .7s steps(24) both}
 .chart-art.film img{height:11rem;background:#14181a}.chart-art.knee img{height:9.4rem}
 .chart-art.skin img{width:min(100%,17rem)}
 @keyframes trace{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 .still .chart-art img{animation:none}
-.impression.flawed{border-color:#b8452f;background:#fbe6da}.impression.flawed b{color:#a33a26}
-.impression .text-btn{margin-left:.4rem}
 .report .mentor{margin-top:.5rem;font-size:.86rem}
 .opened{margin:.3rem 0 .6rem;padding:.5rem .8rem;border-left:.2rem solid #d79a2b;background:#fff3cf}.opened p{margin:.15rem 0}
 
@@ -1254,12 +1251,25 @@ button.chip.drug:hover{background:#d9f0df}
 .cat-night text{fill:#dfe6ff;font-size:24px;animation:doze 3s steps(6) infinite}
 .cat-night .late{animation-delay:-1.5s}
 @keyframes doze{0%{opacity:0;transform:translateY(8px)}40%{opacity:.9}100%{opacity:0;transform:translateY(-10px)}}
-.emote{position:absolute;left:70%;top:4%;width:17%;image-rendering:pixelated;animation:emote 1.9s steps(12) both}
-@keyframes emote{0%{opacity:0;transform:translateY(20%) scale(.6)}14%{opacity:1;transform:translateY(-6%) scale(1.06)}22%,82%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-14%)}}
+.emote{position:absolute;left:70%;top:4%;width:17%;image-rendering:pixelated;animation:emote 1.7s ease-out both}
+@keyframes emote{0%{opacity:1;transform:scale(.7)}5%{transform:scale(1.08)}9%,82%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-14%)}}
 .still .cat-day{animation:none}.still .cat0{opacity:1}.still :is(.dust rect,.cat-night text,.emote){animation:none}
 @media(prefers-reduced-motion:reduce){.cat-day,.dust rect,.cat-night text,.emote{animation:none}.cat0{opacity:1}}
 .chart-art.film img{height:8.8rem}.chart-art.knee img{height:8.2rem}.chart-art.skin img{width:min(100%,14rem)}
 .chart-art{margin:.35rem 0 0}.chart-art figcaption{margin-top:.1rem}
+
+/* 设置里的音量 */
+.volumes{margin:.6rem 0 .8rem;padding:.2rem 1rem .8rem;background:#f5e8c8;border:.14rem solid #d3bb8c}
+.volumes h3{margin:.6rem 0 .3rem}
+.volumes label{display:grid;grid-template-columns:4.4rem 1fr 2.6rem;gap:.8rem;align-items:center;min-height:2.3rem}
+.volumes output{text-align:right;font:bold 1rem Consolas,monospace}
+.volumes .mute{display:flex;gap:.6rem;cursor:pointer}
+.volumes input[type=checkbox]{width:1.2rem;height:1.2rem;accent-color:var(--teal)}
+.volumes input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:1.6rem;background:none;cursor:pointer;margin:0}
+.volumes input[type=range]::-webkit-slider-runnable-track{height:.6rem;background:#fffaf0;border:.14rem solid #33292a}
+.volumes input[type=range]::-moz-range-track{height:.4rem;background:#fffaf0;border:.14rem solid #33292a}
+.volumes input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:1rem;height:1.5rem;margin-top:-.6rem;background:#ffcf67;border:.14rem solid #33292a;box-shadow:inset 0 .16rem #ffe9a4}
+.volumes input[type=range]::-moz-range-thumb{width:.8rem;height:1.3rem;border-radius:0;background:#ffcf67;border:.14rem solid #33292a}
 </style>
   <link rel="icon" href="assets/cross.svg?v=42f77bfc49">
 </head>
@@ -1281,8 +1291,7 @@ button.chip.drug:hover{background:#d9f0df}
   </div>
   <section id="stage" hidden></section>
   <dialog id="modal" aria-labelledby="heading"></dialog>
-  <script>const atlas=["assets/people0.png?v=f1ef19adbe","assets/people1.png?v=63e41473bc","assets/people2.png?v=9b37cb1fd8"]</script>
-<script>
+  <script>
 // 24 × 24 pixel grid. Each pair of entries is one colour and a filled path.
 const art = {
  bag:[
@@ -2974,8 +2983,8 @@ function report(k){
     <div class="report-id">${name}　${patient()[1]}　${patient()[2]} 岁<span>No. ${serial(number())} · ${clock(state.visit.stamps?.[k]??state.now)}</span></div>
     <div class="type-line">${kind}${k===6&&hasScale(id)?btn('scale:'+fixedSheets[id][0],'复核答卷','text-btn'):''}</div>
     <table><thead><tr><th>项目</th><th>结果</th>${ref?'<th>本院参考</th>':''}</tr></thead>
-    <tbody>${(spoiled(k)?rowsOf(k):rows).map(row=>{const [label,value,range]=row.split('|');return `<tr><td>${label}</td><td class="${value==='阳性'||/[↑↓]/.test(value)||value.includes('抬高')||value.includes('→')?'flag':''}">${value}</td>${ref?`<td>${range||'—'}</td>`:''}</tr>`;}).join('')}</tbody></table>
-    ${chartArt(k,rows)}${k>3&&(c.hard||spoiled(k)||c.white&&k===4)?'':`<div class="impression"><b>${k===3?'既往摘要':k===5?'查体提示':'报告提示'}</b>${summary}</div>`}
+    <tbody>${rows.map(row=>{const [label,value,range]=row.split('|');return `<tr><td>${label}</td><td class="${value==='阳性'||/[↑↓]/.test(value)||value.includes('抬高')||value.includes('→')?'flag':''}">${value}</td>${ref?`<td>${range||'—'}</td>`:''}</tr>`;}).join('')}</tbody></table>
+    ${chartArt(k,rows)}${k>3&&c.hard?'':`<div class="impression"><b>${k===3?'既往摘要':k===5?'查体提示':'报告提示'}</b>${summary}</div>`}
     ${reportNotes(k)}
     ${coaching()&&mobile()?btn(guideStep().target,'带教下一步 · '+guideStep().label+' ›','text-btn report-guide'):''}
   </div>`;
@@ -3134,8 +3143,8 @@ examRows.push(...extraCases.map(c=>c.rows));
 function chartMessage(k,c){
   if(k===3)return ['病历已调取',c.history];
   if(k===4)return ['体征已记录',`体温 ${c.v[0]} ℃，血压 ${c.v[2]} mmHg，心率 ${c.v[1]} 次/分。拿不准时对照手册里的指标范围。`];
-  if(k===5)return [c.child?'家长':patient()[0],castOf()?.reply||replies[caseId()]];
-  if(k>=6&&k<200&&(c.hard||spoiled(k))&&!(k===6&&hasScale(caseId())))return ['报告已归档',spoiled(k)?testName(k)+'　这份结果不能用，要重做。':testName(k)+'　报告出来了。'];
+  if(k===5)return [c.child?'家长':patient()[0],castOf()?.mods?.reply||castOf()?.reply||replies[caseId()]];
+  if(k>=6&&k<200&&c.hard&&!(k===6&&hasScale(caseId())))return ['报告已归档',testName(k)+'　报告出来了。'];
   const lab=labFor(k);if(lab){const x=labResult(lab);return ['报告已归档',x.name+'　'+x.note];}
   if(k>=6&&k<8)return ['报告已归档',c.tests[k-6][0]+'　'+c.tests[k-6][1]];
 }
@@ -3283,7 +3292,7 @@ function review(h,archived){
   const c=caseView(h.id,h.mods),v=h.v,applied=v.tx==='rx'?v.med:v.tx;
   const legacy=h.points.length===4,labels=legacy?['诊断','处置','指导','线索']:['诊断','处置',h.fast?'时效':'线索'];
   const max=legacy?[25,35,15,25]:[35,40,25],right=isRight(h),track=trackOf(h.id);
-  const gaps=h.fast?[]:c.key.filter(k=>!didCheck(v,k));
+  const gaps=h.fast?[]:c.key.filter(k=>!v.seen.includes(k));
   const bars=h.points.map((p,i)=>i===0?`<div class="${right?'hit':'miss'}"><small>诊断</small><b>${right?'✓ 正确':'✗ 有出入'}</b></div>`:`<div><small>${labels[i]}</small><b>${p} / ${max[i]}</b><progress max="${max[i]}" value="${p}"></progress></div>`).join('');
   const notes=[h.danger?'这是急症，需要立即呼叫 120。处置延误，经验大幅减少。':'',h.delay?`从坐下到叫救护车用了 ${h.took??'较长'} 分钟。急症超过 ${urgentLimit} 分钟，或者先做了不必要的检查，都算延误。`:'',h.unsafe?'处方核对遗漏了'+[...[3,...needAsk(c)].filter(k=>!v.seen.includes(k)).map(k=>actions(c)[k][0]),h.needLabs].filter(Boolean).join('、'):'',gaps.length?'遗漏线索　'+gaps.map(k=>actions(c)[k][0]).join('、'):'',!h.points[0]?'对照下方依据，重新判断病名。':'',!h.points[1]?'处置不符合本例，复习可选方案。':''].filter(Boolean);
   panel(icon('folder')+(archived?'病历回顾':'接诊复盘'),`<div class="receipt"><div><b>${recordPatient(h)[0]}　·　${c.dx[0]}</b><p>声望 ${addSign(h.delta)}　${h.income!=null?'本例收入 ¥'+h.income:''}</p></div>${h.xp!=null?`<strong>+${h.xp} <small>经验</small></strong>`:`<strong>${h.score} <small>/ 100</small></strong>`}</div>
@@ -3521,8 +3530,181 @@ const pixels={
  hesitate:['assets/pixel/hesitate.png?v=94558c0667',19,15],
  startle:['assets/pixel/startle.png?v=9853c150fe',19,15]
 };
-// 换了衣服颜色的人物图集，由 outfits.py 生成。[图集][换装]
-const outfitArt=[['assets/people0-b.webp?v=6086c6073c','assets/people0-c.webp?v=06d4f984dc'],['assets/people1-b.webp?v=7fd179c482','assets/people1-c.webp?v=ebb83cf668'],['assets/people2-b.webp?v=5867ec81ae','assets/people2-c.webp?v=d7001c20ab']];
+// 人物图集：[图集][0 原来的衣服，1、2 换了颜色]。换色由 outfits.py 生成。
+const peopleArt=[
+ ['assets/people0.webp?v=b4ba048805','assets/people0-b.webp?v=6086c6073c','assets/people0-c.webp?v=06d4f984dc'],['assets/people1.webp?v=4c48a8d9ca','assets/people1-b.webp?v=7fd179c482','assets/people1-c.webp?v=ebb83cf668'],['assets/people2.webp?v=d282decbff','assets/people2-b.webp?v=5867ec81ae','assets/people2-c.webp?v=d7001c20ab']];
+
+</script>
+<script>
+// 声音：背景音乐循环、按键声、检查声、文字声。音效全部现场合成，只有音乐是文件。
+// 换曲子：替换 assets/audio/bgm.mp3?v=b98eb60ab9，长度变了就改 bgm 里的循环点（秒）。
+const bgm={src:'assets/audio/bgm.mp3?v=b98eb60ab9',start:.5,end:202.1};
+const soundKey='maoyu.sound';
+// 三档音量 0 到 100，单独存放，重置游戏时不清除。
+const volume={music:30,fx:60,text:40,mute:false};
+try{
+  const kept=JSON.parse(localStorage.getItem(soundKey))||{};
+  for(const k of ['music','fx','text'])if(kept[k]>=0&&kept[k]<=100)volume[k]=Number(kept[k]);
+  volume.mute=!!kept.mute;
+}catch{}
+let audio=null;
+const loudness=k=>volume.mute?0:(volume[k]/100)**2;
+// 浏览器要等玩家第一次点击或按键后才准出声。
+function wakeAudio(){
+  if(!audio){
+    const Context=window.AudioContext||window.webkitAudioContext;if(!Context)return null;
+    let ctx;try{ctx=new Context();}catch{return null;}
+    audio={ctx,out:{},waves:{}};
+    for(const k of ['music','fx','text']){const g=ctx.createGain();g.gain.value=loudness(k)*(k==='music'?.9:.5);g.connect(ctx.destination);audio.out[k]=g;}
+    const n=ctx.sampleRate/2|0,buffer=ctx.createBuffer(1,n,ctx.sampleRate),data=buffer.getChannelData(0);
+    // 老游戏机的噪声：每几个采样换一次高低电平。
+    for(let i=0,v=1;i<n;i++){if(i%4===0)v=Math.random()<.5?-1:1;data[i]=v;}
+    audio.noise=buffer;
+  }
+  if(audio.ctx.state!=='running'&&!document.hidden)audio.ctx.resume().catch(()=>{});
+  playMusic();
+  return audio;
+}
+async function playMusic(){
+  if(!audio||audio.music||!loudness('music'))return;
+  audio.music='loading';
+  try{
+    const file=await(await fetch(bgm.src)).arrayBuffer();
+    // 用较低的采样率解码，省一半内存。曲子的高音只到 11 kHz，听不出差别。
+    const Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+    let decoder;try{decoder=new Offline(2,1,24000);}catch{decoder=audio.ctx;}
+    const buffer=await new Promise((ok,no)=>decoder.decodeAudioData(file,ok,no)?.catch?.(no));
+    const s=audio.ctx.createBufferSource();s.buffer=buffer;s.loop=true;s.loopStart=bgm.start;s.loopEnd=bgm.end;
+    s.connect(audio.out.music);s.start(0,bgm.start);audio.music=s;
+  }catch{
+    // 直接打开源码页面时读不到文件，改用普通播放器，自己跳回循环起点。
+    const el=new Audio(bgm.src);el.currentTime=bgm.start;el.volume=Math.min(1,loudness('music'));
+    el.ontimeupdate=()=>{if(el.currentTime>=bgm.end-.12)el.currentTime=bgm.start;};
+    audio.music=el;el.play().catch(()=>{audio.music=null;});
+  }
+}
+function setVolume(k,v){
+  if(k==='mute')volume.mute=v;else{volume[k]=v;if(v)volume.mute=false;}
+  try{localStorage.setItem(soundKey,JSON.stringify(volume));}catch{}
+  if(!audio)return;
+  for(const n of ['music','fx','text'])audio.out[n].gain.setTargetAtTime(loudness(n)*(n==='music'?.9:.5),audio.ctx.currentTime,.02);
+  if(audio.music instanceof Audio)audio.music.volume=Math.min(1,loudness('music'));
+  playMusic();
+}
+document.addEventListener('visibilitychange',()=>{
+  if(!audio)return;
+  if(document.hidden)audio.ctx.suspend();else audio.ctx.resume().catch(()=>{});
+  if(audio.music instanceof Audio)document.hidden?audio.music.pause():audio.music.play().catch(()=>{});
+});
+for(const type of ['pointerdown','keydown','click'])document.addEventListener(type,wakeAudio,true);
+
+/* 合成 */
+// 方波的占空比决定音色：.5 圆，.25 亮，.125 尖。
+function duty(d){
+  if(audio.waves[d])return audio.waves[d];
+  const n=24,real=new Float32Array(n),imag=new Float32Array(n);
+  for(let i=1;i<n;i++)real[i]=2*Math.sin(Math.PI*i*d)/(Math.PI*i);
+  return audio.waves[d]=audio.ctx.createPeriodicWave(real,imag);
+}
+// [起始频率, 时长, {开始时间, 结束频率, 音量, 音色, 通道}]
+function tone(f,len,{at=0,to=f,vol=.5,wave=.25,out='fx'}={}){
+  const {ctx}=audio,t=ctx.currentTime+at,o=ctx.createOscillator(),g=ctx.createGain();
+  if(typeof wave==='number')o.setPeriodicWave(duty(wave));else o.type=wave;
+  o.frequency.setValueAtTime(f,t);if(to!==f)o.frequency.exponentialRampToValueAtTime(to,t+len);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.003);g.gain.setValueAtTime(vol,t+len*.55);g.gain.linearRampToValueAtTime(0,t+len);
+  o.connect(g).connect(audio.out[out]);o.start(t);o.stop(t+len+.01);
+}
+function hiss(len,{at=0,from=2000,to=from,vol=.3,rise=.005}={}){
+  const {ctx}=audio,t=ctx.currentTime+at,s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();
+  s.buffer=audio.noise;s.loop=true;f.type='bandpass';f.Q.value=.8;f.frequency.setValueAtTime(from,t);f.frequency.exponentialRampToValueAtTime(to,t+len);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+rise);g.gain.linearRampToValueAtTime(0,t+len);
+  s.connect(f).connect(g).connect(audio.out.fx);s.start(t);s.stop(t+len+.01);
+}
+const run=(notes,step,o={})=>notes.forEach((f,i)=>f&&tone(f,step*1.3,{at:i*step,...o}));
+const sounds={
+  tap:()=>tone(620,.05,{to:820,vol:.35}),
+  soft:()=>tone(440,.04,{vol:.25,wave:.5}),
+  back:()=>tone(520,.07,{to:340,vol:.3}),
+  open:()=>run([392,587],.045,{vol:.3}),
+  page:()=>{hiss(.09,{from:3200,to:1400,vol:.35});hiss(.06,{at:.07,from:2200,to:3600,vol:.2});},
+  tick:()=>run([784,1047],.05,{vol:.35,wave:.125}),
+  lock:()=>run([523,659,784],.055,{vol:.35}),
+  stamp:()=>{hiss(.12,{from:420,to:160,vol:1});tone(130,.14,{to:52,vol:.9,wave:'triangle'});},
+  right:()=>run([0,0,523,659,784,1047],.085,{vol:.4}),
+  wrong:()=>run([330,311,262],.13,{vol:.35,wave:.5}),
+  level:()=>run([523,523,659,784,659,784,1047],.08,{vol:.4,wave:.125}),
+  coin:()=>run([988,1319],.055,{vol:.35,wave:.5}),
+  arrive:()=>run([784,622],.13,{vol:.28,wave:'triangle'}),
+  report:()=>run([659,0,880],.06,{vol:.35}),
+  startle:()=>tone(330,.12,{to:700,vol:.35}),
+  hesitate:()=>run([294,0,294,0,262],.07,{vol:.25,wave:.5}),
+  siren:()=>{for(let i=0;i<3;i++){tone(784,.2,{at:i*.42,vol:.35,wave:.5});tone(587,.2,{at:i*.42+.21,vol:.35,wave:.5});}},
+  dial:()=>{tone(697,.09,{vol:.25,wave:'triangle'});tone(1209,.09,{vol:.25,wave:'triangle'});tone(770,.09,{at:.12,vol:.25,wave:'triangle'});tone(1336,.09,{at:.12,vol:.25,wave:'triangle'});},
+  // 检查
+  pump:()=>hiss(.16,{from:500,to:1300,vol:.8,rise:.05}),
+  release:()=>{hiss(.6,{from:2800,to:500,vol:.4});for(let i=0;i<3;i++)tone(92,.06,{at:.12+i*.17,vol:.8,wave:'triangle'});},
+  beep:()=>run([1319,1319],.09,{vol:.28,wave:.5}),
+  breath:()=>{hiss(.42,{from:500,to:1100,vol:.55,rise:.28});hiss(.5,{at:.46,from:900,to:350,vol:.4,rise:.08});},
+  heart:()=>{for(let i=0;i<2;i++){tone(88,.09,{at:i*.42,vol:.95,wave:'triangle'});tone(66,.1,{at:i*.42+.14,vol:.75,wave:'triangle'});}},
+  ecg:()=>{for(let i=0;i<4;i++)tone(988,.05,{at:i*.21,vol:.3,wave:.5});hiss(.8,{from:3400,vol:.09});},
+  xray:()=>{tone(110,.32,{vol:.45,wave:.5});hiss(.08,{at:.33,from:1500,to:400,vol:.8});},
+  scan:()=>run([440,554,440,554,659],.075,{vol:.22,wave:'triangle'}),
+  needle:()=>{tone(1500,.04,{to:700,vol:.3});run([330,392,466],.07,{vol:.22,wave:'triangle'});},
+  drop:()=>{tone(900,.07,{to:320,vol:.4,wave:'triangle'});tone(1100,.06,{at:.12,to:420,vol:.3,wave:'triangle'});},
+  spin:()=>{tone(160,.5,{to:420,vol:.25,wave:.5});},
+  swab:()=>{hiss(.07,{from:2600,vol:.35});hiss(.07,{at:.1,from:3200,vol:.35});},
+  ring:()=>{tone(1047,.7,{vol:.3,wave:'triangle'});tone(2093,.3,{vol:.12,wave:'triangle'});},
+  blow:()=>hiss(.5,{from:900,to:1900,vol:.55,rise:.05})
+};
+const sinceLast={};
+function play(name){
+  if(!audio||audio.ctx.state!=='running'||!loudness('fx')||!sounds[name])return;
+  const now=performance.now();if(now-(sinceLast[name]||0)<35)return;
+  sinceLast[name]=now;
+  try{sounds[name]();}catch(e){console.error(e);}
+}
+// 每一步检查按名称选声音，没列出的用普通按键声。
+const stepSounds=[[/充气/,'pump'],[/放气/,'release'],[/体温|血氧|读数|读线|读取|比色|试纸/,'beep'],[/吹/,'blow'],[/采血|止血带/,'needle'],[/弃去|滴|试剂|染色|冲洗|耦合/,'drop'],[/静卧走纸|导联/,'ecg'],[/曝光/,'xray'],[/扫查|记录图像|蓝光/,'scan'],[/送检|离心|镜检|涂片/,'spin'],[/擦|拭|消毒|刮取|取样|取标本/,'swab'],[/音叉|耳/,'ring'],[/心|脉/,'heart'],[/肺|呼吸|胸/,'breath']];
+const stepSound=(name,lungs)=>lungs?'breath':stepSounds.find(([t])=>t.test(name))?.[1]||'tick';
+// 其余按钮按操作分类。检查、签字、救护车在各自的流程里出声。
+const buttonSounds={close:'back',cancel:'back',chart:'back',returnBook:'back',result:'back',archive:'back',home:'back',goHome:'back',career:'back',editDx:'back',
+  book:'page',ranges:'page',range:'page',read:'page',reread:'page',drug:'page',compareDrug:'page',filter:'page',dsm:'page',dsmItem:'page',chapter:'page',handbook:'page',journal:'page',log:'page',past:'page',nextLesson:'page',prevLesson:'page',lesson:'page',refs:'page',sources:'page',turnPage:'soft',story:'page',
+  menu:'open',diagnose:'open',settings:'open',labs:'soft',office:'open',queue:'open',perk:'open',begin:'lock',shift:'lock',welcome:'lock',lockDx:'lock',choose:'lock',scaleDone:'tick',judge:'tick',treat:'tick',probe:'tick',aid:'tick',dsmTick:'tick',buyClear:'coin',buy:'coin',finishLesson:'soft',dial:'dial',ambulance:'startle',sendCar:'siren',
+  sensor:'',sign:'',screenRead:'beep'};
+document.addEventListener('click',e=>{
+  const b=e.target.closest?.('[data-do],[data-dx],[data-group]');if(!b||b.disabled)return;
+  const op=(b.dataset.do||'').split(':')[0];play(buttonSounds[op]??'tap');
+},true);
+
+/* 文字声：每人一个音高，跳过标点。 */
+let voicePitch=300,letters=0;
+const knownPitch={医生:262,周岚:392,周小川:277,刘师傅:220,李春花:349,龚一:294,刘薇薇:440,赵德胜:185,赵建平:233,奶奶:349,儿媳:415,孙子:294,女朋友:440,丈夫:220,周桂兰:370,唐小禾:466,陈宇航:294,郑远山:208};
+function speakAs(name,person){
+  if(person){const [,sex,age]=person,child=age<14;voicePitch=(child?520:sex==='女'?400:230)-(age>=60?35:0)+[...person[0]].reduce((s,c)=>s+c.charCodeAt(0),0)%7*8;}
+  else voicePitch=knownPitch[Object.keys(knownPitch).find(k=>name?.includes(k))]||300;
+  letters=0;
+}
+function letterSound(ch){
+  if(!audio||audio.ctx.state!=='running'||!loudness('text')||/[\s，。、！？…：；“”‘’（）,.!?—·]/.test(ch)||letters++%2)return;
+  tone(voicePitch*(1+(ch.charCodeAt(0)%5-2)*.035),.032,{vol:.42,wave:.5,out:'text'});
+}
+
+/* 设置里的音量 */
+const volumeRows=[['music','音乐'],['fx','音效'],['text','文字声']];
+const volumeMenu=()=>`<section class="volumes" aria-label="音量"><h3>声音</h3>${volumeRows.map(([k,name])=>`<label><span>${name}</span><input type="range" min="0" max="100" step="5" value="${volume[k]}" data-volume="${k}"><output>${volume[k]}</output></label>`).join('')}
+  <label class="mute"><input type="checkbox" data-volume="mute" ${volume.mute?'checked':''}><span>全部静音</span></label></section>`;
+document.addEventListener('input',e=>{
+  const k=e.target.dataset?.volume;if(!k)return;
+  if(k==='mute')return setVolume(k,e.target.checked);
+  setVolume(k,Number(e.target.value));
+  e.target.parentElement.querySelector('output').textContent=e.target.value;
+  const mute=dialog.querySelector('[data-volume=mute]');if(mute)mute.checked=volume.mute;
+});
+// 松手时试听一下。
+document.addEventListener('change',e=>{
+  const k=e.target.dataset?.volume;if(k==='fx')play('tick');
+  if(k==='text'){voicePitch=300;letters=0;if(audio)[...'好的好的好的'].forEach((c,i)=>setTimeout(()=>letterSound(c),i*40));}
+});
 
 </script>
 <script>
@@ -3920,7 +4102,7 @@ function townNews(){
   const name=patient()[0],box=$('conversation');
   $('actor').dataset.mood='';
   box.innerHTML=`<div class="speech frame news"><div class="tag">${name}</div><div aria-live="polite" id="words"></div>${btn('next','接诊下一位 ›','primary')}</div>`;
-  typeInto($('words'),'老赵走了，你知道吧？他儿子昨天回来了。');
+  speakAs('周岚');typeInto($('words'),'老赵走了，你知道吧？他儿子昨天回来了。');
   $('tools').innerHTML='';$('coach').innerHTML='';
   return true;
 }
@@ -4349,8 +4531,8 @@ const vagueTalk={
 const layName={紧张性头痛:'神经性头痛',偏头痛:'偏头痛',过敏性结膜炎:'眼睛过敏',麦粒肿:'针眼',急性中耳炎:'中耳炎',口腔念珠菌病:'真菌感染',流行性感冒:'流感',过敏性鼻炎:'鼻炎',急性细菌性扁桃体炎:'扁桃体发炎',肺炎:'肺炎',广泛性焦虑障碍:'焦虑症',睡眠呼吸暂停:'睡眠呼吸暂停',心力衰竭:'心脏不好',惊恐发作:'心脏病',急性咽炎:'咽炎',普通感冒:'感冒',胃食管反流:'胃病',急性胃肠炎:'吃坏了肚子',低血糖:'低血糖',高血压急症:'血压太高了',单纯焦虑:'太焦虑了',甲状腺功能亢进:'甲亢',慢性失眠:'失眠症',尿路感染:'尿路感染',颈椎病:'颈椎病',重性抑郁障碍:'抑郁症',缺铁性贫血:'贫血',湿疹:'湿疹',体癣:'癣',急性荨麻疹:'过敏',接触性皮炎:'皮肤过敏',踝部骨折:'骨折',踝关节扭伤:'扭着了',糖尿病周围神经病变:'糖尿病引起的',肾结石:'肾结石',急性膀胱炎:'尿路感染',子宫内膜异位症:'子宫内膜异位',水痘:'水痘',外耳道炎:'外耳道发炎',创伤后应激障碍:'创伤后应激障碍',惊恐障碍:'惊恐障碍',适应障碍:'心情不好而已',流行性感冒:'流感',单纯睡眠不足:'没睡够',抑郁症复发:'抑郁症又犯了',蜂窝织炎:'皮肤感染'};
 const trapLines=[n=>`我上网查过了，说就是${n}，您直接按这个开药就行。`,n=>`我朋友跟我一模一样，人家就是${n}。`,n=>`上回在别处看，那边说像${n}。`,n=>`我自己觉得是${n}，应该错不了。`];
 const chatter=['对了，门口那只猫是你们养的吗？真胖。','我车停在路边，不要紧吧？','等会儿还得去趟菜市场，今天鱼便宜。','排我前面那位咳得可厉害了。','您这儿跟我小时候来的时候不太一样了。','外头风真大，头发都吹乱了。'];
-const dodges=['这个……我说不太准，应该没什么吧。','这个跟我的病有关系吗？','嗯……怎么说呢，您先看别的吧。','我没太留意，您不问我都没想起来。'];
-const parentDodges=['这个我也没太留意……平时不是我带。','应该没有吧？孩子没说过。'];
+const dodges=['嗯……怎么说呢。','这个跟我的病有关系吗？……行，我说。','您等等，我想想啊。','您不问，我都没往那上头想。'];
+const parentDodges=['这个我得想想……','平时不是我一个人带，我把知道的都告诉您。'];
 
 // 同一种病里会改变处置的情况。字段会盖在原病例上，ask / brief / more 按下标替换。
 const variants={
@@ -4387,7 +4569,7 @@ function caseView(id,mods){
   }
   for(const k of ['main','say','v'])if(mods[k])c[k]=mods[k];
   c.dodge=mods.dodge;
-  for(const k of ['hard','white','flaw','stray'])if(mods[k])c[k]=mods[k];
+  for(const k of ['hard','stray'])if(mods[k])c[k]=mods[k];
   return c;
 }
 const pickOne=a=>a[Math.floor(Math.random()*a.length)];
@@ -4395,11 +4577,14 @@ const pickOne=a=>a[Math.floor(Math.random()*a.length)];
 function dealMods(id,say,age=baseOf(id)[2]){
   const c=cases[id],lv=levelOf(trackOf(id)),m={say},urgent=c.tx[0]==='urgent';
   const psychotic=/精神病|精神分裂|躁狂/.test(c.dx[0]);
-  const x=(variants[id]||[]).findIndex(v=>v.lv<=lv);
-  if(x>=0&&Math.random()<.4){m.variant=x;const v=variants[id][x];if(v.main)m.main=v.main;if(v.say)m.say=v.say;if(v.v)m.v=v.v;}
+  // 会改变处置的变体偶尔出现，换个来法的更常见，先挑还没见过的。
+  const open=(variants[id]||[]).flatMap((v,i)=>v.lv<=lv?[[i,!!v.look]]:[]),met=new Set(state.history.filter(h=>h.id===id).map(h=>h.mods?.variant));
+  const pool=Math.random()<.35?open.filter(v=>!v[1]):Math.random()<.75?open.filter(v=>v[1]):[],fresh=pool.filter(v=>!met.has(v[0]));
+  if(pool.length){const x=pickOne(fresh.length?fresh:pool)[0];m.variant=x;const v=variants[id][x];if(v.main)m.main=v.main;if(v.say)m.say=v.say;if(v.v)m.v=v.v;}
   const grave=urgent||variants[id]?.[m.variant]?.tx?.[0]==='urgent',vague=c.vague||vagueTalk[id];
   const names=c.dx.slice(1).flatMap(n=>layName[n]?[layName[n]]:[]);
   const bag=shuffle([vague&&!m.main&&'vague',!grave&&!psychotic&&names.length&&'trap',!grave&&'dodge',!grave&&!psychotic&&c.mood!=='low'&&!c.child&&'chat'].filter(Boolean));
+  if(variants[id]?.[m.variant]?.look)m.reply=c.child?null:pickOne(plainThanks);
   const count=[[0,1,1],[1,2,2],[2,2,3]][lv-1];
   const take=bag.slice(0,pickOne(count));
   if(take.includes('vague'))[m.main,m.say]=vague;
@@ -4415,8 +4600,8 @@ function dealMods(id,say,age=baseOf(id)[2]){
 
 </script>
 <script>
-// 科目升到 2 级以后的看诊：报告只写结果，标本会作废，紧张的人血压偏高，体检常带出无关的小异常，开药前要看肝肾功能。
-// 新情况第一次出现时，周岚提醒一句，以后不再重复。状态：state.tips、visit.flawed / redo / again。
+// 科目升到 2 级以后的看诊：报告只写结果，体检常带出无关的小异常，开药前要看肝肾功能。
+// 新情况第一次出现时，周岚提醒一句，以后不再重复。状态：state.tips。每项检查做一次就有结果，没有需要重做的步骤。
 const hardCase=c=>!!c.hard;
 function tipOnce(key,title,text){
   const tips=state.tips??={},at=state.history.length;
@@ -4485,11 +4670,8 @@ function hardenMods(id,m){
   const c=cases[id],track=trackOf(id);
   if(!state.day||levelOf(track)<2)return m;
   m.hard=true;
-  const x=variants[id]?.[m.variant],urgent=(x?.tx||c.tx)[0]==='urgent',age=baseOf(id)[2];
+  const x=variants[id]?.[m.variant],urgent=(x?.tx||c.tx)[0]==='urgent';
   if(c.child)return m;
-  const [s,d]=(m.v||x?.v||c.v)[2].split('/').map(Number);
-  if(!urgent&&s>=106&&s<=134&&!/血压|冠脉|心力/.test(c.dx.join())&&Math.random()<.35)m.white=[14+Math.floor(Math.random()*12),7+Math.floor(Math.random()*8)];
-  if(!urgent&&Math.random()<.35)m.flaw=Math.random()<.7?'blood':'ecg';
   if(!urgent&&Math.random()<.6)m.stray=shuffle(strays.map((_,i)=>i)).slice(0,2);
   return m;
 }
@@ -4498,39 +4680,16 @@ const strayOf=(c,id)=>{
   const i=c.stray.find(i=>strays[i][0]===id),fact=i==null?null:strays[i][1](c);
   return fact?{...fact,note:strays[i][2]+'。',stray:true}:null;
 };
-// 第一次量的血压偏高，静坐后复测才是平时的水平。
-const nervous=(c,v)=>c.white&&!v.again;
-function vitalsNow(c){
-  if(!nervous(c,state.visit))return c;
-  const [s,d]=c.v[2].split('/').map(Number);
-  return {...c,v:[c.v[0],c.v[1],`${s+c.white[0]}/${d+c.white[1]}`,c.v[3]]};
-}
-/* 作废的标本 */
-const spoiled=(k,v=state.visit)=>v.flawed===k&&!v.redo;
-const didCheck=(v,k)=>v.seen.includes(k)&&!spoiled(k,v);
-function maybeSpoil(k){
-  const c=current(),v=state.visit;
-  if(!c.flaw||v.flawed!=null||k<6||k>=200||k>7&&k<100||k===6&&hasScale(caseId())||k<8&&(c.quick||[]).includes(k))return;
-  const name=testName(k);
-  if(c.flaw==='blood'?isBlood(k):/心电图/.test(name))v.flawed=k;
-}
-const flawText=()=>current().flaw==='ecg'?['描记|基线抖动，多个导联读不清','结论|本次不能判读']:['标本|溶血','结论|本次结果不可靠'];
-const redoTime=()=>owns(2)?6:12;
 // 某项检查的结果写成一行。
 function rowsOf(k){
   const c=current(),lab=labFor(k);
-  if(spoiled(k))return flawText();
   if(lab)return labResult(lab).rows;
   if(k===5)return c.examRows||examRows[c.source];
   return (c.reportPatch?.[k-6]||reports[c.source][k-6]).slice(1);
 }
 const rowLine=k=>rowsOf(k).map(r=>r.split('|').slice(0,2).join(' ')).join('，');
 function reportNotes(k){
-  const c=current(),v=state.visit;
-  if(spoiled(k))return `<div class="impression flawed"><b>需要重做</b>${c.flaw==='ecg'?'擦净皮肤，重新贴好电极。':'换一侧手臂重新采血。'}${btn('redo:'+k,`${c.flaw==='ecg'?'重新描记':'重新采样'} · 约 ${redoTime()} 分钟`,'text-btn')}</div>`+
-    tipOnce('flaw','标本','溶血会让钾和转氨酶假性升高，干扰重的心电图会误判心律。结果不可靠就重做，不要凭它下诊断。');
-  if(k===4&&c.white)return v.again?`<div class="impression"><b>复测</b>静坐 5 分钟后 ${c.v[2]} mmHg，第一次 ${v.again} mmHg。</div>`:
-    `<div class="impression"><b>第一次测量</b>${btn('again','静坐 5 分钟后复测','text-btn')}</div>`+tipOnce('white','血压','刚进诊室，紧张、走得急都会让血压偏高。静坐 5 分钟再量，不凭一次读数下结论。');
+  const c=current();
   if(!hardCase(c)||k<4)return '';
   const lab=labFor(k);
   return (lab&&strayOf(c,lab[0])?tipOnce('stray','顺带查出的异常','不是每个箭头都和这次的不适有关。先想它能不能解释主诉，不能就记下来，约时间复查。'):'')||
@@ -4545,7 +4704,7 @@ function rxMissing(c,id,v=state.visit,age=patient()[2]){
   if(['ibuprofen-for-adults','diclofenac'].includes(id)&&age<60)return [];
   return (rxLabs[id]||[]).filter(x=>{
     const l=labCatalog.find(l=>l[0]===x),own=c.tests.findIndex(([n])=>l[5].test(n));
-    return !(own>=0?didCheck(v,6+own):didCheck(v,labKey(x)))&&!(v.seen.includes(3)&&rxWritten[x].test(c.history));
+    return !(v.seen.includes(own>=0?6+own:labKey(x)))&&!(v.seen.includes(3)&&rxWritten[x].test(c.history));
   });
 }
 // 为了安全用药还差哪些检查，编号形式，供测试和处方核对使用。
@@ -4564,6 +4723,107 @@ function strayReview(h,c){
   const list=c.stray.filter(i=>{const id=strays[i][0];return h.v.seen.includes(labKey(id))&&!labFacts[c.source]?.[id]&&!c.labPatch?.[id];}).map(i=>strays[i][2]);
   return list.length?`<p><b>顺带查出的异常　</b>${list.join('；')}。和这次的不适没有直接关系。</p>`:'';
 }
+
+</script>
+<script>
+// 同一种病的不同来法：主诉、起因、伴随症状和说法都换一套，检查结果和处置跟原病例一致。
+// 每条依次是：主诉|开场|三个问题的回答|三条要点。第二项是要一起换掉的其他内容。并进 variants，由 dealMods 抽取。
+const looks={
+0:[['打喷嚏、鼻塞 3 天，声音哑了|前天开始打喷嚏，今天一张嘴声音都劈了。我怕拖成肺炎，要不挂个水？|先打喷嚏、流清鼻涕，今天嗓子才哑。家里小孩上幼儿园，上周刚流过鼻涕。|胸口不疼，喘气也顺，吃饭喝水照常。|没吃药，就泡了点姜茶。以前吃药没过敏过。|喷嚏、清涕起病，后声哑，孩子先感冒|无胸痛气短，进食正常|未用药，无过敏'],
+ ['头胀、鼻塞、咽干 2 天|淋了场雨，第二天鼻子就堵上了。晚上只能张嘴喘气，嗓子干得冒烟。|淋雨第二天开始的，鼻子不通，流清鼻涕，偶尔咳一声。同事里也有两个这样的。|没有胸痛，走路不喘。咽东西有一点点疼。|什么都没吃，想先来问问。没有药物过敏。|鼻塞、清涕起病，同事有类似症状|无胸痛气短，轻微咽痛|未用药，无过敏']],
+1:[['躺下两小时睡不着，已经 10 天|我现在一看见枕头就发愁。越想着明天有事，越睡不着。|就是交稿的日子提前以后开始的。白天困得不行，中午一睡两个小时。|晚上靠能量饮料撑着，躺下还看手机。喝过两回啤酒，想着能睡快点。|人是困的，就是睡不着。没有特别兴奋，也没想过伤害自己。|改交稿时间后起病，白天困、长午睡|晚间咖啡因、手机、偶尔饮酒|无亢奋，无自伤想法']],
+2:[['降压药吃完了，来续药|我就是来拿药的，本子也带来了。邻居说血压正常了还吃药，伤身体，是这样吗？|早晚各量一回，两周平均一百二十六、七十五，药每天早饭后吃。|脚不肿，头不晕，胸口也不疼。|没换过，也没买保健品，就这一种降压药。|家庭均值 126/75，规律服药|无水肿、胸痛、头晕|仅一种降压药'],
+ ['血压复查，担心长期吃药|血压是稳住了，可我一想到要吃一辈子，心里就犯嘀咕。能不能吃一天停一天？|本子上都记着，平均一百二十六、七十五。到今天为止一天没漏。|都没有。前阵子还去爬了山，不喘。|没有加别的。朋友给过一瓶鱼油，我没敢吃。|家庭均值 126/75，规律服药|无水肿、胸痛，活动不喘|未加用保健品']],
+3:[['没力气、吃不下，瘦了 6 周|我是来查身体的。吃什么都没味道，人一点力气也没有，是不是哪儿出毛病了？|六个星期，差不多每天都这样。饭吃两口就放下，凌晨四点准醒，工作上连着出错。|没有想过。我姐知道我不好，她说陪我一起看。|没有那样的时候，也不会乱花钱。要是心里的问题，我愿意做心理治疗。|六周几乎天天如此，吃不下、早醒|无自伤想法，姐姐可陪诊|无躁狂史，愿意心理治疗']],
+4:[['眼睛痒、鼻子堵 2 周|眼睛痒得我老想揉，早上一连串喷嚏，纸巾一天用半包。这感冒怎么两个星期还不好？|屋里换了一批花以后就这样。挨着花最厉害，出门歇一天就轻多了。|不发烧，不喘，嗓子也没肿，就是鼻子眼睛痒。|戴口罩好一点。药还没吃过，想问问有没有管用的。|接触鲜花后加重，离开后缓解|无发热、无喘息|戴口罩稍好，未用药'],
+ ['清鼻涕不断、嗅觉变差 2 周|鼻涕跟清水似的，一低头就往下滴。饭菜都闻不出香味了。|跟花待久了最明显，换个地方一两个钟头就缓过来了。去年春天也有过一阵。|没有发烧，喘气也不费劲。眼睛倒是痒。|用盐水洗过鼻子，舒服一会儿。想要个能止住喷嚏的药。|接触鲜花后加重，去年春天有过|无发热、无喘息，伴眼痒|洗鼻后短暂缓解']],
+5:[['肩颈紧、睡不踏实 8 个月|我来看肩膀。按摩、理疗都做过，松快半天又绷回去了，晚上还老醒。|什么都能担心起来，工作、钱、爸妈的身体。八个月了，几乎天天这样，自己刹不住。|肩膀一直端着，睡不好，火气也大，手上的活老是返工。|没想过伤害自己，也没有特别兴奋的时候。不喝酒。能不靠药调整的话，我愿意试。|八个月来天天担心，停不下来|肩背紧绷、失眠、易怒|无自伤想法，无异常兴奋']],
+6:[['上腹闷痛、恶心半小时|胃这儿堵得慌，直犯恶心，出了一身冷汗。您先给我点胃药压一压。|说不清是胃还是胸口，左边胳膊和下巴也跟着发沉。坐着一点没减轻，半个小时了。|前阵子上楼胸口闷过，歇会儿就好，这回歇不过来。|血压高，糖尿病也有，烟抽了三十多年。|上腹闷痛，牵涉左臂和下颌，休息不缓解|以前劳力时胸闷|高血压、糖尿病、吸烟',{why:'上腹闷痛、恶心，容易被当成胃病。但疼痛牵涉左臂和下颌，伴冷汗，有高血压、糖尿病和吸烟史，心电图也有 ST 段抬高，首先要考虑急性冠脉综合征。立即呼叫急救，不用胃药试验拖延转运。'}],
+ ['胸闷、下巴发酸 20 分钟|牙帮子酸，胸口闷，我还以为是牙的毛病。走到您这儿出了一身汗，腿也软。|胸口往左胳膊、往下巴走，沉沉的，停下来也不好，二十多分钟了。|上礼拜搬东西的时候闷过一阵，坐下就过去了。|高血压、高血糖，药在吃。烟没戒掉。|胸闷放射到左臂和下颌，持续 20 多分钟|近期劳力时胸闷|高血压、糖尿病、吸烟']],
+7:[['几乎不睡、话多花钱 9 天|我来是给你们送个机会！这条街我都看好了，全盘下来，你也入一股！|精力？我现在一个人顶十个！我爱人说我这九天没正经躺下过，她懂什么。|昨晚开快车，他们就把钥匙藏了。钱不够我再去借，这点钱算什么。|没喝酒没吃药。前几年消沉过好长一阵，那才叫有病，现在好着呢。|精力旺盛 9 天，几乎不睡|开快车，还想借钱|无物质使用，以前有消沉期']],
+8:[['夜里咳醒、嗓子发酸 3 周|半夜老是呛醒，嗓子又酸又辣，早上起来声音也哑。我吃了一盒止咳药，没用。|走路爬楼都没事，胸口也没有压着的感觉。就是躺下以后，酸水往上冒。|咽东西不卡，大便颜色正常，体重没变。|三个星期，差不多天天晚上有。下班晚，十点多才吃饭，吃完就躺。|平卧后反酸，与活动无关|无吞咽困难、黑便、消瘦|三周几乎每晚，饭后就睡'],
+ ['胸口烧灼、打嗝 3 周|胸口火辣辣的，老打嗝。我上网一查，说胸口疼都要查心脏，吓得我赶紧来了。|跟使劲没关系，快走也没事，不闷也不出汗。吃撑了、弯腰系鞋带的时候最明显。|没有。吃得下，没瘦，大便也正常。|三周了，几乎每晚都来。晚饭吃得晚，还爱喝碗汤再睡。|饱食、弯腰诱发，与活动无关|无吞咽困难、黑便、消瘦|三周几乎每晚，晚饭晚']],
+9:[['说话不清、手抖，今天站不稳|……手……抖。老伴说：“他早上连扣子都系不上，说话含含糊糊的，我还当他没睡醒。”|老伴说：“碳酸锂吃了好多年，管情绪的。前两天腰疼，又自己吃了布洛芬。”|拉了两天，东西也吃不进，水就抿几口。今天还吐了。|两只手都抖，腿也不听使唤，得有人架着。|长期服锂，新用布洛芬|腹泻呕吐，饮水少|双侧震颤，站立不稳']],
+10:[['头晕、心烦，脑袋里过电 2 天|一转眼珠子，脑袋里就“滋”一下，跟过电似的。我怕是中风，一晚上没敢睡。|抗抑郁的药，文拉法辛，吃完了没顾上去开，断了三天。以前从没断过。|没有，话说得清楚，手脚有劲，头也不怎么疼。就是晕，有点恶心。|心情没什么变化，该笑还笑，没想过伤害自己。|停服文拉法辛 3 天|无神经系统警报症状|情绪稳定，无自伤想法']],
+11:[['一个月瘦了 3 公斤，夜里睡不着|朋友见了我都问是不是病了，衣服全大了一号。可是脑子又确实比以前清楚。|上个月专科诊断是多动症，开了哌甲酯。白天坐得住了，躺下却比以前晚一个钟头睡着。|三公斤。中午看见饭就不想动筷子，晚上才吃一点。|没有胸痛，也没晕过。药是按医嘱吃的，没多吃。|上月开始用哌甲酯，入睡延迟|1 个月瘦 3 kg，午餐减少|无胸痛晕厥，未自行加量']],
+12:[['吃药后胃不舒服，想停药|这药吃得我一闻到油味就恶心。心情也没见好，我是不是可以不吃了？|吃药第二天就有，到今天五天。没吐过，饭还能吃，就是不香。|没有坐立不安，也没有伤害自己的念头。每周还去做心理治疗，姐姐陪着。|没发烧，身上不僵。没加别的药。|用药第 2 天起轻度恶心|无激越，无自伤想法|无发热僵硬，无合用药']],
+13:[['失眠好多了，来复诊|上次说的那几条我都照做了，真管用。就是周末一打游戏又收不住，这算不算没治好？|就周末那一两晚，打游戏打到半夜才难睡，平常十二点前就睡着了。|精神挺好，论文交了，上课也不困。没有特别高兴或者难受。|药没吃，酒也不拿来助眠了。聚会的时候喝一点。|仅周末熬夜后睡不好|日间功能恢复|未用药，偶尔饮酒']],
+14:[['裤子紧了，老觉得饿|刚吃完饭又想找东西吃，夜里还起来翻冰箱。家里人说我是闲的，我觉得是那个药。|一个月胖了四公斤。嘴停不下来，口倒不怎么渴，尿也不多。|觉睡得好，一晚上七八个钟头，家里人说我稳当多了。没有乱七八糟的念头。|出院带的奥氮平，天天在吃。复查还没去。|4 周增重 4 kg，食欲增加|睡眠、情绪稳定|持续服用奥氮平']],
+15:[['吃了过敏药，上班直打盹|早上吃完药，十点钟就开始点头，字都看成两行了。我是不是对这个药过敏？|就是吃西替利嗪以后才这样，一两个钟头就困。夜里睡了八个小时。|没有吃别的，也没喝酒。|上班路上要骑车。昨天等红灯差点睡着，今天我没敢骑。|服西替利嗪后困倦|无合用药、未饮酒|需骑车出行，已停骑']],
+16:[['上吐下泻半天，浑身发软|昨天剩的凉菜我舍不得倒，晚上吃了。后半夜一趟一趟跑厕所，腿都蹲软了。|昨晚八点多吃的，夜里两点开始肚子绞着疼，先吐后拉。家里人也吃了，也在拉。|没有血，像水一样。小口喝水能留住，尿是少了点。|没什么病，也没长期吃药。到现在还没用药。|隔夜凉菜后约 6 小时起病，同餐者也腹泻|水样便，无血，能喝水，尿略少|无基础病，未用药'],
+ ['肚子一阵阵绞痛、腹泻 1 天|肚子里咕噜咕噜响，疼一阵就得往厕所跑。昨天吃的外卖凉面，味道是有点不对。|晚上八点多吃的，半夜疼起来的。一起点外卖的朋友刚发消息，他也中招了。|没看见血，都是水。吐了两回，现在能喝得下水，嘴有点干。|平时没病，不吃药。这次也没敢乱吃。|外卖凉面后约 6 小时起病，同餐者也腹泻|水样便，无血，能喝水|无基础病，未用药']],
+17:[['高热、吞咽痛 2 天，说话含糊|……咽口水都疼。昨晚三十九度，盖两床被子还打哆嗦。|前天半夜冷得发抖，然后就烧起来了。嗓子疼，水都不想喝。|不咳嗽，鼻子也通。脖子这儿有两个疙瘩，按着疼。|小时候吃过阿莫西林，没事，不过敏。|突发寒战高热，吞咽痛明显|无咳嗽、无流涕，颈部触痛|用过阿莫西林，无过敏']],
+18:[['这两天犯糊涂，不肯吃饭|闺女在旁边说：“我妈昨晚把遥控器放冰箱里了，问她今天星期几，说不上来。饭也不吃。”|老毛病，咳两声。闺女说：“她从床上走到厕所都喘。”|闺女说：“前天还好好的，夜里起来找我爸，我爸都走了十年了。”|右边这儿，喘大气的时候扎一下。|轻咳，走几步就喘|新出现夜间意识混乱|右胸吸气痛'],
+ ['腿软摔了一跤，没力气 3 天|早上起来腿一软坐地上了，没磕着。就是没劲，歇歇就好，别耽误您看别人。|咳是有点咳，不多。走两步就想坐下喘口气。|家里人说我昨晚上说胡话，还要出门买菜，那会儿才两点。我一点不记得。|右边胸口，吸气深了就疼一下。|轻咳，走几步就喘|新出现夜间意识混乱|右胸吸气痛']],
+19:[['看东西发花、老是口渴 2 个月|我来配眼镜，人家说我度数一天一个样，让我先来查查血糖。|一天四五升水，喝了还想喝，夜里起来三四趟。|饭量见长，人倒瘦了四公斤。我爸有糖尿病。|不恶心，肚子不疼，脑子也清楚，就是乏。|每天饮水四五升，夜尿三四次|多食却瘦 4 kg，父亲有糖尿病|无恶心腹痛，无意识改变'],
+ ['总觉得累，体重掉了 4 公斤|没刻意减肥，皮带往里收了两个眼。家里人催我来，说瘦得不对劲。|水喝得多，走哪儿都得带着大杯子，一晚上起来三四回。|吃得不少，两个月反倒掉了四公斤。我父亲也有血糖高。|没有，就是下午特别没精神。|饮水多，夜尿三四次|多食却瘦 4 kg，父亲有糖尿病|无恶心腹痛，无意识改变']],
+20:[['头晕、怕冷 3 个月|蹲下捡个东西，站起来眼前就发黑。夏天我还穿外套，手脚总是凉的。|动一动就累，上楼心咚咚跳，坐下歇会儿就好。|一来就是七八天，头几天量特别大，夜里都不敢翻身。|大便不黑，胃也不疼，体重没掉。|活动后心慌乏力，休息缓解|月经 7–8 天，量大|无黑便、无消瘦'],
+ ['掉头发、嘴角老破 3 个月|梳一次头掉一大把，嘴角也老裂。朋友说我嘴唇一点血色都没有。|就是累，爬两层楼心就跳得厉害，停下来能缓过来。|量大，每次七八天，前三天最多。|没有黑便，不胃疼，体重也没变。最近老想嚼冰块。|活动后心慌乏力，休息缓解|月经 7–8 天，量大|无黑便、无消瘦，有嚼冰癖']],
+21:[['早上说不出话，二十分钟后好了|早饭吃着吃着筷子掉了，想喊人，舌头不听使唤。现在您看，好好的，我觉得不用查了。|右手没劲，筷子都捏不住，嘴里呜噜呜噜的。老伴说嘴角往下耷拉。二十来分钟过去的。|头不疼，没抽，也没摔，心里都明白。|血压高，药想起来才吃。有时候觉得心跳一阵乱。|突发右手无力、言语不清、口角歪斜，约 20 分钟|无头痛抽搐，意识清楚|高血压漏服，偶有心跳乱']],
+22:[['突然心慌、手麻，跑了两趟急诊|每次到了急诊人就好了，心电图也正常，大夫都认得我了。可发作的时候我真觉得活不成了。|一下子就上来，几分钟到顶，喘不上气，手脚发麻，半个钟头慢慢退下去。|老提着心，怕下一回。地铁公交都不敢坐，走着上班。|跑步爬楼都没事。没想过伤害自己，也没有过特别亢奋的时候。|突发，数分钟到顶，半小时内缓解，濒死感|担心再发，回避乘车|活动无胸痛，无自伤想法，无躁狂史']],
+23:[['怕热、手抖、瘦了 5 公斤|别人都穿外套，我一身汗。端杯水洒半杯，同事问我是不是喝酒了。|饭量涨了，一天四顿都饿，两个月倒瘦了五公斤。|热得睡觉要开窗，手心一直湿的。一天上三四回厕所。|没什么事好愁的，就是静不下来，一点就炸。没想过伤害自己。|多食却瘦 5 kg|怕热多汗，大便增多|无具体担忧，无自伤想法'],
+ ['心跳快、睡不着 2 个月|躺着都能听见自己心跳，手表老提醒我心率过高。是不是咖啡喝多了？可我早戒了。|吃得多，还瘦，五公斤没了，裤子直往下掉。|特别怕热，手心出汗。大便次数也多了，一天三四趟。|没有哪件事让我担心，就是坐不住，爱发火。没有伤害自己的念头。|多食却瘦 5 kg|怕热多汗，大便增多|无具体担忧，无自伤想法']],
+24:[['整天想睡、提不起劲 1 个月|一天睡十个钟头还困。主管找我谈话了，媳妇说再这样下去不行。|每天都没劲，心里沉。以前一到周末就约球，现在电话都不接。|前年有一阵，一个多星期，每天就睡三个小时，精神好得很，话多，一口气刷卡买了两台相机。|没有。媳妇一直看着我呢。|低落、乏力、睡得多，兴趣减退|前年有 1 周多睡 3 小时不困、话多、冲动花钱|无自伤想法，妻子陪伴']],
+25:[['早上起床眼前发黑，已经 4 天|这几天一下床就得扶墙，等眼前亮了才敢走。昨天差点撞上柜子。|起夜太勤，上个星期开了种新药，坦索罗辛，睡前吃的。|都是起来那一下，坐一会儿或者躺下就没事了。|胸口不疼，说话利索，大便也不黑。|一周前新加坦索罗辛|起身时发作，平卧缓解|无胸痛、黑便、言语不清']],
+26:[['坐立不安、一身大汗 1 天|我停不下来，腿自己在抖，衣服湿透两件了。是不是感冒药吃少了？|平时吃舍曲林，快一年了。前天扭了脚，给开了曲马多，昨天吃了两回。|没咳嗽，嗓子也不疼。肚子不舒服，拉了几次。|家里人说我一句话说三遍，刚才还把门推反了。|舍曲林基础上新加曲马多|无呼吸道症状，有腹泻|言语混乱']],
+27:[['头胀，家里血压量到 150 多|这几天后脑勺发胀，一量，一百五十八。药我可一顿没少，要不要换个贵点的？|这两个礼拜都一百五十多、九十多。上个月还好好的，一百三左右。|老寒腿犯了，自己买的布洛芬，一天三回，有半个多月了。这跟血压也有关系？|胸口不疼，看东西清楚，头也不是剧痛。吃得还是淡。|近两周 150+/90+，此前约 130|自购布洛芬，一天三次，半月余|无急症表现，口味未变']],
+28:[['走路发飘、扣不上扣子半年|走平地像踩棉花，晚上关了灯更不敢走。扣子系半天，家里人还说我磨蹭。|脚底先麻的，慢慢到脚腕，这两个月手指头也麻了。|二甲双胍九年了，奥美拉唑也三四年。我不吃肉，鸡蛋也很少碰。|舌头疼，吃点咸的就杀得慌。丢三落四的，记性不行了。|对称性麻木，由足到手，系扣困难|二甲双胍 9 年＋奥美拉唑，长期吃素|舌痛、记性变差']],
+29:[['身上一片片又红又痒，跑来跑去|刚才拍了照片给您看，现在这片又没了，您别说我瞎编。脖子后头又起来了。|一片待两三个小时，自己就退了，一点印子没有。|嘴没肿，嗓子不紧，喘气也好，肚子不疼。|昨天中午头一回吃那种大海虾，晚上就起来了。没吃药。|单个风团数小时消退，不留印|无口唇肿胀、无气促|首次吃海虾后数小时起病']],
+30:[['手背裂口、渗水 1 个月|沾点水就杀得疼，晚上痒得睡着了还在抓。是不是真菌？要不要抹脚气膏？|从小就有，一到冬天就犯。这回一个多月了，比往年重。|两只手，还有两边胳膊弯。抓破了出点清水，没脓，也没发烧。|手老得洗，一天几十次，还要抹酒精。我自己有鼻炎，我妈哮喘。|自幼反复，冬季加重，本次 1 个多月|手与肘窝，瘙痒，无脓、无发热|频繁洗手和酒精，家族过敏史']],
+31:[['大腿根一圈红，痒 3 周|位置有点尴尬……一圈红的，走路磨得又痒又疼。自己抹了药，怎么越治越大？|开始就硬币那么点，三个礼拜有巴掌大了。外圈红，起皮，中间颜色淡。|室友给的药膏，上面写着激素。抹着不痒，不抹又来了，两个多星期。|出汗多，天天湿着。室友有脚气，毛巾混着用过。|3 周内由硬币大扩到巴掌大，边缘脱屑|自用激素药膏后止痒但扩大|出汗多，与脚气患者共用毛巾']],
+32:[['右边后背像火烧，碰衣服都疼|衣服蹭一下跟刀划似的。前两天还以为是肾结石，今天洗澡一摸，起泡了。|先疼了两天，一阵一阵像过电，昨天早上才起的水疱。|右边后背绕到前面，一条，左边一点没有。|脸上没有，眼睛没事。小时候出过水痘。这阵子睡得少，累着了。|先刺痛 2 天后起疱，皮疹仅 1 天|右侧带状，不过中线|未累及眼部，出过水痘']],
+33:[['下台阶踩空，脚踝肿痛 5 小时|手机看着看着，最后一级没踩稳，“咔”一下。我听见响了，会不会断了？|脚往里崴的，外边当时就鼓起来了。|能走，瘸着走来的。当时也自己走了几步。|外边脚踝骨头前面那块最疼。不麻，脚趾头能动。|内翻扭伤，外侧肿|能负重行走|外踝前下方痛，无麻木',{why:'下台阶时内翻扭伤，外侧肿痛，但能负重行走，内外踝后缘、第五跖骨底和舟骨都没有压痛，按渥太华踝关节规则不需要拍片，是踝关节扭伤。听见响声不等于骨折。先保护、抬高、冷敷，需要时短期用止痛药。'}]],
+34:[['右脚肿得穿不进鞋 1 天|我是穿着拖鞋来的，您别笑话。昨晚上床还好好的，半夜就疼得直冒汗。|半夜两点多疼醒，天亮就肿得发亮。去年也来过一回，一个礼拜自己好的。|没发烧，不打冷战，脚上没伤口。|前天聚会，啤酒海鲜没少吃。平常不吃药。前年胃溃疡出过一回血。|夜间突发，数小时达峰，去年有类似发作|无发热寒战，皮肤无破损|海鲜啤酒后，前年胃溃疡出血']],
+35:[['拿东西老掉，手指发麻 2 个月|昨天端着碗，手一麻就摔了。捏钥匙、系扣子都使不上劲。|夜里最厉害，麻醒了甩几下就好。握着手机、扶着车把久了也麻。|大拇指、食指、中指，无名指半边。小拇指是好的。|脖子不疼，仰头转头都没变化。左手偶尔也有点。|夜间麻醒，甩手缓解|拇、食、中指为主，小指不麻|颈部动作不影响']],
+36:[['两条腿发软，走不了路|昨天还只是右腿抽着疼，今天两条腿都像不是自己的。扶我一把，我坐不稳。|五天前弯腰抬东西闪的，先是右腿疼，今天两边都没劲了。|……从昨晚就没尿出来。肚子胀着，可是不想尿，怪得很。|屁股和大腿里头木木的，擦的时候都没感觉。|5 天腰痛，由单腿痛变为双腿无力|昨晚起尿潴留，无尿意|鞍区麻木']],
+37:[['老跑厕所，尿的时候发烫 2 天|刚上完，一转身又想去。今天早上看着尿有点浑，吓我一跳。|两天了，憋不住，一次就几滴，尿的时候又烫又刺。|不发烧，腰也不疼，胃口还行。|例假上周刚完，不可能怀孕。下面没什么异常。|尿频尿急尿痛 2 天，尿液浑浊|无发热、腰痛、恶心|非孕，分泌物正常']],
+38:[['一来月经就请假，小腹绞痛|上个月疼得在地铁上蹲下了，有人差点给我叫救护车。每个月都要这么来一回吗？|来月经第二年就有了。头一两天最厉害，过去了跟没事人一样。|量不多不少，平时不疼，也没有乱出血。|不可能怀孕。以前疼急了吃过布洛芬，能压住，胃也没事。|初潮次年开始，经期头 1–2 天痛|量正常，非经期不痛|非孕，用过布洛芬无不适']],
+39:[['下面又痒又灼 1 周|坐都坐不住……我自己买了洗液，一天洗三回，越洗越难受。|嗓子发炎吃了一礼拜消炎药，停药没几天就这样了。东西是白的，一块一块的。|没味儿，不发烧，肚子不疼，也没出血。|没怀孕，例假刚走。喝水、小便都跟平常一样。|抗生素后数日起病，豆渣样分泌物|无异味、腹痛、发热、出血|非孕，无多饮多尿']],
+40:[['肚子疼、出了点血，站起来发晕|应该是例假来了吧，这次特别疼。您给我开个止痛的，我回去躺躺。|早上隐隐的，现在右边小肚子疼得直不起腰。刚站起来眼前一黑。|没拉肚子。右肩膀也酸，我还以为睡落枕了。|本来两个星期前就该来，一直没来，昨天才见一点红，颜色发暗。|右下腹持续痛，起身黑蒙|无腹泻，肩痛|停经约 6 周，少量出血']],
+41:[['孩子不肯吃饭、流口水，手脚有疹 2 天|我是乐乐妈妈。他一吃东西就哭，口水流了一胸口。我还以为长牙，结果手上冒出疹子来了。|前天有点烧，昨天开始说嘴疼。今天洗澡，看见手心、脚底和屁股上都有。|精神还行，不烧的时候满屋跑。凉的能喝，今天尿了四五次，没抽过。|幼儿园班里请假两个了。平时身体好，疫苗没落过，不过敏。|先热后疹，手足臀，口痛拒食|精神好，能喝水，尿量尚可|幼儿园聚集，无基础病']],
+42:[['孩子夜里哭醒，老抓右耳 1 天|我是朵朵爸爸。昨晚哭得嗓子都哑了，一躺平就喊疼，抱着坐起来才好点。|鼻涕流了三四天，昨晚突然说右耳朵里面疼。|没有水流出来，左边不疼。今天早上喝了粥，还跟我闹着玩。|去年也疼过一次，没几天自己就好了。没有药物过敏。|感冒后突发右耳痛，平卧加重|无流脓，单侧，精神好|去年一次自愈，无过敏']],
+43:[['孩子一跑就咳，体育课总坐边上 2 个月|我是他奶奶。老师说这孩子跑半圈就咳得弯腰，让带来查查。晚上也咳，我都跟着睡不好。|跑完咳，后半夜咳，早起也咳。平时坐着写作业倒没事。|没烧过。咳厉害了胸口有吱吱的声音，他说喘不上来。|小时候一身湿疹。他妈妈有鼻炎。两个多月前，家里抱了只猫回来。|夜间、清晨和运动后咳|无发热，有喘鸣和憋气|湿疹史，母亲鼻炎，新养猫']],
+44:[['高热、叫不醒，刚抽过一次|快看看豆豆！我是他妈妈。路上他一直软着，眼睛睁不开，刚才在家抽得牙关都咬紧了！|抽了七八分钟，我看着钟的。停了快一个小时，喊他、拍他都不醒。|头一回抽。今天吐过一次，我抱他一碰脖子他就哭。|腿上！腿上有几个紫点子，我按下去也不变白。|首次抽搐 7–8 分钟，近 1 小时未醒|呕吐，颈部触碰即哭|瘀点压之不褪色']],
+45:[['失业后睡不着、爱哭 5 周|我不想让家里人看见我哭，就说出来买菜。其实在公园坐了一下午。|五个礼拜前，公司通知裁员那天开始的。之前一点事没有。|提到工作就难受。昨天跟朋友吃火锅，聊别的，我还笑出声了。|没有想过那个。就是憋屈，觉得不公平。|裁员后起病，5 周|仍能感到愉快，兴趣保留|无自伤想法']],
+46:[['手洗到裂口，停不下来|我是来看手的，裂了，抹什么都不好。……其实，是我洗得太多了。|总觉得手上沾了脏东西，会害家里人生病。我知道不对，可这念头自己往外冒。|不洗就慌，洗完好几分钟，又觉得刚才没洗干净，从头再来。|洗手、查门锁，一天三四个小时搭进去，天天迟到。|闯入性污染念头，难以压制|仪式后短暂缓解又重来|每天 3–4 小时，迟到']],
+47:[['睡不好，一点动静就惊醒 4 个月|没多大事，就是觉轻。媳妇说我半夜坐起来喊人，我自己不知道。|……七月份那场车祸，我在后头。车着了，人没救出来。一闭眼就是那个声音。|那条高速我绕着走，多开四十公里也认。电视里有撞车，我就换台。|谁按一下喇叭我都一身汗，老觉得后面有车要撞上来。|反复梦见致死事故|绕行、回避相关信息|惊跳、过度警觉']],
+48:[['见人就脸红、手抖，想辞职|挂号的时候后面有人排队，我差点就走了。……我说话是不是很小声？对不起。|开会、聚餐，还有别人看我写字。自己待着就好了。|怕他们看出来我脸红手抖，回头说我怪。|同学会三年没去了。升职要答辩，我就说我不想升。|发言、聚餐、被注视时发作|怕出丑、怕被否定|回避聚会，放弃晋升']],
+49:[['丢三落四，工作总被退回来|对不起，我走错楼了，还把挂号单落车上了。……您看，我就是这样，天天这样。|打小就这样。成绩单上老师写着“坐不住，丢三落四”，我妈到现在还拿出来说。|钥匙一年配三回，水电费忘了交，跟女朋友约会都能记错日子。|游戏能打通宵。让我填张表，五分钟就想站起来。|童年起病，有成绩单佐证|工作、家务、关系多场合受影响|感兴趣时可专注']],
+50:[['老觉得累，做什么都没意思，3 年多|家里人说我天生不爱笑。我想查查是不是气血亏，喝点中药能不能好。|好的时候撑死一两个礼拜，三年多了，多数日子都是阴天。|睡不沉，老乏，吃饭就是完成任务。总觉得自己不如别人。|没有哪一阵特别重。班照上，孩子照管，就是提不起兴致。|3 年多，缓解不超过 2 周|睡眠浅、疲乏、自信低|无明显加重期，功能勉强维持']],
+51:[['产后总哭、吃不下 5 周|我妈让我来的，她说月子里哭多了伤眼睛。……我也不想哭，眼泪自己就下来了。|孩子满月前后开始的。都说过几天就好，这都五个礼拜了，一天比一天难。|他睡了我也睡不着，老去摸他有没有喘气。饭端来了，看着就饱了，瘦了好几斤。|他冲我笑，我应该高兴啊……可是心里空落落的，我就骂自己不配当妈。|产后 4 周起病，持续 5 周并加重|孩子睡时也睡不着，食欲下降|空虚、自责']],
+52:[['不出门、说有人在网上害他 3 个月|妈妈在旁边说：“他把家里的路由器都砸了，说里头有眼睛。”……妈，你小点声，他们在听。|网上全是我的事，他们换着人跟我。路灯闪两下，就是说我出来了。|有人在说我，一个男的一个女的，说我刚才走路的样子。你听不见的。|妈妈说：“就这三个月，从放暑假起，一天都没好过。以前多正常的一个孩子。”|被监视、关系妄想|言语性幻听，两人议论|约 3 个月，持续无缓解']],
+53:[['早上手抖、恶心，喝口酒才好|我这手一早上起来跟筛糠似的，干不了细活。是不是缺钙啊？|早起最抖，恶心，冒汗。……不瞒您说，喝两口就压下去了。|一天一斤白的，七八年了。早些年三两就倒，现在一斤没事。|戒过。上个月硬停了一天，心慌、出汗、抖得厉害，晚上又喝了。没抽过，也没看见怪东西。|晨起手抖出汗，饮酒后缓解|白酒约 1 斤/日，7–8 年，耐受|停酒 1 天出现戒断，无抽搐幻觉']],
+54:[['头晕、没力气，牙一碰凉的就酸|牙医说我门牙里头磨坏了，问我是不是老反酸，让我来查查胃。|……不是反酸。是我自己，吃多了会想办法弄出来。最近腿老抽筋，我就查了缺钾。|晚上没人的时候，停不下来，三四个人的饭量。吃完就特别恨自己。|一个礼拜三四回，快一年了。|暴食后有清除行为|单次大量进食，失控、自责|每周 3–4 次，近 1 年']],
+55:[['后脑勺发紧、脖子酸 4 天|像顶着个铁帽子，下午最重，眼睛都不想睁。家里人说是颈椎，让我来拍个片子。|两边都有，从太阳穴箍到后脑勺，闷着疼，不跳。走路爬楼不会加重。|不恶心，不怕光。没突然疼得受不了，手脚也有劲。|连着加班，一坐十个钟头，每天睡五个多小时。前天吃了次止痛药，好了。|双侧紧箍样，活动不加重|无恶心怕光，无神经系统症状|久坐、睡眠不足，止痛药有效']],
+56:[['舌头破了，吃饭疼 3 天|吃饭只敢用一边嚼，说话都漏风。网上说溃疡会变癌，我一晚上没睡好。|舌头边一个，下嘴唇里头一个，小小的，三天。|没发烧，身上别处都没破，也没起疹子。|老长，一年三四回，一熬夜就来，一个礼拜左右就好。|两处小溃疡，3 天|无发热，无皮疹，其他部位无破溃|每年 3–4 次，熬夜诱发，约一周自愈']],
+57:[['两只眼睛先后发红、发黏 2 天|早上拿热毛巾敷了半天才睁开。照镜子一看，跟兔子一样。|右眼先红的，前天。今天左边也开始了。黄的，黏糊糊，擦了又有。|磨得慌，不算疼。擦干净了看得清，太阳底下也不难受。|我不戴隐形眼镜。前几天给两个红眼的孩子擦过脸。|右眼起病，黄黏分泌物，晨起粘住|无眼痛、怕光，视力清楚|不戴隐形，接触过红眼的孩子']],
+58:[['左眼皮鼓包、一眨就疼 2 天|明天要拍证件照，眼睛肿成这样。能不能现在就给我挤了？|前天先痒，昨天红了，今天鼓起来一个黄尖。|看东西没影响，眼珠子转着不疼，没发烧。|没敢挤，就是老忍不住揉。去年也长过，热敷好的。|2 天，先痒后痛，出现脓头|视力正常，转眼不痛，无发热|常揉眼，未挤压，去年有过']],
+59:[['肚子胀，三四天没大便|肚子鼓得跟皮球似的，吃一点就饱。朋友给了我一包清肠茶，我没敢喝。|三四天才一次，像羊粪蛋，得使劲。换了新岗位以后就这样，一个多月了。|没有血，没瘦。胀归胀，排完就松快，放屁也有。|菜吃得少，中午对付一口。怕上班跑厕所，水也不怎么喝。没吃药。|3–4 天一次，干硬，1 个月|无便血、消瘦，能排气|纤维和饮水少，常憋便，未用药']],
+60:[['发冷、浑身像挨了打 1 天|我从来不生病的，昨晚裹着羽绒服还打哆嗦。眼珠子转一下都疼。|昨天傍晚一下子就冷起来，量了三十九度。浑身酸，头疼，下床都要人扶。|干咳几声，喘气没问题，胸口不疼。水能喝。|前天有个同事查出流感。我平时没病，这次还没吃药，今年疫苗没打。|突发高热，全身酸痛、头痛|干咳，无气促胸痛，能饮水|同事确诊流感，未用药，未接种']],
+61:[['右耳听不清，自己说话嗡嗡响 3 天|家里人说我这两天说话跟吵架一样。我是听不见啊，还怕是突然聋了。|游泳回来右耳就闷了，拿棉签掏了掏，更堵了。|不疼不流水，不晕，就是像隔着堵墙。|以前没毛病，耳膜没破过。我有掏耳朵的习惯，天天掏。|进水后耳闷，掏后加重|无耳痛、流脓、眩晕|每天用棉签，无鼓膜穿孔']],
+62:[['累得起不来床，低烧反复 8 天|我以前跑五公里不喘，现在从宿舍走到教室都要歇。上课坐着就能睡着。|八天了，晚上准烧到三十八度多。嗓子疼，可最难受的是没劲。|没咳嗽，没起疹子。脖子后面一串小疙瘩，左边肚子上面胀胀的。|吃了四天头孢，白吃了。有个朋友上个月也这样，歇了半个月。|发热、咽痛 8 天，乏力突出|无咳嗽，颈后淋巴结大，左上腹胀|头孢 4 天无效，朋友有类似病史']],
+63:[['半夜饿醒，心口窝疼 2 个月|家里人笑我，说我半夜偷吃。不是馋，是不垫一口就疼得睡不着。|空着肚子疼，后半夜最厉害，吃点东西压得住。两个月了，时好时坏。|大便不黑，没吐过血，体重没掉。走路使劲都不疼。|膝盖不好，一个月吃七八次布洛芬。烟一天半包，酒很少。|空腹痛、夜间痛，进食缓解，2 个月|无黑便、呕血、消瘦，与活动无关|布洛芬每月 7–8 次，吸烟']],
+64:[['抬头取东西时突然天旋地转|昨天够柜子上头的罐子，一仰脖子，整个屋子都倒过来了，差点从凳子上下来。|仰头、翻身的时候来，十几二十秒，不动就停。这三天来了七八回。|说话利索，手脚有劲。耳朵不响，也没觉得背。头不疼。|没有高血压，不吃药。上个月磕过一下脑袋，不重。|翻身抬头诱发，每次不到 30 秒|言语、肢体、听力正常|无用药，上月轻微磕头']],
+65:[['咳得睡不着觉 6 周|去医院拍过片子，说肺没事，可我这嗓子眼就是痒。戏都不敢去看，怕一咳全场回头。|干咳，没痰，嗓子一痒就忍不住，躺下更厉害。一个半月了。|没有。不烧心，不喘，也没瘦。|两个多月前降压药换成了依那普利，原来那个吃了脚肿。我不抽烟。|干咳 6 周，咽痒，夜间重|无发热、气短、消瘦、反酸|两个多月前换用依那普利，不吸烟']],
+66:[['走路没劲，血压计老报错 2 周|家里那血压计，量三回有两回显示心律什么的。我寻思机器坏了，换了电池也一样。|没劲，走个坡就想歇。仔细摸，心跳是乱的，快两个礼拜了。|胸口不疼，没晕倒，手脚都听使唤。有时候眼前飘一下。|血压高，药天天吃。前阵子喜事多，喝了不少酒，一顿半斤。|心跳乱 2 周，活动后乏力|无胸痛、晕厥、肢体无力|高血压，近期大量饮酒']],
+67:[['突然喘不上气，胸口扎着疼 1 天|我就从车上走到这儿，几十米，喘成这样。我平时不这样的。|昨天中午一下子就疼了，右边，吸气就扎。动一动就喘。|不发烧。早上痰里有血丝。刚起身差点晕过去。|脚崴断了，打着石膏在家躺了十天，前天坐了九个小时的车。左小腿又胀又紧。|突发，吸气痛，活动后气短|咯血一次，站立时黑蒙|石膏固定 10 天，久坐 9 小时，小腿胀']],
+68:[['脸肿、怕冷，体重涨了 8 斤|早上起来脸跟发面似的。大热天我还披着外套，别人都看我。|怕冷，大便干，半年胖了八斤，一梳头掉一把。脑子也慢，人家说完我才反应过来。|心情还好，电视也爱看，就是懒得动。没有不想活的念头。|月经量比以前大。我妈是甲状腺不好，一直吃药。我自己没吃药。|怕冷、便秘、体重增加、脱发，半年|兴趣保留，无自伤想法|月经量多，母亲有甲状腺病']],
+69:[['咳痰、上楼喘，2 年没断过|入冬就咳，开春好点，今年开春也没好。跟孙子走一段路，他都嫌我慢。|有两年了，走快点就喘，越来越走不动。早上起来得咳出两口白痰才舒服。|晚上能躺平，脚不肿，胸不疼，没咳过血。体重没变。|十几岁就抽，四十多年了，一天一包多。在石材厂切了三十年石头。|活动后气短 2 年，渐重，晨起白痰|能平卧，无水肿、胸痛、消瘦|吸烟 40 多年，石材粉尘 30 年']],
+70:[['手指缝、肚子上起小疙瘩，夜里痒 3 周|白天还能忍，一钻被窝就跟有虫子爬一样。抓得床单上都是血点。|先是手指缝，后来手腕、肚脐边、大腿根都起了。晚上最痒。|抹了两管激素药膏，没用。以前皮肤好好的，也没鼻炎。|上铺先痒的，我俩衣服换着穿。这礼拜对面床也开始挠了。|指缝起病，夜间剧痒，3 周|激素药膏无效，无过敏体质|室友先后发痒，换穿衣物']],
+71:[['前胸后背长了好多红斑 10 天|换衣服的时候被人看见了，还问我传不传染。这几天我都没敢去公共浴室。|最先肚子上一块大的，椭圆，边上掉皮。过了十来天，身上一批一批地冒。|不怎么痒，手脚心和嘴里没有，也不发烧。|自己抹过克霉唑，一个星期没变化。没吃新药，验过了，没怀孕。|母斑先出，约 10 天后成批皮疹|轻痒，掌跖和口腔无皮疹，无发热|克霉唑无效，非孕']],
+72:[['蹲下起不来，膝盖咯吱响 3 年|上个厕所得扶着墙站起来。阴天下雨我比天气预报还准。|走远了疼，下楼最疼，歇歇就好。早上起来僵个十来分钟。|没红没肿，没摔过。夜里不疼，就是里头咯吱咯吱响。|血压高，肾也不大好。邻居给的双氯芬酸，吃了三天，脚背有点肿了。|活动后痛，休息缓解，晨僵 10 分钟|无红热、外伤、夜间痛|自服双氯芬酸 3 天，踝肿']],
+73:[['右胳膊举不起来，夜里压着就疼 4 个月|晾衣服只能用左手，睡觉一翻到右边就疼醒。我还练过吊单杠，更疼了。|四个月前开始疼，后来慢慢就僵住了。够后背、举过头顶最难。|没摔过，手指不麻，脖子也不疼。|我爱人帮我抬，到一半就顶住了。我有糖尿病，吃二甲双胍。|疼痛后渐僵，4 个月|无外伤、麻木、颈痛|被动也抬不高，有糖尿病']],
+74:[['憋着尿却尿不畅，今天只有一点点|在外头找了三个厕所，站了半天就滴几滴。小肚子胀得裤腰都勒。|尿不痛快有一年了，尿线细，夜里四五趟。这两天更难，早上勉强尿了一点。|不疼，没血，不发烧，两条腿也有劲。大便正常。|前两天感冒，买了盒感冒药吃。您看看盒子，伪麻黄碱，还有个氯苯那敏。|排尿费力 1 年，近 2 天加重|无尿痛、血尿、发热、下肢无力|感冒药含伪麻黄碱和氯苯那敏']],
+75:[['孩子高烧不退 6 天，眼睛通红|退烧药一停就又烧上来。今天一看，两只眼睛红得像哭过，手也肿，鞋都穿不进去。|整六天了，天天三十九度。嘴唇裂得出血，舌头红得像草莓。|眼睛没有眼屎。前天身上起了一片红疹子，手背脚背鼓鼓的，没有水泡。|头孢喝了三天没用。水能喝，尿比平时少，谁抱都闹。|发热 6 天，眼红、唇裂、草莓舌|无眼分泌物，皮疹，手足肿，无水疱|头孢 3 天无效，易激惹']],
+76:[['孩子哭一阵睡一阵，吐了 4 回|哭起来谁都哄不住，脸煞白，过一会儿又软塌塌地睡了。我看他越来越没精神。|大概二十分钟来一次，腿往肚子上缩。早上到现在八个小时了。|吐了四次，刚才吐的发黄发绿。换尿布的时候有一摊红的，像果酱。|上礼拜感冒刚好。没摔着过。|阵发哭闹蜷腿，约 20 分钟一次，8 小时|呕吐 4 次，果酱样便|上周感冒，无外伤']],
+77:[['抬不起胳膊，尿色像浓茶 5 天|今早梳头，胳膊举到一半就掉下来了。大腿也酸，跟爬了一天山似的，可我没爬啊。|两条大腿、两个肩膀，都是靠身子这头没劲，五天，越来越厉害。|不发烧，关节也没肿。昨天起尿的颜色深，像浓茶。|降血脂的辛伐他汀，吃两年了。十天前牙疼，开了一个礼拜克拉霉素。|近端肌肉酸痛无力 5 天，加重|无发热，尿色变深|辛伐他汀 2 年，10 天前加用克拉霉素']]
+};
+for(const [id,list] of Object.entries(looks))for(const [text,extra] of list){
+  const [main,say,a,b,c,...brief]=text.split('|');
+  (variants[id]??=[]).push({lv:1,look:true,main,say,ask:{0:a,1:b,2:c},brief:{0:brief[0],1:brief[1],2:brief[2]},...(extra?.why?{why:extra.why}:{})});
+}
+// 换了来法的人，结束时说的话不提原来那套经历。
+const plainThanks=['好，我记下了。有变化我再来。','那我心里有数了，谢谢您。','行，我照您说的做。','您这么一说，我就明白了。','好，我回去跟家里人也说一声。'];
 
 </script>
 <script>
@@ -4749,10 +5009,10 @@ function chartArt(k,rows){
     return kind?artFigure(skinPicture(kind),'皮肤特写','skin'):'';
   }
   if(/心电图/.test(name)&&!/既往/.test(name)){
-    const rate=+(text.match(/率\|(\d+)/)?.[1]||c.v[1]),kind=spoiled(k)?'noise':/抬高/.test(text)&&!/无 ?ST|未见 ?ST/.test(text)?'st':/绝对不齐/.test(text)?'af':'sinus';
+    const rate=+(text.match(/率\|(\d+)/)?.[1]||c.v[1]),kind=/抬高/.test(text)&&!/无 ?ST|未见 ?ST/.test(text)?'st':/绝对不齐/.test(text)?'af':'sinus';
     return artFigure(ecgPicture(kind,rate),'Ⅱ 导联　25 mm/s　10 mm/mV','ecg')+tipOnce('ecg','看心电图','先看快慢，再看间距齐不齐，每个波前面有没有小小的 P 波，最后看 ST 段有没有抬高。');
   }
-  if(/胸部 X/.test(name)&&!spoiled(k))return artFigure(chestPicture(/斑片|实变(?!影)/.test(text)&&!/未见实变/.test(text)?'patch':/透亮|过度充气/.test(text)?'copd':'clear'),'后前位　R 为患者右侧','film')+tipOnce('film','看胸片','先看两侧肺野一样不一样黑，再看心影大小和膈肌的位置。片子的左边是患者的右边。');
+  if(/胸部 X/.test(name))return artFigure(chestPicture(/斑片|实变(?!影)/.test(text)&&!/未见实变/.test(text)?'patch':/透亮|过度充气/.test(text)?'copd':'clear'),'后前位　R 为患者右侧','film')+tipOnce('film','看胸片','先看两侧肺野一样不一样黑，再看心影大小和膈肌的位置。片子的左边是患者的右边。');
   if(id===72&&k===6)return artFigure(kneePicture(),'双膝负重正位','film knee');
   return '';
 }
@@ -4830,7 +5090,7 @@ const listenIds=[0,2,8,11,18];
 const paperwork=/记录|日记|日志|核验|随身|既往|报告|量表|评估$|胃镜/;
 const labKits=[
  [/呼气试验/,['核对空腹和用药','吹第一袋气','服下试剂，等 30 分钟','吹第二袋气']],
- [/肺功能（/,['示范用力吹气','吹第一次','吸入舒张剂','等待后复测']],
+ [/肺功能（/,['示范用力吹气','吹第一次','吸入舒张剂','用药后再吹']],
  [/位置诱发/,['说明会短暂头晕','头转向一侧','快速躺下观察眼睛','坐起，换另一侧']],
  [/潜血/,['核对饮食和用药','取标本','滴入试剂','读取显色']],
  [/心电图/,['擦净皮肤','贴胸前导联','接肢体导联','静卧走纸']],
@@ -4839,7 +5099,7 @@ const labKits=[
  [/视力/,['站好距离','遮住一只眼','逐行辨认','换另一只眼']],
  [/荧光素/,['核对过敏史','滴入染色剂','蓝光下观察','冲洗干净']],
  [/音叉/,['敲响音叉','放在耳旁','贴住耳后','放在额头中央']],
- [/峰流速/,['示范吹气','吹第一次','吸入舒张剂','等待后复测']],
+ [/峰流速/,['示范吹气','吹第一次','吸入舒张剂','用药后再吹']],
  [/指尖|随机血糖/,['消毒指腹','采血','弃去首滴','试纸读数']],
  [/X 线/,['核对姓名和孕情','取下金属物品','摆好体位','曝光出片']],
  [/超声/,['说明并征得同意','涂耦合剂','逐区扫查','记录图像']],
@@ -4881,8 +5141,8 @@ function manualCheck(k){
 }
 const checksOf=()=>current().examRows||examRows[caseId()];
 function benchKit(k){
-  if(k===4)return {title:'测量台 · 生命体征',icon:'heart',pump:2,steps:['夹好体温计','绑紧袖带','充气','缓慢放气','隔一分钟复测','夹上血氧夹'],
-    help:['患者静坐休息后，把体温计夹在腋下。','袖带绑在裸露的上臂，和心脏同高。','连按气囊，把压力打到听不见脉搏音以上。','缓慢放气，听脉搏音出现和消失的读数。','再量一次，取两次平均。','夹住食指，等数值稳定后记录。']};
+  if(k===4)return {title:'测量台 · 生命体征',icon:'heart',pump:2,steps:['夹好体温计','绑紧袖带','充气','缓慢放气','夹上血氧夹'],
+    help:['患者静坐休息后，把体温计夹在腋下。','袖带绑在裸露的上臂，和心脏同高。','连按气囊，把压力打到听不见脉搏音以上。','缓慢放气，听脉搏音出现和消失的读数。','夹住食指，等数值稳定后记录。']};
   const lung=k===5&&(listenIds.includes(caseId())||/肺部|双肺/.test(current().exam[0]));
   if(lung)return {title:'听诊器 · 双肺对照',icon:'exam',lungs:true,steps:['左上','右上','左中','右中','左下','右下'],
     help:Array.from({length:6},(_,i)=>i%2?'同一高度换到对侧，听完一次完整的呼吸，左右对照。':['从上往下听，先听左上。请他张口深呼吸。','往下移一格。','再往下，听肺底。'][i/2])};
@@ -4891,9 +5151,9 @@ function benchKit(k){
   return {title:'检验台 · '+name,icon:'lab',steps,help:['先核对信息，再按顺序完成采样。']};
 }
 function workstation(k,fresh){
-  if(fresh){clearTimeout(bench?.timer);bench={k,step:0,pump:0};}
-  const kit=benchKit(k),{step,pump,busy}=bench,at=kit.pump??-1,cuff=k===4&&step>=at&&step<=at+2;
-  const pads=kit.steps.map((t,i)=>`<button class="pad ${i<step?'done':''} ${busy&&i===step?'busy':''}" ${busy&&i===step?`style="--wait:${busy}ms"`:''} data-do="sensor:${k*10+i}" ${i===step&&!busy?'':'disabled'}>${i<step?'✓ ':''}${t}${i===at&&step===at?`<small>${pump} / ${pumpGoal}</small>`:''}</button>`).join('');
+  if(fresh){bench={k,step:0,pump:0};}
+  const kit=benchKit(k),{step,pump}=bench,at=kit.pump??-1,cuff=k===4&&step>=at&&step<=at+2;
+  const pads=kit.steps.map((t,i)=>`<button class="pad ${i<step?'done':''} ${i===step-1?'just':''}" data-do="sensor:${k*10+i}" ${i===step?'':'disabled'}>${i<step?'✓ ':''}${t}${i===at&&step===at?`<small>${pump} / ${pumpGoal}</small>`:''}</button>`).join('');
   const level=step===at?pump/pumpGoal:step>at?.35:0;
   panel(icon(kit.icon)+kit.title,`<div class="town-strip">${patient()[0]}　用时约 ${minutesOf(k)} 分钟 <b>${Math.min(step+1,kit.steps.length)} / ${kit.steps.length}</b></div>
   <div class="device ${kit.lungs?'lungs':'bench'}">${kit.lungs?'<svg viewBox="0 0 300 180"><path fill="#49687a" d="M119 5H181V22L244 40 275 89 230 111V178H70V111L25 89 56 40 119 22Z"/><path stroke="#f9ddae" stroke-width="7" fill="none" d="M150 27V68L110 112M150 68L190 112"/><path fill="#92c9bd" d="M140 55Q78 54 81 153L140 137ZM160 55Q222 54 219 153L160 137Z"/></svg>':''}${pads}
@@ -4901,16 +5161,12 @@ function workstation(k,fresh){
   ${kit.found&&step?`<ul class="findings">${kit.found.slice(0,step).map((f,i)=>`<li><b>${kit.steps[i]}</b>${f}</li>`).join('')}</ul>`:''}
   <p>${kit.help[Math.min(step,kit.help.length-1)]}</p>`,'procedure');
 }
-// 每一步有个很短的停顿，全部做完再把时钟拨过去。
+// 点一下马上打勾，全部做完再把时钟拨过去。
 function runStep(k){
-  const b=bench,next=()=>{
-    if(bench!==b||!dialog.open||!dialog.classList.contains('procedure')||state.phase!=='visit')return;
-    b.busy=0;b.step++;
-    if(b.step<benchKit(k).steps.length)return workstation(k),refreshGuide();
-    bench=null;closePanel();act(k);refreshGuide();
-  };
-  if(still())return next();
-  b.busy=350;workstation(k);b.timer=setTimeout(next,b.busy);
+  const kit=benchKit(k);play(stepSound(k===5&&!kit.lungs?kit.title+kit.steps[bench.step]:kit.steps[bench.step],kit.lungs));
+  bench.step++;
+  if(bench.step<kit.steps.length){workstation(k);return refreshGuide();}
+  bench=null;closePanel();act(k);refreshGuide();
 }
 // 呼叫 120 不需要先写诊断，在接诊的任何时候都能用。
 const callSteps=['报清地址','说明病情','安排陪护'];
@@ -4925,10 +5181,10 @@ function ambulance(step=0){
 const hasScale=id=>!!fixedSheets[id];
 // Extra walk-ins have their own record and never count towards course completion.
 const screenings=[
- ['叶芳','单位让带一张血压记录，我没有哪里不舒服。','118/76　·　复测 116/74','无不适。记录两次结果，说明定期监测。',0],
- ['冯斌','最近家里量了好几回都偏高，今天想再测一下。','162/98　·　复测 160/96','反复明显升高，当前无急症表现。尽快就医评估，带上家庭记录。',1],
+ ['叶芳','单位让带一张血压记录，我没有哪里不舒服。','118/76','无不适。记录结果，说明定期监测。',0],
+ ['冯斌','最近家里量了好几回都偏高，今天想再测一下。','162/98','反复明显升高，当前无急症表现。尽快就医评估，带上家庭记录。',1],
  ['孙林','我想量个血压……现在胸口突然压得难受，还直冒冷汗。','196/120　·　突发胸痛、冷汗','胸痛伴冷汗是急症警报。立即呼叫 120，安排陪护和交接，不等待复测。',2],
- ['何琴','刚换了工作，想做个基础体检。最近睡得还不错。','122/78　·　复测 120/76','本次基础检查未见明显异常，说明检查范围并归档。',0]
+ ['何琴','刚换了工作，想做个基础体检。最近睡得还不错。','122/78','本次基础检查未见明显异常，说明检查范围并归档。',0]
 ];
 function checkIn(){
   const s=state.screen,[name,msg,bp,note,right]=screenings[s.id],urgent=right===2;
@@ -4938,7 +5194,7 @@ function checkIn(){
   const detail=`<div class="town-strip">${name}　·　${s.id===3?'基础体检':'血压测量'}<b>${partOfDay()}</b></div><p>“${msg}”</p>`+
   (measured?`<section class="meter"><small>血压　mmHg</small><h2>${bp}</h2>${s.id===3?'心率 74 次/分　·　血氧 98%　·　体温 36.5 ℃':''}</section>`:'')+
   (s.choice!=null?tipLine(fee?'处置妥当 · +¥50':'处置需要调整',note):urgent?'<p class="caution">出现急症信号可直接呼救，不要为了获得读数延误转运。</p>':'<p>本次无需处方。结合症状和读数，选择记录或转介。</p>');
-  const buttons=s.choice!=null?btn('screenEnd','继续下午门诊','primary'):(!measured?btn('screenRead',methods?'自动测量':s.ready?'复测并记录':'静坐后安放袖带','option'):btn('screenPick:0','记录并随访','option')+btn('screenPick:1','转医院评估','option'))+btn('screenPick:2','呼叫 120','primary');
+  const buttons=s.choice!=null?btn('screenEnd','继续下午门诊','primary'):(!measured?btn('screenRead',methods?'自动测量':s.ready?'测量并记录':'安放袖带','option'):btn('screenPick:0','记录并随访','option')+btn('screenPick:1','转医院评估','option'))+btn('screenPick:2','呼叫 120','primary');
   panel(icon('heart')+'临时加号 · 健康检查',detail,'procedure',buttons,'');
   save();
 }
@@ -4948,8 +5204,8 @@ function procedureRoute(op,id){
   switch(op){
     case 'sensor':{
       const k=Math.floor(n/10),i=n%10;
-      if(!bench||bench.busy||bench.k!==k||i!==bench.step)break;
-      if(k===4&&i===benchKit(4).pump&&++bench.pump<pumpGoal){workstation(k);break;}
+      if(!bench||bench.k!==k||i!==bench.step)break;
+      if(k===4&&i===benchKit(4).pump&&++bench.pump<pumpGoal){play('pump');workstation(k);break;}
       runStep(k);break;
     }
     case 'dial':if(state.phase==='visit')ambulance(n+1);break;
@@ -5046,6 +5302,33 @@ const stage=document.getElementById('stage');
 const stageOpen=()=>!stage.hidden;
 const ramp=(v,a,b)=>Math.min(1,Math.max(0,(v-a)/(b-a)));
 
+/* 图片先下载好再用。没下载完的角色先不出场，免得动画放完了人才出现。 */
+const readyArt=new Map();
+function fetchArt(src){
+  if(!readyArt.has(src)){
+    const img=new Image(),entry={img,done:false};readyArt.set(src,entry);
+    entry.wait=new Promise(ok=>{img.onload=img.onerror=ok;}).then(()=>img.decode?.().catch(()=>{})).then(()=>{entry.done=true;});
+    img.src=src;
+  }
+  return readyArt.get(src);
+}
+function whenReady(src,el){
+  const art=fetchArt(src);if(!el||art.done)return;
+  el.classList.add('waiting');
+  Promise.race([art.wait,new Promise(ok=>setTimeout(ok,4000))]).then(()=>el.classList.remove('waiting'));
+}
+// 样式表里的图片从样式里读地址，不在脚本里再写一份。
+function styleArt(cls,pseudo){
+  const el=document.createElement('div');el.className=cls;el.style.display='none';document.body.append(el);
+  const src=getComputedStyle(el,pseudo).backgroundImage.match(/url\("?(.+?)"?\)/)?.[1];el.remove();return src;
+}
+async function prepareArt(){
+  const now=seasonClass[dateOf().season],room=s=>[styleArt('room '+s),styleArt('room '+s,'::before')];
+  const queue=[...room(now),...peopleArt.map(a=>a[0]),...Object.values(pixels).map(p=>p[0]),styleArt('town-face sheet0'),styleArt('town-face sheet1'),...peopleArt.flatMap(a=>a.slice(1)),...Object.values(seasonClass).flatMap(room),styleArt('dish-pic'),styleArt('morning')].filter(Boolean);
+  // 四张四张地下载，先要用的排前面。
+  for(let i=0;i<queue.length;i+=4)await Promise.all(queue.slice(i,i+4).map(src=>fetchArt(src).wait));
+}
+
 /* The clinic room */
 const gearArt=[
  ()=>sprite('computer',330,606),()=>sprite('monitor',783,474),()=>sprite('microscope',1122,618),()=>sprite('markers',318,798),
@@ -5138,14 +5421,14 @@ function tween(ms,step,done){
 }
 
 /* Settlement: the light goes, the lamp comes on and the takings are counted. */
-function settlement({rows,total,balance,notes,foot,play}){
+function settlement({rows,total,balance,notes,foot,play:animate}){
   openStage('settle',`${setHtml}<div class="evening"><time></time><h2>${dateOf().short}</h2><p>今日营业结束</p></div>
     <section class="bill" aria-label="今日账单"><h3>今日账单</h3><div class="bill-rows">${rows.join('')}</div>
     <div class="bill-total"><span>今日入账<b class="takings">+¥${total}</b></span><span>余额<b>¥${balance}</b></span></div>
     <div class="bill-notes">${notes}</div><div class="bill-foot">${foot}</div></section>`);
   const room=stage.querySelector('.room'),time=stage.querySelector('time'),end=1260;
   drawRoom(room,end,{calendar:true});time.textContent=clock(end);
-  if(!play||still())return;
+  if(!animate||still())return;
   const from=Math.min(1200,Math.max(state.now,870)),items=[...stage.querySelectorAll('.bill-rows>*')],takings=stage.querySelector('.takings');
   stage.classList.add('running');
   const finish=()=>{stage.classList.remove('running');stage.onclick=null;setLight(room,end);time.textContent=clock(end);takings.textContent='+¥'+total;items.forEach(el=>el.classList.add('in'));};
@@ -5153,9 +5436,9 @@ function settlement({rows,total,balance,notes,foot,play}){
   tween(5600,(t,raw)=>{
     if(!stage.classList.contains('running'))return;
     const min=from+(end-from)*t;setLight(room,min);time.textContent=clock(Math.floor(min));
-    const count=Math.min(items.length,Math.floor(ramp(raw,.24,.8)*(items.length+.99)));
-    for(;seen<count;seen++)items[seen].classList.add('in');
-    takings.textContent='+¥'+Math.round(total*ramp(raw,.28,.86));
+    const count=Math.min(items.length,1+Math.floor(ramp(raw,0,.7)*(items.length-.01)));
+    for(;seen<count;seen++){items[seen].classList.add('in');play('coin');}
+    takings.textContent='+¥'+Math.round(total*ramp(raw,.03,.76));
   },()=>stage.classList.contains('running')&&finish());
   stage.onclick=e=>{e.stopPropagation();finish();};
 }
@@ -5197,17 +5480,26 @@ function feeling(line){
 const emotes={heavy:'…',pain:'×',worry:'!',pause:'…',bright:'♪'};
 let typing=null;
 // Reveal text a few characters at a time. finishTyping() shows the rest at once.
-function typeInto(el,text){
+function typeInto(el,text,then){
   finishTyping();
   if(!el)return;
-  if(still()){el.textContent=text;return;}
+  if(still()){el.textContent=text;return then?.();}
   let n=0;el.textContent='';el.classList.add('typing');
-  const timer=setInterval(()=>{n+=1;el.textContent=text.slice(0,n);if(n>=text.length||!el.isConnected)finishTyping();},26);
-  typing={el,text,timer};
+  // 第一个字立刻出现，后面每 26 毫秒一个。
+  const step=()=>{n+=1;el.textContent=text.slice(0,n);letterSound(text[n-1]);if(n>=text.length||!el.isConnected)endLine();},timer=setInterval(step,26);
+  typing={el,text,timer,then};step();
 }
+function endLine(){
+  if(!typing)return;
+  const {el,text,timer,then}=typing;
+  clearInterval(timer);el.textContent=text;el.classList.remove('typing');typing=null;
+  if(el.isConnected)then?.();
+}
+// 点一下直接显示全部，后面还有一段的也一起显示。
 function finishTyping(){
   if(!typing)return false;
-  clearInterval(typing.timer);typing.el.textContent=typing.text;typing.el.classList.remove('typing');typing=null;return true;
+  while(typing){const t=typing;endLine();if(typing===t)break;}
+  return true;
 }
 function storyScene({key,bg='room',sitting=false,hour=1040,rain,title='',sub='',actor='',other=null,speaking='',line,name,controls,opening}){
   const id=key+'/'+bg;
@@ -5243,7 +5535,7 @@ function storyScene({key,bg='room',sitting=false,hour=1040,rain,title='',sub='',
   const caption=kind==='result'?'检查结果和接下来的安排，我都写在病历上了。':line[0]==='&'?'您看，就是这张。边都黄了，背面也没写字。':kind==='photo'?'就是这盘。':'',teller=kind==='result'?'医生':caption?name:speaking;
   const box=stage.querySelector('.dialogue');box.className='dialogue '+(caption||kind==='speech'?'said':kind);
   box.innerHTML=`${(caption||kind==='speech')&&teller?`<div class="tag ${teller==='医生'?'result-tag':''}">${teller}</div>`:''}<p></p><div class="tale-actions">${controls}</div>`;
-  typeInto(box.querySelector('p'),caption||text);
+  speakAs(teller||name);typeInto(box.querySelector('p'),caption||text);
 }
 function showTale(archive=-1){
   if(archive>=0)return readTale(archive);
@@ -5310,7 +5602,7 @@ function townIntro(step=0){
   openStage('intro',`${step===2?frontSet():introArt(step)}<div class="intro-title"><small>${time}</small><h2>${title}</h2></div>
     <section class="dialogue narration"><p></p><p></p><div class="tale-actions">${btn(again?'leaveIntro':'welcome',again?'结束回顾':'跳过剧情','text-btn')}${step===2&&again?'':btn(step===2?'welcome':'story:'+(step+1),action,'primary')}</div></section>`);
   const [first,second]=stage.querySelectorAll('.dialogue>p');
-  second.textContent=paragraphs[1];second.classList.add('later');typeInto(first,paragraphs[0]);
+  speakAs('医生');typeInto(first,paragraphs[0],()=>typeInto(second,paragraphs[1]));
 }
 function leaveIntro(){
   if(introFrom==='office')career();
@@ -5398,7 +5690,13 @@ function drawGuide(){
 }
 let guideTimer;
 // 页面还没加载完时窗口也可能变化，等存档读好再画指引。
-function refreshGuide(){if(typeof state==='undefined')return;drawGuide();clearTimeout(guideTimer);guideTimer=setTimeout(drawGuide,220);}
+function refreshGuide(){if(typeof state==='undefined')return;drawGuide();clearTimeout(guideTimer);guideTimer=setTimeout(settleGuide,170);}
+// 弹窗滑入后位置有零头，只有真的挪了才重画，不然黄框会闪一下。
+function settleGuide(){
+  const ring=$('guideRing'),el=ring&&guideTarget()?.el;
+  if(el){const a=ring.getBoundingClientRect(),b=el.getBoundingClientRect();if(Math.abs(a.left+8-b.left)<3&&Math.abs(a.top+8-b.top)<3&&Math.abs(a.width-16-b.width)<3)return;}
+  drawGuide();
+}
 document.addEventListener('click',()=>setTimeout(refreshGuide));
 document.addEventListener('input',refreshGuide);
 document.addEventListener('scroll',()=>{if($('guideRing'))drawGuide();},true);
@@ -5460,7 +5758,7 @@ const today=()=>state.history.filter(h=>h.day===state.day);
 const index=()=>today().length-(state.phase==='visit'?0:1);
 const caseId=()=>state.line[index()];
 const modsOf=cast=>cast&&{...cast.mods,say:cast.mods?.say??cast.say,ask:cast.ask};
-const current=()=>vitalsNow(caseView(caseId(),modsOf(castOf())));
+const current=()=>caseView(caseId(),modsOf(castOf()));
 const patient=()=>castOf()?.person||baseOf(caseId());
 const number=()=>state.history.length+(state.phase==='visit'?1:0);
 const dayNum=()=>state.day+1;
@@ -5474,14 +5772,14 @@ function actions(c){
   // 0–2 主要问诊，3 病历，4 体征，5 查体，6–7 自带检查，20 起补充问诊，30 起没答清楚的那一问，100 起通用化验，200 起量表。
   const a=[...c.ask,['既往病历',c.history],['测量生命体征',`体温 ${c.v[0]} ℃，心率 ${c.v[1]} 次/分，血压 ${c.v[2]} mmHg，血氧饱和度 ${c.v[3]}%。`],c.exam,...c.tests];
   (c.more||[]).forEach((m,i)=>a[20+i]=[m[1],m[2]]);
-  if(c.dodge)a[30+c.dodge[0]]=[c.ask[c.dodge[0]][0],c.dodge[1]];
+  if(c.dodge){const [i,lead]=c.dodge;a[30+i]=[c.ask[i][0],lead];a[i]=[a[i][0],lead+a[i][1]];}
   // 名称总要给全。签字后病历仍会列出做过的化验和量表。
   labCatalog.forEach((l,i)=>a[100+i]=[l[1],'']);scaleIds.forEach((id,i)=>a[200+i]=[psyScales[id].name+' '+psyScales[id].tag,'']);
   if(c.source===caseId()&&state.visit){
     state.visit.seen.forEach(k=>{const lab=labFor(k);if(lab){const x=labResult(lab);a[k]=[x.name,x.rows.map(r=>r.split('|').slice(0,2).join(' ')).join('，')+'。'+x.note];}});
     scaleIds.forEach((id,i)=>{const text=sheetText(id);if(!text)return;if(fixedSheets[caseId()]?.[0]===id)a[6]=[a[6][0],text];else a[200+i]=[psyScales[id].name+' '+psyScales[id].tag,text];});
     // 2 级以后只写结果，不附解释。
-    state.visit.seen.forEach(k=>{if(k>=5&&k<200&&a[k]&&!isAsk(k)&&(c.hard||spoiled(k))&&!(k===6&&hasScale(caseId())))a[k]=[a[k][0],rowLine(k)+'。'];});
+    state.visit.seen.forEach(k=>{if(k>=5&&k<200&&a[k]&&!isAsk(k)&&c.hard&&!(k===6&&hasScale(caseId())))a[k]=[a[k][0],rowLine(k)+'。'];});
   }
   return a;
 }
@@ -5489,10 +5787,10 @@ const isAsk=k=>k<3||k>=20&&k<40;
 const kindOf=k=>isAsk(k)?'问诊':k===3?'病史':k===4||k===5?'查体':k>=200?'量表':'辅助';
 // 重点标记笔列出的一句话要点。
 function briefOf(c,k){
-  if((k===6||k===7||k>=100&&k<200)&&(c.hard||spoiled(k))&&!(k===6&&hasScale(caseId())))return testName(k)+'　'+rowLine(k);
+  if((k===6||k===7||k>=100&&k<200)&&c.hard&&!(k===6&&hasScale(caseId())))return testName(k)+'　'+rowLine(k);
   if(k<8)return k===6&&hasScale(caseId())?sheetText(fixedSheets[caseId()][0])||c.brief[6]:c.brief[k];
   if(k<30)return c.more[k-20][3];
-  if(k<40)return '没有正面回答，要换个方式再问';
+  if(k<40)return '没有正面回答';
   const lab=labFor(k);if(lab){const x=labResult(lab);return x.name+'　'+x.note;}
   const id=scaleIds[k-200];return psyScales[id].name+'　'+sheetText(id);
 }
@@ -5546,14 +5844,12 @@ function renderSpeech(){
       options=all.filter(x=>x[0]===askTab).map(x=>x[1]);
       tabs=`<nav class="ask-tabs" aria-label="问诊分类">${names.map(g=>`<button type="button" data-do="askTab:${g}" aria-pressed="${g===askTab}">${g}${all.filter(x=>x[0]===g).every(x=>has(x[1]))?' ✓':''}</button>`).join('')}</nav>`;
     }
-    // 上一次没答清楚的问题可以再问。
-    const dodging=i=>c.dodge?.[0]===i&&!has(i),cmd=i=>dodging(i)&&!has(30+i)?30+i:i;
     box.innerHTML=`<div class="choices frame"><div class="tag">${title}</div>${btn('cancel','×','close','收起')}${tabs}
-     ${options.map(i=>btn('act:'+cmd(i),`<span>${a[i][0]}</span><small>${has(i)?'✓ 已完成':dodging(i)&&has(30+i)?'没说清，再问问':i>=3&&!isAsk(i)?'约 '+minutesOf(i)+' 分钟':''}</small>`,has(i)?'done':'')).join('')}</div>`;
+     ${options.map(i=>btn('act:'+i,`<span>${a[i][0]}</span><small>${has(i)?'✓ 已完成':i>=3&&!isAsk(i)?'约 '+minutesOf(i)+' 分钟':''}</small>`,has(i)?'done':'')).join('')}</div>`;
   }else{
     box.innerHTML=`<div class="speech frame"><div class="tag ${voice?'':'result-tag'}">${label}</div>
       <div aria-live="polite" id="words"></div></div>`;
-    if(animated)typeInto($('words'),msg);else{finishTyping();$('words').textContent=msg;}
+    if(animated){speakAs(name,voice?patient():null);typeInto($('words'),msg);}else{finishTyping();$('words').textContent=msg;}
   }
   animated=false;
   $('tools').innerHTML=[...Object.keys(menus),'folder'].map((key,i)=>{
@@ -5564,7 +5860,8 @@ function renderSpeech(){
   document.querySelectorAll('.hinted').forEach(el=>el.classList.remove('hinted'));
   $('coach').innerHTML=guidance();
 }
-const faceStyle=(p,outfit)=>`background-image:url('${outfit?outfitArt[Math.floor(p/4)][outfit-1]:`${atlas[Math.floor(p/4)]}`}');background-position:${['0% 0%','100% 0%','0% 100%','100% 100%'][p%4]}`;
+const faceArt=(p,outfit=0)=>peopleArt[Math.floor(p/4)][outfit];
+const faceStyle=(p,outfit)=>`background-image:url('${faceArt(p,outfit)}');background-position:${['0% 0%','100% 0%','0% 100%','100% 100%'][p%4]}`;
 // Movement hints at the condition. The diagnosis is still the player's to make.
 const patientMood={...Object.fromEntries(extraCases.map((c,i)=>[firstExtra+i,c.mood])),1:'tired',3:'low',5:'uneasy',6:'pain',7:'restless',9:'tremble',12:'low',15:'tired'};
 function render(){
@@ -5575,6 +5872,9 @@ function render(){
     actorId=look;
     const before=$('actor').querySelector('.person:not(.leaving)');
     $('actor').innerHTML=`<div class="person"><div class="sprite" style="${faceStyle(p,outfit)}"></div><img class="sweat" src="${pixels.drop[0]}" alt=""><img class="emote" id="emote" alt="" hidden></div>`;
+    if(state.phase==='visit'&&$('title').hidden)play('arrive');
+    // 画像没下载完就先等着，到了再走进来，不会走到一半才显出人。
+    whenReady(faceArt(p,outfit),$('actor').querySelector('.person'));
     if(before&&!still()){before.classList.add('leaving');$('actor').append(before);before.onanimationend=e=>e.target===before&&before.remove();}
   }
   $('actor').dataset.mood=patientMood[caseId()]||'';
@@ -5585,17 +5885,18 @@ function render(){
 // 说不清时冒省略号，碰到痛处时冒感叹号。
 function emote(k){
   const box=$('actor').querySelector('.person:not(.leaving) .emote');if(!box||still())return;
-  const name=k>=30&&k<40?'hesitate':k===5&&patientMood[caseId()]==='pain'?'startle':'';
+  const name=k<3&&current().dodge?.[0]===k?'hesitate':k===5&&patientMood[caseId()]==='pain'?'startle':'';
   box.hidden=!name;if(!name)return;
+  play(name);
   box.src=pixels[name][0];box.style.animation='none';void box.offsetWidth;box.style.animation='';
 }
 function act(k){
   if(!has(k)){
     state.now+=minutesOf(k);state.visit.seen.push(k);
     (state.visit.stamps??={})[k]=state.now;
-    maybeSpoil(k);
   }
   const ask=isAsk(k);reportKey=ask?null:k;menu='';displaying=k;animated=true;render();emote(k);
+  if(k>3&&!ask)play('report');else if(k===3)play('page');
   if(!dialog.open&&mobile()){if(!ask)$('clipboard').scrollIntoView({block:'center'});else window.scrollTo(0,0);}
 }
 function panel(title,html,cls='',foot='',exit='close'){
@@ -5658,7 +5959,7 @@ function grade(c,v){
   const plan=v.tx==='rx'?v.med:v.tx,correct=c.tx.includes(plan);
   const fast=correct&&plan==='urgent';
   const delay=fast&&(elapsed()>urgentLimit)||fast&&v.seen.some(k=>(k===6||k===7||k>=100)&&!(c.quick||{6:[6],9:[7]}[c.source??cases.indexOf(c)]||[]).includes(k));
-  const found=c.key.filter(i=>didCheck(v,i)).length;
+  const found=c.key.filter(i=>v.seen.includes(i)).length;
   const clues=fast?(delay?10:25):c.key.length?Math.round(25*found/c.key.length):0;
   const danger=c.tx[0]==='urgent'&&!correct;
   const dx=v.label===c.dx[0]||(!v.label&&fast);
@@ -5676,12 +5977,13 @@ function sign(){
   // 声望只看诊断：答对加分，答错扣分，漏掉急症扣得更多。
   const delta=right?1+tier-Number(!!result.delay):result.danger?-6:-3;
   const n=Math.min(100,Math.max(0,state.points+delta));
-  const h={id:caseId(),person:patient(),face:castOf()?.face,reply:castOf()?.reply,intro:castOf()?.intro,mods:modsOf(castOf()),manner:castOf()?.manner,v,day:state.day,...result,right,delta:n-state.points,took:elapsed(),over:(v.began||0)>=closing};
+  const h={id:caseId(),person:patient(),face:castOf()?.face,reply:castOf()?.mods?.reply||castOf()?.reply,intro:castOf()?.intro,mods:modsOf(castOf()),manner:castOf()?.manner,v,day:state.day,...result,right,delta:n-state.points,took:elapsed(),over:(v.began||0)>=closing};
   const before=openNow();
   if(v.tx==='rx')h.needLabs=rxNames(rxMissing(c,v.med,v));
   h.income=income(h);h.xp=Math.round(xpBase[tier-1]*result.score/100)+bonusOf(v,c);h.up=gainXp(track,h.xp);if(h.up)h.opened=openedText(before);
   state.history.push(h);state.points=n;state.phase='result';state.now+=8;
   render();resultPanel(h);
+  play('stamp');play(right?'right':'wrong');if(h.up)setTimeout(()=>play('level'),700);
   if(state.motion&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
     const mark=document.createElement('div');mark.className='seal';mark.textContent='猫鱼诊所 · 已签发';
     dialog.append(mark);mark.onanimationend=()=>mark.remove();
@@ -5731,6 +6033,7 @@ function settings(){
   const office=stageOpen()&&stage.classList.contains('after-hours')||closed();
   panel(icon('gear')+'设置',`<h3>${dateOf().full}</h3>
     ${practiceSave?'':btn('journal','翻阅镇民手记','text-btn')}
+    ${volumeMenu()}
     <p>快捷键　1–4 接诊工具　D 诊断　B 手册　Esc 返回</p>
     <div class="caution">虚构病例，仅供游戏学习。选项和检查步骤经简化。请勿据此诊断、调药或停药。急症请联系当地急救服务。</div>
     <p>${practiceSave?'练习不会保存。离开后保留原来的执业进度。':'进度自动保存在本浏览器。'}</p>
@@ -5779,8 +6082,6 @@ function route(cmd){
   if(op==='askTab'){askTab=id;return renderSpeech();}
   if(op==='menu'||op==='cancel'){if(mobile())window.scrollTo(0,0);menu=op==='cancel'||menu===id?'':id;return renderSpeech();}
   if(op==='chart'){reportKey=null;displaying='';render();if(mobile())window.scrollTo(0,0);return;}
-  if(op==='redo'){if(spoiled(+id)){v.redo=true;state.now+=redoTime();v.stamps[id]=state.now;reportKey=+id;render();}return;}
-  if(op==='again'){const c=current();if(nervous(c,v)&&has(4)){const first=c.v[2];v.again=first;state.now+=5;v.stamps[4]=state.now;reportKey=4;render();}return;}
   if(op==='act'){
     const k=+id;if(!has(k)&&k>=100&&!labFor(k))return;
     if(dialog.open&&dialog.classList.contains('labs'))closePanel();
@@ -5838,6 +6139,7 @@ document.addEventListener('keydown',e=>{
   if(cmd){e.preventDefault();attempt(cmd);setTimeout(refreshGuide);}
 });
 titleScreen();
+prepareArt();
 
 </script>
 </body>
