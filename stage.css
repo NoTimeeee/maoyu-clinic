@@ -742,3 +742,35 @@ button.cat-pet{padding:.3rem .6rem;background:#dce8ee;cursor:pointer}
 .side-dsm .dsm-check{padding-top:.5rem}.side-dsm .dsm-check p{margin:.2rem 0;line-height:1.6}
 @media(max-width:760px),(max-aspect-ratio:9/10){.side-dsm{flex:none;height:28rem}.paper>.dsm-facts{max-height:12rem}}
 @media(max-width:400px){.side-tabs .ico{display:none}}
+
+/* 升级画面 */
+.cheer .cheer-top{position:relative;display:grid;justify-items:center;gap:.35rem;margin:0 0 .9rem;padding:1rem 1rem .8rem;overflow:hidden;text-align:center;color:#fff4cf;background:#22304b;border:.2rem solid #151b30}
+.cheer-top>*{position:relative}
+.cheer .rays{position:absolute;left:50%;top:4.6rem;width:60rem;height:60rem;margin:-30rem 0 0 -30rem;background:repeating-conic-gradient(#f3c04c44 0 12deg,#0000 12deg 30deg);animation:rays 9s steps(72) infinite}
+@keyframes rays{to{transform:rotate(1turn)}}
+.cheer .bits{position:absolute;inset:0;pointer-events:none}
+.cheer .bits i{position:absolute;top:-.8rem;width:.5rem;height:.5rem;opacity:0;animation:bits 2s steps(22) both}
+@keyframes bits{0%{opacity:1;transform:translate(0,0)}50%{transform:translate(1rem,7rem)}85%{opacity:1}100%{opacity:0;transform:translate(-.4rem,15rem)}}
+.cheer .badge{display:grid;place-items:center;width:4.8rem;height:4.8rem;background:#ffcf67;border:.26rem solid #2b2433;box-shadow:inset 0 .3rem #ffeab0,inset 0 -.3rem #d79a2b,0 .3rem 0 #0b112299;animation:badge .55s steps(9) both}
+.cheer .badge .ico{width:3rem;height:3rem}
+@keyframes badge{0%{transform:scale(.2)}60%{transform:scale(1.25)}80%{transform:scale(.94)}to{transform:none}}
+.cheer-top h3{margin:.3rem 0 0;font:400 1.9rem ClinicPixel,"Microsoft YaHei",sans-serif;color:#fff4cf}
+.cheer-top p{display:flex;align-items:center;gap:.7rem;margin:0;font:400 1.5rem ClinicPixel,"Microsoft YaHei",sans-serif}
+.cheer-top p i{font-style:normal}.cheer-top .lv-old{opacity:.6}
+.cheer-top .lv-new{padding:.1rem .7rem;color:#33292a;background:#ffcf67;border:.16rem solid #2b2433;animation:badge .5s .35s steps(8) both}
+.cheer .cheer-xp{display:flex;align-items:center;gap:.8rem;margin:0 0 .8rem}
+.cheer .cheer-xp i{flex:1;height:.9rem;background:#e3d3ad;border:.14rem solid #75432e;overflow:hidden}
+.cheer .cheer-xp b{display:block;height:100%;width:100%;background:#2c7968;animation:xpFill .8s steps(16) both}
+@keyframes xpFill{from{width:0}70%{background:#2c7968}85%{background:#fff4cf}}
+.news{display:grid;gap:.5rem}
+.news-row{display:flex;gap:.8rem;align-items:flex-start;padding:.65rem .8rem;background:#fff3cf;border:.14rem solid #d5a24a;animation:newsIn .3s steps(6) both}
+.news-row>.ico{flex:none;width:1.8rem;height:1.8rem}
+.news-row p{display:flex;flex-wrap:wrap;gap:.35rem;margin:.35rem 0 0}
+.news-row p>span{padding:.12rem .55rem;background:#fffdf4;border:1px solid #d8c9a6}
+@keyframes newsIn{from{opacity:0;transform:translateY(1rem) scale(.96)}}
+.cheer-cat{display:flex;align-items:center;gap:.8rem;margin-top:.7rem}
+.review .level-up{animation:levelGlow .5s steps(2) 5}
+@keyframes levelGlow{50%{background:#fffbe6}}
+.still :is(.rays,.bits i,.badge,.lv-new,.cheer-xp b,.news-row,.level-up){animation:none!important}
+@media(prefers-reduced-motion:reduce){:is(.rays,.bits i,.badge,.lv-new,.cheer-xp b,.news-row,.level-up){animation:none!important}}
+@media(min-width:761px){dialog.cheer{width:min(54rem,92vw);max-width:none}}

@@ -12,9 +12,11 @@ const tierOf=id=>cases[id].tier;
 const needAsk=c=>c.need||(mustAsk(c.source??cases.indexOf(c))?[1,2]:[]);
 const isRight=h=>h.right??!!(h.points[0]||h.fast);
 function gainXp(i,n){
-  const before=levelOf(i);
+  const before=levelOf(i),open=openNow();
   state.xp??=[];state.xp[i]=xpOf(i)+n;
-  return levelOf(i)>before?levelOf(i):0;
+  const lv=levelOf(i);if(lv<=before)return 0;
+  (state.ups??=[]).push({track:i,lv,...levelNews(i,lv,open)});
+  return lv;
 }
 // 旧存档没有经验，按以往接诊折算一次。
 function backfillXp(){

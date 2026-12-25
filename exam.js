@@ -55,10 +55,10 @@ function showExamBook(){
 function examResult(){
   paper.done=true;
   const {track:i,qs}=paper,score=qs.filter(q=>answered(q).every(Boolean)).length,pass=score===qs.length;
-  if(pass&&!paper.paid&&canStudy(i)){paper.paid=true;const before=openNow();state.cash-=fees[i];state.unlocked.push(i);paper.opened=openedText(before);save();}
+  if(pass&&!paper.paid&&canStudy(i)){paper.paid=true;const before=openNow();state.cash-=fees[i];state.unlocked.push(i);paper.opened=openedText(before);save();play('fanfare');}
   const list=qs.map(q=>{const c=cases[q.id],[d,t]=answered(q);return `<article class="exam-mark ${d&&t?'ok':''}"><b>${d&&t?'✓':'✗'}　${baseOf(q.id)[0]}　${c.dx[0]}</b>
     ${d?'':`<p>你选的诊断：${q.pickDx}</p>`}${t?'':`<p>你选的处置：${planText(q.pickTx)}　可选：${c.tx.map(planText).join('、')}</p>`}<p>${c.why}</p></article>`;}).join('');
-  panel(icon(pass?'star':'pen')+(pass?'考试通过':'这次没过'),`<h3>${tracks[i].name}</h3>${pass?`<p>已付学费 ¥${fees[i]}，余额 ¥${state.cash}。这一科的患者会开始来诊。</p>${paper.opened||''}<p>新药品　${drugs.filter(d=>drugTracks(d).includes(i)).map(d=>d.cn).join('、')||'沿用已有药品'}</p>`:''}${list}`,'lesson exam',
+  panel(icon(pass?'star':'pen')+(pass?'考试通过':'这次没过'),`${pass?cheerTop(tracks[i].icon,tracks[i].name,'考试通过'):`<h3>${tracks[i].name}</h3>`}${pass?`<p>已付学费 ¥${fees[i]}，余额 ¥${state.cash}。这一科的患者会开始来诊。</p>${paper.opened||''}<p>新药品　${drugs.filter(d=>drugTracks(d).includes(i)).map(d=>d.cn).join('、')||'沿用已有药品'}</p>`:''}${list}`,pass?'lesson exam cheer':'lesson exam',
     pass?btn('office:0','看看明天的门诊','primary'):btn('lesson:'+i,'回去看课','text-btn')+btn('examAgain','再考一次','primary'),pass?'office:0':'office:1');
   dialog.querySelector('.inner').scrollTop=0;
 }

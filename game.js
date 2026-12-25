@@ -287,12 +287,11 @@ function sign(){
   const delta=right?1+tier-Number(!!result.delay):result.danger?-6:-3;
   const n=Math.min(100,Math.max(0,state.points+delta));
   const h={id:caseId(),person:patient(),face:castOf()?.face,reply:castOf()?.mods?.reply||castOf()?.reply,intro:castOf()?.intro,mods:modsOf(castOf()),manner:castOf()?.manner,v,day:state.day,...result,right,delta:n-state.points,took:elapsed(),over:(v.began||0)>=closing};
-  const before=openNow();
   if(v.tx==='rx')h.needLabs=rxNames(rxMissing(c,v.med,v));
-  h.income=income(h);h.xp=Math.round(xpBase[tier-1]*result.score/100)+bonusOf(v,c);h.up=gainXp(track,h.xp);if(h.up)h.opened=openedText(before);
+  h.income=income(h);h.xp=Math.round(xpBase[tier-1]*result.score/100)+bonusOf(v,c);h.up=gainXp(track,h.xp);
   state.history.push(h);state.points=n;state.phase='result';state.now+=8;
   render();resultPanel(h);
-  play('stamp');play(right?'right':'wrong');if(h.up)setTimeout(()=>play('level'),700);
+  play('stamp');play(right?'right':'wrong');
   if(state.motion&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
     const mark=document.createElement('div');mark.className='seal';mark.textContent='猫鱼诊所 · 已签发';
     dialog.append(mark);mark.onanimationend=()=>mark.remove();
@@ -353,6 +352,11 @@ function sources(from){
 }
 function route(cmd){
   let [op,id]=cmd.split(':');
+  if(op==='cheered'){
+    if(state.ups?.length)state.ups.shift();save();
+    if(state.ups?.length)return showLevelUp(id);
+    closePanel();op=id;id=undefined;cmd=op;
+  }else if(cheerDue(op,id))return showLevelUp(op);
   if(procedureRoute(op,id)||localRoute(op,id)||handleSchool(op,id))return;
   if(op==='close')return closePanel();
   if(op==='settings')return settings();

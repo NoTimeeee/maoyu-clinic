@@ -104,6 +104,7 @@ const sounds={
   right:()=>run([0,0,523,659,784,1047],.085,{vol:.4}),
   wrong:()=>run([330,311,262],.13,{vol:.35,wave:.5}),
   level:()=>run([523,523,659,784,659,784,1047],.08,{vol:.4,wave:.125}),
+  fanfare:()=>{run([523,523,523,698,0,523,698,880],.11,{vol:.42,wave:.25});run([0,0,0,349,0,349,440,523],.11,{vol:.35,wave:'triangle'});[1047,1319,1568,2093].forEach((f,i)=>tone(f,.09,{at:.95+i*.06,vol:.25,wave:.125}));},
   coin:()=>run([988,1319],.055,{vol:.35,wave:.5}),
   arrive:()=>run([784,622],.13,{vol:.28,wave:'triangle'}),
   report:()=>run([659,0,880],.06,{vol:.35}),
@@ -143,7 +144,7 @@ const stepSound=(name,lungs)=>lungs?'breath':stepSounds.find(([t])=>t.test(name)
 const buttonSounds={close:'back',cancel:'back',chart:'back',returnBook:'back',result:'back',archive:'back',home:'back',goHome:'back',career:'back',editDx:'back',
   book:'page',examBook:'page',examPage:'page',examBack:'back',ranges:'page',labGuide:'page',guideTab:'page',guidePick:'page',range:'page',read:'page',reread:'page',drug:'page',compareDrug:'page',filter:'page',dsm:'page',dsmItem:'page',side:'page',sideList:'back',sidePick:'page',sideFacts:'soft',chapter:'page',handbook:'page',journal:'page',log:'page',past:'page',nextLesson:'page',prevLesson:'page',lesson:'page',refs:'page',sources:'page',turnPage:'soft',story:'page',
   menu:'open',diagnose:'open',settings:'open',labs:'soft',office:'open',queue:'open',perk:'open',begin:'lock',shift:'lock',welcome:'lock',lockDx:'lock',choose:'lock',scaleDone:'tick',judge:'tick',treat:'tick',probe:'tick',aid:'tick',dsmTick:'tick',buyClear:'coin',buy:'coin',finishLesson:'soft',dial:'dial',ambulance:'startle',sendCar:'siren',
-  sensor:'',sign:'',pet:'',getCat:'coin',getNest:'coin',nameCat:'lock'};
+  sensor:'',sign:'',pet:'',getCat:'coin',getNest:'coin',nameCat:'lock',cheered:'lock'};
 document.addEventListener('click',e=>{
   const b=e.target.closest?.('[data-do],[data-dx],[data-group]');if(!b||b.disabled)return;
   const op=(b.dataset.do||'').split(':')[0];play(buttonSounds[op]??'tap');

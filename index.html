@@ -1356,6 +1356,38 @@ button.cat-pet{padding:.3rem .6rem;background:#dce8ee;cursor:pointer}
 .side-dsm .dsm-check{padding-top:.5rem}.side-dsm .dsm-check p{margin:.2rem 0;line-height:1.6}
 @media(max-width:760px),(max-aspect-ratio:9/10){.side-dsm{flex:none;height:28rem}.paper>.dsm-facts{max-height:12rem}}
 @media(max-width:400px){.side-tabs .ico{display:none}}
+
+/* 升级画面 */
+.cheer .cheer-top{position:relative;display:grid;justify-items:center;gap:.35rem;margin:0 0 .9rem;padding:1rem 1rem .8rem;overflow:hidden;text-align:center;color:#fff4cf;background:#22304b;border:.2rem solid #151b30}
+.cheer-top>*{position:relative}
+.cheer .rays{position:absolute;left:50%;top:4.6rem;width:60rem;height:60rem;margin:-30rem 0 0 -30rem;background:repeating-conic-gradient(#f3c04c44 0 12deg,#0000 12deg 30deg);animation:rays 9s steps(72) infinite}
+@keyframes rays{to{transform:rotate(1turn)}}
+.cheer .bits{position:absolute;inset:0;pointer-events:none}
+.cheer .bits i{position:absolute;top:-.8rem;width:.5rem;height:.5rem;opacity:0;animation:bits 2s steps(22) both}
+@keyframes bits{0%{opacity:1;transform:translate(0,0)}50%{transform:translate(1rem,7rem)}85%{opacity:1}100%{opacity:0;transform:translate(-.4rem,15rem)}}
+.cheer .badge{display:grid;place-items:center;width:4.8rem;height:4.8rem;background:#ffcf67;border:.26rem solid #2b2433;box-shadow:inset 0 .3rem #ffeab0,inset 0 -.3rem #d79a2b,0 .3rem 0 #0b112299;animation:badge .55s steps(9) both}
+.cheer .badge .ico{width:3rem;height:3rem}
+@keyframes badge{0%{transform:scale(.2)}60%{transform:scale(1.25)}80%{transform:scale(.94)}to{transform:none}}
+.cheer-top h3{margin:.3rem 0 0;font:400 1.9rem ClinicPixel,"Microsoft YaHei",sans-serif;color:#fff4cf}
+.cheer-top p{display:flex;align-items:center;gap:.7rem;margin:0;font:400 1.5rem ClinicPixel,"Microsoft YaHei",sans-serif}
+.cheer-top p i{font-style:normal}.cheer-top .lv-old{opacity:.6}
+.cheer-top .lv-new{padding:.1rem .7rem;color:#33292a;background:#ffcf67;border:.16rem solid #2b2433;animation:badge .5s .35s steps(8) both}
+.cheer .cheer-xp{display:flex;align-items:center;gap:.8rem;margin:0 0 .8rem}
+.cheer .cheer-xp i{flex:1;height:.9rem;background:#e3d3ad;border:.14rem solid #75432e;overflow:hidden}
+.cheer .cheer-xp b{display:block;height:100%;width:100%;background:#2c7968;animation:xpFill .8s steps(16) both}
+@keyframes xpFill{from{width:0}70%{background:#2c7968}85%{background:#fff4cf}}
+.news{display:grid;gap:.5rem}
+.news-row{display:flex;gap:.8rem;align-items:flex-start;padding:.65rem .8rem;background:#fff3cf;border:.14rem solid #d5a24a;animation:newsIn .3s steps(6) both}
+.news-row>.ico{flex:none;width:1.8rem;height:1.8rem}
+.news-row p{display:flex;flex-wrap:wrap;gap:.35rem;margin:.35rem 0 0}
+.news-row p>span{padding:.12rem .55rem;background:#fffdf4;border:1px solid #d8c9a6}
+@keyframes newsIn{from{opacity:0;transform:translateY(1rem) scale(.96)}}
+.cheer-cat{display:flex;align-items:center;gap:.8rem;margin-top:.7rem}
+.review .level-up{animation:levelGlow .5s steps(2) 5}
+@keyframes levelGlow{50%{background:#fffbe6}}
+.still :is(.rays,.bits i,.badge,.lv-new,.cheer-xp b,.news-row,.level-up){animation:none!important}
+@media(prefers-reduced-motion:reduce){:is(.rays,.bits i,.badge,.lv-new,.cheer-xp b,.news-row,.level-up){animation:none!important}}
+@media(min-width:761px){dialog.cheer{width:min(54rem,92vw);max-width:none}}
 </style>
   <link rel="icon" href="assets/cross.svg?v=42f77bfc49">
 </head>
@@ -3519,7 +3551,7 @@ function review(h,archived){
   const bars=h.points.map((p,i)=>i===0?`<div class="${right?'hit':'miss'}"><small>诊断</small><b>${right?'✓ 正确':'✗ 有出入'}</b></div>`:`<div><small>${labels[i]}</small><b>${p} / ${max[i]}</b><progress max="${max[i]}" value="${p}"></progress></div>`).join('');
   const notes=[h.danger?(c.probes?'有需要立即转急诊的情况，没有处理，经验大幅减少。':'这是急症，需要立即呼叫 120。处置延误，经验大幅减少。'):'',h.delay?`从坐下到叫救护车用了 ${h.took??'较长'} 分钟。急症超过 ${urgentLimit} 分钟，或者先做了不必要的检查，都算延误。`:'',h.unsafe?'处方核对遗漏了'+[...[3,...needAsk(c)].filter(k=>!v.seen.includes(k)).map(k=>actions(c)[k][0]),h.needLabs].filter(Boolean).join('、'):'',gaps.length?'遗漏线索　'+gaps.map(k=>actions(c)[k][0]).join('、'):'',!h.points[0]?'对照下方依据，重新判断病名。':'',!h.points[1]?'处置不符合本例，复习可选方案。':''].filter(Boolean);
   panel(icon('folder')+(archived?'病历回顾':'接诊复盘'),`<div class="receipt"><div><b>${recordPatient(h)[0]}　·　${c.dx[0]}</b><p>声望 ${addSign(h.delta)}　${h.income!=null?'本例收入 ¥'+h.income:''}</p></div>${h.xp!=null?`<strong>+${h.xp} <small>经验</small></strong>`:`<strong>${h.score} <small>/ 100</small></strong>`}</div>
-  ${h.xp!=null&&!archived?`<div class="xp-list">${xpBar(track)}</div>${h.up?`<div class="level-up">${icon('star')}<b>${tracks[track].name}升到 ${h.up} 级</b></div>${h.opened?`<div class="opened">${h.opened}</div>`:''}`:''}`:''}
+  ${h.xp!=null&&!archived?`<div class="xp-list">${xpBar(track)}</div>${h.up?`<div class="level-up">${icon('star')}<b>${tracks[track].name}升到 ${h.up} 级</b></div>`:''}`:''}
   <div class="scores">${bars}</div>
   <div class="compare-record"><section><small>你的记录</small><h3>${renameDx(v.label)||c.dx[v.dx]||'诊断待查'}</h3>${applied==='urgent'?'呼叫 120':planName(applied)||'待查'}</section><section><small>参考判断 · 可选方案</small><h3>${c.dx[0]}</h3>${c.tx.map(planName).join(' / ')}</section></div>
   ${notes.length?'<div class="caution"><b>下次注意</b><p>'+notes.join('</p><p>')+'</p></div>':tipLine('本例完成',h.fast&&!c.probes?'及时呼叫了 120。':'诊断、处置与关键线索均已覆盖。')}
@@ -3546,9 +3578,11 @@ const tierOf=id=>cases[id].tier;
 const needAsk=c=>c.need||(mustAsk(c.source??cases.indexOf(c))?[1,2]:[]);
 const isRight=h=>h.right??!!(h.points[0]||h.fast);
 function gainXp(i,n){
-  const before=levelOf(i);
+  const before=levelOf(i),open=openNow();
   state.xp??=[];state.xp[i]=xpOf(i)+n;
-  return levelOf(i)>before?levelOf(i):0;
+  const lv=levelOf(i);if(lv<=before)return 0;
+  (state.ups??=[]).push({track:i,lv,...levelNews(i,lv,open)});
+  return lv;
 }
 // 旧存档没有经验，按以往接诊折算一次。
 function backfillXp(){
@@ -3899,6 +3933,7 @@ const sounds={
   right:()=>run([0,0,523,659,784,1047],.085,{vol:.4}),
   wrong:()=>run([330,311,262],.13,{vol:.35,wave:.5}),
   level:()=>run([523,523,659,784,659,784,1047],.08,{vol:.4,wave:.125}),
+  fanfare:()=>{run([523,523,523,698,0,523,698,880],.11,{vol:.42,wave:.25});run([0,0,0,349,0,349,440,523],.11,{vol:.35,wave:'triangle'});[1047,1319,1568,2093].forEach((f,i)=>tone(f,.09,{at:.95+i*.06,vol:.25,wave:.125}));},
   coin:()=>run([988,1319],.055,{vol:.35,wave:.5}),
   arrive:()=>run([784,622],.13,{vol:.28,wave:'triangle'}),
   report:()=>run([659,0,880],.06,{vol:.35}),
@@ -3938,7 +3973,7 @@ const stepSound=(name,lungs)=>lungs?'breath':stepSounds.find(([t])=>t.test(name)
 const buttonSounds={close:'back',cancel:'back',chart:'back',returnBook:'back',result:'back',archive:'back',home:'back',goHome:'back',career:'back',editDx:'back',
   book:'page',examBook:'page',examPage:'page',examBack:'back',ranges:'page',labGuide:'page',guideTab:'page',guidePick:'page',range:'page',read:'page',reread:'page',drug:'page',compareDrug:'page',filter:'page',dsm:'page',dsmItem:'page',side:'page',sideList:'back',sidePick:'page',sideFacts:'soft',chapter:'page',handbook:'page',journal:'page',log:'page',past:'page',nextLesson:'page',prevLesson:'page',lesson:'page',refs:'page',sources:'page',turnPage:'soft',story:'page',
   menu:'open',diagnose:'open',settings:'open',labs:'soft',office:'open',queue:'open',perk:'open',begin:'lock',shift:'lock',welcome:'lock',lockDx:'lock',choose:'lock',scaleDone:'tick',judge:'tick',treat:'tick',probe:'tick',aid:'tick',dsmTick:'tick',buyClear:'coin',buy:'coin',finishLesson:'soft',dial:'dial',ambulance:'startle',sendCar:'siren',
-  sensor:'',sign:'',pet:'',getCat:'coin',getNest:'coin',nameCat:'lock'};
+  sensor:'',sign:'',pet:'',getCat:'coin',getNest:'coin',nameCat:'lock',cheered:'lock'};
 document.addEventListener('click',e=>{
   const b=e.target.closest?.('[data-do],[data-dx],[data-group]');if(!b||b.disabled)return;
   const op=(b.dataset.do||'').split(':')[0];play(buttonSounds[op]??'tap');
@@ -5850,10 +5885,10 @@ function showExamBook(){
 function examResult(){
   paper.done=true;
   const {track:i,qs}=paper,score=qs.filter(q=>answered(q).every(Boolean)).length,pass=score===qs.length;
-  if(pass&&!paper.paid&&canStudy(i)){paper.paid=true;const before=openNow();state.cash-=fees[i];state.unlocked.push(i);paper.opened=openedText(before);save();}
+  if(pass&&!paper.paid&&canStudy(i)){paper.paid=true;const before=openNow();state.cash-=fees[i];state.unlocked.push(i);paper.opened=openedText(before);save();play('fanfare');}
   const list=qs.map(q=>{const c=cases[q.id],[d,t]=answered(q);return `<article class="exam-mark ${d&&t?'ok':''}"><b>${d&&t?'✓':'✗'}　${baseOf(q.id)[0]}　${c.dx[0]}</b>
     ${d?'':`<p>你选的诊断：${q.pickDx}</p>`}${t?'':`<p>你选的处置：${planText(q.pickTx)}　可选：${c.tx.map(planText).join('、')}</p>`}<p>${c.why}</p></article>`;}).join('');
-  panel(icon(pass?'star':'pen')+(pass?'考试通过':'这次没过'),`<h3>${tracks[i].name}</h3>${pass?`<p>已付学费 ¥${fees[i]}，余额 ¥${state.cash}。这一科的患者会开始来诊。</p>${paper.opened||''}<p>新药品　${drugs.filter(d=>drugTracks(d).includes(i)).map(d=>d.cn).join('、')||'沿用已有药品'}</p>`:''}${list}`,'lesson exam',
+  panel(icon(pass?'star':'pen')+(pass?'考试通过':'这次没过'),`${pass?cheerTop(tracks[i].icon,tracks[i].name,'考试通过'):`<h3>${tracks[i].name}</h3>`}${pass?`<p>已付学费 ¥${fees[i]}，余额 ¥${state.cash}。这一科的患者会开始来诊。</p>${paper.opened||''}<p>新药品　${drugs.filter(d=>drugTracks(d).includes(i)).map(d=>d.cn).join('、')||'沿用已有药品'}</p>`:''}${list}`,pass?'lesson exam cheer':'lesson exam',
     pass?btn('office:0','看看明天的门诊','primary'):btn('lesson:'+i,'回去看课','text-btn')+btn('examAgain','再考一次','primary'),pass?'office:0':'office:1');
   dialog.querySelector('.inner').scrollTop=0;
 }
@@ -6223,6 +6258,37 @@ function catRoute(op,id){
     default:return false;
   }return true;
 }
+
+</script>
+<script>
+// 升级画面：科目升级时记进 state.ups，看完复盘点「下一位」或结算后点「经营诊所」时放出来。考试通过也用同一个彩头。
+// 每科这一级新开放的内容，按病例和诊断的难度算，不受当天候诊名单影响。
+function levelNews(i,lv,before){
+  const tier=lv+Number(i>0),now=openNow(),fresh=k=>now[k].filter(x=>!before[k].includes(x));
+  return {dx:diagnoses.filter(n=>dxTrack.get(n)===i&&dxTier.get(n)===tier),lab:fresh(1),scale:fresh(2)};
+}
+const news=(img,name,list)=>list.length?`<section class="news-row">${icon(img)}<div><b>${name}</b><p>${list.map(x=>`<span>${x}</span>`).join('')}</p></div></section>`:'';
+// 光芒、彩纸和徽章。彩纸的位置按编号排，不用随机数，重画时不会跳。
+function cheerTop(img,title,sub){
+  const paper=['#f3c04c','#e4556a','#5ab09a','#7ba3c9','#fff4cf'];
+  return `<div class="cheer-top"><div class="rays" aria-hidden="true"></div><div class="bits" aria-hidden="true">${Array.from({length:26},(_,i)=>`<i style="left:${(i*37)%100}%;background:${paper[i%5]};animation-delay:${((i*29)%90)/100}s;animation-duration:${1.7+(i%5)*.22}s"></i>`).join('')}</div>
+    <div class="badge">${icon(img)}</div><h3>${title}</h3><p>${sub}</p></div>`;
+}
+function showLevelUp(next){
+  const {track:i,lv,dx,lab,scale}=state.ups[0],t=tracks[i],to=xpNeed[lv];
+  const hides=lv===2&&Object.keys(hidden).some(id=>trackOf(+id)===i);
+  const changes=lv===2?['检查报告只写结果，要自己判断',...(hides?['有的患者不会一次说全，要顺着话追问']:[])]:[];
+  panel(icon('star')+'科目升级',`${cheerTop(t.icon,t.name,`<span class="lv-old">${lv-1} 级</span><i>›</i><span class="lv-new">${lv} 级</span>`)}
+    <div class="xp cheer-xp"><i><b style="width:${to?Math.round(100*xpOf(i)/to):100}%"></b></i><small>${to?`经验 ${xpOf(i)} / ${to}`:`经验 ${xpOf(i)}，已满级`}</small></div>
+    <div class="news">${news('folder','新诊断',dx)}${news('lab','新检查',lab)}${news('ask','新量表',scale)}${news('people','患者的变化',changes)}
+    ${dx.length||lab.length||scale.length||changes.length?'':news('heart','这一科',['诊断和检查已经全部开放'])}</div>
+    ${state.cat&&!practiceSave?`<div class="cheer-cat">${catPic(state.cat.kind,1)}<span>${state.cat.name}也替你高兴。</span></div>`:''}`,'cheer','<span></span>'+btn('cheered:'+next,'继续 ›','primary'));
+  dialog.querySelector('.exit')?.remove();
+  play('fanfare');
+  // 新内容一条一条弹出来，每条响一声。
+  if(!still())dialog.querySelectorAll('.news-row').forEach((el,k)=>{el.style.animationDelay=.7+k*.22+'s';setTimeout(()=>el.isConnected&&play('tick'),700+k*220);});
+}
+const cheerDue=(op,id)=>!!state.ups?.length&&(op==='next'&&state.phase==='result'||op==='career'&&id===undefined&&closed());
 
 </script>
 <script>
@@ -6925,12 +6991,11 @@ function sign(){
   const delta=right?1+tier-Number(!!result.delay):result.danger?-6:-3;
   const n=Math.min(100,Math.max(0,state.points+delta));
   const h={id:caseId(),person:patient(),face:castOf()?.face,reply:castOf()?.mods?.reply||castOf()?.reply,intro:castOf()?.intro,mods:modsOf(castOf()),manner:castOf()?.manner,v,day:state.day,...result,right,delta:n-state.points,took:elapsed(),over:(v.began||0)>=closing};
-  const before=openNow();
   if(v.tx==='rx')h.needLabs=rxNames(rxMissing(c,v.med,v));
-  h.income=income(h);h.xp=Math.round(xpBase[tier-1]*result.score/100)+bonusOf(v,c);h.up=gainXp(track,h.xp);if(h.up)h.opened=openedText(before);
+  h.income=income(h);h.xp=Math.round(xpBase[tier-1]*result.score/100)+bonusOf(v,c);h.up=gainXp(track,h.xp);
   state.history.push(h);state.points=n;state.phase='result';state.now+=8;
   render();resultPanel(h);
-  play('stamp');play(right?'right':'wrong');if(h.up)setTimeout(()=>play('level'),700);
+  play('stamp');play(right?'right':'wrong');
   if(state.motion&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
     const mark=document.createElement('div');mark.className='seal';mark.textContent='猫鱼诊所 · 已签发';
     dialog.append(mark);mark.onanimationend=()=>mark.remove();
@@ -6991,6 +7056,11 @@ function sources(from){
 }
 function route(cmd){
   let [op,id]=cmd.split(':');
+  if(op==='cheered'){
+    if(state.ups?.length)state.ups.shift();save();
+    if(state.ups?.length)return showLevelUp(id);
+    closePanel();op=id;id=undefined;cmd=op;
+  }else if(cheerDue(op,id))return showLevelUp(op);
   if(procedureRoute(op,id)||localRoute(op,id)||handleSchool(op,id))return;
   if(op==='close')return closePanel();
   if(op==='settings')return settings();
