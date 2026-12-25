@@ -30,12 +30,15 @@ function xpBar(i,extra=''){
 const needsOf=i=>courseNeeds[i].filter(([t,n])=>xpOf(t)<n);
 
 // 抽一位患者：已学科目的病例都可能来。没见过、很久没见的更容易抽到，偶尔会来一个超出当前水平的。
+// 基础病症来得多一些。精神心理和精神科用药算作一类，同一天不扎堆。
+const mindCase=id=>[2,3].includes(trackOf(id))||[12,13,14].includes(id);
 function drawCase(line){
   const last=new Map(),faces=new Set(line.map(id=>cases[id].p));state.history.forEach(h=>last.set(h.id,h.day));
   const all=tracks.flatMap((t,i)=>known(i)?t.ids.map(id=>{
     const over=tierOf(id)-levelOf(i),gap=last.has(id)?state.day-last.get(id):99,fresh=gap>=99?6:Math.min(4,.02+gap*gap/12);
     // 不让同一天挤满同一科。全科基础刚开始只来容易分辨的病。
-    return [id,(!tierOpen(i,tierOf(id))?0:over===1?fresh*.3:fresh)/(1+2*line.filter(x=>trackOf(x)===i).length)];
+    const same=line.filter(x=>trackOf(x)===i||mindCase(x)&&mindCase(id)).length;
+    return [id,(!tierOpen(i,tierOf(id))?0:over===1?fresh*.3:fresh)*(i===0?1.4:mindCase(id)?.75:1)/(1+(i===0?1.4:2)*same)];
   }):[]).filter(([id,w])=>w>0&&!line.includes(id));
   const apart=all.filter(([id])=>!faces.has(cases[id].p)),list=apart.length?apart:all;
   let roll=Math.random()*list.reduce((s,[,w])=>s+w,0);
