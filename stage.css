@@ -660,3 +660,11 @@ button.chip.drug:hover{background:#d9f0df}
  .guide-list{display:flex;border-right:0;border-bottom:1px solid #dcc9a0;padding:0 0 .3rem}
  .guide-list button{width:auto;flex:none;white-space:nowrap;border-bottom:0;min-height:2.7rem}
 }
+
+/* 考试翻书 */
+.exam-open{display:inline-flex;align-items:center;gap:.4rem}
+.exam-book .guide-card>b{display:block;margin:1.1rem 0 .2rem;color:#20655c}
+.exam-book .guide-card .chip{display:inline-block;background:#eadbb6;padding:.2rem .6rem;margin:.15rem .3rem .15rem 0}
+/* 上课、考试和玩法说明的框固定大小，翻页时按钮不挪位置 */
+dialog:is(.seminar,.exam,.handbook){width:48rem;height:min(42rem,90dvh)}
+dialog:is(.seminar,.exam,.handbook) .inner{flex:1;min-height:0;overflow:auto}

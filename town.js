@@ -119,15 +119,18 @@ function shop(i,buy){
   state.cash-=cost;state.perks.push(i);save();if(!delivery())career(2);
 }
 
-function training(i,from,step){
+function coursePages(i){
   const t=tracks[i],meds=drugs.filter(d=>drugTracks(d).includes(i));
   const pages=t.lessons.map(([title,copy])=>[title,'课堂笔记','<p>'+copy+'</p>']);
   t.ids.filter(id=>tierOf(id)<3).slice(0,4).forEach(id=>{
     const c=cases[id];
-    pages.push([c.dx[0],'病例研读',`<blockquote>${c.say}</blockquote><h3>重点线索</h3>${c.key.map(k=>'<p><b>'+actions(c)[k][0]+'</b>　'+actions(c)[k][1]+'</p>').join('')}<div class="mentor">${c.why}</div>`]);
+    pages.push([c.dx[0],'病例研读',`<blockquote>${c.say}</blockquote>${c.key.length?'<h3>重点线索</h3>':''}${c.key.map(k=>'<p><b>'+actions(c)[k][0]+'</b>　'+actions(c)[k][1]+'</p>').join('')}<div class="mentor"><span>${c.why}</span></div>`]);
   });
   for(let j=0;j<meds.length;j+=2)pages.push(['药物与随访','药物研读',meds.slice(j,j+2).map(d=>`<article><b>${d.cn} · ${d.en}</b><p>${d.type}　${d.use}</p><p>${d.guide}</p><small>${d.risk}</small></article>`).join('')]);
-  const last=step===pages.length-1,[title,subtitle,html]=pages[step];
+  return pages;
+}
+function training(i,from,step){
+  const t=tracks[i],pages=coursePages(i),last=step===pages.length-1,[title,subtitle,html]=pages[step];
   const exit=from==='help'?'settings':'office:1';
   panel(icon(t.icon)+t.name+' · '+subtitle,`<div class="lesson-index">${t.topic}<b>${step+1} / ${pages.length}</b></div>
   <div class="progress">${pages.map((_,j)=>'<i class="'+(j<=step?'filled':'')+'"></i>').join('')}</div>
