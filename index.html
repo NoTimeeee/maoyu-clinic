@@ -1325,10 +1325,10 @@ dialog:is(.seminar,.exam,.handbook) .inner{flex:1;min-height:0;overflow:auto}
 #catSpot span{position:absolute;left:50%;bottom:calc(100% + .1rem);transform:translateX(-50%);padding:.1rem .5rem;white-space:nowrap;font-size:.95rem;color:#34405a;background:#fffaf0;border:.16rem solid var(--ink);opacity:0;pointer-events:none}
 #catSpot:is(:hover,:focus-visible,.petted) span{opacity:1}
 #stage:is(.story,.settle) #catSpot{display:none}
-.heart{position:fixed;z-index:50;width:1.65rem;height:1.5rem;margin:-.75rem 0 0 -.82rem;pointer-events:none;image-rendering:pixelated;animation:heartUp 1.3s steps(14) both}
-@keyframes heartUp{from{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:1;transform:translate(0,-.6rem)}to{opacity:0;transform:translate(var(--drift),-4.6rem)}}
-@media(prefers-reduced-motion:reduce){.heart{animation-timing-function:linear;transform:translate(var(--drift),-1.6rem)}}
-.cat-pic{display:block;width:6.9rem;height:4.2rem;image-rendering:pixelated;object-fit:contain}
+.heart{position:fixed;z-index:50;width:1.65rem;height:1.5rem;margin:-.75rem 0 0 -.82rem;pointer-events:none;image-rendering:pixelated;animation:heartUp 1.5s steps(18) both}
+@keyframes heartUp{from{opacity:0;transform:scale(.4)}12%{opacity:1;transform:translateY(-.3rem) scale(1.2)}22%{transform:translateY(-.5rem)}50%{transform:translate(.3rem,-1.5rem)}75%{opacity:1;transform:translate(-.2rem,-2.3rem)}to{opacity:0;transform:translate(0,-3rem)}}
+@media(prefers-reduced-motion:reduce){.heart{animation-timing-function:linear;transform:translateY(-1.6rem)}}
+.cat-pic{display:block;width:6.9rem;height:4.8rem;image-rendering:pixelated;object-fit:contain}
 .cat-home{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}.cat-home>div{flex:1 1 12rem}
 button.cat-pet{padding:.3rem .6rem;background:#dce8ee;cursor:pointer}
 .cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem}
@@ -1336,7 +1336,7 @@ button.cat-pet{padding:.3rem .6rem;background:#dce8ee;cursor:pointer}
 .cat-grid button:disabled{opacity:.55}
 .cat-adopt{display:flex;align-items:center;justify-content:space-between;gap:1rem;width:100%;margin:0 0 .8rem;padding:.7rem 1rem;text-align:left}
 .cat-adopt small,.cat-grid small{display:block}
-.cat-meet{display:grid;justify-items:center;gap:.6rem;text-align:center}.cat-meet .cat-pic{width:13.8rem;height:8.4rem}
+.cat-meet{display:grid;justify-items:center;gap:.6rem;text-align:center}.cat-meet .cat-pic{width:13.8rem;height:9.6rem}
 .cat-meet input{width:min(100%,16rem);padding:.6rem .8rem;font:inherit;font-size:1.15rem;text-align:center;color:inherit;background:#fffdf6;border:.2rem solid var(--ink)}
 @media(max-width:760px),(max-aspect-ratio:9/10){.cat-grid{grid-template-columns:repeat(2,1fr)}}
 
@@ -3995,38 +3995,38 @@ const pixels={
  carriage:['assets/pixel/carriage.png?v=202de8456e',557,314],
  hesitate:['assets/pixel/hesitate.png?v=94558c0667',19,15],
  startle:['assets/pixel/startle.png?v=9853c150fe',19,15],
- 'cat-orange0':['assets/pixel/cat-orange0.png?v=de78d9ef0f',46,28],
- 'cat-orange1':['assets/pixel/cat-orange1.png?v=8564f33218',46,28],
- 'cat-orange2':['assets/pixel/cat-orange2.png?v=dfaef8ded0',46,28],
- 'cat-orange3':['assets/pixel/cat-orange3.png?v=a6f31d542f',46,28],
- 'cat-tabby0':['assets/pixel/cat-tabby0.png?v=669cb2ed3a',46,28],
- 'cat-tabby1':['assets/pixel/cat-tabby1.png?v=15f792ee3a',46,28],
- 'cat-tabby2':['assets/pixel/cat-tabby2.png?v=2136c3c42b',46,28],
- 'cat-tabby3':['assets/pixel/cat-tabby3.png?v=551c925b1d',46,28],
- 'cat-calico0':['assets/pixel/cat-calico0.png?v=9ae8d7c9f9',46,28],
- 'cat-calico1':['assets/pixel/cat-calico1.png?v=384818e0c4',46,28],
- 'cat-calico2':['assets/pixel/cat-calico2.png?v=35c132b2cd',46,28],
- 'cat-calico3':['assets/pixel/cat-calico3.png?v=74aaff855a',46,28],
- 'cat-cow0':['assets/pixel/cat-cow0.png?v=e5bba45921',46,28],
- 'cat-cow1':['assets/pixel/cat-cow1.png?v=6abc35a92e',46,28],
- 'cat-cow2':['assets/pixel/cat-cow2.png?v=deda938f7e',46,28],
- 'cat-cow3':['assets/pixel/cat-cow3.png?v=73a3f8fe44',46,28],
- 'cat-black0':['assets/pixel/cat-black0.png?v=3e2eec0441',46,28],
- 'cat-black1':['assets/pixel/cat-black1.png?v=7de0af5110',46,28],
- 'cat-black2':['assets/pixel/cat-black2.png?v=b2926983ea',46,28],
- 'cat-black3':['assets/pixel/cat-black3.png?v=9eff12a5d6',46,28],
- 'cat-white0':['assets/pixel/cat-white0.png?v=b77aae4382',46,28],
- 'cat-white1':['assets/pixel/cat-white1.png?v=d51bce8caf',46,28],
- 'cat-white2':['assets/pixel/cat-white2.png?v=14cb4b78d8',46,28],
- 'cat-white3':['assets/pixel/cat-white3.png?v=7fb15cfd58',46,28],
- 'cat-blue0':['assets/pixel/cat-blue0.png?v=162112a41b',46,28],
- 'cat-blue1':['assets/pixel/cat-blue1.png?v=018c15d5dc',46,28],
- 'cat-blue2':['assets/pixel/cat-blue2.png?v=acb223057a',46,28],
- 'cat-blue3':['assets/pixel/cat-blue3.png?v=70299bce57',46,28],
- 'cat-ragdoll0':['assets/pixel/cat-ragdoll0.png?v=ea71306f57',46,28],
- 'cat-ragdoll1':['assets/pixel/cat-ragdoll1.png?v=e2af46c8d5',46,28],
- 'cat-ragdoll2':['assets/pixel/cat-ragdoll2.png?v=0663d6351c',46,28],
- 'cat-ragdoll3':['assets/pixel/cat-ragdoll3.png?v=e049668751',46,28],
+ 'cat-orange0':['assets/pixel/cat-orange0.png?v=2c013c3f96',46,32],
+ 'cat-orange1':['assets/pixel/cat-orange1.png?v=7a5cf5f8cf',46,32],
+ 'cat-orange2':['assets/pixel/cat-orange2.png?v=f64a2371e5',46,32],
+ 'cat-orange3':['assets/pixel/cat-orange3.png?v=0efb3c8152',46,32],
+ 'cat-tabby0':['assets/pixel/cat-tabby0.png?v=67384fc7ad',46,32],
+ 'cat-tabby1':['assets/pixel/cat-tabby1.png?v=ab632193c0',46,32],
+ 'cat-tabby2':['assets/pixel/cat-tabby2.png?v=51a5f2d35f',46,32],
+ 'cat-tabby3':['assets/pixel/cat-tabby3.png?v=0adf562ab7',46,32],
+ 'cat-calico0':['assets/pixel/cat-calico0.png?v=707df13472',46,32],
+ 'cat-calico1':['assets/pixel/cat-calico1.png?v=f473e89072',46,32],
+ 'cat-calico2':['assets/pixel/cat-calico2.png?v=98dff03e54',46,32],
+ 'cat-calico3':['assets/pixel/cat-calico3.png?v=6a08ec4b43',46,32],
+ 'cat-cow0':['assets/pixel/cat-cow0.png?v=2f7b93695a',46,32],
+ 'cat-cow1':['assets/pixel/cat-cow1.png?v=6eddab6046',46,32],
+ 'cat-cow2':['assets/pixel/cat-cow2.png?v=de3d766a6d',46,32],
+ 'cat-cow3':['assets/pixel/cat-cow3.png?v=42da8aa51d',46,32],
+ 'cat-black0':['assets/pixel/cat-black0.png?v=01a944446d',46,32],
+ 'cat-black1':['assets/pixel/cat-black1.png?v=3bb52f4a50',46,32],
+ 'cat-black2':['assets/pixel/cat-black2.png?v=ab00e51a42',46,32],
+ 'cat-black3':['assets/pixel/cat-black3.png?v=3c2352174d',46,32],
+ 'cat-white0':['assets/pixel/cat-white0.png?v=6ddc3d5d54',46,32],
+ 'cat-white1':['assets/pixel/cat-white1.png?v=ce8d28c717',46,32],
+ 'cat-white2':['assets/pixel/cat-white2.png?v=ef197265de',46,32],
+ 'cat-white3':['assets/pixel/cat-white3.png?v=7faf70fd7d',46,32],
+ 'cat-blue0':['assets/pixel/cat-blue0.png?v=468bdbde4c',46,32],
+ 'cat-blue1':['assets/pixel/cat-blue1.png?v=68ecf03b24',46,32],
+ 'cat-blue2':['assets/pixel/cat-blue2.png?v=9963e2a9a6',46,32],
+ 'cat-blue3':['assets/pixel/cat-blue3.png?v=d1c61e36ed',46,32],
+ 'cat-ragdoll0':['assets/pixel/cat-ragdoll0.png?v=3586205541',46,32],
+ 'cat-ragdoll1':['assets/pixel/cat-ragdoll1.png?v=411bc8f373',46,32],
+ 'cat-ragdoll2':['assets/pixel/cat-ragdoll2.png?v=e32cd771c0',46,32],
+ 'cat-ragdoll3':['assets/pixel/cat-ragdoll3.png?v=3aa64a9f7b',46,32],
  nest:['assets/pixel/nest.png?v=c7f01097a5',50,11],
  heart:['assets/pixel/heart.png?v=cd04b61e62',11,10]
 };
@@ -4126,9 +4126,18 @@ function mew(pitch){
   const {ctx}=audio,t=ctx.currentTime,len=.52+Math.random()*.16,o=ctx.createOscillator(),f=ctx.createBiquadFilter(),g=ctx.createGain(),k=pitch*(.96+Math.random()*.08);
   o.type='sawtooth';f.type='bandpass';f.Q.value=1.6;
   o.frequency.setValueAtTime(520*k,t);o.frequency.linearRampToValueAtTime(790*k,t+len*.3);o.frequency.linearRampToValueAtTime(700*k,t+len*.6);o.frequency.linearRampToValueAtTime(430*k,t+len);
-  f.frequency.setValueAtTime(900,t);f.frequency.linearRampToValueAtTime(2500,t+len*.35);f.frequency.linearRampToValueAtTime(800,t+len);
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.75,t+.07);g.gain.setValueAtTime(.75,t+len*.55);g.gain.linearRampToValueAtTime(0,t+len);
+  f.frequency.setValueAtTime(900,t);f.frequency.linearRampToValueAtTime(1900,t+len*.35);f.frequency.linearRampToValueAtTime(800,t+len);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.45,t+.09);g.gain.setValueAtTime(.45,t+len*.55);g.gain.linearRampToValueAtTime(0,t+len);
   o.connect(f).connect(g).connect(audio.out.fx);o.start(t);o.stop(t+len+.02);
+}
+// 小铃铛：起得轻，慢慢散掉。
+function bell(f,at,len,vol){
+  const {ctx}=audio,t=ctx.currentTime+at;
+  for(const [k,v] of [[1,1],[2,.22],[3,.06]]){
+    const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=f*k;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*v,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+len/k);
+    o.connect(g).connect(audio.out.fx);o.start(t);o.stop(t+len+.02);
+  }
 }
 const sounds={
   tap:()=>tone(620,.05,{to:820,vol:.35}),
@@ -4166,7 +4175,8 @@ const sounds={
   ring:()=>{tone(1047,.7,{vol:.3,wave:'triangle'});tone(2093,.3,{vol:.12,wave:'triangle'});},
   blow:()=>hiss(.5,{from:900,to:1900,vol:.55,rise:.05}),
   meow:()=>mew(1),meowHigh:()=>mew(1.22),meowLow:()=>mew(.8),
-  purr:()=>{for(let i=0;i<14;i++)hiss(.05,{at:i*.065,from:i%7<4?190:240,to:130,vol:.75,rise:.012});}
+  love:()=>{bell(784,0,.5,.3);bell(1175,.11,.75,.26);},
+  purr:()=>{for(let i=0;i<22;i++)hiss(.045,{at:i*.048,from:i%11<6?200:260,to:140,vol:.5*Math.sin(Math.PI*(i%11+1)/12),rise:.015});}
 };
 const sinceLast={};
 function play(name){
@@ -6434,8 +6444,8 @@ function windowCat(){
   if(!state.nest)return '';
   const bed=sprite('nest',0,549);
   if(!state.cat)return bed;
-  const pic=i=>sprite('cat-'+state.cat.kind+i,6,486);
-  return bed+`<g class="cat">${[0,1,2].map(i=>`<g class="cat-day cat${i}">${pic(i)}</g>`).join('')}<g class="cat-night">${pic(3)}<text class="pixel" x="50" y="478">z</text><text class="pixel late" x="66" y="462">z</text></g></g>`;
+  const pic=i=>sprite('cat-'+state.cat.kind+i,6,474);
+  return bed+`<g class="cat">${[0,1,2].map(i=>`<g class="cat-day cat${i}">${pic(i)}</g>`).join('')}<g class="cat-night">${pic(3)}<text class="pixel" x="50" y="466">z</text><text class="pixel late" x="66" y="450">z</text></g></g>`;
 }
 // 画面铺在最底下，点不到，所以在猫的位置上盖一个透明按钮。
 function placeCat(room=[...document.querySelectorAll('.room')].find(r=>r.offsetWidth)){
@@ -6448,23 +6458,25 @@ function placeCat(room=[...document.querySelectorAll('.room')].find(r=>r.offsetW
   spot.setAttribute('aria-label','摸摸'+state.cat.name);spot.firstChild.textContent=state.cat.name;
   // 按底图的 1672×941 换算位置，手机上底图会裁掉一部分。
   const art=room.querySelector('.things').getBoundingClientRect(),box=home.getBoundingClientRect(),u=art.width/1672,h=art.height/941;
-  Object.assign(spot.style,{left:art.left-box.left+6*u+'px',top:art.top-box.top+489*h+'px',width:138*u+'px',height:84*h+'px'});
+  Object.assign(spot.style,{left:art.left-box.left+6*u+'px',top:art.top-box.top+477*h+'px',width:138*u+'px',height:96*h+'px'});
 }
 addEventListener('resize',()=>placeCat());
 
-let petted=0;
+let petted=0,pets=0;
 function pet(){
   if(!state.cat)return;
   const from=document.activeElement?.closest?.('.cat-pet,#catSpot')||[...document.querySelectorAll('.cat-pet,#catSpot')].find(el=>el.offsetWidth);
   if(!from)return;
   const r=from.getBoundingClientRect(),asleep=from.id==='catSpot'&&document.querySelector(stageOpen()?'#stage .room.deep':'#game .room.deep');
-  play(catKinds[state.cat.kind][3]);if(asleep||Math.random()<.4)setTimeout(()=>play('purr'),620);
-  for(let i=0;i<4;i++)setTimeout(()=>{
+  // 平时轻轻一声铃和呼噜，隔几下才叫一声，睡着了不叫。
+  play('love');setTimeout(()=>play(asleep||pets++%4?'purr':catKinds[state.cat.kind][3]),260);
+  // 一次只飘一颗爱心，连着点也不会叠一堆。
+  if(!document.querySelector('.heart')){
     const img=document.createElement('img');img.className='heart';img.src=pixels.heart[0];img.alt='';
-    img.style.cssText=`left:${r.left+r.width*(.2+.2*i)}px;top:${r.top+r.height*.3}px;--drift:${[-1.2,.5,-.4,1.1][i]}rem`;
+    img.style.cssText=`left:${r.left+r.width*.32}px;top:${r.top+r.height*.1}px`;
     // 弹窗在最顶层，爱心要放进弹窗里才看得见。
-    (dialog.open?dialog:document.body).append(img);setTimeout(()=>img.remove(),1300);
-  },i*110);
+    (dialog.open?dialog:document.body).append(img);setTimeout(()=>img.remove(),1500);
+  }
   // 眯起眼睛享受一会儿。
   clearTimeout(petted);from.classList.add('petted');
   const art=[...document.querySelectorAll('.room .cat')].find(el=>el.getBoundingClientRect().width),pic=from.querySelector('.cat-pic');

@@ -15,8 +15,8 @@ function windowCat(){
   if(!state.nest)return '';
   const bed=sprite('nest',0,549);
   if(!state.cat)return bed;
-  const pic=i=>sprite('cat-'+state.cat.kind+i,6,486);
-  return bed+`<g class="cat">${[0,1,2].map(i=>`<g class="cat-day cat${i}">${pic(i)}</g>`).join('')}<g class="cat-night">${pic(3)}<text class="pixel" x="50" y="478">z</text><text class="pixel late" x="66" y="462">z</text></g></g>`;
+  const pic=i=>sprite('cat-'+state.cat.kind+i,6,474);
+  return bed+`<g class="cat">${[0,1,2].map(i=>`<g class="cat-day cat${i}">${pic(i)}</g>`).join('')}<g class="cat-night">${pic(3)}<text class="pixel" x="50" y="466">z</text><text class="pixel late" x="66" y="450">z</text></g></g>`;
 }
 // 画面铺在最底下，点不到，所以在猫的位置上盖一个透明按钮。
 function placeCat(room=[...document.querySelectorAll('.room')].find(r=>r.offsetWidth)){
@@ -29,23 +29,25 @@ function placeCat(room=[...document.querySelectorAll('.room')].find(r=>r.offsetW
   spot.setAttribute('aria-label','摸摸'+state.cat.name);spot.firstChild.textContent=state.cat.name;
   // 按底图的 1672×941 换算位置，手机上底图会裁掉一部分。
   const art=room.querySelector('.things').getBoundingClientRect(),box=home.getBoundingClientRect(),u=art.width/1672,h=art.height/941;
-  Object.assign(spot.style,{left:art.left-box.left+6*u+'px',top:art.top-box.top+489*h+'px',width:138*u+'px',height:84*h+'px'});
+  Object.assign(spot.style,{left:art.left-box.left+6*u+'px',top:art.top-box.top+477*h+'px',width:138*u+'px',height:96*h+'px'});
 }
 addEventListener('resize',()=>placeCat());
 
-let petted=0;
+let petted=0,pets=0;
 function pet(){
   if(!state.cat)return;
   const from=document.activeElement?.closest?.('.cat-pet,#catSpot')||[...document.querySelectorAll('.cat-pet,#catSpot')].find(el=>el.offsetWidth);
   if(!from)return;
   const r=from.getBoundingClientRect(),asleep=from.id==='catSpot'&&document.querySelector(stageOpen()?'#stage .room.deep':'#game .room.deep');
-  play(catKinds[state.cat.kind][3]);if(asleep||Math.random()<.4)setTimeout(()=>play('purr'),620);
-  for(let i=0;i<4;i++)setTimeout(()=>{
+  // 平时轻轻一声铃和呼噜，隔几下才叫一声，睡着了不叫。
+  play('love');setTimeout(()=>play(asleep||pets++%4?'purr':catKinds[state.cat.kind][3]),260);
+  // 一次只飘一颗爱心，连着点也不会叠一堆。
+  if(!document.querySelector('.heart')){
     const img=document.createElement('img');img.className='heart';img.src=pixels.heart[0];img.alt='';
-    img.style.cssText=`left:${r.left+r.width*(.2+.2*i)}px;top:${r.top+r.height*.3}px;--drift:${[-1.2,.5,-.4,1.1][i]}rem`;
+    img.style.cssText=`left:${r.left+r.width*.32}px;top:${r.top+r.height*.1}px`;
     // 弹窗在最顶层，爱心要放进弹窗里才看得见。
-    (dialog.open?dialog:document.body).append(img);setTimeout(()=>img.remove(),1300);
-  },i*110);
+    (dialog.open?dialog:document.body).append(img);setTimeout(()=>img.remove(),1500);
+  }
   // 眯起眼睛享受一会儿。
   clearTimeout(petted);from.classList.add('petted');
   const art=[...document.querySelectorAll('.room .cat')].find(el=>el.getBoundingClientRect().width),pic=from.querySelector('.cat-pic');

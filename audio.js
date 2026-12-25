@@ -88,9 +88,18 @@ function mew(pitch){
   const {ctx}=audio,t=ctx.currentTime,len=.52+Math.random()*.16,o=ctx.createOscillator(),f=ctx.createBiquadFilter(),g=ctx.createGain(),k=pitch*(.96+Math.random()*.08);
   o.type='sawtooth';f.type='bandpass';f.Q.value=1.6;
   o.frequency.setValueAtTime(520*k,t);o.frequency.linearRampToValueAtTime(790*k,t+len*.3);o.frequency.linearRampToValueAtTime(700*k,t+len*.6);o.frequency.linearRampToValueAtTime(430*k,t+len);
-  f.frequency.setValueAtTime(900,t);f.frequency.linearRampToValueAtTime(2500,t+len*.35);f.frequency.linearRampToValueAtTime(800,t+len);
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.75,t+.07);g.gain.setValueAtTime(.75,t+len*.55);g.gain.linearRampToValueAtTime(0,t+len);
+  f.frequency.setValueAtTime(900,t);f.frequency.linearRampToValueAtTime(1900,t+len*.35);f.frequency.linearRampToValueAtTime(800,t+len);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.45,t+.09);g.gain.setValueAtTime(.45,t+len*.55);g.gain.linearRampToValueAtTime(0,t+len);
   o.connect(f).connect(g).connect(audio.out.fx);o.start(t);o.stop(t+len+.02);
+}
+// 小铃铛：起得轻，慢慢散掉。
+function bell(f,at,len,vol){
+  const {ctx}=audio,t=ctx.currentTime+at;
+  for(const [k,v] of [[1,1],[2,.22],[3,.06]]){
+    const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=f*k;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*v,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+len/k);
+    o.connect(g).connect(audio.out.fx);o.start(t);o.stop(t+len+.02);
+  }
 }
 const sounds={
   tap:()=>tone(620,.05,{to:820,vol:.35}),
@@ -128,7 +137,8 @@ const sounds={
   ring:()=>{tone(1047,.7,{vol:.3,wave:'triangle'});tone(2093,.3,{vol:.12,wave:'triangle'});},
   blow:()=>hiss(.5,{from:900,to:1900,vol:.55,rise:.05}),
   meow:()=>mew(1),meowHigh:()=>mew(1.22),meowLow:()=>mew(.8),
-  purr:()=>{for(let i=0;i<14;i++)hiss(.05,{at:i*.065,from:i%7<4?190:240,to:130,vol:.75,rise:.012});}
+  love:()=>{bell(784,0,.5,.3);bell(1175,.11,.75,.26);},
+  purr:()=>{for(let i=0;i<22;i++)hiss(.045,{at:i*.048,from:i%11<6?200:260,to:140,vol:.5*Math.sin(Math.PI*(i%11+1)/12),rise:.015});}
 };
 const sinceLast={};
 function play(name){
