@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#243149">
   <title>猫鱼诊所 Maoyu Clinic</title>
-  <meta name="description" content="猫鱼诊所 Maoyu Clinic，一款中文像素风全科医生模拟游戏。在社区诊所问诊、查体、学习用药安全，逐步解锁新的接诊方向。">
+  <meta name="description" content="猫鱼诊所 Maoyu Clinic，一款中文像素风诊所经营游戏。在社区诊所问诊、查体、学习用药安全，逐步解锁新的接诊方向。">
   <style>*{box-sizing:border-box}
 :root{--ink:#202639;--navy:#283750;--text:#303444;--teal:#266b62;--paper:#fff7e1;--light:#ffedbe;--scale:clamp(13px,min(1.19vw,2.08vh),22px);--hud:4.55rem;--bottom:3.8vh;--side:3.25vw;--tools:4.55rem;--gap:1.14rem;--dialog:7.15rem;font-size:var(--scale);font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;color:var(--text);background:#192335}
 body,h2,h3,p{margin:0}
@@ -297,8 +297,6 @@ dialog .foot{justify-content:flex-end;padding:.78rem 1.58rem 1rem;border-top:1px
 #title{min-height:100vh;min-height:100dvh;isolation:isolate;position:relative;display:flex;align-items:center;color:#fff4d3}
 #title::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0c243abf,#0e243353 36%,transparent 61%);z-index:-1}
 .main-menu{text-align:center;width:34vw;margin:3vh 0 4vh 6vw;filter:drop-shadow(0 .22rem .02rem #14233877)}
-.kicker{font-weight:900;letter-spacing:.08em;display:flex;align-items:center;gap:.7em;justify-content:center;font-size:clamp(15px,1.4vw,3.2vh);text-shadow:0 2px #122335,2px 0 #122335,0 -2px #122335,-2px 0 #122335}
-.kicker .ico{width:2em;height:2em}
 .main-menu h1{font-size:7.36vw;line-height:1.32;margin:.07em 0 .16em;color:#fff3b0;font-weight:1000;letter-spacing:.025em;text-shadow:0 .05em #d9984b,0 .095em #25253a,0 .135em #172435;-webkit-text-stroke:.082em #19293c;paint-order:stroke fill}
 .title-line{display:flex;align-items:center;gap:1rem;width:78%;margin:0 auto 3.7vh}
 .title-line i{flex:1;height:.22rem;background:#fff4c9;box-shadow:0 2px #232738}
@@ -394,7 +392,6 @@ dialog.diagnosis .inner{display:block}
   .title-line{margin-bottom:2vh}
   .main-menu button,.main-menu .guide-btn{height:3.62rem}
   #title footer{text-align:center;padding:.85rem 0}
-  .kicker{font-size:1rem}
   #coach{position:sticky;width:calc(100% - 2 * var(--side));margin:auto;height:0;top:.5rem;left:auto;transform:translateY(.35rem)}
   html:has(#coach .coaching){scroll-padding-top:7rem}
   .coaching .explain{padding:.5rem .72rem}
@@ -2753,7 +2750,7 @@ function titleScreen(){
   dialog.close();$('game').hidden=true;$('title').hidden=false;
   const again=state.started;
   $('title').innerHTML=`<div class="main-menu">
-    <div class="kicker">${icon('bag')} 全 科 医 生 模 拟 器</div><h1>猫鱼诊所</h1>
+    <h1>猫鱼诊所</h1>
     <div class="title-line"><i></i><strong lang="en">Maoyu Clinic</strong><i></i></div>
     ${btn('begin',`<span>▶</span> ${again?'继续执业':'开始执业'}`,'start-btn')}
     <p>${again?`${dateOf().full}　·　已接诊 ${state.history.length} 人`:'首班从全科基础开始'}</p>

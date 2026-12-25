@@ -51,7 +51,7 @@ function titleScreen(){
   dialog.close();$('game').hidden=true;$('title').hidden=false;
   const again=state.started;
   $('title').innerHTML=`<div class="main-menu">
-    <div class="kicker">${icon('bag')} 全 科 医 生 模 拟 器</div><h1>猫鱼诊所</h1>
+    <h1>猫鱼诊所</h1>
     <div class="title-line"><i></i><strong lang="en">Maoyu Clinic</strong><i></i></div>
     ${btn('begin',`<span>▶</span> ${again?'继续执业':'开始执业'}`,'start-btn')}
     <p>${again?`${dateOf().full}　·　已接诊 ${state.history.length} 人`:'首班从全科基础开始'}</p>
