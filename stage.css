@@ -680,3 +680,10 @@ dialog:is(.seminar,.exam,.handbook) .inner{flex:1;min-height:0;overflow:auto}
 .tally fieldset input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .tally fieldset label:has(:checked){border-color:#24584e;background:#d9efe0;box-shadow:inset 0 0 0 1px #24584e;font-weight:bold}
 .tally fieldset label:has(:focus-visible){outline:3px solid #e0a32a;outline-offset:2px}
+
+/* 逐条对照诊断条件 */
+.dsm-ask{font-size:1.1rem}
+.dsm-check h4{display:flex;justify-content:space-between;gap:.6rem;margin:.8rem 0 .1rem;padding:.35rem .5rem;background:#efe0b8;color:#5a4322;font-size:1rem}
+.dsm-check h4 span{font-weight:normal}.dsm-check h4.ok{background:#cfe6d3;color:#1f5b4e}.dsm-check h4.ok::after{content:"✓";margin-left:auto}.dsm-check h4.ok span{margin-left:auto}.dsm-check h4.ok span+*{margin-left:0}
+.dsm-check .dsm-verdict{position:sticky;top:0;z-index:1;display:block;margin:.4rem 0;padding:.55rem .7rem;background:#fff2cf;border:2px solid #d5a24a;line-height:1.5}.dsm-verdict>span{display:block}
+.dsm-check .dsm-verdict.ok{background:#dcefe0;border-color:#2c7968}.dsm-verdict.ok b{color:#1f5b4e}
