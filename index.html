@@ -8021,16 +8021,16 @@ function doorNote(n){
   document.body.append(el);play('door');setTimeout(()=>el.remove(),3200);
 }
 /* 检查时的画面。六格图横三竖二，写法是「图名+第几格」。一格对应一步，步数更多时停在最后一格。没有合适的图就显示这位患者。 */
-const examSheets={v:'assets/exam/do-vitals.webp?v=b8c8b56293',s:'assets/exam/do-sample.webp?v=54aec98b70',l:'assets/exam/do-lab.webp?v=527d7eab2a',m:'assets/exam/do-machine.webp?v=b0583ef8dc',p:'assets/exam/do-special.webp?v=379c111f93',b:'assets/exam/do-body.webp?v=5bdcd25413',x:'assets/exam/do-extra.webp?v=1dcbca6819',
+const examSheets={v:'assets/exam/do-vitals.webp?v=88e64f4533',s:'assets/exam/do-sample.webp?v=eb4c1d8def',l:'assets/exam/do-lab.webp?v=1e311b4139',m:'assets/exam/do-machine.webp?v=daa7b6b569',p:'assets/exam/do-special.webp?v=883e3c7e33',b:'assets/exam/do-body.webp?v=6a99cd3371',x:'assets/exam/do-extra.webp?v=cc364e2c82',
  c:'assets/exam/film-chest.webp?v=7edc33adc3',o:'assets/exam/film-bone.webp?v=4b247c35d6',u:'assets/exam/film-sono.webp?v=aaa4b1b992',k:'assets/exam/look-skin.webp?v=e79cb9e1ec',t:'assets/exam/look-mouth.webp?v=bacb6169f5',e:'assets/exam/look-eye-ear.webp?v=7d9754687a',g:'assets/exam/look-scope.webp?v=5a418463ce'};
-const lungMap='assets/exam/exam-lungs.webp?v=6e307e22ec';
+const lungMap='assets/exam/exam-lungs.webp?v=feb02273d3';
 const labScenes=[
  [/呼气试验/,'l5'],[/肺功能（/,'l6'],[/位置诱发/,'p6'],[/卧立位/,'v1'],[/潜血/,'s4'],[/心电图/,'m3 m3 m3 m3 m1'],[/链球菌/,'b1 b1 s4'],[/快速抗原|流感|拭子/,'s3 s3 s4'],[/视力/,'p4'],[/荧光素/,'x4'],[/峰流速/,'x6'],
  [/音叉/,'p5 p5 - -'],[/指尖|随机血糖/,'s2'],[/X 线/,'m4'],[/超声/,'m6'],[/皮屑|分泌物|便常规/,'l2'],[/尿(?!酸)/,'s5 s5 s5 l2'],[/./,'s6 s1 s1 l1 l3']
 ];
 // 查体先看这一步查哪里，再看整项查体的名称。
-const bodyScenes=[[/扁桃体|咽|口唇|舌|口腔|溃疡|黏膜/,'b1'],[/甲状腺|淋巴结/,'b4'],[/腹|剑突|耻骨上|反跳痛|包块|脾/,'b2'],[/反射/,'b3'],[/^(?!.*下肢).*(肌力|上肢)/,'b6'],[/膝|关节间隙/,'b5'],[/视力/,'p4'],
- [/耳|鼓膜/,'x3'],[/眼(?!站)|睑|结膜|角膜|瞳孔/,'x4'],[/心脏|心律|心肺|双肺/,'x5'],[/皮肤|皮损/,'x2'],[/言语|构音|意识|神志|警觉|接触|精神状态|思维|情绪/,'x1']];
+const bodyScenes=[[/双臂血压|家用血压计/,'v2'],[/脉搏/,'v5'],[/体温/,'v3'],[/张口|牙齿/,'b1'],[/腮腺/,'b4'],[/扁桃体|咽|口唇|舌|口腔|溃疡|黏膜/,'b1'],[/甲状腺|淋巴结/,'b4'],[/腹|剑突|耻骨上|反跳痛|包块|脾/,'b2'],[/反射/,'b3'],[/^(?!.*下肢).*(肌力|上肢)/,'b6'],[/膝|关节间隙/,'b5'],[/视力/,'p4'],
+ [/耳|鼓膜/,'x3'],[/眼(?!站)|睑|结膜|角膜|瞳孔/,'x4'],[/心脏|心律|心率|心音|心肺|双肺|左肺|右肺|呼吸|呼气/,'x5'],[/皮肤|皮损/,'x2'],[/言语|构音|意识|神志|警觉|接触|精神状态|思维|情绪/,'x1']];
 const gearScenes={1:'v6',2:'l4',8:'p1',9:'p2',10:'p3',11:'m6',12:'v2',13:'m2',14:'m5'};
 // 图里的患者都是同一个没有五官的蓝色人形，来的是谁都能用。
 function sceneOf(k,step=0){
