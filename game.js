@@ -255,11 +255,9 @@ function dxForm(){
   setupDiagnoses(v);
 }
 const dxStep=`<div class="dx-pick">
-    <section class="dx-menu">
-      <div class="field"><input type="search" autocomplete="off" maxlength="60" id="dxentry" aria-label="搜索诊断" placeholder="搜索病名"></div>
-      <nav id="dxsections" aria-label="诊断大类"></nav>
-    </section>
-    <nav id="dxtabs" aria-label="诊断小类"></nav>
+    <div class="field"><input type="search" autocomplete="off" maxlength="60" id="dxentry" aria-label="搜索诊断" placeholder="搜索病名、简称或关键词"></div>
+    <nav id="dxsections" aria-label="诊断大类"></nav>
+    <div class="dx-sub"><h3 id="dxgroup"></h3><nav id="dxtabs" aria-label="诊断小类"></nav></div>
     <div id="dxlist" role="group" aria-label="可选诊断"></div>
     <section id="dxdetail" aria-live="polite"></section></div>`;
 function planStep(v){
