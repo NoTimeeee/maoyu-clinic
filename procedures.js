@@ -20,6 +20,7 @@ const labKits=[
  [/皮屑镜检/,['找到隧道末端','滴矿物油','刮取皮屑','镜检']],
  [/皮屑/,['酒精擦拭','刮取边缘皮屑','滴氢氧化钾','镜检']],
  [/分泌物/,['说明并请人陪同','取样','涂片','镜检']],
+ [/妊娠|药物筛查/,['核对姓名','交代留尿方法','滴入试剂','等待读线']],
  [/便常规/,['核对姓名','取标本','涂片','镜检']],
  [/尿(?!酸)/,['核对姓名','交代留尿方法','试纸比色','离心镜检']],
  [/./,['核对姓名','扎止血带','静脉采血','离心分离','滴加试剂','比色读数']]
@@ -101,21 +102,10 @@ function doorNote(n){
   el.innerHTML=icon('people')+`<span>${wait?`来了 ${n} 位没预约的，已经排在后面`:'来了一位没预约的，直接请进来了'}</span>`;
   document.body.append(el);play('door');setTimeout(()=>el.remove(),3200);
 }
-/* 检查时的画面。六格图横三竖二，写法是「图名+第几格」。一格对应一步，步数更多时停在最后一格。没有合适的图就显示这位患者。 */
-const examSheets={v:'assets/exam/do-vitals.webp',s:'assets/exam/do-sample.webp',l:'assets/exam/do-lab.webp',m:'assets/exam/do-machine.webp',p:'assets/exam/do-special.webp',b:'assets/exam/do-body.webp',x:'assets/exam/do-extra.webp',
+/* 六格图横三竖二，写法是「图名+第几格」。do 开头的是设备介绍里的仪器，其余是报告配图。 */
+const examSheets={v:'assets/exam/do-vitals.webp',l:'assets/exam/do-lab.webp',m:'assets/exam/do-machine.webp',p:'assets/exam/do-special.webp',
  c:'assets/exam/film-chest.webp',o:'assets/exam/film-bone.webp',u:'assets/exam/film-sono.webp',k:'assets/exam/look-skin.webp',t:'assets/exam/look-mouth.webp',e:'assets/exam/look-eye-ear.webp',g:'assets/exam/look-scope.webp'};
-const labScenes=[
- [/呼气试验/,'l5'],[/肺功能（/,'l6'],[/位置诱发/,'p6'],[/卧立位/,'v1'],[/潜血/,'s4'],[/心电图/,'m3 m3 m3 m3 m1'],[/链球菌/,'b1 b1 s4'],[/快速抗原|流感|拭子/,'s3 s3 s4'],[/视力/,'p4'],[/荧光素/,'x4'],[/峰流速/,'x6'],
- [/音叉/,'p5 p5 - -'],[/指尖|随机血糖/,'s2'],[/X 线/,'m4'],[/超声/,'m6'],[/皮屑|分泌物|便常规/,'l2'],[/尿(?!酸)/,'s5 s5 s5 l2'],[/./,'s6 s1 s1 l1 l3']
-];
 const gearScenes={1:'v6',2:'l4',8:'p1',9:'p2',10:'p3',11:'m6',12:'v2',13:'m2',14:'m5'};
-// 图里的患者都是同一个没有五官的蓝色人形，来的是谁都能用。
-function sceneOf(k,step=0){
-  const at=list=>{const a=list.split(' '),id=a[Math.min(step,a.length-1)];return id==='-'?'':id;};
-  if(k<6)return '';
-  const name=testName(k);if(/卧立位/.test(name)&&owns(gearNo.cuff))return 'v2';
-  return paperwork.test(name)?'':/裂隙灯|眼压/.test(name)?at('p1'):/动态血压/.test(name)?'p2':/动态心电/.test(name)?'p3':at(labScenes.find(([test])=>test.test(name))[1]);
-}
 const scenePic=(id,cls='')=>{const n=id[1]-1;return `<i class="exam-pic ${cls}" style="background-image:url('${examSheets[id[0]]}');background-position:${n%3*50}% ${n>2?100:0}%"></i>`;};
 function patientPic(){
   const cast=castOf(),kid=kidFace(current(),caseId());
@@ -140,7 +130,7 @@ function benchKit(k){
     help:Array.from({length:6},(_,i)=>i%2?'同一高度换到对侧，听完一次完整的呼吸，左右对照。':['从上往下听，先听左上。请他张口深呼吸。','往下移一格。','再往下，听肺底。'][i/2])};
   if(k===5)return {title:'专项查体 · '+current().exam[0],icon:'exam',steps:checksOf().map(r=>r.split('|')[0]),found:checksOf().map(r=>r.split('|')[1]),help:['点患者身上标出的位置，一处一处查，结果会自动记下来。']};
   const name=testName(k),steps=labKits.find(([test])=>test.test(name))[1];
-  return {title:'检验台 · '+name,icon:'lab',steps,help:['先核对信息，再按顺序完成采样。']};
+  return {title:'检验台 · '+name,icon:'lab',steps,help:['点画面上标出的位置，按顺序做完。']};
 }
 // 结果逐项显示：还没做到的先留空位，窗口大小不变。
 function benchFindings(k,kit,step){
@@ -149,15 +139,13 @@ function benchFindings(k,kit,step){
   if(k===4){const c=current();return [['血压',step>4||all?c.v[2]+' mmHg':''],['体温',all?c.v[0]+' ℃':''],['心率',step>5||all?c.v[1]+' 次/分':''],['血氧饱和度',all?c.v[3]+' %':'']];}
   return kit.lungs?checksOf().map(r=>{const [name,text]=r.split('|');return [name,all?text:''];}):[];
 }
-// 按键的样子跟着动作走：曝光手闸、旋钮、圆形启动键，其余是方键。
-const keyShapes=[[/曝光|走纸/,'go'],[/切换导联|镜检|扫查|离心/,'knob']];
-const keyShape=t=>keyShapes.find(([test])=>test.test(t))?.[1]||'flat';
 function workstation(k,fresh){
   if(fresh){clearTimeout(bench?.hit?.timer);bench={k,step:0,pump:0};}
-  const kit=benchKit(k),{step}=bench,done=step>=kit.steps.length,rows=benchFindings(k,kit,step),view=k<6?scope.viewOf(k,kit,step):null,scene=sceneOf(k,step),keyed=k>5;
-  const pads=()=>kit.steps.map((t,i)=>`<button class="pad ${keyed?'key '+keyShape(t):''} ${i<step?'done':''} ${i===step-1?'just':''}" data-do="sensor:${k*10+i}" ${i===step?'':'disabled'}>${keyed?`<i class="led" aria-hidden="true"></i><i class="cap" aria-hidden="true"></i><span>${t}</span>`:(i<step?'✓ ':'')+t}</button>`).join('');
+  const kit=benchKit(k),{step}=bench,done=step>=kit.steps.length,rows=benchFindings(k,kit,step),view=scope.viewOf(k,kit,step);
+  const pads=()=>kit.steps.map((t,i)=>`<button class="pad ${i<step?'done':''} ${i===step-1?'just':''}" data-do="sensor:${k*10+i}" ${i===step?'':'disabled'}>${(i<step?'✓ ':'')+t}</button>`).join('');
+  const list=k>5?`<ol class="findings steps">${kit.steps.map((t,i)=>`<li class="${i<step?'':i===step?'now':'wait'}"><i aria-hidden="true">${i<step?'✓':i+1}</i><b>${t}</b></li>`).join('')}</ol>`:'';
   panel(icon(kit.icon)+kit.title,`<div class="town-strip">${patient()[0]}　用时约 ${minutesOf(k)} 分钟 <b>${Math.min(step+1,kit.steps.length)} / ${kit.steps.length}</b></div>
-  <div class="check-row">${view?scope.html(k,kit,view,done):`<div class="device bench">${scene?scenePic(scene):patientPic()}<div class="pads ${keyed?'console':''}">${keyed?`<div class="lcd"><b>${done?'完成':step?'进行中':'待机'}</b><span>${done?'结果已送出':'下一步　'+kit.steps[step]}</span><em>${Math.min(step,kit.steps.length)}/${kit.steps.length}</em></div>`:''}${pads()}</div></div>`}
+  <div class="check-row">${view?scope.html(k,kit,view,done):`<div class="device bench">${patientPic()}<div class="pads">${pads()}</div></div>`}${list}
   ${rows.length?`<ul class="findings ${k===4?'pair':''}">${rows.map(([name,text],i)=>`<li class="${text?'':'wait'} ${kit.found&&i===step?'now':''}"><b>${name}</b><span>${text||'—'}</span></li>`).join('')}</ul>`:''}</div>
   <p>${done?(rows.length?'检查做完了，结果也会记进病历。':'检查做完了，报告已经出来。'):kit.help[Math.min(step,kit.help.length-1)]}</p>`,'procedure',
   btn('benchDone',rows.length?'看完了 ›':'查看报告 ›','primary').replace('<button','<button'+(done?'':' disabled')),done?'benchDone':'close');
@@ -201,7 +189,6 @@ function procedureRoute(op,id){
     case 'sensor':{
       const k=Math.floor(n/10),i=n%10;
       if(!bench||bench.k!==k||i!==bench.step)break;
-      if(k>5){runStep(k);break;}
       const kit=benchKit(k),view=scope.viewOf(k,kit,i);
       if(!view){runStep(k);break;}
       if(!bench.hit)benchSound(k,kit);

@@ -1,5 +1,5 @@
 // 检查画面：用代码画的淡色部位图和仪器，患者身上点哪里，手或仪器就到哪里。
-// 画布 240×144，按像素放大。部位在 maps，每一步去哪里、用什么在 rowView 和 vitalView，工具在 tools。
+// 化验和仪器的画面接在 bench.js。画布 240×144，按像素放大。部位在 maps，每一步去哪里、用什么在 rowView 和 vitalView，工具在 tools。
 const scope=(()=>{
 const W=240,H=144,TAU=Math.PI*2;
 const C={bg:'#21364b',body:'#dbe8ea',shade:'#b4cbd3',edge:'#101f33',mark:'#8facb8',tint:'#b5dfd6',deep:'#8cc5bc',skin:'#f3c79c',skin2:'#d79a6e',coat:'#f6eeea',coat2:'#cdbfc8',metal:'#c9d2d8',metal2:'#7d8b98',dark:'#2c3442',red:'#d8604e',gold:'#ffcf62',sore:'#e79a86',screen:'#0d1a20',green:'#7be08a',cyan:'#6fd3e8',wood:'#a8693f'};
@@ -9,7 +9,7 @@ const px=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)
 function poly(p,c,cut=0){
   let a=1e9,b=-1e9;for(const [,y] of p){a=Math.min(a,y);b=Math.max(b,y);}
   g.fillStyle=c;
-  for(let y=Math.max(0,Math.floor(a));y<=Math.min(H-1,b);y++){
+  for(let y=Math.max(-40,Math.floor(a));y<=Math.min(H+40,b);y++){
     const xs=[],s=y+.5;
     for(let i=0;i<p.length;i++){const [x0,y0]=p[i],[x1,y1]=p[(i+1)%p.length];if(y0<=s!==y1<=s)xs.push(x0+(s-y0)/(y1-y0)*(x1-x0));}
     xs.sort((m,n)=>m-n);
@@ -111,7 +111,7 @@ const maps={
   for(let i=0;i<9;i++){const x=70+i*14,y=50-Math.sin(i/8*Math.PI)*9;line([[x,y],[x-5+i*1.6,y-11]],C.edge);}
  },
  ear(o,p){
-  flesh([[-20,-20],[60,-20],[70,40],[66,96],[80,170],[-20,170]]);
+  px(0,0,W,H,C.body);poly(curve([[40,-30],[260,-30],[270,100],[214,126],[184,96],[178,50],[150,2],[96,0],[70,24]]),C.tint);line(curve([[40,150],[84,140],[150,136],[196,150]],false),C.mark);
   const pull=o.pull&&p>=0?hump(p)*7:0,m=([x,y])=>[x+pull*Math.max(0,(90-y)/90),y-pull*Math.max(0,(90-y)/90)];
   flesh([[86,28],[116,10],[150,18],[166,48],[158,82],[142,104],[130,128],[108,132],[98,112],[92,88],[82,60]].map(m));
   line(curve([[98,40],[120,24],[142,32],[152,54],[144,80],[130,96]].map(m),false),C.shade,4);line(curve([[108,52],[122,42],[134,52],[132,74],[118,90],[106,92]].map(m),false),C.mark,2);
@@ -409,6 +409,7 @@ function device(v,sub,p,t){
 const cache={};
 function viewOf(k,kit,step){
   if(k===4)return vitalView(kit,step);
+  if(k>5)return labView(k,kit,step);
   const n=Math.min(step,kit.steps.length-1);
   if(kit.lungs)return {map:'back',pts:[[[92,46],[148,46],[86,74],[154,74],[86,102],[154,102]][n]],tool:'listen',o:lungSound(n)};
   const [name,text]=checksOf()[n].split('|'),view=rowView(current().exam[0],name,text);
@@ -424,8 +425,9 @@ function lungSound(n){
 }
 function paint(cv,view,t){
   g=cv.getContext('2d');px(0,0,W,H,C.bg);
-  const b=bench,hit=b.hit,p=hit?Math.min(1,(performance.now()-hit.at)/1000/hit.dur):-1,sub=b.pump||0,over=b.step>=benchKit(b.k).steps.length,i=Math.min(sub,view.pts.length-1);
+  const b=bench,hit=b.hit,sub=b.pump||0,over=b.step>=benchKit(b.k).steps.length,i=Math.min(sub,view.pts.length-1),p=hit?Math.min(1,(performance.now()-hit.at)/1000/hit.dur):over&&view.keep?1:-1;
   const flip=view.flip?.[i],o={...view.o,...(hit&&p>.25?view.late:{})};
+  o.n=over?view.pts.length:sub+(p>.5?1:0);o.f=over?1:(sub+Math.max(0,p))/view.pts.length;o.at=!hit&&b.mouse&&!over?[flip?W-b.mouse[0]:b.mouse[0],b.mouse[1]]:view.pts[i];
   if(o.last&&i<view.pts.length-1)o.sore=false;
   if(view.arms)o.puff=p>=0?hump(p)*2:0;
   if(view.dev==='mercury'){const m=mercury(view,hit?sub+1:sub,p)/(view.high+30);if(view.step===3||view.step===4)o.puff=m*2;}
@@ -434,7 +436,7 @@ function paint(cv,view,t){
   maps[view.map](o,p,t);
   if(view.dev)device(view,hit?sub+1:sub,p,t);
   // 已经点过的位置留一个小记号
-  if(!view.dev&&!view.flip)for(let j=0;j<(over?view.pts.length:i);j++){const [x,y]=view.pts[j];dot(x,y,4,4,C.edge);dot(x,y,3,3,C.green);}
+  if(!view.dev&&!view.flip&&!view.plain)for(let j=0;j<(over?view.pts.length:i);j++){const [x,y]=view.pts[j];dot(x,y,4,4,C.edge);dot(x,y,3,3,C.green);}
   const spot=view.pts[i],hover=!hit&&b.mouse,[x,y]=hit||!hover?spot:hover;
   if(o.pulse&&p>=0){const u=(t*o.pulse*(o.uneven?1+.3*Math.sin(t*5):1))%1;ring(x,y,6+u*16,5+u*12,C.sore,2);}
   if(!over&&(hit||hover))tools[view.tool](flip&&hover&&!hit?W-x:x,y,hit?p:-1,t,o);
@@ -463,5 +465,5 @@ function html(k,kit,view,done){
   return `<div class="device scope-box"><canvas class="scope" width="${W}" height="${H}" role="img" aria-label="${kit.title}"></canvas>${done?'':`<button class="spot ${x>150?'left':''} ${y>112?'up':''}" data-do="sensor:${k*10+bench.step}" style="left:${x/W*100}%;top:${y/H*100}%"><i aria-hidden="true"></i><span>${name}${many&&!side?`<small>${n+1} / ${view.pts.length}</small>`:''}</span></button>`}</div>`;
 }
 const timeOf=view=>view.dur||dur[view.tool]||1;
-return {viewOf,html,run,press,paint};
+return {viewOf,html,run,press,paint,art:{W,H,TAU,C,px,poly,curve,line,oval,dot,ring,flesh,box,turn,digits,wide,ease,hump,maps,tools,dur,at,pen:()=>g}};
 })();

@@ -350,31 +350,8 @@ canvas.scope{display:block;width:100%;height:100%;image-rendering:pixelated}
 .gear-shot{background:#21364b;border:.18rem solid #14233a;border-radius:.4rem;margin-bottom:.7rem;padding:.4rem}
 .pad small{display:block;font-size:.85rem}
 .pad.done:disabled{background:#2d6b5f;color:#e6fff4}
-/* 仪器面板：米灰外壳、液晶屏和带指示灯的按键 */
-.pads.console{align-self:stretch;gap:.55rem .5rem;padding:.8rem .7rem;border:.2rem solid #14233a;border-radius:.5rem;background:#d9cdb2;box-shadow:inset 0 .22rem #f3ead2,inset 0 -.3rem #a8997a;justify-content:center;align-items:flex-start}
-.lcd{flex:0 0 100%;display:flex;align-items:center;gap:.7rem;padding:.4rem .7rem;border:.2rem solid #3a3d3a;background:#a9bd98;color:#1f2c22;font-family:Consolas,monospace;box-shadow:inset .15rem .15rem #7f9472}
-.lcd span{flex:1}.lcd em{font-style:normal}
-.lcd small{width:3.2em;font-size:.72rem}
-.console .key{display:grid;justify-items:center;gap:.25rem;width:5.6rem;padding:.3rem .1rem;background:none;border:0;box-shadow:none;color:#3a3026;font-size:.88rem;line-height:1.25;opacity:1}
-.console .key span{text-wrap:balance}
-.console .key:disabled,.console .key.done:disabled{background:none;color:#6d614e;opacity:1}
-.console .key:enabled{color:#2a1c14}
-.console .key:disabled{filter:none}
-.lcd :is(span,b,button,a,.term){color:inherit}
-.key .led{width:.6rem;height:.6rem;border-radius:50%;background:#7a7260;border:.12rem solid #3a3026}
-.key:enabled .led{background:#ffb43c;box-shadow:0 0 .4rem #ffb43c;animation:led 1s steps(2) infinite}
-.key.done .led{background:#57d07a}
-@keyframes led{50%{background:#7a5a24;box-shadow:none}}
-.still .key .led{animation:none}
-.key .cap{display:block;width:3.4rem;height:2rem;border:.18rem solid #2f2820;border-radius:.3rem;background:#efe7d3;box-shadow:inset 0 .16rem #fffaf0,inset 0 -.25rem #b9ab8c,0 .2rem #4a4032}
-.key.go .cap,.key.knob .cap{width:2.7rem;height:2.7rem;border-radius:50%}
-.key.go .cap{background:#3da35d;box-shadow:inset 0 .2rem #86dd9d,inset 0 -.3rem #1f6b39,0 .2rem #4a4032}
-.key.knob .cap{background:linear-gradient(90deg,transparent 44%,#f3ead2 44% 56%,transparent 56%) 50% 0/100% 45% no-repeat,#4b4f57;box-shadow:inset 0 -.25rem #2b2e35,0 .2rem #4a4032;transform:rotate(-40deg)}
-.key.knob.done .cap{transform:rotate(40deg)}
-.key:disabled .cap{filter:saturate(.55) brightness(.93)}
-.key:enabled:hover .cap{filter:brightness(1.1)}
-.key:enabled:active .cap{transform:translateY(.16rem);box-shadow:inset 0 .2rem #0004}
-.console .pad.just{animation:none}
+.findings.steps i{flex:none;width:1.5rem;font-style:normal;font-weight:bold;text-align:center;color:#2d6b5f}
+.findings.steps .wait i{color:#9a8f7c}
 .door-note{position:fixed;z-index:40;top:4.6rem;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:.5rem;padding:.55rem .9rem;background:#fff6dd;color:#2a2335;border:.2rem solid #3b2b2b;box-shadow:.2rem .2rem 0 #33213455;font-weight:bold;pointer-events:none;max-width:92vw}
 .door-note .ico{width:1.6rem;height:1.6rem}
 .findings{list-style:none;margin:.8rem 0;padding:0;display:grid;gap:.35rem}

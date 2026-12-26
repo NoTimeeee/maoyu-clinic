@@ -61,6 +61,17 @@ const testCells=[
 ];
 // 疼痛部位的片子没有异常时，按主诉的部位配。
 const boneCells=[[/踝/,'o5','踝关节正位'],[/肩/,'o4','肩关节正位'],[/手麻|手腕/,'o6','手腕正位']];
+// 按报告文字决定心电图画哪一种、多快。
+const ecgOf=text=>[/抬高/.test(text)&&!/无 ?ST|未见 ?ST/.test(text)?'st':/绝对不齐/.test(text)?'af':/无固定关系/.test(text)?'block':/U 波\|明显/.test(text)?'lowk':'sinus',+(text.match(/(?:^|,)心室?率\|(\d+)/)?.[1]||current().v[1])];
+// 片子和镜下用哪一格：[格子, 说明, 是不是胸片]
+function filmOf(name,text){
+  const c=current();
+  if(/胸部 X/.test(name))return ['c'+(/气胸线/.test(text)?4:/右上肺\|斑片/.test(text)?3:/斑片/.test(text)?2:/透亮|过度充气/.test(text)?5:c.child?6:1),'后前位　R 为患者右侧',true];
+  const shot=testCells.find(([test,want])=>test.test(name)&&want.test(text));
+  if(shot)return [shot[2],shot[3]];
+  const bone=/疼痛部位/.test(name)&&/骨皮质\|连续/.test(text)&&!/肿胀|变窄/.test(text)&&boneCells.find(([test])=>test.test(c.main));
+  return bone?[bone[1],bone[2]]:null;
+}
 // 哪份报告配哪张图。
 function chartArt(k,rows){
   const c=current(),text=rows.join(),name=k>=6&&k<200?testName(k):'';
@@ -69,15 +80,9 @@ function chartArt(k,rows){
     return look?cellFigure(look[1],look[2]):'';
   }
   if(/心电图/.test(name)&&!/既往|动态/.test(name)){
-    const rate=+(text.match(/(?:^|,)心室?率\|(\d+)/)?.[1]||c.v[1]),kind=/抬高/.test(text)&&!/无 ?ST|未见 ?ST/.test(text)?'st':/绝对不齐/.test(text)?'af':/无固定关系/.test(text)?'block':/U 波\|明显/.test(text)?'lowk':'sinus';
+    const [kind,rate]=ecgOf(text);
     return artFigure(ecgPicture(kind,rate),'Ⅱ 导联　25 mm/s　10 mm/mV','ecg')+tipOnce('ecg','看心电图','先看快慢，再看间距齐不齐，每个波前面有没有小小的 P 波，最后看 ST 段有没有抬高。');
   }
-  if(/胸部 X/.test(name)){
-    const cell=/气胸线/.test(text)?4:/右上肺\|斑片/.test(text)?3:/斑片/.test(text)?2:/透亮|过度充气/.test(text)?5:c.child?6:1;
-    return cellFigure('c'+cell,'后前位　R 为患者右侧','film')+tipOnce('film','看胸片','先看两侧肺野一样不一样黑，再看心影大小和膈肌的位置。片子的左边是患者的右边。');
-  }
-  const shot=testCells.find(([test,want])=>test.test(name)&&want.test(text));
-  if(shot)return cellFigure(shot[2],shot[3],'film');
-  if(/疼痛部位/.test(name)&&/骨皮质\|连续/.test(text)&&!/肿胀|变窄/.test(text)){const bone=boneCells.find(([test])=>test.test(c.main));if(bone)return cellFigure(bone[1],bone[2],'film');}
-  return '';
+  const film=filmOf(name,text);
+  return film?cellFigure(film[0],film[1],'film')+(film[2]?tipOnce('film','看胸片','先看两侧肺野一样不一样黑，再看心影大小和膈肌的位置。片子的左边是患者的右边。'):''):'';
 }
