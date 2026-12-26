@@ -1237,15 +1237,15 @@ button.chip.drug:hover{background:#d9f0df}
 .dx-top li{display:flex;align-items:center;gap:.4rem}
 .dx-top li b{display:grid;place-items:center;width:1.5rem;height:1.5rem;background:#e6d5ae;color:#6d5a3c;font-size:.88rem}
 .dx-top [aria-current]{color:#19594e;font-weight:bold}.dx-top [aria-current] b{background:var(--teal);color:#fff9df}
-.dx-pick{display:grid;grid-template:auto auto minmax(0,1fr)/9.4rem minmax(0,1fr) minmax(0,1.35fr);gap:.8rem 1.1rem;height:min(31rem,64dvh)}
-.dx-pick .field{grid-column:1/-1}.dx-pick .field input{padding:.5rem .8rem}
+.dx-pick{display:grid;grid-template:auto auto minmax(0,1fr)/9.4rem minmax(0,1.15fr) minmax(0,1.2fr);gap:.8rem 1.1rem;height:min(30rem,62dvh)}
+.dx-pick .field{grid-column:1/3}.dx-pick .field input{padding:.5rem .8rem}
 #dxsections,#dxlist,#dxdetail{overflow:auto;scrollbar-width:thin;scrollbar-color:#b2a17b transparent}
 #dxsections{grid-row:2/-1;display:flex;flex-direction:column;border-right:1px solid #dcc9a0}
 #dxsections button{flex:none;text-align:left;padding:.42rem .8rem;color:#33292a}
 #dxsections button:hover{background:#f7ebcd}
 #dxsections button[aria-pressed=true]{background:var(--teal);color:#fff9df;font-weight:bold}
 /* 小类用底线标签，和左侧的主菜单分开 */
-.dx-sub{grid-column:2/-1;display:flex;align-items:flex-end;gap:1.2rem;border-bottom:2px solid #dcc9a0}
+.dx-sub{grid-column:2;display:flex;align-items:flex-end;gap:1.2rem;border-bottom:2px solid #dcc9a0}
 #dxtabs{display:flex;flex-wrap:wrap;gap:0 1.1rem;font-size:.92rem}
 #dxtabs button{margin-bottom:-2px;padding:.3rem .1rem .4rem;border-bottom:3px solid transparent;color:#706247}
 #dxtabs button:hover{color:#33292a}
@@ -1254,7 +1254,7 @@ button.chip.drug:hover{background:#d9f0df}
 #dxlist [data-dx]{display:flex;justify-content:space-between;gap:.4rem;width:100%;text-align:left;padding:.62rem .7rem;border-bottom:1px solid #eadcb9;line-height:1.4}
 #dxlist [data-dx]:hover{background:#f7ebcd}
 #dxlist [aria-pressed=true]{background:#e0efdc;color:#19594e;font-weight:bold}
-#dxdetail{padding:1rem 1.2rem;background:#fffdf4;border:1px solid #dcc9a0}
+#dxdetail{grid-area:1/3/-1/4;padding:1rem 1.2rem;background:#fffdf4;border:1px solid #dcc9a0}
 #dxdetail>small{display:none}#dxdetail h3{margin:0 0 .4rem;font-size:1.2rem}#dxdetail p{margin:.3rem 0 .9rem}
 #dxdetail .dx-blank{margin:0;color:#7d6d50}
 .diagnosis .foot .call-link{margin-right:.8rem;margin-left:auto}.diagnosis .foot .text-btn:first-child{margin-right:0}
@@ -1282,10 +1282,9 @@ button.chip.drug:hover{background:#d9f0df}
  .dx-pick{grid-template:auto auto 38dvh auto/6.4rem minmax(0,1fr);height:auto;gap:.6rem .7rem}
  .dx-pick .field input{font-size:16px}
  #dxsections{grid-row:2/4}#dxsections button{padding:.5rem .4rem}
- .dx-sub{grid-column:2}
  #dxtabs{gap:0 .9rem}#dxtabs button{padding:.45rem 0}
  #dxlist{grid-column:2}#dxlist [data-dx]{min-height:2.9rem;align-items:center}
- #dxdetail{grid-column:1/-1;overflow:visible}
+ #dxdetail{grid-area:4/1/5/-1;overflow:visible}
  .order-row{grid-template-columns:1fr;gap:.5rem}
  .order .grid{grid-template-columns:1fr}
  .diagnosis .foot .primary{min-width:0}
@@ -3794,7 +3793,7 @@ const dxMenu=[
   ['心血管',[['血压','高血压（初次发现）|高血压控制稳定|高血压急症|白大衣高血压|隐匿性高血压|夜间高血压|药物相关血压升高|药物相关低血压|降压药过量'],['胸痛与心衰','疑似急性冠脉综合征|稳定型心绞痛|胸壁肌肉拉伤|心力衰竭'],['心律','心房颤动|阵发性室上性心动过速|室性早搏|三度房室传导阻滞'],['血栓','疑似肺栓塞|下肢深静脉血栓']]],
   ['消化与代谢',[['胃肠','急性胃肠炎|单纯胃肠炎|胃食管反流|消化性溃疡|功能性便秘|肠梗阻|急性阑尾炎'],['内分泌','2 型糖尿病|低血糖|甲状腺功能亢进|甲状腺功能减退'],['贫血与电解质','缺铁性贫血|疑似维生素 B12 缺乏|低钾血症']]],
   ['神经与睡眠',[['头痛与头晕','紧张性头痛|偏头痛|良性阵发性位置性眩晕'],['脑与神经','疑似短暂性脑缺血发作|颈椎病|糖尿病周围神经病变|良性生理性震颤'],['睡眠','短期失眠|单纯短期失眠|短期失眠明显改善|单纯失眠|慢性失眠|严重慢性失眠|单纯睡眠不足|睡眠呼吸暂停']]],
-  ['精神心理',[['抑郁','重性抑郁障碍|抑郁症复发|持续性抑郁障碍|产后情绪低落'],['双相','双相Ⅰ型障碍（躁狂发作）|双相Ⅱ型障碍（抑郁发作）|躁狂复发'],['焦虑','广泛性焦虑障碍|单纯焦虑|惊恐障碍|惊恐发作|单次惊恐发作|社交焦虑障碍|场所恐怖症'],['强迫与应激','强迫症|适应障碍|急性应激障碍|创伤后应激障碍'],['精神病性','短暂精神病性障碍|精神分裂症样障碍|精神分裂症|妄想障碍'],['发育、进食与物质','注意缺陷多动障碍|神经性贪食|神经性厌食|酒精使用障碍']]],
+  ['精神心理',[['抑郁','重性抑郁障碍|抑郁症复发|持续性抑郁障碍|产后情绪低落'],['双相','双相Ⅰ型障碍（躁狂发作）|双相Ⅱ型障碍（抑郁发作）|躁狂复发'],['焦虑','广泛性焦虑障碍|单纯焦虑|惊恐障碍|惊恐发作|单次惊恐发作|社交焦虑障碍|场所恐怖症'],['强迫与应激','强迫症|适应障碍|急性应激障碍|创伤后应激障碍'],['精神病性','短暂精神病性障碍|精神分裂症样障碍|精神分裂症|妄想障碍'],['其他','注意缺陷多动障碍|神经性贪食|神经性厌食|酒精使用障碍']]],
   ['皮肤',[['过敏与炎症','急性荨麻疹|湿疹|接触性皮炎|银屑病|玫瑰糠疹|冻疮'],['感染','体癣|带状疱疹|脓疱疮|蜂窝织炎|疥疮']]],
   ['骨骼肌肉',[['肩与手','肩周炎|肩袖损伤|腕管综合征|桡骨远端骨折'],['腰背','急性腰肌扭伤|腰椎间盘突出|腰椎压缩性骨折|疑似马尾综合征'],['膝与踝','踝关节扭伤|踝部骨折|跟腱断裂|膝骨关节炎'],['关节炎','痛风性关节炎|化脓性关节炎']]],
   ['妇产与泌尿',[['泌尿','尿路感染|急性膀胱炎|急性肾盂肾炎|肾结石|前列腺增生'],['妇产','原发性痛经|子宫内膜异位症|外阴阴道念珠菌病|细菌性阴道病|疑似异位妊娠']]],
