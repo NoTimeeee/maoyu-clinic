@@ -27,7 +27,7 @@ function styleArt(cls,pseudo){
 }
 async function prepareArt(){
   const now=seasonClass[dateOf().season],room=s=>[styleArt('room '+s),styleArt('room '+s,'::before')];
-  const queue=[...room(now),...peopleArt.map(a=>a[0]),...Object.entries(pixels).filter(([k])=>!k.startsWith('cat-')||k.slice(4,-1)===state.cat?.kind).map(([,p])=>p[0]),styleArt('town-face sheet0'),styleArt('town-face sheet1'),...peopleArt.flatMap(a=>a.slice(1)),...Object.values(seasonClass).flatMap(room),styleArt('dish-pic'),styleArt('morning'),...mainPictures()].filter(Boolean);
+  const queue=[...room(now),...peopleArt.map(a=>a[0]),...Object.entries(pixels).filter(([k])=>!k.startsWith('cat-')||k.slice(4,-1)===state.cat?.kind).map(([,p])=>p[0]),styleArt('town-face sheet0'),styleArt('town-face sheet1'),...peopleArt.flatMap(a=>a.slice(1)),...Object.values(seasonClass).flatMap(room),styleArt('dish-pic'),styleArt('morning'),...Object.values(examSheets),lungMap,...mainPictures()].filter(Boolean);
   // 四张四张地下载，先要用的排前面。
   for(let i=0;i<queue.length;i+=4)await Promise.all(queue.slice(i,i+4).map(src=>fetchArt(src).wait));
 }

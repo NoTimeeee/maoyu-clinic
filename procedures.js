@@ -8,7 +8,7 @@ const labKits=[
  [/位置诱发/,['说明会短暂头晕','头转向一侧','快速躺下观察眼睛','坐起，换另一侧']],
  [/潜血/,['核对饮食和用药','取标本','滴入试剂','读取显色']],
  [/心电图/,['擦净皮肤','涂导电膏','夹四肢导联','吸胸前导联','静卧走纸','逐个切换导联']],
- [/抗原|拭子/,['核对姓名','采集拭子','滴入试剂','等待读线']],
+ [/快速抗原|流感|拭子/,['核对姓名','采集拭子','滴入试剂','等待读线']],
  [/卧立位/,['平卧五分钟','卧位测量','扶患者起立','站立复测']],
  [/视力/,['站好距离','遮住一只眼','逐行辨认','换另一只眼']],
  [/荧光素/,['核对过敏史','滴入染色剂','蓝光下观察','冲洗干净']],
@@ -20,13 +20,13 @@ const labKits=[
  [/皮屑/,['酒精擦拭','刮取边缘皮屑','滴氢氧化钾','镜检']],
  [/分泌物/,['说明并请人陪同','取样','涂片','镜检']],
  [/便常规/,['核对姓名','取标本','涂片','镜检']],
- [/尿/,['核对姓名','交代留尿方法','试纸比色','离心镜检']],
+ [/尿(?!酸)/,['核对姓名','交代留尿方法','试纸比色','离心镜检']],
  [/./,['核对姓名','扎止血带','静脉采血','离心分离','滴加试剂','比色读数']]
 ];
 // 汞柱血压计：打气和放气都要按好几下。{第几步: 按几下}
 const pumpGoals={3:8,4:4};
 // 每一项在游戏里花多少分钟。抽血要等结果，同一管血加做别的项目只多几分钟。
-const labTime=[[/动态/,6],[/裂隙灯|眼压/,5],[/呼气试验/,35],[/肺功能（/,20],[/位置诱发/,5],[/潜血/,10],[/视力|荧光素|音叉/,5],[/心电图/,8],[/抗原|拭子/,15],[/卧立位/,12],[/峰流速/,20],[/指尖|随机血糖/,3],[/X 线/,25],[/超声/,20],[/皮屑|分泌物|便常规/,15],[/尿/,10],[/./,20]];
+const labTime=[[/动态/,6],[/裂隙灯|眼压/,5],[/呼气试验/,35],[/肺功能（/,20],[/位置诱发/,5],[/潜血/,10],[/视力|荧光素|音叉/,5],[/心电图/,8],[/快速抗原|流感|拭子/,15],[/卧立位/,12],[/峰流速/,20],[/指尖|随机血糖/,3],[/X 线/,25],[/超声/,20],[/皮屑|分泌物|便常规/,15],[/尿(?!酸)/,10],[/./,20]];
 const isBlood=k=>(k===6||k===7||k>=100&&k<200)&&!paperwork.test(testName(k))&&labTime.find(([t])=>t.test(testName(k)))[1]===20&&!/峰流速|超声/.test(testName(k));
 function minutesOf(k){
   if(isAsk(k))return 3;
@@ -86,6 +86,37 @@ function walkIn(last){
   const wait=state.line.length-1-index();renderHud();
   panel(icon('people')+'门口来人了',`<p>现在 ${clock(state.now)}，离 17:00 关门还有 ${closing-state.now} 分钟。周岚探头进来：“外面来了位没预约的，${last?'现在看吗？':`前面还有 ${wait} 位，要排在后面吗？`}”</p>`,'fund',btn('goHome',last?'今天就到这儿':'请改天再来','text-btn')+btn('walkIn',last?'请进来 ›':'排在后面 ›','primary'),'');
 }
+/* 检查时的画面。六格图横三竖二，写法是「图名+第几格」。一格对应一步，步数更多时停在最后一格。没有合适的图就显示这位患者。 */
+const examSheets={v:'assets/exam/do-vitals.webp',s:'assets/exam/do-sample.webp',l:'assets/exam/do-lab.webp',m:'assets/exam/do-machine.webp',p:'assets/exam/do-special.webp',b:'assets/exam/do-body.webp'};
+const lungMap='assets/exam/exam-lungs.webp';
+const labScenes=[
+ [/呼气试验/,'l5'],[/肺功能（/,'l6'],[/位置诱发/,'p6'],[/卧立位/,'v1'],[/潜血/,'s4'],[/心电图/,'m3 m3 m3 m3 m1'],[/链球菌/,'b1 b1 s4'],[/快速抗原|流感|拭子/,'s3 s3 s4'],[/视力/,'p4'],[/荧光素|峰流速/,''],
+ [/音叉/,'p5'],[/指尖|随机血糖/,'s2'],[/X 线/,'m4'],[/超声/,'m6'],[/皮屑|分泌物|便常规/,'l2'],[/尿(?!酸)/,'s5 s5 s5 l2'],[/./,'s6 s1 s1 l1 l3']
+];
+// 查体先看这一步查哪里，再看整项查体的名称。
+const bodyScenes=[[/扁桃体|咽|口唇|舌|口腔|溃疡|黏膜/,'b1'],[/甲状腺|淋巴结/,'b4'],[/腹|剑突|耻骨上|反跳痛|包块|脾/,'b2'],[/反射/,'b3'],[/膝|关节间隙/,'b5'],[/视力/,'p4']];
+const gearScenes={1:'v6',2:'l4',8:'p1',9:'p2',10:'p3',11:'m6',12:'v2',13:'m2',14:'m5'};
+function sceneOf(k,step=0){
+  const at=list=>{const a=list.split(' ');return a[Math.min(step,a.length-1)];};
+  if(k===4)return owns(1)?'v6':owns(gearNo.cuff)?'v2':at('v3 v1 v1 v1 v1 v5 v4');
+  if(k===5){
+    const title=current().exam[0],rows=checksOf().map(r=>r.split('|')[0]),find=t=>bodyScenes.find(([test])=>test.test(t))?.[1];
+    return (/外阴|直肠/.test(title)?'':find(rows[Math.min(step,rows.length-1)]||'')||!/[与及和、]/.test(title)&&find(title))||'';
+  }
+  const name=testName(k);if(/卧立位/.test(name)&&owns(gearNo.cuff))return 'v2';
+  return paperwork.test(name)?'':/裂隙灯|眼压/.test(name)?'p1':/动态血压/.test(name)?'p2':/动态心电/.test(name)?'p3':at(labScenes.find(([test])=>test.test(name))[1]);
+}
+const scenePic=(id,cls='')=>{const n=id[1]-1;return `<i class="exam-pic ${cls}" style="background-image:url('${examSheets[id[0]]}');background-position:${n%3*50}% ${n>2?100:0}%"></i>`;};
+function patientPic(){
+  const cast=castOf(),kid=kidFace(current(),caseId());
+  return `<i class="exam-pic who" style="${kid?faceStyle(...kid):faceStyle(cast?.face??current().p,cast?.outfit||0)}"></i>`;
+}
+// 设备自己出结果的，报告里放一张设备在用的图。
+function reportPic(k){
+  if(k<4||k>=200)return '';
+  const g=k===4?(owns(1)?1:owns(gearNo.cuff)?gearNo.cuff:null):gearOf(k),id=g!=null&&owns(g)&&gearScenes[g];
+  return id?`<figure class="chart-art used">${scenePic(id)}<figcaption>${equipment[g][0]}</figcaption></figure>`:'';
+}
 let bench=null;
 const testName=k=>labFor(k)?.[1]||current().tests[k-6][0];
 function manualCheck(k){
@@ -115,14 +146,14 @@ function benchFindings(k,kit,step){
 }
 function workstation(k,fresh){
   if(fresh){bench={k,step:0,pump:0};}
-  const kit=benchKit(k),{step,pump}=bench,at=kit.pump??-1,cuff=k===4&&at>0&&step>=at&&step<=at+2,done=step>=kit.steps.length,goal=pumpGoals[step],rows=benchFindings(k,kit,step);
+  const kit=benchKit(k),{step,pump}=bench,at=kit.pump??-1,cuff=k===4&&at>0&&step>=at&&step<=at+2,done=step>=kit.steps.length,goal=pumpGoals[step],rows=benchFindings(k,kit,step),scene=kit.lungs?'':sceneOf(k,step);
   const pads=kit.steps.map((t,i)=>`<button class="pad ${i<step?'done':''} ${i===step-1?'just':''}" data-do="sensor:${k*10+i}" ${i===step?'':'disabled'}>${i<step?'✓ ':''}${t}${at>0&&i===step&&goal?`<small>${pump} / ${goal}</small>`:''}</button>`).join('');
   // 打气打到收缩压以上 30，再一点点放到舒张压以下。
   const [high,low]=current().v[2].split('/').map(Number),mark=at<0||step<at?0:step===at?Math.round((high+30)*pump/pumpGoals[at]):step===at+1?Math.round(high+30-(high+40-low)*pump/pumpGoals[at+1]):0,level=mark/220;
   panel(icon(kit.icon)+kit.title,`<div class="town-strip">${patient()[0]}　用时约 ${minutesOf(k)} 分钟 <b>${Math.min(step+1,kit.steps.length)} / ${kit.steps.length}</b></div>
-  <div class="device ${kit.lungs?'lungs':'bench'}">${kit.lungs?'<svg viewBox="0 0 300 180"><path fill="#49687a" d="M119 5H181V22L244 40 275 89 230 111V178H70V111L25 89 56 40 119 22Z"/><path stroke="#f9ddae" stroke-width="7" fill="none" d="M150 27V68L110 112M150 68L190 112"/><path fill="#92c9bd" d="M140 55Q78 54 81 153L140 137ZM160 55Q222 54 219 153L160 137Z"/></svg>':''}${pads}
-  ${k===4&&at>0?`<div class="gauge ${cuff?'':'idle'}" aria-hidden="true"><i style="height:${Math.round(level*100)}%"></i><b>${mark}</b><small>mmHg</small></div>`:''}</div>
-  ${rows.length?`<ul class="findings">${rows.map(([name,text])=>`<li class="${text?'':'wait'}"><b>${name}</b><span>${text||'—'}</span></li>`).join('')}</ul>`:''}
+  <div class="device ${kit.lungs?'lungs':'bench'}"${kit.lungs?` style="background-image:url('${lungMap}')"`:''}>${kit.lungs?'':scene?scenePic(scene):patientPic()}<div class="pads">${pads}
+  ${k===4&&at>0?`<div class="gauge ${cuff?'':'idle'}" aria-hidden="true"><i style="height:${Math.round(level*100)}%"></i><b>${mark}</b><small>mmHg</small></div>`:''}</div></div>
+  ${rows.length?`<ul class="findings ${k===4?'pair':''}">${rows.map(([name,text])=>`<li class="${text?'':'wait'}"><b>${name}</b><span>${text||'—'}</span></li>`).join('')}</ul>`:''}
   <p>${done?(rows.length?'检查做完了，结果也会记进病历。':'检查做完了，报告已经出来。'):kit.help[Math.min(step,kit.help.length-1)]}</p>`,'procedure',
   btn('benchDone',rows.length?'看完了 ›':'查看报告 ›','primary').replace('<button','<button'+(done?'':' disabled')),done?'benchDone':'close');
 }

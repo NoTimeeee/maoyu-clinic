@@ -267,15 +267,15 @@ function report(k){
     rows=c.examRows||examRows[id];summary=note;
   }else if(k===3){kind='档案室 · 既往记录';rows=['职业|'+patient()[3],'病历来源|社区健康档案'];}
   else{[kind,...rows]=c.reportPatch?.[k-6]||reports[id][k-6];}
-  const ref=rows.some(r=>r.split('|').length===3);
+  const ref=rows.some(r=>r.split('|').length===3),art=chartArt(k,rows);
   return `<div class="report" role="region" aria-label="检查报告">
     <div class="report-name">${icon(k===3?'folder':k<6?'exam':'lab')}<b>${title}</b>${btn('chart','返回病历','text-btn')}</div>
     <div class="report-id">${name}　${patient()[1]}　${patient()[2]} 岁<span>No. ${serial(number())} · ${clock(state.visit.stamps?.[k]??state.now)}</span></div>
     <div class="type-line">${kind}${k===6&&hasScale(id)?btn('scale:'+fixedSheets[id][0],'复核答卷','text-btn'):''}</div>
     <table><thead><tr><th>项目</th><th>结果</th>${ref?'<th>本院参考</th>':''}</tr></thead>
     <tbody>${rows.map(row=>{const [label,value,range]=row.split('|');return `<tr><td>${label}</td><td class="${value==='阳性'||/[↑↓]/.test(value)||value.includes('抬高')||value.includes('→')?'flag':''}">${value}</td>${ref?`<td>${range||'—'}</td>`:''}</tr>`;}).join('')}</tbody></table>
-    ${chartArt(k,rows)}${k>3&&c.hard?'':`<div class="impression"><b>${k===3?'既往摘要':k===5?'查体提示':'报告提示'}</b>${summary}</div>`}
-    ${reportNotes(k)}
+    ${art}${k>3&&c.hard?'':`<div class="impression"><b>${k===3?'既往摘要':k===5?'查体提示':'报告提示'}</b>${summary}</div>`}
+    ${reportNotes(k)}${art?'':reportPic(k)}
     ${coaching()&&mobile()?btn(guideStep().target,'带教下一步 · '+guideStep().label+' ›','text-btn report-guide'):''}
   </div>`;
 }

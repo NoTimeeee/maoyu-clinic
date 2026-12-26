@@ -321,8 +321,18 @@
 .ambulance .ico{width:1.8rem;height:1.8rem}
 .call-link{color:#b3301f;font-weight:bold;display:inline-flex;align-items:center;gap:.35rem}
 /* hands-on checks */
-.device.bench{flex-wrap:wrap;gap:.8rem;min-height:9.5rem;align-content:center}
-.device.lungs{grid-template-columns:6.4rem 6.4rem;gap:.7rem 2.4rem;min-height:18rem;padding-top:3.4rem}
+.exam-pic{display:block;flex:none;width:12rem;aspect-ratio:1;background:0 0/300% 200% no-repeat}
+.exam-pic.who{background-size:200% 200%;image-rendering:pixelated;clip-path:inset(1%)}
+.device.bench{gap:1rem;min-height:14rem;padding:.8rem 1rem}
+.pads{flex:1;display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;align-content:center}
+.bench .pad{padding:.6rem .8rem}
+.device.lungs{display:block;width:min(100%,30rem);aspect-ratio:5/3;min-height:0;margin:0 auto;padding:0;background:#21364b center/100% 100% no-repeat}
+.lungs .pads{position:absolute;inset:0;display:grid;grid-template-columns:22% 22%;grid-template-rows:repeat(3,25%);justify-content:center;place-items:center;padding-top:10.5%}
+.lungs .pad{padding:.5rem .8rem}
+.lungs .pad:disabled:not(.done){background:#244556cc}
+.used .exam-pic,.gear-shot .exam-pic{width:9rem;margin:0 auto}
+.chart-art.used .exam-pic{width:8rem;background-color:#21364b;border:.14rem solid #3b2b2b}
+.gear-shot{background:#21364b;border:.18rem solid #14233a;border-radius:.4rem;margin-bottom:.7rem;padding:.4rem}
 .pad small{display:block;font-size:.85rem}
 .pad.done:disabled{background:#2d6b5f;color:#e6fff4}
 .gauge{position:relative;width:3.6rem;height:7.4rem;border:.2rem solid #0e1a2b;background:#f3ead0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;overflow:hidden;color:#2a2335}
@@ -332,6 +342,7 @@
 .gauge small{font-size:.7rem;padding-bottom:.25rem}
 .gauge.idle{opacity:.55}
 .findings{list-style:none;margin:.8rem 0;padding:0;display:grid;gap:.35rem}
+.findings.pair{grid-template-columns:1fr 1fr}
 .findings li{display:flex;gap:.7rem;padding:.4rem .6rem;background:#fffaf0;border-left:.22rem solid #4aa28f;line-height:1.5}
 .findings li b{flex:none;color:#24584e}
 .findings li.wait{opacity:.55;border-color:#b9ab93}
@@ -422,7 +433,11 @@ button.chip.drug:hover{background:#d9f0df}
   .range p{grid-column:1/-1}
   .book-tabs button{flex:1;justify-content:center}
   .probes{grid-template-columns:1fr}
-  .device.lungs{grid-template-columns:5.4rem 5.4rem}
+  .device.bench{flex-direction:column;gap:.6rem;min-height:0}
+  .device.bench .exam-pic{width:9.5rem}
+  .pads{flex:none;width:100%;justify-content:center}
+  .bench .pad{padding:.55rem .7rem}
+  .lungs .pad{padding:.4rem .6rem}
   .consulting .insert{max-height:calc(98vh - 9.5rem)}
   .consult{padding:.8rem .9rem}
   .consult footer{flex-wrap:wrap}
