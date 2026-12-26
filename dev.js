@@ -286,7 +286,7 @@ function devRoute(op,id){
     case 'devKnock':
       if(!state.started||closed()||!state.day||state.now+(visiting?recordTime():0)>closing-30){devNote='第一天和快关门时不会来人，换个时刻再试。';devPanel();break;}
       if(visiting)devSign(true);
-      state.goHome=false;state.walkins=0;state.drops=[state.now];save();route('next');break;
+      state.walkins=0;state.drops=[state.now];save();route('next');break;
     case 'devNext':
       if(state.started&&!closed()&&!state.tale){devFinish(true);endDay();}
       state.ups=[];devStart(calendarDay()+1);break;

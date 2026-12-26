@@ -19,8 +19,11 @@ const fameStreak=()=>{const last=state.history.slice(-10);return last.length===1
 // 预约人数在原来的 2 到 4 人上增减，没预约的人上门的机会也随声望变。
 // 开业到第一次春检（第 24 天）之前每天至少 3 人，好攒下启动资金。
 const startDays=24;
-const fameSeats=(base,day,n=state.points)=>Math.max(day<startDays||n>=70?3:2,n<20?Math.min(3,base):base);
-const fameCrowd=(n=state.points)=>.6+n/100*.8;
+// 进修过的科目越多，能看的病越多：每进修四科，每天多约 1 人；没预约的人每科多半成。
+const courseCount=()=>Math.max(0,state.unlocked.length-1);
+const courseSeats=(n=courseCount())=>Math.floor(n/4);
+const fameSeats=(base,day,n=state.points)=>Math.max(day<startDays||n>=70?3:2,n<20?Math.min(3,base):base)+courseSeats();
+const fameCrowd=(n=state.points)=>(.6+n/100*.8)*(1+.05*courseCount());
 // 病例难度的比例：基础的随声望减少，复杂和疑难的随声望增加。
 const famePull=(tier,n=state.points)=>{const r=n/100;return [1.5-.95*r,.35+1.15*r,.08+1.9*r][tier-1]??1;};
 // 诊费：按病的难度算，误诊只收基本的。

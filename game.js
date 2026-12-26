@@ -388,11 +388,11 @@ function route(cmd){
   if(op==='archive')return resultPanel(selectedHistory,true);
   if(op==='next'&&state.phase==='result'){
     if(townNews())return;
-    const last=index()===state.line.length-1;
-    if(walkInDue(last))return walkIn(last);
-    if(last)return storyAfterClinic();
+    const come=admitWalkIns();
+    if(index()===state.line.length-1)return storyAfterClinic();
     if(closingDue())return closingTime();
-    state.phase='visit';state.now+=turnover;state.visit=newVisit();return resume();
+    state.phase='visit';state.now+=turnover;state.visit=newVisit();resume();
+    if(come)doorNote(come);return;
   }
   if(['read','book','pick'].includes(op)){
     const inBook=op==='book'&&dialog.open&&dialog.classList.contains('book-modal');

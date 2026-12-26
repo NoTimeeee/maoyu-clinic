@@ -330,11 +330,53 @@
 .lungs .pads{position:absolute;inset:0;display:grid;grid-template-columns:22% 22%;grid-template-rows:repeat(3,25%);justify-content:center;place-items:center;padding-top:10.5%}
 .lungs .pad{padding:.5rem .8rem}
 .lungs .pad:disabled:not(.done){background:#244556cc}
-.used .exam-pic,.gear-shot .exam-pic{width:9rem;margin:0 auto}
-.chart-art.used .exam-pic{width:8rem;background-color:#21364b;border:.14rem solid #3b2b2b}
+.gear-shot .exam-pic{width:9rem;margin:0 auto}
 .gear-shot{background:#21364b;border:.18rem solid #14233a;border-radius:.4rem;margin-bottom:.7rem;padding:.4rem}
 .pad small{display:block;font-size:.85rem}
 .pad.done:disabled{background:#2d6b5f;color:#e6fff4}
+/* 仪器面板：米灰外壳、液晶屏和带指示灯的按键 */
+.pads.console{align-self:stretch;gap:.55rem .5rem;padding:.8rem .7rem;border:.2rem solid #14233a;border-radius:.5rem;background:#d9cdb2;box-shadow:inset 0 .22rem #f3ead2,inset 0 -.3rem #a8997a;justify-content:center;align-items:flex-start}
+.lcd{flex:0 0 100%;display:flex;align-items:center;gap:.7rem;padding:.4rem .7rem;border:.2rem solid #3a3d3a;background:#a9bd98;color:#1f2c22;font-family:Consolas,monospace;box-shadow:inset .15rem .15rem #7f9472}
+.lcd span{flex:1}.lcd em{font-style:normal}
+.lcd.big{flex:1 1 11rem;display:grid;gap:.1rem;padding:.4rem .7rem;font-family:inherit}
+.lcd.big p,.lcd.side p{display:flex;align-items:baseline;gap:.4rem;margin:0;line-height:1.3}
+.lcd.big p span,.lcd.side p span{flex:none;width:3.4em;font-size:.85rem}
+.lcd.big b{flex:1;min-height:1.3em;text-align:right;font:bold 1.9rem Consolas,monospace}
+.lcd small{width:3.2em;font-size:.72rem}
+.lcd.off{background:#7f8b74}.lcd.off p{opacity:.35}
+.lcd.side{flex:0 0 100%;justify-content:space-around;padding:.2rem .7rem;font-family:inherit}
+.lcd.side p b{font:bold 1.15rem Consolas,monospace}.lcd.side p span{width:auto}
+.monitor .lcd.big{background:#0d1620;color:#e8f1ee;box-shadow:none}
+.monitor .lcd.big{flex-basis:100%}
+.monitor .lcd.off{background:#070b10}
+.monitor .hr b{color:#7be08a}.monitor .bp b{color:#ff9d8a}.monitor .ox b{color:#62cfe6}.monitor .tp b{color:#f2cf63}
+.console .key{display:grid;justify-items:center;gap:.25rem;width:5.6rem;padding:.3rem .1rem;background:none;border:0;box-shadow:none;color:#3a3026;font-size:.88rem;line-height:1.25;opacity:1}
+.console .key span{text-wrap:balance}
+.console .key:disabled,.console .key.done:disabled{background:none;color:#6d614e;opacity:1}
+.console .key:enabled{color:#2a1c14}
+.console .key:disabled{filter:none}
+.lcd :is(span,b,button,a,.term){color:inherit}
+.key .led{width:.6rem;height:.6rem;border-radius:50%;background:#7a7260;border:.12rem solid #3a3026}
+.key:enabled .led{background:#ffb43c;box-shadow:0 0 .4rem #ffb43c;animation:led 1s steps(2) infinite}
+.key.done .led{background:#57d07a}
+@keyframes led{50%{background:#7a5a24;box-shadow:none}}
+.still .key .led{animation:none}
+.key .cap{display:block;width:3.4rem;height:2rem;border:.18rem solid #2f2820;border-radius:.3rem;background:#efe7d3;box-shadow:inset 0 .16rem #fffaf0,inset 0 -.25rem #b9ab8c,0 .2rem #4a4032}
+.key.go .cap,.key.power .cap,.key.knob .cap,.key.valve .cap{width:2.7rem;height:2.7rem;border-radius:50%}
+.key.go .cap{background:#3da35d;box-shadow:inset 0 .2rem #86dd9d,inset 0 -.3rem #1f6b39,0 .2rem #4a4032}
+.key.power .cap{background:radial-gradient(circle at 50% 50%,#d8604e 0 32%,#efe7d3 34%)}
+.key.knob .cap{background:linear-gradient(90deg,transparent 44%,#f3ead2 44% 56%,transparent 56%) 50% 0/100% 45% no-repeat,#4b4f57;box-shadow:inset 0 -.25rem #2b2e35,0 .2rem #4a4032;transform:rotate(-40deg)}
+.key.knob.done .cap{transform:rotate(40deg)}
+.key.valve .cap{background:repeating-conic-gradient(#c9ced4 0 15deg,#8b929c 15deg 30deg)}
+.key.bulb .cap{width:3.6rem;height:2.6rem;border-radius:55% 45% 45% 55%;background:#3b3436;box-shadow:inset .35rem .35rem #6d6266,inset -.2rem -.3rem #201b1d,0 .2rem #4a4032}
+.key:disabled .cap{filter:saturate(.55) brightness(.93)}
+.key:enabled:hover .cap{filter:brightness(1.1)}
+.key:enabled:active .cap,.key.running .cap{transform:translateY(.16rem);box-shadow:inset 0 .2rem #0004}
+.key.running .led{background:#ff6a4d}
+.console .pad.just{animation:none}
+.console .gauge{height:7rem}
+.door-note{position:fixed;z-index:40;top:4.6rem;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:.5rem;padding:.55rem .9rem;background:#fff6dd;color:#2a2335;border:.2rem solid #3b2b2b;box-shadow:.2rem .2rem 0 #33213455;font-weight:bold;pointer-events:none;max-width:92vw}
+.door-note .ico{width:1.6rem;height:1.6rem}
 .gauge{position:relative;width:3.6rem;height:7.4rem;border:.2rem solid #0e1a2b;background:#f3ead0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;overflow:hidden;color:#2a2335}
 .gauge i{position:absolute;left:0;right:0;bottom:0;background:#d8604e;transition:height .25s steps(4)}
 .gauge b,.gauge small{position:relative}
@@ -437,6 +479,8 @@ button.chip.drug:hover{background:#d9f0df}
   .device.bench .exam-pic{width:9.5rem}
   .pads{flex:none;width:100%;justify-content:center}
   .bench .pad{padding:.55rem .7rem}
+  .device.bench:has(.gauge) .exam-pic{width:6.5rem}
+  .console .gauge{height:5.4rem}
   .lungs .pad{padding:.4rem .6rem}
   .consulting .insert{max-height:calc(98vh - 9.5rem)}
   .consult{padding:.8rem .9rem}

@@ -944,11 +944,53 @@ dialog.diagnosis .inner{display:block}
 .lungs .pads{position:absolute;inset:0;display:grid;grid-template-columns:22% 22%;grid-template-rows:repeat(3,25%);justify-content:center;place-items:center;padding-top:10.5%}
 .lungs .pad{padding:.5rem .8rem}
 .lungs .pad:disabled:not(.done){background:#244556cc}
-.used .exam-pic,.gear-shot .exam-pic{width:9rem;margin:0 auto}
-.chart-art.used .exam-pic{width:8rem;background-color:#21364b;border:.14rem solid #3b2b2b}
+.gear-shot .exam-pic{width:9rem;margin:0 auto}
 .gear-shot{background:#21364b;border:.18rem solid #14233a;border-radius:.4rem;margin-bottom:.7rem;padding:.4rem}
 .pad small{display:block;font-size:.85rem}
 .pad.done:disabled{background:#2d6b5f;color:#e6fff4}
+/* 仪器面板：米灰外壳、液晶屏和带指示灯的按键 */
+.pads.console{align-self:stretch;gap:.55rem .5rem;padding:.8rem .7rem;border:.2rem solid #14233a;border-radius:.5rem;background:#d9cdb2;box-shadow:inset 0 .22rem #f3ead2,inset 0 -.3rem #a8997a;justify-content:center;align-items:flex-start}
+.lcd{flex:0 0 100%;display:flex;align-items:center;gap:.7rem;padding:.4rem .7rem;border:.2rem solid #3a3d3a;background:#a9bd98;color:#1f2c22;font-family:Consolas,monospace;box-shadow:inset .15rem .15rem #7f9472}
+.lcd span{flex:1}.lcd em{font-style:normal}
+.lcd.big{flex:1 1 11rem;display:grid;gap:.1rem;padding:.4rem .7rem;font-family:inherit}
+.lcd.big p,.lcd.side p{display:flex;align-items:baseline;gap:.4rem;margin:0;line-height:1.3}
+.lcd.big p span,.lcd.side p span{flex:none;width:3.4em;font-size:.85rem}
+.lcd.big b{flex:1;min-height:1.3em;text-align:right;font:bold 1.9rem Consolas,monospace}
+.lcd small{width:3.2em;font-size:.72rem}
+.lcd.off{background:#7f8b74}.lcd.off p{opacity:.35}
+.lcd.side{flex:0 0 100%;justify-content:space-around;padding:.2rem .7rem;font-family:inherit}
+.lcd.side p b{font:bold 1.15rem Consolas,monospace}.lcd.side p span{width:auto}
+.monitor .lcd.big{background:#0d1620;color:#e8f1ee;box-shadow:none}
+.monitor .lcd.big{flex-basis:100%}
+.monitor .lcd.off{background:#070b10}
+.monitor .hr b{color:#7be08a}.monitor .bp b{color:#ff9d8a}.monitor .ox b{color:#62cfe6}.monitor .tp b{color:#f2cf63}
+.console .key{display:grid;justify-items:center;gap:.25rem;width:5.6rem;padding:.3rem .1rem;background:none;border:0;box-shadow:none;color:#3a3026;font-size:.88rem;line-height:1.25;opacity:1}
+.console .key span{text-wrap:balance}
+.console .key:disabled,.console .key.done:disabled{background:none;color:#6d614e;opacity:1}
+.console .key:enabled{color:#2a1c14}
+.console .key:disabled{filter:none}
+.lcd :is(span,b,button,a,.term){color:inherit}
+.key .led{width:.6rem;height:.6rem;border-radius:50%;background:#7a7260;border:.12rem solid #3a3026}
+.key:enabled .led{background:#ffb43c;box-shadow:0 0 .4rem #ffb43c;animation:led 1s steps(2) infinite}
+.key.done .led{background:#57d07a}
+@keyframes led{50%{background:#7a5a24;box-shadow:none}}
+.still .key .led{animation:none}
+.key .cap{display:block;width:3.4rem;height:2rem;border:.18rem solid #2f2820;border-radius:.3rem;background:#efe7d3;box-shadow:inset 0 .16rem #fffaf0,inset 0 -.25rem #b9ab8c,0 .2rem #4a4032}
+.key.go .cap,.key.power .cap,.key.knob .cap,.key.valve .cap{width:2.7rem;height:2.7rem;border-radius:50%}
+.key.go .cap{background:#3da35d;box-shadow:inset 0 .2rem #86dd9d,inset 0 -.3rem #1f6b39,0 .2rem #4a4032}
+.key.power .cap{background:radial-gradient(circle at 50% 50%,#d8604e 0 32%,#efe7d3 34%)}
+.key.knob .cap{background:linear-gradient(90deg,transparent 44%,#f3ead2 44% 56%,transparent 56%) 50% 0/100% 45% no-repeat,#4b4f57;box-shadow:inset 0 -.25rem #2b2e35,0 .2rem #4a4032;transform:rotate(-40deg)}
+.key.knob.done .cap{transform:rotate(40deg)}
+.key.valve .cap{background:repeating-conic-gradient(#c9ced4 0 15deg,#8b929c 15deg 30deg)}
+.key.bulb .cap{width:3.6rem;height:2.6rem;border-radius:55% 45% 45% 55%;background:#3b3436;box-shadow:inset .35rem .35rem #6d6266,inset -.2rem -.3rem #201b1d,0 .2rem #4a4032}
+.key:disabled .cap{filter:saturate(.55) brightness(.93)}
+.key:enabled:hover .cap{filter:brightness(1.1)}
+.key:enabled:active .cap,.key.running .cap{transform:translateY(.16rem);box-shadow:inset 0 .2rem #0004}
+.key.running .led{background:#ff6a4d}
+.console .pad.just{animation:none}
+.console .gauge{height:7rem}
+.door-note{position:fixed;z-index:40;top:4.6rem;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:.5rem;padding:.55rem .9rem;background:#fff6dd;color:#2a2335;border:.2rem solid #3b2b2b;box-shadow:.2rem .2rem 0 #33213455;font-weight:bold;pointer-events:none;max-width:92vw}
+.door-note .ico{width:1.6rem;height:1.6rem}
 .gauge{position:relative;width:3.6rem;height:7.4rem;border:.2rem solid #0e1a2b;background:#f3ead0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;overflow:hidden;color:#2a2335}
 .gauge i{position:absolute;left:0;right:0;bottom:0;background:#d8604e;transition:height .25s steps(4)}
 .gauge b,.gauge small{position:relative}
@@ -1051,6 +1093,8 @@ button.chip.drug:hover{background:#d9f0df}
   .device.bench .exam-pic{width:9.5rem}
   .pads{flex:none;width:100%;justify-content:center}
   .bench .pad{padding:.55rem .7rem}
+  .device.bench:has(.gauge) .exam-pic{width:6.5rem}
+  .console .gauge{height:5.4rem}
   .lungs .pad{padding:.4rem .6rem}
   .consulting .insert{max-height:calc(98vh - 9.5rem)}
   .consult{padding:.8rem .9rem}
@@ -3678,7 +3722,7 @@ function report(k){
     <table><thead><tr><th>项目</th><th>结果</th>${ref?'<th>本院参考</th>':''}</tr></thead>
     <tbody>${rows.map(row=>{const [label,value,range]=row.split('|');return `<tr><td>${label}</td><td class="${value==='阳性'||/[↑↓]/.test(value)||value.includes('抬高')||value.includes('→')?'flag':''}">${value}</td>${ref?`<td>${range||'—'}</td>`:''}</tr>`;}).join('')}</tbody></table>
     ${art}${k>3&&c.hard?'':`<div class="impression"><b>${k===3?'既往摘要':k===5?'查体提示':'报告提示'}</b>${summary}</div>`}
-    ${reportNotes(k)}${art?'':reportPic(k)}
+    ${reportNotes(k)}
     ${coaching()&&mobile()?btn(guideStep().target,'带教下一步 · '+guideStep().label+' ›','text-btn report-guide'):''}
   </div>`;
 }
@@ -4032,8 +4076,11 @@ const fameStreak=()=>{const last=state.history.slice(-10);return last.length===1
 // 预约人数在原来的 2 到 4 人上增减，没预约的人上门的机会也随声望变。
 // 开业到第一次春检（第 24 天）之前每天至少 3 人，好攒下启动资金。
 const startDays=24;
-const fameSeats=(base,day,n=state.points)=>Math.max(day<startDays||n>=70?3:2,n<20?Math.min(3,base):base);
-const fameCrowd=(n=state.points)=>.6+n/100*.8;
+// 进修过的科目越多，能看的病越多：每进修四科，每天多约 1 人；没预约的人每科多半成。
+const courseCount=()=>Math.max(0,state.unlocked.length-1);
+const courseSeats=(n=courseCount())=>Math.floor(n/4);
+const fameSeats=(base,day,n=state.points)=>Math.max(day<startDays||n>=70?3:2,n<20?Math.min(3,base):base)+courseSeats();
+const fameCrowd=(n=state.points)=>(.6+n/100*.8)*(1+.05*courseCount());
 // 病例难度的比例：基础的随声望减少，复杂和疑难的随声望增加。
 const famePull=(tier,n=state.points)=>{const r=n/100;return [1.5-.95*r,.35+1.15*r,.08+1.9*r][tier-1]??1;};
 // 诊费：按病的难度算，误诊只收基本的。
@@ -4511,7 +4558,9 @@ const sounds={
   lock:()=>run([523,659,784],.055,{vol:.35}),
   stamp:()=>{hiss(.12,{from:420,to:160,vol:1});tone(130,.14,{to:52,vol:.9,wave:'triangle'});},
   right:()=>run([0,0,523,659,784,1047],.085,{vol:.4}),
-  wrong:()=>run([330,311,262],.13,{vol:.35,wave:.5}),
+  // 等盖章声过去再响：两声低沉的提示音，接一段往下滑的长音。
+  wrong:()=>{for(const at of [.26,.44]){tone(196,.13,{at,vol:.5,wave:.5});tone(185,.13,{at,vol:.35,wave:.5});}tone(233,.62,{at:.66,to:110,vol:.5,wave:.5});tone(117,.62,{at:.66,to:55,vol:.6,wave:'triangle'});},
+  door:()=>{bell(1175,0,.5,.22);bell(932,.16,.7,.22);},
   level:()=>run([523,523,659,784,659,784,1047],.08,{vol:.4,wave:.125}),
   fanfare:()=>{run([523,523,523,698,0,523,698,880],.11,{vol:.42,wave:.25});run([0,0,0,349,0,349,440,523],.11,{vol:.35,wave:'triangle'});[1047,1319,1568,2093].forEach((f,i)=>tone(f,.09,{at:.95+i*.06,vol:.25,wave:.125}));},
   coin:()=>run([988,1319],.055,{vol:.35,wave:.5}),
@@ -4551,7 +4600,7 @@ function play(name){
 const stepSounds=[[/充气/,'pump'],[/放气/,'release'],[/体温|血氧|读数|读线|读取|比色|试纸/,'beep'],[/吹/,'blow'],[/采血|止血带/,'needle'],[/弃去|滴|试剂|染色|冲洗|耦合/,'drop'],[/静卧走纸|导联/,'ecg'],[/曝光/,'xray'],[/扫查|记录图像|蓝光/,'scan'],[/送检|离心|镜检|涂片/,'spin'],[/擦|拭|消毒|刮取|取样|取标本/,'swab'],[/音叉|耳/,'ring'],[/心|脉/,'heart'],[/肺|呼吸|胸/,'breath']];
 const stepSound=(name,lungs)=>lungs?'breath':stepSounds.find(([t])=>t.test(name))?.[1]||'tick';
 // 其余按钮按操作分类。检查、签字、救护车在各自的流程里出声。
-const buttonSounds={close:'back',cancel:'back',chart:'back',returnBook:'back',result:'back',archive:'back',home:'back',goHome:'back',career:'back',editDx:'back',
+const buttonSounds={close:'back',cancel:'back',chart:'back',returnBook:'back',result:'back',archive:'back',home:'back',career:'back',editDx:'back',
   book:'page',examBook:'page',examPage:'page',examBack:'back',ranges:'page',labGuide:'page',guideTab:'page',guidePick:'page',range:'page',read:'page',reread:'page',folk:'page',ledgerTab:'page',shelf:'page',drug:'page',compareDrug:'page',filter:'page',dsm:'page',dsmItem:'page',side:'page',sideList:'back',sidePick:'page',sideFacts:'soft',chapter:'page',handbook:'page',journal:'page',log:'page',past:'page',nextLesson:'page',prevLesson:'page',lesson:'page',refs:'page',sources:'page',turnPage:'soft',story:'page',
   menu:'open',diagnose:'open',settings:'open',labs:'soft',office:'open',queue:'open',perk:'open',begin:'lock',shift:'lock',welcome:'lock',lockDx:'lock',choose:'lock',scaleDone:'tick',judge:'tick',treat:'tick',probe:'tick',aid:'tick',dsmTick:'tick',buyClear:'coin',buy:'coin',finishLesson:'soft',dial:'dial',ambulance:'startle',sendCar:'siren',
   sensor:'',sign:'',pet:'',getCat:'coin',getNest:'coin',nameCat:'lock',cheered:'lock'};
@@ -7871,9 +7920,23 @@ function walkInDue(last){
   const t=state.drops[0];if(t==null||t>state.now&&!last)return false;
   state.now=Math.max(state.now,t);return true;
 }
-function walkIn(last){
-  const wait=state.line.length-1-index();renderHud();
-  panel(icon('people')+'门口来人了',`<p>现在 ${clock(state.now)}，离 17:00 关门还有 ${closing-state.now} 分钟。周岚探头进来：“外面来了位没预约的，${last?'现在看吗？':`前面还有 ${wait} 位，要排在后面吗？`}”</p>`,'fund',btn('goHome',last?'今天就到这儿':'请改天再来','text-btn')+btn('walkIn',last?'请进来 ›':'排在后面 ›','primary'),'');
+// 没预约的人一律排在最后，不用再问。返回这次来了几位。
+function admitWalkIns(){
+  let come=0;
+  while(walkInDue(index()===state.line.length-1)){
+    state.drops.shift();
+    const more=dropIn();if(more==null)continue;
+    state.line.push(more);state.cast.push(castFor(more));state.walkins=(state.walkins||0)+1;come++;
+  }
+  if(come)save();
+  return come;
+}
+function doorNote(n){
+  document.querySelectorAll('.door-note').forEach(el=>el.remove());
+  const wait=state.line.length-1-index(),el=document.createElement('div');
+  el.className='door-note';el.setAttribute('role','status');
+  el.innerHTML=icon('people')+`<span>${wait?`来了 ${n} 位没预约的，已经排在后面`:'来了一位没预约的，直接请进来了'}</span>`;
+  document.body.append(el);play('door');setTimeout(()=>el.remove(),3200);
 }
 /* 检查时的画面。六格图横三竖二，写法是「图名+第几格」。一格对应一步，步数更多时停在最后一格。没有合适的图就显示这位患者。 */
 const examSheets={v:'assets/exam/do-vitals.webp?v=117a9cca89',s:'assets/exam/do-sample.webp?v=8c748e3e90',l:'assets/exam/do-lab.webp?v=1a1c4b0477',m:'assets/exam/do-machine.webp?v=9cd0f3a7b2',p:'assets/exam/do-special.webp?v=982c701a62',b:'assets/exam/do-body.webp?v=5c0b7ce8d8',x:'assets/exam/do-extra.webp?v=206478184f',
@@ -7887,29 +7950,26 @@ const labScenes=[
 const bodyScenes=[[/扁桃体|咽|口唇|舌|口腔|溃疡|黏膜/,'b1'],[/甲状腺|淋巴结/,'b4'],[/腹|剑突|耻骨上|反跳痛|包块|脾/,'b2'],[/反射/,'b3'],[/膝|关节间隙/,'b5'],[/视力/,'p4'],
  [/耳|鼓膜/,'x3'],[/眼(?!站)|睑|结膜|角膜|瞳孔/,'x4'],[/心脏|心律|心肺|双肺/,'x5'],[/皮肤|皮损/,'x2']];
 const gearScenes={1:'v6',2:'l4',8:'p1',9:'p2',10:'p3',11:'m6',12:'v2',13:'m2',14:'m5'};
+// 这几格画的是看得出性别和年纪的人：[性别, 最小, 最大]。和来的患者对不上就显示患者自己的画像。
+const drawnAs={l5:['男',14,45],l6:['女',14,50],m3:['男',55,120],p1:['女',14,50],p4:['男',55,120],p5:['女',14,50],p6:['男',14,45],b1:['男',5,50],b4:['女',14,60],x1:['男',55,120],x3:['男',50,120],x6:['男',6,45]};
+const drawnLike=id=>{const w=drawnAs[id],[,sex,age]=patient();return !w||w[0]===sex&&age>=w[1]&&age<=w[2];};
 function sceneOf(k,step=0){
-  const at=list=>{const a=list.split(' ');return a[Math.min(step,a.length-1)].replace('-','');};
+  const at=list=>{const a=list.split(' '),id=a[Math.min(step,a.length-1)].replace('-','');return drawnLike(id)?id:'';};
   if(k===4)return owns(1)?'v6':owns(gearNo.cuff)?'v2':at('v3 v1 v1 v1 v1 v5 v4');
   if(k===5){
     const title=current().exam[0],rows=checksOf().map(r=>r.split('|')[0]),find=t=>bodyScenes.find(([test])=>test.test(t))?.[1];
     const pic=/外阴|直肠/.test(title)?'':title==='皮肤检查'&&!/口腔/.test(rows[step])?'x2':find(rows[Math.min(step,rows.length-1)]||'')||!/[与及和、]/.test(title)&&find(title);
     // 问诊、耳朵和胸前这几格画的是大人，孩子用自己的画像；问诊那格只配年长的男患者。
     if(!pic&&/精神状态/.test(title)&&patient()[1]==='男'&&patient()[2]>=55)return 'x1';
-    return current().child&&/x[35]/.test(pic)?'':pic||'';
+    return pic&&!(current().child&&/x[35]/.test(pic))&&drawnLike(pic)?pic:'';
   }
   const name=testName(k);if(/卧立位/.test(name)&&owns(gearNo.cuff))return 'v2';
-  return paperwork.test(name)?'':/裂隙灯|眼压/.test(name)?'p1':/动态血压/.test(name)?'p2':/动态心电/.test(name)?'p3':at(labScenes.find(([test])=>test.test(name))[1]);
+  return paperwork.test(name)?'':/裂隙灯|眼压/.test(name)?at('p1'):/动态血压/.test(name)?'p2':/动态心电/.test(name)?'p3':at(labScenes.find(([test])=>test.test(name))[1]);
 }
 const scenePic=(id,cls='')=>{const n=id[1]-1;return `<i class="exam-pic ${cls}" style="background-image:url('${examSheets[id[0]]}');background-position:${n%3*50}% ${n>2?100:0}%"></i>`;};
 function patientPic(){
   const cast=castOf(),kid=kidFace(current(),caseId());
   return `<i class="exam-pic who" style="${kid?faceStyle(...kid):faceStyle(cast?.face??current().p,cast?.outfit||0)}"></i>`;
-}
-// 设备自己出结果的，报告里放一张设备在用的图。
-function reportPic(k){
-  if(k<4||k>=200)return '';
-  const g=k===4?(owns(1)?1:owns(gearNo.cuff)?gearNo.cuff:null):gearOf(k),id=g!=null&&owns(g)&&gearScenes[g];
-  return id?`<figure class="chart-art used">${scenePic(id)}<figcaption>${equipment[g][0]}</figcaption></figure>`:'';
 }
 let bench=null;
 const testName=k=>labFor(k)?.[1]||current().tests[k-6][0];
@@ -7921,7 +7981,8 @@ function manualCheck(k){
 }
 const checksOf=()=>current().examRows||examRows[caseId()];
 function benchKit(k){
-  if(k===4&&owns(gearNo.cuff))return {title:'电子血压计 · 生命体征',icon:'heart',steps:['开始测量'],help:['袖带已经绑好，按一下就行。']};
+  if(k===4&&owns(1))return {title:'多参数监护仪 · 生命体征',icon:'heart',face:'monitor',steps:['电源','血压测量'],help:['袖带、血氧夹和体温探头都接好了，先打开电源。','按「血压测量」，等袖带充气再放气。']};
+  if(k===4&&owns(gearNo.cuff))return {title:'电子血压计 · 生命体征',icon:'heart',face:'cuff',steps:['电源','开始'],help:['袖带绑在上臂，和心脏同高。先按电源。','请患者别说话、别动，按「开始」。']};
   if(k===4)return {title:'汞柱血压计 · 生命体征',icon:'heart',pump:3,steps:['夹腋下体温计','绑紧袖带','放好听诊器','充气','缓慢放气','数一分钟脉搏','夹上血氧夹'],
     help:['患者静坐五分钟后，把体温计夹在腋下。','袖带绑在裸露的上臂，和心脏同高。','听诊器放在肘窝内侧，贴住肱动脉。','连按气囊，打到听不见脉搏音以后再高一点。','一点一点放气，记下脉搏音出现和消失的读数。','手指搭在手腕上，看着表数满一分钟。','夹住食指，等数值稳定后记录。']};
   const lung=k===5&&(listenIds.includes(caseId())||/肺部|双肺/.test(current().exam[0]));
@@ -7935,17 +7996,42 @@ function benchKit(k){
 function benchFindings(k,kit,step){
   const all=step>=kit.steps.length;
   if(kit.found)return kit.found.map((f,i)=>[kit.steps[i],i<step?f:'']);
+  if(kit.face)return [];
   if(k===4){const c=current();return [['血压',step>4||all?c.v[2]+' mmHg':''],['体温',all?c.v[0]+' ℃':''],['心率',step>5||all?c.v[1]+' 次/分':''],['血氧饱和度',all?c.v[3]+' %':'']];}
   return kit.lungs?checksOf().map(r=>{const [name,text]=r.split('|');return [name,all?text:''];}):[];
+}
+// 按键的样子跟着动作走：橡皮球、放气阀、曝光手闸、旋钮、圆形启动键，其余是方键。
+const keyShapes=[[/^充气/,'bulb'],[/放气/,'valve'],[/曝光|^开始|血压测量|走纸/,'go'],[/^电源/,'power'],[/切换导联|镜检|扫查|离心/,'knob']];
+const keyShape=t=>keyShapes.find(([test])=>test.test(t))?.[1]||'flat';
+// 电子血压计和监护仪的屏幕。没开电源是黑的，量完才有数。
+function faceScreen(kit,step){
+  const c=current(),[high,low]=c.v[2].split('/'),on=step>0,done=step>=kit.steps.length,num=x=>done?x:on?'--':'';
+  const rows=kit.face==='monitor'?[['心率',num(c.v[1]),'次/分','hr'],['血压',num(c.v[2]),'mmHg','bp'],['血氧',num(c.v[3]),'%','ox'],['体温',num(c.v[0]),'℃','tp']]:[['收缩压',num(high),'mmHg','bp'],['舒张压',num(low),'mmHg','bp'],['脉搏',num(c.v[1]),'次/分','hr']];
+  return `<div class="lcd big ${on?'':'off'}">${rows.map(([n,x,u,cls])=>`<p class="${cls}"><span>${n}</span><b>${x}</b><small>${u}</small></p>`).join('')}</div>${kit.face==='cuff'?`<div class="lcd side">${[['体温',num(c.v[0]),'℃'],['血氧',num(c.v[3]),'%']].map(([n,x,u])=>`<p><span>${n}</span><b>${x||'--'}</b><small>${u}</small></p>`).join('')}</div>`:''}`;
+}
+// 袖带先充气再放气，屏幕上的数跟着走，停稳了才出结果。
+function runCuff(k){
+  const at=bench,top=+current().v[2].split('/')[0]+30,low=+current().v[2].split('/')[1]-8,box=dialog.querySelector('.lcd.big .bp b'),key=dialog.querySelector('.pad:enabled');
+  if(document.body.classList.contains('still')||!box)return runStep(k);
+  at.busy=true;key.disabled=true;key.classList.add('running');play('pump');
+  const t0=performance.now();let puffed=false;
+  const timer=setInterval(()=>{
+    if(bench!==at||!dialog.open||!box.isConnected){clearInterval(timer);at.busy=false;return;}
+    const t=(performance.now()-t0)/1000;
+    if(t>=2.4){clearInterval(timer);at.busy=false;runStep(k);return;}
+    if(t>.9&&!puffed){puffed=true;play('release');}
+    box.textContent=Math.round(t<.9?top*t/.9:top-(top-low)*(t-.9)/1.5);
+  },80);
 }
 function workstation(k,fresh){
   if(fresh){bench={k,step:0,pump:0};}
   const kit=benchKit(k),{step,pump}=bench,at=kit.pump??-1,cuff=k===4&&at>0&&step>=at&&step<=at+2,done=step>=kit.steps.length,goal=pumpGoals[step],rows=benchFindings(k,kit,step),scene=kit.lungs?'':sceneOf(k,step);
-  const pads=kit.steps.map((t,i)=>`<button class="pad ${i<step?'done':''} ${i===step-1?'just':''}" data-do="sensor:${k*10+i}" ${i===step?'':'disabled'}>${i<step?'✓ ':''}${t}${at>0&&i===step&&goal?`<small>${pump} / ${goal}</small>`:''}</button>`).join('');
+  const panelled=!kit.lungs&&!kit.found&&!kit.face;
+  const pads=kit.steps.map((t,i)=>`<button class="pad ${panelled||kit.face?'key '+keyShape(t):''} ${i<step?'done':''} ${i===step-1?'just':''}" data-do="sensor:${k*10+i}" ${i===step?'':'disabled'}>${panelled||kit.face?`<i class="led" aria-hidden="true"></i><i class="cap" aria-hidden="true"></i><span>${t}</span>`:(i<step?'✓ ':'')+t}${at>0&&i===step&&goal?`<small>${pump} / ${goal}</small>`:''}</button>`).join('');
   // 打气打到收缩压以上 30，再一点点放到舒张压以下。
   const [high,low]=current().v[2].split('/').map(Number),mark=at<0||step<at?0:step===at?Math.round((high+30)*pump/pumpGoals[at]):step===at+1?Math.round(high+30-(high+40-low)*pump/pumpGoals[at+1]):0,level=mark/220;
   panel(icon(kit.icon)+kit.title,`<div class="town-strip">${patient()[0]}　用时约 ${minutesOf(k)} 分钟 <b>${Math.min(step+1,kit.steps.length)} / ${kit.steps.length}</b></div>
-  <div class="device ${kit.lungs?'lungs':'bench'}"${kit.lungs?` style="background-image:url('${lungMap}')"`:''}>${kit.lungs?'':scene?scenePic(scene):patientPic()}<div class="pads">${pads}
+  <div class="device ${kit.lungs?'lungs':'bench'}"${kit.lungs?` style="background-image:url('${lungMap}')"`:''}>${kit.lungs?'':scene?scenePic(scene):patientPic()}<div class="pads ${panelled?'console':kit.face?'console face '+kit.face:''}">${kit.face?faceScreen(kit,step):panelled&&k!==4?`<div class="lcd"><b>${done?'完成':step?'进行中':'待机'}</b><span>${done?'结果已送出':'下一步　'+kit.steps[step]}</span><em>${Math.min(step,kit.steps.length)}/${kit.steps.length}</em></div>`:''}${pads}
   ${k===4&&at>0?`<div class="gauge ${cuff?'':'idle'}" aria-hidden="true"><i style="height:${Math.round(level*100)}%"></i><b>${mark}</b><small>mmHg</small></div>`:''}</div></div>
   ${rows.length?`<ul class="findings ${k===4?'pair':''}">${rows.map(([name,text])=>`<li class="${text?'':'wait'}"><b>${name}</b><span>${text||'—'}</span></li>`).join('')}</ul>`:''}
   <p>${done?(rows.length?'检查做完了，结果也会记进病历。':'检查做完了，报告已经出来。'):kit.help[Math.min(step,kit.help.length-1)]}</p>`,'procedure',
@@ -7987,7 +8073,8 @@ function procedureRoute(op,id){
   switch(op){
     case 'sensor':{
       const k=Math.floor(n/10),i=n%10;
-      if(!bench||bench.k!==k||i!==bench.step)break;
+      if(!bench||bench.k!==k||i!==bench.step||bench.busy)break;
+      if(benchKit(k).face&&i===1){runCuff(k);break;}
       const goal=k===4&&benchKit(4).pump?pumpGoals[i]:0;
       if(goal&&++bench.pump<goal){play(i===3?'pump':'release');workstation(k);break;}
       bench.pump=0;
@@ -8002,16 +8089,6 @@ function procedureRoute(op,id){
       state.now+=3;v.tx='urgent';v.med=null;sign();break;
     }
     case 'rebook':rebook();break;
-    case 'walkIn':case 'goHome':{
-      if(state.phase!=='result'||!canWalkIn()||!(state.drops?.[0]<=state.now))break;
-      const last=index()===state.line.length-1;state.drops.shift();
-      if(op==='goHome')state.goHome=last;
-      else{
-        const more=dropIn();
-        if(more!=null){state.line.push(more);state.cast.push(castFor(more));state.walkins=(state.walkins||0)+1;}
-      }
-      save();route('next');break;
-    }
     case 'labs':if(state.phase==='visit'){menu='';showLabs(id===undefined?labTab:n);}break;
     case 'scale':if(state.phase==='visit')showScale(id);break;
     case 'scaleStart':sheetFor(id).ok=true;save();showScale(id);break;
@@ -8938,7 +9015,7 @@ function devRoute(op,id){
     case 'devKnock':
       if(!state.started||closed()||!state.day||state.now+(visiting?recordTime():0)>closing-30){devNote='第一天和快关门时不会来人，换个时刻再试。';devPanel();break;}
       if(visiting)devSign(true);
-      state.goHome=false;state.walkins=0;state.drops=[state.now];save();route('next');break;
+      state.walkins=0;state.drops=[state.now];save();route('next');break;
     case 'devNext':
       if(state.started&&!closed()&&!state.tale){devFinish(true);endDay();}
       state.ups=[];devStart(calendarDay()+1);break;
@@ -9368,11 +9445,11 @@ function route(cmd){
   if(op==='archive')return resultPanel(selectedHistory,true);
   if(op==='next'&&state.phase==='result'){
     if(townNews())return;
-    const last=index()===state.line.length-1;
-    if(walkInDue(last))return walkIn(last);
-    if(last)return storyAfterClinic();
+    const come=admitWalkIns();
+    if(index()===state.line.length-1)return storyAfterClinic();
     if(closingDue())return closingTime();
-    state.phase='visit';state.now+=turnover;state.visit=newVisit();return resume();
+    state.phase='visit';state.now+=turnover;state.visit=newVisit();resume();
+    if(come)doorNote(come);return;
   }
   if(['read','book','pick'].includes(op)){
     const inBook=op==='book'&&dialog.open&&dialog.classList.contains('book-modal');

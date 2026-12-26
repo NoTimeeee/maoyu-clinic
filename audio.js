@@ -111,7 +111,9 @@ const sounds={
   lock:()=>run([523,659,784],.055,{vol:.35}),
   stamp:()=>{hiss(.12,{from:420,to:160,vol:1});tone(130,.14,{to:52,vol:.9,wave:'triangle'});},
   right:()=>run([0,0,523,659,784,1047],.085,{vol:.4}),
-  wrong:()=>run([330,311,262],.13,{vol:.35,wave:.5}),
+  // 等盖章声过去再响：两声低沉的提示音，接一段往下滑的长音。
+  wrong:()=>{for(const at of [.26,.44]){tone(196,.13,{at,vol:.5,wave:.5});tone(185,.13,{at,vol:.35,wave:.5});}tone(233,.62,{at:.66,to:110,vol:.5,wave:.5});tone(117,.62,{at:.66,to:55,vol:.6,wave:'triangle'});},
+  door:()=>{bell(1175,0,.5,.22);bell(932,.16,.7,.22);},
   level:()=>run([523,523,659,784,659,784,1047],.08,{vol:.4,wave:.125}),
   fanfare:()=>{run([523,523,523,698,0,523,698,880],.11,{vol:.42,wave:.25});run([0,0,0,349,0,349,440,523],.11,{vol:.35,wave:'triangle'});[1047,1319,1568,2093].forEach((f,i)=>tone(f,.09,{at:.95+i*.06,vol:.25,wave:.125}));},
   coin:()=>run([988,1319],.055,{vol:.35,wave:.5}),
@@ -151,7 +153,7 @@ function play(name){
 const stepSounds=[[/充气/,'pump'],[/放气/,'release'],[/体温|血氧|读数|读线|读取|比色|试纸/,'beep'],[/吹/,'blow'],[/采血|止血带/,'needle'],[/弃去|滴|试剂|染色|冲洗|耦合/,'drop'],[/静卧走纸|导联/,'ecg'],[/曝光/,'xray'],[/扫查|记录图像|蓝光/,'scan'],[/送检|离心|镜检|涂片/,'spin'],[/擦|拭|消毒|刮取|取样|取标本/,'swab'],[/音叉|耳/,'ring'],[/心|脉/,'heart'],[/肺|呼吸|胸/,'breath']];
 const stepSound=(name,lungs)=>lungs?'breath':stepSounds.find(([t])=>t.test(name))?.[1]||'tick';
 // 其余按钮按操作分类。检查、签字、救护车在各自的流程里出声。
-const buttonSounds={close:'back',cancel:'back',chart:'back',returnBook:'back',result:'back',archive:'back',home:'back',goHome:'back',career:'back',editDx:'back',
+const buttonSounds={close:'back',cancel:'back',chart:'back',returnBook:'back',result:'back',archive:'back',home:'back',career:'back',editDx:'back',
   book:'page',examBook:'page',examPage:'page',examBack:'back',ranges:'page',labGuide:'page',guideTab:'page',guidePick:'page',range:'page',read:'page',reread:'page',folk:'page',ledgerTab:'page',shelf:'page',drug:'page',compareDrug:'page',filter:'page',dsm:'page',dsmItem:'page',side:'page',sideList:'back',sidePick:'page',sideFacts:'soft',chapter:'page',handbook:'page',journal:'page',log:'page',past:'page',nextLesson:'page',prevLesson:'page',lesson:'page',refs:'page',sources:'page',turnPage:'soft',story:'page',
   menu:'open',diagnose:'open',settings:'open',labs:'soft',office:'open',queue:'open',perk:'open',begin:'lock',shift:'lock',welcome:'lock',lockDx:'lock',choose:'lock',scaleDone:'tick',judge:'tick',treat:'tick',probe:'tick',aid:'tick',dsmTick:'tick',buyClear:'coin',buy:'coin',finishLesson:'soft',dial:'dial',ambulance:'startle',sendCar:'siren',
   sensor:'',sign:'',pet:'',getCat:'coin',getNest:'coin',nameCat:'lock',cheered:'lock'};

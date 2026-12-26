@@ -83,9 +83,23 @@ function walkInDue(last){
   const t=state.drops[0];if(t==null||t>state.now&&!last)return false;
   state.now=Math.max(state.now,t);return true;
 }
-function walkIn(last){
-  const wait=state.line.length-1-index();renderHud();
-  panel(icon('people')+'门口来人了',`<p>现在 ${clock(state.now)}，离 17:00 关门还有 ${closing-state.now} 分钟。周岚探头进来：“外面来了位没预约的，${last?'现在看吗？':`前面还有 ${wait} 位，要排在后面吗？`}”</p>`,'fund',btn('goHome',last?'今天就到这儿':'请改天再来','text-btn')+btn('walkIn',last?'请进来 ›':'排在后面 ›','primary'),'');
+// 没预约的人一律排在最后，不用再问。返回这次来了几位。
+function admitWalkIns(){
+  let come=0;
+  while(walkInDue(index()===state.line.length-1)){
+    state.drops.shift();
+    const more=dropIn();if(more==null)continue;
+    state.line.push(more);state.cast.push(castFor(more));state.walkins=(state.walkins||0)+1;come++;
+  }
+  if(come)save();
+  return come;
+}
+function doorNote(n){
+  document.querySelectorAll('.door-note').forEach(el=>el.remove());
+  const wait=state.line.length-1-index(),el=document.createElement('div');
+  el.className='door-note';el.setAttribute('role','status');
+  el.innerHTML=icon('people')+`<span>${wait?`来了 ${n} 位没预约的，已经排在后面`:'来了一位没预约的，直接请进来了'}</span>`;
+  document.body.append(el);play('door');setTimeout(()=>el.remove(),3200);
 }
 /* 检查时的画面。六格图横三竖二，写法是「图名+第几格」。一格对应一步，步数更多时停在最后一格。没有合适的图就显示这位患者。 */
 const examSheets={v:'assets/exam/do-vitals.webp',s:'assets/exam/do-sample.webp',l:'assets/exam/do-lab.webp',m:'assets/exam/do-machine.webp',p:'assets/exam/do-special.webp',b:'assets/exam/do-body.webp',x:'assets/exam/do-extra.webp',
@@ -99,29 +113,26 @@ const labScenes=[
 const bodyScenes=[[/扁桃体|咽|口唇|舌|口腔|溃疡|黏膜/,'b1'],[/甲状腺|淋巴结/,'b4'],[/腹|剑突|耻骨上|反跳痛|包块|脾/,'b2'],[/反射/,'b3'],[/膝|关节间隙/,'b5'],[/视力/,'p4'],
  [/耳|鼓膜/,'x3'],[/眼(?!站)|睑|结膜|角膜|瞳孔/,'x4'],[/心脏|心律|心肺|双肺/,'x5'],[/皮肤|皮损/,'x2']];
 const gearScenes={1:'v6',2:'l4',8:'p1',9:'p2',10:'p3',11:'m6',12:'v2',13:'m2',14:'m5'};
+// 这几格画的是看得出性别和年纪的人：[性别, 最小, 最大]。和来的患者对不上就显示患者自己的画像。
+const drawnAs={l5:['男',14,45],l6:['女',14,50],m3:['男',55,120],p1:['女',14,50],p4:['男',55,120],p5:['女',14,50],p6:['男',14,45],b1:['男',5,50],b4:['女',14,60],x1:['男',55,120],x3:['男',50,120],x6:['男',6,45]};
+const drawnLike=id=>{const w=drawnAs[id],[,sex,age]=patient();return !w||w[0]===sex&&age>=w[1]&&age<=w[2];};
 function sceneOf(k,step=0){
-  const at=list=>{const a=list.split(' ');return a[Math.min(step,a.length-1)].replace('-','');};
+  const at=list=>{const a=list.split(' '),id=a[Math.min(step,a.length-1)].replace('-','');return drawnLike(id)?id:'';};
   if(k===4)return owns(1)?'v6':owns(gearNo.cuff)?'v2':at('v3 v1 v1 v1 v1 v5 v4');
   if(k===5){
     const title=current().exam[0],rows=checksOf().map(r=>r.split('|')[0]),find=t=>bodyScenes.find(([test])=>test.test(t))?.[1];
     const pic=/外阴|直肠/.test(title)?'':title==='皮肤检查'&&!/口腔/.test(rows[step])?'x2':find(rows[Math.min(step,rows.length-1)]||'')||!/[与及和、]/.test(title)&&find(title);
     // 问诊、耳朵和胸前这几格画的是大人，孩子用自己的画像；问诊那格只配年长的男患者。
     if(!pic&&/精神状态/.test(title)&&patient()[1]==='男'&&patient()[2]>=55)return 'x1';
-    return current().child&&/x[35]/.test(pic)?'':pic||'';
+    return pic&&!(current().child&&/x[35]/.test(pic))&&drawnLike(pic)?pic:'';
   }
   const name=testName(k);if(/卧立位/.test(name)&&owns(gearNo.cuff))return 'v2';
-  return paperwork.test(name)?'':/裂隙灯|眼压/.test(name)?'p1':/动态血压/.test(name)?'p2':/动态心电/.test(name)?'p3':at(labScenes.find(([test])=>test.test(name))[1]);
+  return paperwork.test(name)?'':/裂隙灯|眼压/.test(name)?at('p1'):/动态血压/.test(name)?'p2':/动态心电/.test(name)?'p3':at(labScenes.find(([test])=>test.test(name))[1]);
 }
 const scenePic=(id,cls='')=>{const n=id[1]-1;return `<i class="exam-pic ${cls}" style="background-image:url('${examSheets[id[0]]}');background-position:${n%3*50}% ${n>2?100:0}%"></i>`;};
 function patientPic(){
   const cast=castOf(),kid=kidFace(current(),caseId());
   return `<i class="exam-pic who" style="${kid?faceStyle(...kid):faceStyle(cast?.face??current().p,cast?.outfit||0)}"></i>`;
-}
-// 设备自己出结果的，报告里放一张设备在用的图。
-function reportPic(k){
-  if(k<4||k>=200)return '';
-  const g=k===4?(owns(1)?1:owns(gearNo.cuff)?gearNo.cuff:null):gearOf(k),id=g!=null&&owns(g)&&gearScenes[g];
-  return id?`<figure class="chart-art used">${scenePic(id)}<figcaption>${equipment[g][0]}</figcaption></figure>`:'';
 }
 let bench=null;
 const testName=k=>labFor(k)?.[1]||current().tests[k-6][0];
@@ -133,7 +144,8 @@ function manualCheck(k){
 }
 const checksOf=()=>current().examRows||examRows[caseId()];
 function benchKit(k){
-  if(k===4&&owns(gearNo.cuff))return {title:'电子血压计 · 生命体征',icon:'heart',steps:['开始测量'],help:['袖带已经绑好，按一下就行。']};
+  if(k===4&&owns(1))return {title:'多参数监护仪 · 生命体征',icon:'heart',face:'monitor',steps:['电源','血压测量'],help:['袖带、血氧夹和体温探头都接好了，先打开电源。','按「血压测量」，等袖带充气再放气。']};
+  if(k===4&&owns(gearNo.cuff))return {title:'电子血压计 · 生命体征',icon:'heart',face:'cuff',steps:['电源','开始'],help:['袖带绑在上臂，和心脏同高。先按电源。','请患者别说话、别动，按「开始」。']};
   if(k===4)return {title:'汞柱血压计 · 生命体征',icon:'heart',pump:3,steps:['夹腋下体温计','绑紧袖带','放好听诊器','充气','缓慢放气','数一分钟脉搏','夹上血氧夹'],
     help:['患者静坐五分钟后，把体温计夹在腋下。','袖带绑在裸露的上臂，和心脏同高。','听诊器放在肘窝内侧，贴住肱动脉。','连按气囊，打到听不见脉搏音以后再高一点。','一点一点放气，记下脉搏音出现和消失的读数。','手指搭在手腕上，看着表数满一分钟。','夹住食指，等数值稳定后记录。']};
   const lung=k===5&&(listenIds.includes(caseId())||/肺部|双肺/.test(current().exam[0]));
@@ -147,17 +159,42 @@ function benchKit(k){
 function benchFindings(k,kit,step){
   const all=step>=kit.steps.length;
   if(kit.found)return kit.found.map((f,i)=>[kit.steps[i],i<step?f:'']);
+  if(kit.face)return [];
   if(k===4){const c=current();return [['血压',step>4||all?c.v[2]+' mmHg':''],['体温',all?c.v[0]+' ℃':''],['心率',step>5||all?c.v[1]+' 次/分':''],['血氧饱和度',all?c.v[3]+' %':'']];}
   return kit.lungs?checksOf().map(r=>{const [name,text]=r.split('|');return [name,all?text:''];}):[];
+}
+// 按键的样子跟着动作走：橡皮球、放气阀、曝光手闸、旋钮、圆形启动键，其余是方键。
+const keyShapes=[[/^充气/,'bulb'],[/放气/,'valve'],[/曝光|^开始|血压测量|走纸/,'go'],[/^电源/,'power'],[/切换导联|镜检|扫查|离心/,'knob']];
+const keyShape=t=>keyShapes.find(([test])=>test.test(t))?.[1]||'flat';
+// 电子血压计和监护仪的屏幕。没开电源是黑的，量完才有数。
+function faceScreen(kit,step){
+  const c=current(),[high,low]=c.v[2].split('/'),on=step>0,done=step>=kit.steps.length,num=x=>done?x:on?'--':'';
+  const rows=kit.face==='monitor'?[['心率',num(c.v[1]),'次/分','hr'],['血压',num(c.v[2]),'mmHg','bp'],['血氧',num(c.v[3]),'%','ox'],['体温',num(c.v[0]),'℃','tp']]:[['收缩压',num(high),'mmHg','bp'],['舒张压',num(low),'mmHg','bp'],['脉搏',num(c.v[1]),'次/分','hr']];
+  return `<div class="lcd big ${on?'':'off'}">${rows.map(([n,x,u,cls])=>`<p class="${cls}"><span>${n}</span><b>${x}</b><small>${u}</small></p>`).join('')}</div>${kit.face==='cuff'?`<div class="lcd side">${[['体温',num(c.v[0]),'℃'],['血氧',num(c.v[3]),'%']].map(([n,x,u])=>`<p><span>${n}</span><b>${x||'--'}</b><small>${u}</small></p>`).join('')}</div>`:''}`;
+}
+// 袖带先充气再放气，屏幕上的数跟着走，停稳了才出结果。
+function runCuff(k){
+  const at=bench,top=+current().v[2].split('/')[0]+30,low=+current().v[2].split('/')[1]-8,box=dialog.querySelector('.lcd.big .bp b'),key=dialog.querySelector('.pad:enabled');
+  if(document.body.classList.contains('still')||!box)return runStep(k);
+  at.busy=true;key.disabled=true;key.classList.add('running');play('pump');
+  const t0=performance.now();let puffed=false;
+  const timer=setInterval(()=>{
+    if(bench!==at||!dialog.open||!box.isConnected){clearInterval(timer);at.busy=false;return;}
+    const t=(performance.now()-t0)/1000;
+    if(t>=2.4){clearInterval(timer);at.busy=false;runStep(k);return;}
+    if(t>.9&&!puffed){puffed=true;play('release');}
+    box.textContent=Math.round(t<.9?top*t/.9:top-(top-low)*(t-.9)/1.5);
+  },80);
 }
 function workstation(k,fresh){
   if(fresh){bench={k,step:0,pump:0};}
   const kit=benchKit(k),{step,pump}=bench,at=kit.pump??-1,cuff=k===4&&at>0&&step>=at&&step<=at+2,done=step>=kit.steps.length,goal=pumpGoals[step],rows=benchFindings(k,kit,step),scene=kit.lungs?'':sceneOf(k,step);
-  const pads=kit.steps.map((t,i)=>`<button class="pad ${i<step?'done':''} ${i===step-1?'just':''}" data-do="sensor:${k*10+i}" ${i===step?'':'disabled'}>${i<step?'✓ ':''}${t}${at>0&&i===step&&goal?`<small>${pump} / ${goal}</small>`:''}</button>`).join('');
+  const panelled=!kit.lungs&&!kit.found&&!kit.face;
+  const pads=kit.steps.map((t,i)=>`<button class="pad ${panelled||kit.face?'key '+keyShape(t):''} ${i<step?'done':''} ${i===step-1?'just':''}" data-do="sensor:${k*10+i}" ${i===step?'':'disabled'}>${panelled||kit.face?`<i class="led" aria-hidden="true"></i><i class="cap" aria-hidden="true"></i><span>${t}</span>`:(i<step?'✓ ':'')+t}${at>0&&i===step&&goal?`<small>${pump} / ${goal}</small>`:''}</button>`).join('');
   // 打气打到收缩压以上 30，再一点点放到舒张压以下。
   const [high,low]=current().v[2].split('/').map(Number),mark=at<0||step<at?0:step===at?Math.round((high+30)*pump/pumpGoals[at]):step===at+1?Math.round(high+30-(high+40-low)*pump/pumpGoals[at+1]):0,level=mark/220;
   panel(icon(kit.icon)+kit.title,`<div class="town-strip">${patient()[0]}　用时约 ${minutesOf(k)} 分钟 <b>${Math.min(step+1,kit.steps.length)} / ${kit.steps.length}</b></div>
-  <div class="device ${kit.lungs?'lungs':'bench'}"${kit.lungs?` style="background-image:url('${lungMap}')"`:''}>${kit.lungs?'':scene?scenePic(scene):patientPic()}<div class="pads">${pads}
+  <div class="device ${kit.lungs?'lungs':'bench'}"${kit.lungs?` style="background-image:url('${lungMap}')"`:''}>${kit.lungs?'':scene?scenePic(scene):patientPic()}<div class="pads ${panelled?'console':kit.face?'console face '+kit.face:''}">${kit.face?faceScreen(kit,step):panelled&&k!==4?`<div class="lcd"><b>${done?'完成':step?'进行中':'待机'}</b><span>${done?'结果已送出':'下一步　'+kit.steps[step]}</span><em>${Math.min(step,kit.steps.length)}/${kit.steps.length}</em></div>`:''}${pads}
   ${k===4&&at>0?`<div class="gauge ${cuff?'':'idle'}" aria-hidden="true"><i style="height:${Math.round(level*100)}%"></i><b>${mark}</b><small>mmHg</small></div>`:''}</div></div>
   ${rows.length?`<ul class="findings ${k===4?'pair':''}">${rows.map(([name,text])=>`<li class="${text?'':'wait'}"><b>${name}</b><span>${text||'—'}</span></li>`).join('')}</ul>`:''}
   <p>${done?(rows.length?'检查做完了，结果也会记进病历。':'检查做完了，报告已经出来。'):kit.help[Math.min(step,kit.help.length-1)]}</p>`,'procedure',
@@ -199,7 +236,8 @@ function procedureRoute(op,id){
   switch(op){
     case 'sensor':{
       const k=Math.floor(n/10),i=n%10;
-      if(!bench||bench.k!==k||i!==bench.step)break;
+      if(!bench||bench.k!==k||i!==bench.step||bench.busy)break;
+      if(benchKit(k).face&&i===1){runCuff(k);break;}
       const goal=k===4&&benchKit(4).pump?pumpGoals[i]:0;
       if(goal&&++bench.pump<goal){play(i===3?'pump':'release');workstation(k);break;}
       bench.pump=0;
@@ -214,16 +252,6 @@ function procedureRoute(op,id){
       state.now+=3;v.tx='urgent';v.med=null;sign();break;
     }
     case 'rebook':rebook();break;
-    case 'walkIn':case 'goHome':{
-      if(state.phase!=='result'||!canWalkIn()||!(state.drops?.[0]<=state.now))break;
-      const last=index()===state.line.length-1;state.drops.shift();
-      if(op==='goHome')state.goHome=last;
-      else{
-        const more=dropIn();
-        if(more!=null){state.line.push(more);state.cast.push(castFor(more));state.walkins=(state.walkins||0)+1;}
-      }
-      save();route('next');break;
-    }
     case 'labs':if(state.phase==='visit'){menu='';showLabs(id===undefined?labTab:n);}break;
     case 'scale':if(state.phase==='visit')showScale(id);break;
     case 'scaleStart':sheetFor(id).ok=true;save();showScale(id);break;
