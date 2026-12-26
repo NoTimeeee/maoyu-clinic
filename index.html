@@ -4399,7 +4399,7 @@ const peopleArt=[
 </script>
 <script>
 // 声音：背景音乐循环、按键声、检查声、文字声。音效全部现场合成，只有音乐是文件。
-// 换曲子：替换 assets/audio/bgm.mp3?v=b98eb60ab9，长度变了就改 bgm 里的循环点（秒）。
+// 换曲子：替换 下面这个文件，长度变了就改 bgm 里的循环点（秒）。
 const bgm={src:'assets/audio/bgm.mp3?v=b98eb60ab9',start:.5,end:202.1};
 const soundKey='maoyu.sound';
 // 三档音量 0 到 100，单独存放，重置游戏时不清除。
@@ -7648,8 +7648,8 @@ const cellFigure=(id,name,cls='')=>`<figure class="chart-art cell ${cls}">${scen
 // 查体结果写得和画面一致才配图。
 const lookCells=[
  [/风团/,'k1','躯干皮肤'],[/双手背、肘窝/,'k2','手背皮肤'],[/环形，边缘隆起/,'k3','皮损特写'],[/右侧带状/,'k4','右侧躯干皮肤'],[/细线状隧道/,'k5','指缝皮肤'],[/领圈状鳞屑/,'k6','躯干皮肤'],
- [/灰白色膜/,'t3','咽部'],[/脓性渗出/,'t2','咽部'],[/咽部\|(轻度)?充血/,'t1','咽部'],[/溃疡\|2 处/,'t4','下唇内侧'],[/草莓舌/,'t5','口唇与舌'],[/手足臀\|/,'t6','手掌'],
- [/分泌物\|黄色、黏稠/,'e1','右眼'],[/上睑缘\|红肿/,'e2','上眼睑'],[/右侧鼓膜\|充血/,'e5','耳镜　右耳'],[/右外耳道\|.*耵聍/,'e6','耳镜　右耳']
+ [/灰白色膜/,'t3','咽部'],[/脓性渗出/,'t2','咽部'],[/咽部\|充血/,'t1','咽部'],[/溃疡\|2 处/,'t4','下唇内侧那一处'],[/草莓舌/,'t5','口唇与舌'],[/手足臀\|/,'t6','手掌'],
+ [/分泌物\|黄色、黏稠/,'e1','右眼'],[/上睑缘\|红肿/,'e2','左眼上睑'],[/右侧鼓膜\|充血/,'e5','耳镜　右耳'],[/右外耳道\|.*耵聍/,'e6','耳镜　右耳']
 ];
 const testCells=[
  [/裂隙灯/,/右眼角膜\|.*颗粒/,'e3','裂隙灯　右眼'],[/裂隙灯/,/右眼角膜\|雾状/,'e4','裂隙灯　右眼'],
@@ -7805,6 +7805,7 @@ const labKits=[
  [/指尖|随机血糖/,['消毒指腹','采血','弃去首滴','试纸读数']],
  [/X 线/,['核对姓名和孕情','取下金属物品','摆好体位','装片曝光','暗室显影','晾干上观片灯']],
  [/超声/,['说明并征得同意','涂耦合剂','逐区扫查','记录图像']],
+ [/皮屑镜检/,['找到隧道末端','滴矿物油','刮取皮屑','镜检']],
  [/皮屑/,['酒精擦拭','刮取边缘皮屑','滴氢氧化钾','镜检']],
  [/分泌物/,['说明并请人陪同','取样','涂片','镜检']],
  [/便常规/,['核对姓名','取标本','涂片','镜检']],
@@ -7875,19 +7876,19 @@ function walkIn(last){
   panel(icon('people')+'门口来人了',`<p>现在 ${clock(state.now)}，离 17:00 关门还有 ${closing-state.now} 分钟。周岚探头进来：“外面来了位没预约的，${last?'现在看吗？':`前面还有 ${wait} 位，要排在后面吗？`}”</p>`,'fund',btn('goHome',last?'今天就到这儿':'请改天再来','text-btn')+btn('walkIn',last?'请进来 ›':'排在后面 ›','primary'),'');
 }
 /* 检查时的画面。六格图横三竖二，写法是「图名+第几格」。一格对应一步，步数更多时停在最后一格。没有合适的图就显示这位患者。 */
-const examSheets={v:'assets/exam/do-vitals.webp?v=806bfe558d',s:'assets/exam/do-sample.webp?v=8c748e3e90',l:'assets/exam/do-lab.webp?v=1a1c4b0477',m:'assets/exam/do-machine.webp?v=4487344506',p:'assets/exam/do-special.webp?v=180b1c80b7',b:'assets/exam/do-body.webp?v=5172156e7b',x:'assets/exam/do-extra.webp?v=dab5a9a500',
- c:'assets/exam/film-chest.webp?v=7edc33adc3',o:'assets/exam/film-bone.webp?v=d51c034205',u:'assets/exam/film-sono.webp?v=f3a1c8fea8',k:'assets/exam/look-skin.webp?v=66c7c7efe2',t:'assets/exam/look-mouth.webp?v=e44ae0e543',e:'assets/exam/look-eye-ear.webp?v=e3cd29702d',g:'assets/exam/look-scope.webp?v=27de07b286'};
+const examSheets={v:'assets/exam/do-vitals.webp?v=117a9cca89',s:'assets/exam/do-sample.webp?v=8c748e3e90',l:'assets/exam/do-lab.webp?v=1a1c4b0477',m:'assets/exam/do-machine.webp?v=9cd0f3a7b2',p:'assets/exam/do-special.webp?v=982c701a62',b:'assets/exam/do-body.webp?v=5c0b7ce8d8',x:'assets/exam/do-extra.webp?v=206478184f',
+ c:'assets/exam/film-chest.webp?v=7edc33adc3',o:'assets/exam/film-bone.webp?v=4b247c35d6',u:'assets/exam/film-sono.webp?v=aaa4b1b992',k:'assets/exam/look-skin.webp?v=e79cb9e1ec',t:'assets/exam/look-mouth.webp?v=bacb6169f5',e:'assets/exam/look-eye-ear.webp?v=7d9754687a',g:'assets/exam/look-scope.webp?v=5a418463ce'};
 const lungMap='assets/exam/exam-lungs.webp?v=423e993ba3';
 const labScenes=[
  [/呼气试验/,'l5'],[/肺功能（/,'l6'],[/位置诱发/,'p6'],[/卧立位/,'v1'],[/潜血/,'s4'],[/心电图/,'m3 m3 m3 m3 m1'],[/链球菌/,'b1 b1 s4'],[/快速抗原|流感|拭子/,'s3 s3 s4'],[/视力/,'p4'],[/荧光素/,'x4'],[/峰流速/,'x6'],
- [/音叉/,'p5'],[/指尖|随机血糖/,'s2'],[/X 线/,'m4'],[/超声/,'m6'],[/皮屑|分泌物|便常规/,'l2'],[/尿(?!酸)/,'s5 s5 s5 l2'],[/./,'s6 s1 s1 l1 l3']
+ [/音叉/,'p5 p5 - -'],[/指尖|随机血糖/,'s2'],[/X 线/,'m4'],[/超声/,'m6'],[/皮屑|分泌物|便常规/,'l2'],[/尿(?!酸)/,'s5 s5 s5 l2'],[/./,'s6 s1 s1 l1 l3']
 ];
 // 查体先看这一步查哪里，再看整项查体的名称。
 const bodyScenes=[[/扁桃体|咽|口唇|舌|口腔|溃疡|黏膜/,'b1'],[/甲状腺|淋巴结/,'b4'],[/腹|剑突|耻骨上|反跳痛|包块|脾/,'b2'],[/反射/,'b3'],[/膝|关节间隙/,'b5'],[/视力/,'p4'],
  [/耳|鼓膜/,'x3'],[/眼(?!站)|睑|结膜|角膜|瞳孔/,'x4'],[/心脏|心律|心肺|双肺/,'x5'],[/皮肤|皮损/,'x2']];
 const gearScenes={1:'v6',2:'l4',8:'p1',9:'p2',10:'p3',11:'m6',12:'v2',13:'m2',14:'m5'};
 function sceneOf(k,step=0){
-  const at=list=>{const a=list.split(' ');return a[Math.min(step,a.length-1)];};
+  const at=list=>{const a=list.split(' ');return a[Math.min(step,a.length-1)].replace('-','');};
   if(k===4)return owns(1)?'v6':owns(gearNo.cuff)?'v2':at('v3 v1 v1 v1 v1 v5 v4');
   if(k===5){
     const title=current().exam[0],rows=checksOf().map(r=>r.split('|')[0]),find=t=>bodyScenes.find(([test])=>test.test(t))?.[1];

@@ -1,5 +1,5 @@
 // 声音：背景音乐循环、按键声、检查声、文字声。音效全部现场合成，只有音乐是文件。
-// 换曲子：替换 assets/audio/bgm.mp3，长度变了就改 bgm 里的循环点（秒）。
+// 换曲子：替换 下面这个文件，长度变了就改 bgm 里的循环点（秒）。
 const bgm={src:'assets/audio/bgm.mp3',start:.5,end:202.1};
 const soundKey='maoyu.sound';
 // 三档音量 0 到 100，单独存放，重置游戏时不清除。
