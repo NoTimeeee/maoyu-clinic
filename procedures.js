@@ -87,21 +87,26 @@ function walkIn(last){
   panel(icon('people')+'门口来人了',`<p>现在 ${clock(state.now)}，离 17:00 关门还有 ${closing-state.now} 分钟。周岚探头进来：“外面来了位没预约的，${last?'现在看吗？':`前面还有 ${wait} 位，要排在后面吗？`}”</p>`,'fund',btn('goHome',last?'今天就到这儿':'请改天再来','text-btn')+btn('walkIn',last?'请进来 ›':'排在后面 ›','primary'),'');
 }
 /* 检查时的画面。六格图横三竖二，写法是「图名+第几格」。一格对应一步，步数更多时停在最后一格。没有合适的图就显示这位患者。 */
-const examSheets={v:'assets/exam/do-vitals.webp',s:'assets/exam/do-sample.webp',l:'assets/exam/do-lab.webp',m:'assets/exam/do-machine.webp',p:'assets/exam/do-special.webp',b:'assets/exam/do-body.webp'};
+const examSheets={v:'assets/exam/do-vitals.webp',s:'assets/exam/do-sample.webp',l:'assets/exam/do-lab.webp',m:'assets/exam/do-machine.webp',p:'assets/exam/do-special.webp',b:'assets/exam/do-body.webp',x:'assets/exam/do-extra.webp',
+ c:'assets/exam/film-chest.webp',o:'assets/exam/film-bone.webp',u:'assets/exam/film-sono.webp',k:'assets/exam/look-skin.webp',t:'assets/exam/look-mouth.webp',e:'assets/exam/look-eye-ear.webp',g:'assets/exam/look-scope.webp'};
 const lungMap='assets/exam/exam-lungs.webp';
 const labScenes=[
- [/呼气试验/,'l5'],[/肺功能（/,'l6'],[/位置诱发/,'p6'],[/卧立位/,'v1'],[/潜血/,'s4'],[/心电图/,'m3 m3 m3 m3 m1'],[/链球菌/,'b1 b1 s4'],[/快速抗原|流感|拭子/,'s3 s3 s4'],[/视力/,'p4'],[/荧光素|峰流速/,''],
+ [/呼气试验/,'l5'],[/肺功能（/,'l6'],[/位置诱发/,'p6'],[/卧立位/,'v1'],[/潜血/,'s4'],[/心电图/,'m3 m3 m3 m3 m1'],[/链球菌/,'b1 b1 s4'],[/快速抗原|流感|拭子/,'s3 s3 s4'],[/视力/,'p4'],[/荧光素/,'x4'],[/峰流速/,'x6'],
  [/音叉/,'p5'],[/指尖|随机血糖/,'s2'],[/X 线/,'m4'],[/超声/,'m6'],[/皮屑|分泌物|便常规/,'l2'],[/尿(?!酸)/,'s5 s5 s5 l2'],[/./,'s6 s1 s1 l1 l3']
 ];
 // 查体先看这一步查哪里，再看整项查体的名称。
-const bodyScenes=[[/扁桃体|咽|口唇|舌|口腔|溃疡|黏膜/,'b1'],[/甲状腺|淋巴结/,'b4'],[/腹|剑突|耻骨上|反跳痛|包块|脾/,'b2'],[/反射/,'b3'],[/膝|关节间隙/,'b5'],[/视力/,'p4']];
+const bodyScenes=[[/扁桃体|咽|口唇|舌|口腔|溃疡|黏膜/,'b1'],[/甲状腺|淋巴结/,'b4'],[/腹|剑突|耻骨上|反跳痛|包块|脾/,'b2'],[/反射/,'b3'],[/膝|关节间隙/,'b5'],[/视力/,'p4'],
+ [/耳|鼓膜/,'x3'],[/眼(?!站)|睑|结膜|角膜|瞳孔/,'x4'],[/心脏|心律|心肺|双肺/,'x5'],[/皮肤|皮损/,'x2']];
 const gearScenes={1:'v6',2:'l4',8:'p1',9:'p2',10:'p3',11:'m6',12:'v2',13:'m2',14:'m5'};
 function sceneOf(k,step=0){
   const at=list=>{const a=list.split(' ');return a[Math.min(step,a.length-1)];};
   if(k===4)return owns(1)?'v6':owns(gearNo.cuff)?'v2':at('v3 v1 v1 v1 v1 v5 v4');
   if(k===5){
     const title=current().exam[0],rows=checksOf().map(r=>r.split('|')[0]),find=t=>bodyScenes.find(([test])=>test.test(t))?.[1];
-    return (/外阴|直肠/.test(title)?'':find(rows[Math.min(step,rows.length-1)]||'')||!/[与及和、]/.test(title)&&find(title))||'';
+    const pic=/外阴|直肠/.test(title)?'':title==='皮肤检查'&&!/口腔/.test(rows[step])?'x2':find(rows[Math.min(step,rows.length-1)]||'')||!/[与及和、]/.test(title)&&find(title);
+    // 问诊、耳朵和胸前这几格画的是大人，孩子用自己的画像；问诊那格只配年长的男患者。
+    if(!pic&&/精神状态/.test(title)&&patient()[1]==='男'&&patient()[2]>=55)return 'x1';
+    return current().child&&/x[35]/.test(pic)?'':pic||'';
   }
   const name=testName(k);if(/卧立位/.test(name)&&owns(gearNo.cuff))return 'v2';
   return paperwork.test(name)?'':/裂隙灯|眼压/.test(name)?'p1':/动态血压/.test(name)?'p2':/动态心电/.test(name)?'p3':at(labScenes.find(([test])=>test.test(name))[1]);
