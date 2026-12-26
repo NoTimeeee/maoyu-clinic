@@ -27,7 +27,7 @@ function styleArt(cls,pseudo){
 }
 async function prepareArt(){
   const now=seasonClass[dateOf().season],room=s=>[styleArt('room '+s),styleArt('room '+s,'::before')];
-  const queue=[...room(now),...peopleArt.map(a=>a[0]),...Object.entries(pixels).filter(([k])=>!k.startsWith('cat-')||k.slice(4,-1)===state.cat?.kind).map(([,p])=>p[0]),styleArt('town-face sheet0'),styleArt('town-face sheet1'),...peopleArt.flatMap(a=>a.slice(1)),...Object.values(seasonClass).flatMap(room),styleArt('dish-pic'),styleArt('morning')].filter(Boolean);
+  const queue=[...room(now),...peopleArt.map(a=>a[0]),...Object.entries(pixels).filter(([k])=>!k.startsWith('cat-')||k.slice(4,-1)===state.cat?.kind).map(([,p])=>p[0]),styleArt('town-face sheet0'),styleArt('town-face sheet1'),...peopleArt.flatMap(a=>a.slice(1)),...Object.values(seasonClass).flatMap(room),styleArt('dish-pic'),styleArt('morning'),...mainPictures()].filter(Boolean);
   // 四张四张地下载，先要用的排前面。
   for(let i=0;i<queue.length;i+=4)await Promise.all(queue.slice(i,i+4).map(src=>fetchArt(src).wait));
 }
@@ -208,7 +208,7 @@ function finishTyping(){
   return true;
 }
 function storyScene({key,bg='room',art='',sitting=false,hour=1040,rain,title='',sub='',actor='',other=null,speaking='',line,name,controls,opening}){
-  const id=key+'/'+bg;
+  const id=key+'/'+bg+art;
   if(stage.dataset.scene!==id||!stage.classList.contains('story')){
     openStage('story',(art?`<div class="scene-art" style="background-image:url('${art}')"></div>`:bg==='front'?frontSet(sitting,'<i class="tint dusk"></i><i class="tint dark"></i>'):setHtml)+'<div class="cast"></div><div class="insert"></div><section class="dialogue" aria-live="polite"></section>');
     stage.dataset.scene=id;watchFloor();
@@ -253,9 +253,9 @@ function settlePos(r){
   }
 }
 // 主线里人来人往：画面上留着最近一位有画像的，说话的是谁看名牌。
-function mainLook(r,line){
-  const people=r.lines.slice(0,r.at+1).map(l=>l.match(/^([^：]{1,6})：/)?.[1]).filter(n=>n&&n!=='医生');
-  const shown=people.findLast(n=>mainFace(n));
+function mainLook(r,view){
+  const people=r.lines.slice(view.from,r.at+1).map(l=>l.match(/^([^：]{1,6})：/)?.[1]).filter(n=>n&&n!=='医生');
+  const shown=view.bare?null:people.findLast(n=>mainFace(n));
   return {actor:shown?mainFace(shown):'',name:shown||people.at(-1)||'周岚'};
 }
 function showTale(archive=-1){
@@ -273,12 +273,12 @@ function showTale(archive=-1){
   r.at=Math.min(r.at??lines.length-1,lines.length-1);
   const line=lines[Math.max(0,r.at)]||'@'+title,more=r.at<lines.length-1;
   const said=/^[@!%&$]/.test(line)?'':(line.match(/^([^：]{1,6})：/)?.[1]||name);
-  const main=isMain(key),look=main?{hour:r.morning?500:1060,...mainLooks[key.slice(5)],art:mainArt[key.slice(5)]}:sceneLooks[key]||{},delivery=isDelivery(key),phone=look.bg==='phone';
+  const main=isMain(key),view=main?mainView(key.slice(5),lines.slice(0,r.at+1)):null,look=main?{hour:r.morning?500:1060,...mainLooks[key.slice(5)],art:view.art}:sceneLooks[key]||{},delivery=isDelivery(key),phone=look.bg==='phone';
   // Someone who came along stays in view once they have spoken.
   const guest=phone||main?null:lines.slice(0,r.at+1).map(l=>speakers[l.match(/^([^：]{1,6})：/)?.[1]]).filter(x=>x!=null).at(-1)??null;
   const controls=!more&&block?.consult?btn('consult','开始看诊 ›','primary'):!more&&block?.answers?(block.ask?`<b class="tale-ask">${block.ask}${block.need?`<small>${(r.found||[]).filter(i=>i<block.need).length} / ${block.need}</small>`:''}</b>`:'')+block.answers.map(([label],j)=>r.found?.includes(j)?`<button type="button" class="answer found" disabled>${label}</button>`:btn('respond:'+j,label,'answer')).join(''):
     btn('turnPage',more||block?'继续 ›':delivery?'签收货物':phone?'收起手机':r.morning?'开始接诊':look.sitting?'回到诊室':main?'继续 ›':'结束会面','primary');
-  storyScene({key,...look,title,sub:arc+' · '+dateOf(r.day).short,actor:phone||look.sitting?'':portrait(key),other:guest,speaking:said,name,line,controls,opening:r.at===0&&!r.consult&&lines.length<=1&&!joinsOn(key),...(main?mainLook(r,line):{})});
+  storyScene({key,...look,title,sub:arc+' · '+dateOf(r.day).short,actor:phone||look.sitting?'':portrait(key),other:guest,speaking:said,name,line,controls,opening:r.at===0&&!r.consult&&lines.length<=1&&!joinsOn(key),...(main?mainLook(r,view):{})});
   if(r.consult&&!more&&block?.consult)return showConsult(block.consult);
   if(phone){
     const log=stage.querySelector('.phone-log');

@@ -311,7 +311,7 @@ function portrait(key){
   const who=stories[key][0];
   if(who===mainWho)return `<div class="town-face book-face">${icon('book')}</div>`;
   if(who===5)return `<div class="town-face zhao"></div>`;
-  if(who===6)return `<div class="town-face" style="${faceStyle(6)}"></div>`;
+  if(who===6)return mainFace('赵建平');
   const tile=isDelivery(key)?7:who===0&&key>=36?5:who===1&&key>=39?6:who;
   return `<div class="town-face sheet${tile>>2}" style="background-position:${tile%2*100}% ${(tile>>1)%2*100}%"></div>`;
 }

@@ -1,13 +1,29 @@
 // 主线与四季考核：什么时候演哪一段、考核、没通过时的梦和私房钱。台词在 mainline.js，由 import-story.cjs 生成。
 // 日子按主线那一年的第几天算，1 到 60。旧存档错过了开头，就从下一个一月开始。
 
-/* 画像和场景：画好以后把路径填进来就会换上，图放在 assets 目录里，用 webp。画像用正方形，场景用横图。没填的只显示名字。 */
-const mainFaces={周岚:'',何敏:'',孟秀芝:'',钱广发:'',赵建平:'',宋老板:'',沈奶奶:'',唐师傅:'',乐乐妈妈:''};
-const mainArt={he1:'',wall:'',c1:'',c2:'',c3:'',c4:'',c5:'',c6:'',c7:'',c8:'',c9:'',c10:'',face:'',post:'',snow:'',end:'',dream:'',money:''};
+/* 画像和场景。图放在 assets 的 people 和 story 两个目录，用 webp。画像是正方形，场景是横图。没有画像的人只显示名字。 */
+const mainFaces={周岚:'assets/people/zhoulan.webp',何敏:'assets/people/hemin.webp',孟秀芝:'assets/people/mengxiuzhi.webp',钱广发:'assets/people/qianguangfa.webp',赵建平:'assets/people/zhaojianping.webp',宋老板:'assets/people/laosong.webp',沈奶奶:'assets/people/shennainai.webp',唐师傅:'assets/people/tangshifu.webp',乐乐妈妈:'assets/people/leleandmom.webp',老人:'assets/people/chenhuaimin.webp'};
+// 每一段从哪句话起换到哪个地方：[这句话, 场景图, 是否只看景不看人]。空的是回到诊室。
+const mainViews={
+ c4:[[/挖出来好多黑土/,'assets/story/oldwell-summer.webp',true]],
+ c9:[[/^赵德胜：/,'assets/story/zhao-yard.webp'],[/^患者家属：/,'']],
+ c10:[[/./,'assets/story/oldwell-autumn.webp']],
+ face:[[/./,'assets/story/meng-kitchen.webp']],
+ snow:[[/^急救医生：/,'assets/story/bridge-snow.webp']],
+ end:[[/./,'assets/story/clinic-snow-morning.webp']],
+ dream:[[/./,'assets/story/clinic-closed-dream.webp'],[/^周岚：小陈，醒醒/,'']]
+};
+// 讲到这一句时在哪儿。from 是换到这里的那一句，之前的人不跟过来。
+function mainView(id,lines){
+  let now={art:'',from:0,bare:false};
+  for(const [test,art,bare=false] of mainViews[id]||[]){const from=lines.findIndex(l=>test.test(l));if(from>=now.from)now={art,from,bare};}
+  return now;
+}
+const mainPictures=()=>[...Object.values(mainFaces),...Object.values(mainViews).flatMap(v=>v.map(x=>x[1]))].filter(Boolean);
 // 已经有画像的人。
-const knownFaces={刘师傅:()=>portrait('4'),赵德胜:()=>portrait('zhao1'),赵建平:()=>portrait('zhao5'),郑远山:()=>`<div class="town-face" style="${faceStyle(6)}"></div>`};
-// 说话人是孩子或家属时，这里写成同一张。
-const mainFace=name=>mainFaces[name]?`<div class="town-face solo" style="background-image:url('${mainFaces[name]}')"></div>`:knownFaces[name]?.()||'';
+const knownFaces={刘师傅:()=>portrait('4'),赵德胜:()=>portrait('zhao1'),郑远山:()=>`<div class="town-face" style="${faceStyle(6)}"></div>`};
+const soloFace=src=>`<div class="town-face solo" style="background-image:url('${src}')"></div>`;
+const mainFace=name=>mainFaces[name]?soloFace(mainFaces[name]):knownFaces[name]?.()||'';
 
 /* 考核：[名称, 主线第几天, 分数线]。 */
 const reviews=[['春检',24,30],['夏检',40,50],['秋检',54,70],['年底考核',60,85]];

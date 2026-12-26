@@ -894,8 +894,9 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
 .dialogue.sealed-note{min-height:0}.dialogue.sealed-note>p{display:none}
 .insert:has(.paper-note){top:39%}
 .story:has(.paper-note) .main{left:16%}
-.figure .solo{background-size:100% 100%}
-.scene-art{position:absolute;inset:0;background:center/cover;image-rendering:pixelated}
+.town-face.solo{background-size:100% 100%!important;background-position:0 0!important}
+.scene-art{position:absolute;inset:0;background:#141225 center/cover;animation:sceneIn .4s steps(6) both}.still .scene-art{animation:none}
+@keyframes sceneIn{from{opacity:0}}
 .book-face{display:grid;place-items:center;background:#e8d5a8;aspect-ratio:1}.book-face .icon,.book-face svg,.book-face img{width:52%;height:auto}
 .tale-ask{align-self:flex-start;color:#ffd98a;font-size:1.1rem}.tale-ask small{margin-left:.7rem;color:#e6d9b6}
 .tale-actions .found{opacity:.55;cursor:default}
