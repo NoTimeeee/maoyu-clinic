@@ -62,10 +62,12 @@ function dealMods(id,say,age=baseOf(id)[2]){
   const c=cases[id],lv=levelOf(trackOf(id)),m={say},urgent=c.tx[0]==='urgent';
   const psychotic=/精神病|精神分裂|躁狂/.test(c.dx[0]);
   // 会改变处置的变体偶尔出现，换个来法的更常见，先挑还没见过的。
-  const all=(variants[id]||[]).flatMap((v,i)=>v.lv<=lv&&(!v.dx||availableDx(v.dx[0]))?[[i,!!v.look]]:[]),open=all.filter(v=>!variants[id][v[0]].probe),deep=all.filter(v=>variants[id][v[0]].probe),met=new Set(state.history.filter(h=>h.id===id).map(h=>h.mods?.variant));
+  const all=(variants[id]||[]).flatMap((v,i)=>v.lv<=lv&&inSeason(v)&&(!v.dx||availableDx(v.dx[0]))?[[i,!!v.look]]:[]),open=all.filter(v=>!variants[id][v[0]].probe),deep=all.filter(v=>variants[id][v[0]].probe),met=new Set(state.history.filter(h=>h.id===id).map(h=>h.mods?.variant));
   // 只差时长的来法，精神科三回里约有一回。
   const twins=open.filter(v=>variants[id][v[0]].dx);
-  const pool=devPick?.id===id?devPick.v<0?[]:[[devPick.v]]:deep.length&&Math.random()<(deep.some(v=>!met.has(v[0]))?.5:.2)?deep:twins.length&&Math.random()<.35?twins:Math.random()<.28?open.filter(v=>!v[1]&&!twins.includes(v)):Math.random()<.9?open.filter(v=>v[1]):[],fresh=pool.filter(v=>!met.has(v[0]));
+  // 当季的说法先挑没听过的。
+  const timely=open.filter(v=>variants[id][v[0]].when);
+  const pool=devPick?.id===id?devPick.v<0?[]:[[devPick.v]]:timely.length&&Math.random()<(timely.some(v=>!met.has(v[0]))?.65:.25)?timely:deep.length&&Math.random()<(deep.some(v=>!met.has(v[0]))?.5:.2)?deep:twins.length&&Math.random()<.35?twins:Math.random()<.28?open.filter(v=>!v[1]&&!twins.includes(v)):Math.random()<.9?open.filter(v=>v[1]):[],fresh=pool.filter(v=>!met.has(v[0]));
   if(pool.length){const x=pickOne(fresh.length?fresh:pool)[0];m.variant=x;const v=variants[id][x];if(v.main)m.main=v.main;if(v.say)m.say=v.say;if(v.v)m.v=v.v;}
   const grave=urgent||variants[id]?.[m.variant]?.tx?.[0]==='urgent',vague=c.vague||vagueTalk[id],
     // 自带语气的来法不再插别的闲话。

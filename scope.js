@@ -78,8 +78,9 @@ const maps={
   flesh([[120+a*.4,4],[148+a*.4,12],[160+a*.4,40],[158+a*.5,68],[146+a*.7,92],[132+a*.8,104],[120+a*.8,107],[108+a*.8,104],[94+a*.7,92],[82+a*.5,68],[80+a*.4,40],[92+a*.4,12]]);
   const x=120+a;
   poly(curve([[120+a*.4,5],[147+a*.4,13],[158+a*.4,38],[150+a*.6,30],[136+a*.7,20],[120+a*.7,18],[104+a*.7,20],[90+a*.6,30],[82+a*.4,38],[93+a*.4,13]]),C.tint);
-  for(const s of [-1,1]){line(curve([[x+s*22,45],[x+s*15,42],[x+s*8,44]],false),C.mark);poly(oval(x+s*15,53,7,3.6),'#f7fbfb');dot(x+s*15,53,2.6,2.8,C.dark);line(curve([[x+s*22,53],[x+s*15,49],[x+s*8,53]],false),C.edge);}
-  line(curve([[x,52],[x-3,66],[x-6,71],[x,74],[x+6,71]],false),C.mark);line(curve([[x-10,86],[x,88],[x+10,86]],false),C.edge);line([[x-4,92],[x+4,92]],C.mark);
+  // 不画五官，只有查到鼻子和眼睛时才画那一处。
+  if(o.show==='eyes')for(const s of [-1,1]){poly(oval(x+s*15,53,7,3.6),'#f7fbfb');dot(x+s*15,53,2.6,2.8,C.dark);line(curve([[x+s*22,53],[x+s*15,49],[x+s*8,53]],false),C.edge);}
+  if(o.show==='nose')line(curve([[x,52],[x-3,66],[x-6,71],[x,74],[x+6,71]],false),C.mark);
   if(o.neck){poly(curve([[106,112],[114,108],[118,116],[122,116],[126,108],[134,112],[132,126],[122,122],[118,122],[108,126]]),C.deep);}
   line(curve([[104,140],[88,136],[64,140]],false),C.mark);line(curve([[136,140],[152,136],[176,140]],false),C.mark);
   if(o.tape&&p>=0){const e=ease(p*1.3);for(let i=0;i<48*e;i++){px(96+i,114+Math.round(3*Math.sin(i/48*Math.PI)),1,6,C.gold);if(i%4===0)px(96+i,114+Math.round(3*Math.sin(i/48*Math.PI)),1,3,C.dark);}}
@@ -177,7 +178,6 @@ const maps={
   flesh(m([[104,36],[98,58-pw],[90,80-pw*2],[96,83-pw*2],[105,62-pw],[111,46]]),{cut:2});flesh(m([[136,36],[142,58-pw],[150,80-pw*2],[144,83-pw*2],[135,62-pw],[129,46]]),{cut:2});
   flesh(m([[112,32],[104,36],[106,58],[106,86],[134,86],[134,58],[136,36],[128,32]]));
   flesh(m([[116,26],[124,26],[125,34],[115,34]]),{cut:1});flesh(m(oval(120,17,10,12,12)),{cut:3});
-  if(o.sway){line(m([[114,16],[118,16]]),C.edge);line(m([[122,16],[126,16]]),C.edge);}
  },
  walk(o,p,t){
   px(16,128,208,3,'#3b5a74');for(let i=0;i<11;i++)px(24+i*19,133,9,2,'#4d6f8b');
@@ -300,10 +300,10 @@ function rowView(title,name,text=''){
   if(has(/腮腺/))return at('head',[[86,78],[154,78]],'press');
   if(has(/颞肌/))return at('head',[[86,44],[154,44]],'press',{sore});
   if(has(/囟门/))return at('head',[[120,12]],'press');
-  if(has(/^鼻/))return at('head',[[120,72]],'torch');
+  if(has(/^鼻/))return at('head',[[120,72]],'torch',{show:'nose'});
   if(has(/面部与头皮/))return at('head',[[104,24],[134,66]],'lens');
   if(has(/面色|^面部/))return at('head',[[120,56]],'torch');
-  if(has(/指鼻|共济|协调/))return at('head',[[120,72]],'nose');
+  if(has(/指鼻|共济|协调/))return at('head',[[120,72]],'nose',{show:'nose'});
   // 眼和耳
   const red={redness:/充血/.test(text)};
   if(has(/瞳孔/))return at('eye',[[120,74]],'torch',{light:1,wide:/大(?!小)/.test(text)&&!/等大/.test(text),slow:/迟钝/.test(text),...red});
