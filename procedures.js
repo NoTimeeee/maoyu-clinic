@@ -112,21 +112,17 @@ const labScenes=[
  [/音叉/,'p5 p5 - -'],[/指尖|随机血糖/,'s2'],[/X 线/,'m4'],[/超声/,'m6'],[/皮屑|分泌物|便常规/,'l2'],[/尿(?!酸)/,'s5 s5 s5 l2'],[/./,'s6 s1 s1 l1 l3']
 ];
 // 查体先看这一步查哪里，再看整项查体的名称。
-const bodyScenes=[[/扁桃体|咽|口唇|舌|口腔|溃疡|黏膜/,'b1'],[/甲状腺|淋巴结/,'b4'],[/腹|剑突|耻骨上|反跳痛|包块|脾/,'b2'],[/反射/,'b3'],[/膝|关节间隙/,'b5'],[/视力/,'p4'],
- [/耳|鼓膜/,'x3'],[/眼(?!站)|睑|结膜|角膜|瞳孔/,'x4'],[/心脏|心律|心肺|双肺/,'x5'],[/皮肤|皮损/,'x2']];
+const bodyScenes=[[/扁桃体|咽|口唇|舌|口腔|溃疡|黏膜/,'b1'],[/甲状腺|淋巴结/,'b4'],[/腹|剑突|耻骨上|反跳痛|包块|脾/,'b2'],[/反射/,'b3'],[/^(?!.*下肢).*(肌力|上肢)/,'b6'],[/膝|关节间隙/,'b5'],[/视力/,'p4'],
+ [/耳|鼓膜/,'x3'],[/眼(?!站)|睑|结膜|角膜|瞳孔/,'x4'],[/心脏|心律|心肺|双肺/,'x5'],[/皮肤|皮损/,'x2'],[/言语|构音|意识|神志|警觉|接触|精神状态|思维|情绪/,'x1']];
 const gearScenes={1:'v6',2:'l4',8:'p1',9:'p2',10:'p3',11:'m6',12:'v2',13:'m2',14:'m5'};
-// 这几格画的是看得出性别和年纪的人：[性别, 最小, 最大]。和来的患者对不上就显示患者自己的画像。
-const drawnAs={l5:['男',14,45],l6:['女',14,50],m3:['男',55,120],p1:['女',14,50],p4:['男',55,120],p5:['女',14,50],p6:['男',14,45],b1:['男',5,50],b4:['女',14,60],x1:['男',55,120],x3:['男',50,120],x6:['男',6,45]};
-const drawnLike=id=>{const w=drawnAs[id],[,sex,age]=patient();return !w||w[0]===sex&&age>=w[1]&&age<=w[2];};
+// 图里的患者都是同一个没有五官的蓝色人形，来的是谁都能用。
 function sceneOf(k,step=0){
-  const at=list=>{const a=list.split(' '),id=a[Math.min(step,a.length-1)].replace('-','');return drawnLike(id)?id:'';};
+  const at=list=>{const a=list.split(' '),id=a[Math.min(step,a.length-1)];return id==='-'?'':id;};
   if(k===4)return owns(1)?'v6':owns(gearNo.cuff)?'v2':at('v3 v1 v1 v1 v1 v5 v4');
   if(k===5){
     const title=current().exam[0],rows=checksOf().map(r=>r.split('|')[0]),find=t=>bodyScenes.find(([test])=>test.test(t))?.[1];
     const pic=/外阴|直肠/.test(title)?'':title==='皮肤检查'&&!/口腔/.test(rows[step])?'x2':find(rows[Math.min(step,rows.length-1)]||'')||!/[与及和、]/.test(title)&&find(title);
-    // 问诊、耳朵和胸前这几格画的是大人，孩子用自己的画像；问诊那格只配年长的男患者。
-    if(!pic&&/精神状态/.test(title)&&patient()[1]==='男'&&patient()[2]>=55)return 'x1';
-    return pic&&!(current().child&&/x[35]/.test(pic))&&drawnLike(pic)?pic:'';
+    return pic||(/精神状态/.test(title)?'x1':'');
   }
   const name=testName(k);if(/卧立位/.test(name)&&owns(gearNo.cuff))return 'v2';
   return paperwork.test(name)?'':/裂隙灯|眼压/.test(name)?at('p1'):/动态血压/.test(name)?'p2':/动态心电/.test(name)?'p3':at(labScenes.find(([test])=>test.test(name))[1]);
