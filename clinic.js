@@ -197,7 +197,7 @@ function coldPlan(v){
     if(!has(3))return ['处方核对','点「查阅既往病历」核实过敏和用药记录。','verify'];
     if(!has(2))return ['核对近期用药','点「继续接诊」，在问诊中确认“这两天吃过什么药？”再签字。','close'];
   }else if(v.tx!=='care')return ['重新考虑','回顾症状和查体，比较「非药物干预与随访」与缓解咽痛的对症药。','tx:rx'];
-  const missed=current().key.find(k=>!has(k));
+  const missed=current().key.find(k=>!learned(current(),k,state.visit.seen));
   if(missed!==undefined)return ['补充线索','签字前点「继续接诊」，补查「'+actions(current())[missed][0]+'」。','close'];
   return ['签字前核对',v.tx==='care'?'症状轻可以先休息、补水。想练习缓解咽痛，改选「开具或续用药物」查看对乙酰氨基酚。':coldFeedback(v.med)+' 确认后签字，提交后不能再改。','sign'];
 }

@@ -369,7 +369,7 @@ const hose=[[74,76],[92,54],[128,40],[168,96],[186,126]];
 function vitalView(kit,step){
   const v=current().v,[high,low]=v[2].split('/').map(Number),done=step>=kit.steps.length;
   if(kit.face){
-    const big=kit.face==='monitor',on=step>0;
+    const big=kit.face==='monitor',on=step>0||kit.steps.length===1;
     return {map:'arm',dev:kit.face,on,done,v,high,low,pts:[big?[on?160:142,79]:[on?188:150,70]],tool:'none',dur:on?2.6:.4,o:{cuff:1,clip:1,hose:big?[[74,74],[90,50],[120,40],[136,46]]:[[74,74],[92,56],[112,50],[126,54]]}};
   }
   const pump=[0,0,0,8,4][step]||1,spots=[[42,60],[66,62],[96,94],[192,128],[176,116],[140,100],[180,100]];

@@ -4,14 +4,14 @@ const gearNo={slit:8,abpm:9,holter:10,colorEcho:11,cuff:12,ecg:13,dr:14,radio:15
 // 设备柜分页：[名称, 图标, 设备编号]
 const shelfTabs=[['基础设备','heart',[12,1,7,2,13,14]],['专科设备','exam',[8,9,10,11]],['急救与保障','siren',[16,17,18,19,20]],['病案文具','pen',[0,3]],['宣传与活动','people',[4,15,5,6]],['小猫与摆件','bag',[]]];
 // 旧设备 › 新设备，以及用时，显示在设备柜里。
-const gearFrom={12:['汞柱血压计',12,5],1:['电子血压计',5,0],7:['普通听诊器',8,3],2:['手工化验和显微镜',26,10],13:['单道手动心电图机',10,4],14:['胶片 X 线机和观片灯',33,13]};
+const gearFrom={12:['汞柱血压计',12,5],1:['电子血压计',5,1],7:['普通听诊器',8,3],2:['手工化验和显微镜',26,10],13:['单道手动心电图机',10,4],14:['胶片 X 线机和观片灯',33,13]};
 // 器材的 [配置分, 检测费, 诊断奖励]。前 11 件加起来 100 分，数值在大纲「器材表」里定。急救与保障 5 件另有 50 分，共 150 分。
 const gearWorth={12:[4,0,0],1:[7,0,0],0:[5,0,0],7:[7,5,0],13:[6,40,30],2:[8,15,10],8:[9,60,40],9:[9,80,50],10:[12,100,60],14:[14,80,60],11:[19,120,80],16:[10,0,0],17:[12,0,40],18:[8,0,0],19:[12,0,40],20:[8,0,0]};
 const gearFull=Object.values(gearWorth).reduce((s,w)=>s+w[0],0);
 const gearScore=()=>Object.keys(gearWorth).reduce((s,i)=>s+(owns(+i)?gearWorth[i][0]:0),0);
 // 转走的理由，写在晚间账单上。
 const gearAway={8:['眼睛磨得睁不开，看不清角膜','裂隙灯'],9:['血压时高时低，一直没弄明白','动态血压监测仪'],10:['心慌一阵一阵，到诊所时已经好了','动态心电监测仪'],11:['一侧小腿肿痛，要看血管','彩超']};
-// 新设备自带的检查，一键出结果，不用手动操作。
+// 新设备自带的检查，按设备上的按钮就能做，不用手工步骤。
 const gearTest=/裂隙灯|眼压|动态|静脉超声|肩部超声/;
 
 extraDx.push(
@@ -89,7 +89,7 @@ const gearReady=id=>gearCases[id]==null||owns(gearCases[id]);
 const gearList=g=>Object.keys(gearCases).filter(id=>gearCases[id]===g).map(Number);
 // 学过对应科目、等级也够，这类患者才会找上门。
 const gearFits=g=>gearList(g).filter(id=>tierOpen(trackOf(id),tierOf(id)));
-// 每项检查由哪台设备做：升级后一键出结果。
+// 每项检查由哪台设备做：升级后按按钮就能做。
 const toolOf=name=>/心电图/.test(name)?gearNo.ecg:/超声/.test(name)?gearNo.colorEcho:/X 线/.test(name)?gearNo.dr:2;
 // 某项检查用的是哪台器材。只看病历和旧报告的不算。
 function gearOf(k,c=current()){

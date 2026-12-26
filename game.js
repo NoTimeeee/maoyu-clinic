@@ -16,7 +16,7 @@ const mainKey='qingchuan.save.2';
 let storageKey=devOn()?devKeys.save:mainKey;
 const start=720;
 const emptyVisit=()=>({seen:[],stamps:{},label:'',draft:'',tx:null,med:null});
-const newGame=()=>({epoch:0,gearV:1,hoursV:1,day:0,now:start,points:0,phase:'visit',visit:emptyVisit(),line:firstLine(),history:[],quick:false,motion:true,unlocked:[0],cleared:[],cash:0,afternoon:'',perks:[],track:0,xp:tracks.map(()=>0),started:false,coach:true,scaleSet:2});
+const newGame=()=>({epoch:0,xpV:2,gearV:1,hoursV:1,day:0,now:start,points:0,phase:'visit',visit:emptyVisit(),line:firstLine(),history:[],quick:false,motion:true,unlocked:[0],cleared:[],cash:0,afternoon:'',perks:[],track:0,xp:tracks.map(()=>0),started:false,coach:true,scaleSet:2});
 let state,reportKey=null;
 try {
   state=JSON.parse(localStorage.getItem(storageKey));
@@ -41,6 +41,7 @@ if(state.credits!=null){
 }
 state.epoch??=state.day;
 backfillXp();
+migrateXp(state);
 if(state.visit?.label&&dxRename[state.visit.label]){state.visit.label=renameDx(state.visit.label);state.visit.draft=state.visit.label;}
 // 房租已取消：旧存档的欠款清零。
 migrateScales(state);
@@ -275,7 +276,7 @@ function grade(c,v){
   const fast=correct&&plan==='urgent';
   // 藏着的急症要细问才问得出来，不算耽误。
   const delay=!c.probes&&(fast&&(elapsed()>urgentLimit())||fast&&v.seen.some(k=>(k===6||k===7||k>=100)&&!(c.quick||{6:[6],9:[7]}[c.source??cases.indexOf(c)]||[]).includes(k)));
-  const found=c.key.filter(i=>v.seen.includes(i)).length;
+  const found=c.key.filter(i=>learned(c,i,v.seen)).length;
   // 线索不齐不扣分。问全了，或急症及时呼叫 120，另有少量经验。
   const full=fast&&!c.probes?!delay:c.key.length>0&&found===c.key.length;
   // 隐情没问出来时，只按诊断和处置的对错算，不算漏掉急症。

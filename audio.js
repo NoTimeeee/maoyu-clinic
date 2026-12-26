@@ -150,7 +150,7 @@ function play(name){
   try{sounds[name]();}catch(e){console.error(e);}
 }
 // 每一步检查按名称选声音，没列出的用普通按键声。
-const stepSounds=[[/充气/,'pump'],[/放气/,'release'],[/体温|血氧|读数|读线|读取|比色|试纸/,'beep'],[/吹/,'blow'],[/采血|止血带/,'needle'],[/弃去|滴|试剂|染色|冲洗|耦合/,'drop'],[/静卧走纸|导联/,'ecg'],[/曝光/,'xray'],[/扫查|记录图像|蓝光/,'scan'],[/送检|离心|镜检|涂片/,'spin'],[/擦|拭|消毒|刮取|取样|取标本/,'swab'],[/音叉|耳/,'ring'],[/心|脉/,'heart'],[/肺|呼吸|胸/,'breath']];
+const stepSounds=[[/充气/,'pump'],[/放气/,'release'],[/体温|血氧|读数|读线|读取|比色|试纸/,'beep'],[/吹/,'blow'],[/采血|止血带/,'needle'],[/弃去|滴|试剂|染色|冲洗|耦合/,'drop'],[/静卧走纸|导联/,'ecg'],[/开始记录/,'ecg'],[/曝光/,'xray'],[/扫查|记录图像|蓝光/,'scan'],[/送检|离心|镜检|涂片/,'spin'],[/擦|拭|消毒|刮取|取样|取标本/,'swab'],[/音叉|耳/,'ring'],[/心|脉/,'heart'],[/肺|呼吸|胸/,'breath']];
 const stepSound=(name,lungs)=>lungs?'breath':stepSounds.find(([t])=>t.test(name))?.[1]||'tick';
 // 其余按钮按操作分类。检查、签字、救护车在各自的流程里出声。
 const buttonSounds={close:'back',cancel:'back',chart:'back',returnBook:'back',result:'back',archive:'back',home:'back',career:'back',editDx:'back',

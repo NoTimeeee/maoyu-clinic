@@ -1,8 +1,8 @@
 // 升级画面：科目升级时记进 state.ups，看完复盘点「下一位」或结算后点「经营诊所」时放出来。考试通过也用同一个彩头。
 // 每科这一级新开放的内容，按病例和诊断的难度算，不受当天候诊名单影响。
 function levelNews(i,lv,before){
-  const tier=lv+Number(i>0),now=openNow(),fresh=k=>now[k].filter(x=>!before[k].includes(x));
-  return {dx:diagnoses.filter(n=>dxTrack.get(n)===i&&dxTier.get(n)===tier&&(gearDx[n]==null||owns(gearDx[n]))),lab:fresh(1),scale:fresh(2)};
+  const now=openNow(),fresh=k=>now[k].filter(x=>!before[k].includes(x));
+  return {dx:diagnoses.filter(n=>dxTrack.get(n)===i&&dxTier.get(n)===lv&&(gearDx[n]==null||owns(gearDx[n]))),lab:fresh(1),scale:fresh(2)};
 }
 const news=(img,name,list)=>list.length?`<section class="news-row">${icon(img)}<div><b>${name}</b><p>${list.map(x=>`<span>${x}</span>`).join('')}</p></div></section>`:'';
 // 光芒、彩纸和徽章。彩纸的位置按编号排，不用随机数，重画时不会跳。
@@ -12,7 +12,7 @@ function cheerTop(img,title,sub){
     <div class="badge">${icon(img)}</div><h3>${title}</h3><p>${sub}</p></div>`;
 }
 function showLevelUp(next){
-  const {track:i,lv,dx,lab,scale,fame}=state.ups[0],t=tracks[i],to=xpNeed[lv];
+  const {track:i,lv,dx,lab,scale,fame}=state.ups[0],t=tracks[i],to=xpSteps(i)[lv];
   const hides=lv===2&&Object.keys(hidden).some(id=>trackOf(+id)===i);
   const changes=lv===2?['检查报告只写结果，要自己判断',...(hides?['有的患者不会一次说全，要顺着话追问']:[])]:[];
   panel(icon('star')+'科目升级',`${cheerTop(t.icon,t.name,`<span class="lv-old">${lv-1} 级</span><i>›</i><span class="lv-new">${lv} 级</span>`)}

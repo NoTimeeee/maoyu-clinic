@@ -2077,7 +2077,7 @@ const extraCases=[
  voices:{quick:'大夫，我是不是心脏病？这个月已经发作五六次了！|说来就来，几分钟心就跳到嗓子眼，手麻，觉得要死了，半小时又没事了。|成天提心吊胆，公交也不敢坐了。|爬楼没事。没想伤害自己，也没有特别兴奋过。|那到底是什么病？能治吧？',polite:'医生您好，我最近老是突然心慌、喘不上气，去急诊查了说没有问题，可是我还是很害怕。|几分钟里头就很厉害了，手会发麻，觉得自己快要死了，一般半个小时之内会好。|会啊，一直担心它再来，我现在都不敢坐公交了。|爬楼、走路胸口都不疼。没有想过伤害自己，也没有过特别兴奋的时候。|谢谢您，听您讲完我没那么怕了。'}},
 
  {track:2,tier:2,who:['董倩','女',33,'行政专员'],
- p:10,main:'心慌、焦躁、手抖 2 个月',say:'同事都说我最近脾气大，一点就着。网上说这是焦虑症，您给我开点抗焦虑的药吧。',v:['37.2',112,'138/70',98],
+ p:10,main:'心慌、焦躁、手抖 2 个月',say:'同事都说我最近脾气大，一点就着。我是不是太焦虑了？要不要吃点药？',v:['37.2',112,'138/70',98],
  ask:[['胃口和体重有变化吗？','吃得比以前多，一天四顿，反倒瘦了五公斤。'],['怕热吗？大便怎么样？','办公室就我一个人开风扇，手心老是湿的。大便一天三四次。'],['有没有特别担心的事？情绪怎么样？','其实没什么具体的事，就是静不下来，睡不好。没有伤害自己的想法。']],
  history:'无精神科就诊史。母亲有甲状腺疾病。无长期用药。',exam:['甲状腺与双手检查','甲状腺弥漫性肿大，双手平举可见细颤，皮肤温暖潮湿。'],
  tests:[['甲状腺功能','TSH 明显降低，FT4 升高。'],['静息心电图','窦性心动过速。']],key:[0,1,5,6],
@@ -3147,14 +3147,14 @@ const gearNo={slit:8,abpm:9,holter:10,colorEcho:11,cuff:12,ecg:13,dr:14,radio:15
 // 设备柜分页：[名称, 图标, 设备编号]
 const shelfTabs=[['基础设备','heart',[12,1,7,2,13,14]],['专科设备','exam',[8,9,10,11]],['急救与保障','siren',[16,17,18,19,20]],['病案文具','pen',[0,3]],['宣传与活动','people',[4,15,5,6]],['小猫与摆件','bag',[]]];
 // 旧设备 › 新设备，以及用时，显示在设备柜里。
-const gearFrom={12:['汞柱血压计',12,5],1:['电子血压计',5,0],7:['普通听诊器',8,3],2:['手工化验和显微镜',26,10],13:['单道手动心电图机',10,4],14:['胶片 X 线机和观片灯',33,13]};
+const gearFrom={12:['汞柱血压计',12,5],1:['电子血压计',5,1],7:['普通听诊器',8,3],2:['手工化验和显微镜',26,10],13:['单道手动心电图机',10,4],14:['胶片 X 线机和观片灯',33,13]};
 // 器材的 [配置分, 检测费, 诊断奖励]。前 11 件加起来 100 分，数值在大纲「器材表」里定。急救与保障 5 件另有 50 分，共 150 分。
 const gearWorth={12:[4,0,0],1:[7,0,0],0:[5,0,0],7:[7,5,0],13:[6,40,30],2:[8,15,10],8:[9,60,40],9:[9,80,50],10:[12,100,60],14:[14,80,60],11:[19,120,80],16:[10,0,0],17:[12,0,40],18:[8,0,0],19:[12,0,40],20:[8,0,0]};
 const gearFull=Object.values(gearWorth).reduce((s,w)=>s+w[0],0);
 const gearScore=()=>Object.keys(gearWorth).reduce((s,i)=>s+(owns(+i)?gearWorth[i][0]:0),0);
 // 转走的理由，写在晚间账单上。
 const gearAway={8:['眼睛磨得睁不开，看不清角膜','裂隙灯'],9:['血压时高时低，一直没弄明白','动态血压监测仪'],10:['心慌一阵一阵，到诊所时已经好了','动态心电监测仪'],11:['一侧小腿肿痛，要看血管','彩超']};
-// 新设备自带的检查，一键出结果，不用手动操作。
+// 新设备自带的检查，按设备上的按钮就能做，不用手工步骤。
 const gearTest=/裂隙灯|眼压|动态|静脉超声|肩部超声/;
 
 extraDx.push(
@@ -3232,7 +3232,7 @@ const gearReady=id=>gearCases[id]==null||owns(gearCases[id]);
 const gearList=g=>Object.keys(gearCases).filter(id=>gearCases[id]===g).map(Number);
 // 学过对应科目、等级也够，这类患者才会找上门。
 const gearFits=g=>gearList(g).filter(id=>tierOpen(trackOf(id),tierOf(id)));
-// 每项检查由哪台设备做：升级后一键出结果。
+// 每项检查由哪台设备做：升级后按按钮就能做。
 const toolOf=name=>/心电图/.test(name)?gearNo.ecg:/超声/.test(name)?gearNo.colorEcho:/X 线/.test(name)?gearNo.dr:2;
 // 某项检查用的是哪台器材。只看病历和旧报告的不算。
 function gearOf(k,c=current()){
@@ -3340,7 +3340,7 @@ addCases([
   key:[0,1,2,5,6],dx:'肺结核/肺炎/慢性阻塞性肺疾病/急性支气管炎',tx:['review'],adv:'今天戴上口罩去县里的结核病定点医院，查痰确诊后要吃满疗程，不能见好就停。同住的工友和家人也去筛查',why:'咳嗽超过两周，伴低热、夜间出汗、消瘦和痰中带血，又和长期咳嗽的工友同住，胸片右上肺有带空洞的病灶，首先考虑肺结核。普通肺炎起病更急，很少拖六周。确诊靠痰检，要转到定点医疗机构，不能在诊所先用几天抗生素试试看。',drug:null,
   b:'咳嗽 6 周，昨日痰中带血丝|午后低热，夜间出汗，体重下降约 5 kg|同宿舍工友长期咳嗽|吸烟 25 年，无结核病史|体温 37.6 ℃，血氧 97%|右上肺少许湿啰音|右上肺斑片影伴小空洞|白细胞正常，血红蛋白略低',cm:'定点医院查出来了，药是免费领的，已经吃上了，胃口也好了点。|挂了一个礼拜消炎水，没见好，宿舍又有一个开始咳了。',rep:'这么麻烦啊。那会不会传给我媳妇？她这两天也有点咳嗽。',job:'粮站装卸工/建筑工/保安',mood:'uneasy',alias:'结核|TB|痨病|肺痨',vague:['咳嗽老不好','就是咳嗽，您给开点好使的止咳药就行，我还得赶回去上工。']},
  {t:1,l:2,who:['谢宇航','男',21,'大学生'],p:11,main:'左胸痛、气短 3 小时',say:'医生你好，我早上在寝室打包行李的时候，左边胸口突然疼了一下，然后就感觉吸气吸不到底。我朋友说可能是岔气，但是三个小时了还没好。',
-  alt:'那个，我不会是心脏病吧？我刚才在网上搜了一下，越看越慌。|就早上收拾箱子的时候，突然就疼了，左边。|一深呼吸就疼，走快了有点喘，坐着其实还行。|没有感冒，也没发烧。我平时不怎么抽烟，就偶尔跟室友抽一根。|我晚上的飞机，还能飞吗？票退不了的。',
+  alt:'那个，我不会是心脏病吧？我舅舅心脏不好，我越想越慌。|就早上收拾箱子的时候，突然就疼了，左边。|一深呼吸就疼，走快了有点喘，坐着其实还行。|没有感冒，也没发烧。我平时不怎么抽烟，就偶尔跟室友抽一根。|我晚上的飞机，还能飞吗？票退不了的。',
   v:['36.6',96,'118/74',96],ask:[['疼是怎么开始的？当时在做什么？','就是早上，弯腰拉箱子拉链的时候，突然一下，左边胸口像被扯了一下。'],['喘得厉害吗？深呼吸会不会更疼？','坐着还好，爬楼梯就有点喘。深呼吸会疼，所以我都不敢大口吸气。'],['有没有发烧、咳嗽、腿肿？以前有过吗？','没有发烧，就干咳了两声。腿没事。以前没有过，我爸说我舅舅年轻时候好像得过气胸。']],
   hist:'身高 185 厘米，体重 60 公斤。偶尔吸烟。无哮喘，无长期用药，无药物过敏。',ex:['肺部检查','左侧呼吸音明显减弱，叩诊偏响，气管居中，胸壁无压痛，双小腿不肿。'],rows:'右侧肺部|呼吸音清;左侧肺部|呼吸音明显减弱，叩诊偏响;气管|居中;胸壁|无压痛;小腿|对称，不肿',
   t1:['胸部 X 线','左侧气胸，肺压缩约三成。','胸片 · 后前位;左肺外带|无肺纹理，可见气胸线 ↑;左肺|压缩约 30 %;纵隔|居中;右肺|清晰'],t2:['静息心电图','窦性心律，无缺血改变。','静息十二导联;心率|96 次/分;节律|窦性;ST-T|无缺血改变'],
@@ -3660,7 +3660,7 @@ function coldPlan(v){
     if(!has(3))return ['处方核对','点「查阅既往病历」核实过敏和用药记录。','verify'];
     if(!has(2))return ['核对近期用药','点「继续接诊」，在问诊中确认“这两天吃过什么药？”再签字。','close'];
   }else if(v.tx!=='care')return ['重新考虑','回顾症状和查体，比较「非药物干预与随访」与缓解咽痛的对症药。','tx:rx'];
-  const missed=current().key.find(k=>!has(k));
+  const missed=current().key.find(k=>!learned(current(),k,state.visit.seen));
   if(missed!==undefined)return ['补充线索','签字前点「继续接诊」，补查「'+actions(current())[missed][0]+'」。','close'];
   return ['签字前核对',v.tx==='care'?'症状轻可以先休息、补水。想练习缓解咽痛，改选「开具或续用药物」查看对乙酰氨基酚。':coldFeedback(v.med)+' 确认后签字，提交后不能再改。','sign'];
 }
@@ -3924,13 +3924,13 @@ function chartMessage(k,c){
 const fees=[0,180,420,760,880,360,380,440,460];
 const equipment=[
  ['病案电子化','folder',480,'患者坐下前，既往病历已经调好。'],
- ['多参数监护仪','heart',640,'患者坐下就夹上，血压、心率、血氧和体温自动记进病历。',12],
- ['血球与生化分析仪','lab',960,'抽血、拭子和尿便化验上机自动出结果。'],
+ ['多参数监护仪','heart',640,'患者坐下就夹好，按一下「血压测量」，血压、心率、血氧和体温一起出来。',12],
+ ['血球与生化分析仪','lab',960,'样本放进去，按「开始」，自动化验并打印报告。拭子、镜检也能少做几步。'],
  ['重点标记笔','pen',360,'在病历上把有效信息列成简短的要点，标出关键线索和异常体征。'],
  ['健康宣传栏','people',420,'门口立一块，诊室里挂一块，每月换一期。没预约的人更容易进来看看。'],
  ['日间观察室','cross',3600,'每日预约增加 1 人，诊断正确时每例增加 ¥15 护理补贴。'],
  ['社区签约站','bag',1400,'接入镇卫生中心的随访服务，诊断正确时每例增加 ¥20 签约补贴。'],
- ['电子听诊器','exam',780,'滤掉杂音，听诊和专项查体自动记录。'],
+ ['电子听诊器','exam',780,'滤掉杂音。听诊和专项查体按一下就依次查完，自动记录。'],
  ['裂隙灯与眼压计','exam',1100,'看清角膜和前房，量眼压。'],
  ['动态血压监测仪','heart',1200,'戴一天一夜，白天和夜里都自动量。',,1],
  ['动态心电监测仪','heart',1500,'戴一天一夜，抓住来去匆匆的心慌。',13,1],
@@ -3967,8 +3967,16 @@ const dxCourse=[
 for(const [g,,course] of extraDx)dxCourse[g].push(course);
 const dxTrack=new Map(dxGroups.flatMap((g,i)=>g[2].map((n,j)=>[n,dxCourse[i][j]])));
 // 病名要等对应科目学过、经验够到那一档才出现。已经排进今天候诊的病例除外，免得旧存档写不出诊断。
-const dxTier=new Map(diagnoses.map(n=>{const own=cases.filter(c=>(lookup(c.dx[0])||c.dx[0])===n).map(c=>c.tier);return [n,own.length?Math.min(...own):extraDx.find(x=>x[1]===n)?.[3]||1];}));
-const tierOpen=(i,tier)=>known(i)&&tier<=levelOf(i)+Number(i>0);
+// 病例和病名在科目几级出现。没列出的都是 1 级。
+const tierPlan=[
+ [57,59,61,8,17,64,85, 5,22,46,48,82,83,23, 65,97,98,99,100,68,69,87,89,96, 7,53,54, 14,27, 32,70, 34,35,73,90, 74, 43,76],
+ [18,62,63,91, 47,49,24,50,51, 6,21,66,67,92,95,103, 9,26,52, 28,77, 71, 36,94, 40, 44,75]
+];
+cases.forEach((c,i)=>{c.tier=tierPlan[1].includes(i)?3:tierPlan[0].includes(i)?2:1;});
+const dxPlan={2:'细菌性鼻窦炎、口腔念珠菌病、突发性耳聋、眼眶蜂窝织炎、肠梗阻、高血压急症、心力衰竭、尿路感染、睡眠呼吸暂停、场所恐怖症、惊恐发作、单次惊恐发作、严重慢性失眠、躁狂复发、神经性厌食、蜂窝织炎、跟腱断裂、化脓性关节炎、肾结石、急性肾盂肾炎、子宫内膜异位症、急性支气管炎',3:'颈椎病、急性应激障碍、产后情绪低落、短暂精神病性障碍、精神分裂症、妄想障碍、糖尿病周围神经病变、银屑病、腰椎间盘突出、急性阑尾炎、猩红热、单纯性热性惊厥'};
+const dxAt=n=>dxPlan[3].split('、').includes(n)?3:dxPlan[2].split('、').includes(n)?2:1;
+const dxTier=new Map(diagnoses.map(n=>{const own=cases.filter(c=>(lookup(c.dx[0])||c.dx[0])===n).map(c=>c.tier);return [n,own.length?Math.min(...own):dxAt(n)];}));
+const tierOpen=(i,tier)=>known(i)&&tier<=levelOf(i);
 const availableDx=n=>(gearDx[n]==null||owns(gearDx[n]))&&tierOpen(dxTrack.get(n),dxTier.get(n))||(state.line||[]).some(id=>(lookup(cases[id].dx[0])||cases[id].dx[0])===n);
 const visibleDrug=d=>availableDrug(d)||(['result','archive'].includes(bookFrom)&&selected===d.id);
 const details=[
@@ -4074,7 +4082,7 @@ function review(h,archived){
   const c=caseView(h.id,h.mods),v=h.v,applied=v.tx==='rx'?v.med:v.tx;
   const legacy=h.points.length===4,labels=legacy?['诊断','处置','指导','线索']:['诊断','处置',h.fast&&!c.probes?'时效':'线索'];
   const free=h.points.length===2,max=legacy?[25,35,15,25]:free?[45,55]:[35,40,25],right=isRight(h),track=trackOf(h.id);
-  const gaps=h.fast&&!c.probes?[]:c.key.filter(k=>!v.seen.includes(k));
+  const gaps=h.fast&&!c.probes?[]:c.key.filter(k=>!learned(c,k,v.seen));
   const bars=h.points.map((p,i)=>i===0?`<div class="${right?'hit':'miss'}"><small>诊断</small><b>${right?'✓ 正确':'✗ 有出入'}</b></div>`:`<div><small>${labels[i]}</small><b>${p} / ${max[i]}</b><progress max="${max[i]}" value="${p}"></progress></div>`).join('')+(free&&(h.fast&&!c.probes||c.key.length)?`<div class="${h.full?'hit':''}"><small>${labels[2]}</small><b>${h.fast&&!c.probes?(h.delay?'延误':'及时'):c.key.length-gaps.length+' / '+c.key.length}${h.extra?`　经验 +${h.extra}`:''}</b></div>`:'');
   const notes=[h.danger?(c.probes?'有需要立即转急诊的情况，没有处理，经验大幅减少。':'这是急症，需要立即呼叫 120。处置延误，经验大幅减少。'):'',h.delay?`从坐下到叫救护车用了 ${h.took??'较长'} 分钟。急症超过 ${urgentLimit()} 分钟，或者先做了不必要的检查，都算延误。`:'',h.unsafe?'处方核对遗漏了'+[...[3,...needAsk(c)].filter(k=>!v.seen.includes(k)).map(k=>actions(c)[k][0]),h.needLabs].filter(Boolean).join('、'):'',!h.points[0]?'对照下方依据，重新判断病名。':'',!h.points[1]?'处置不符合本例，复习可选方案。':''].filter(Boolean);
   panel(icon('folder')+(archived?'病历回顾':'接诊复盘'),`<div class="receipt"><div><b>${recordPatient(h)[0]}　·　${c.dx[0]}</b><p>声望 ${addSign(h.delta)}　${h.income!=null?'本例收入 ¥'+h.income:''}</p></div>${h.xp!=null?`<strong>+${h.xp} <small>经验</small></strong>`:`<strong>${h.score} <small>/ 100</small></strong>`}</div>
@@ -4218,12 +4226,13 @@ function handleEconomy(op,id){
 // 诊断决定声望和收入（声望的算法在 fame.js）；处置影响经验；线索不齐不扣，问全了略有加成。
 // 首班三位：普通感冒、过敏性鼻炎、急性胃肠炎。
 const firstLine=()=>[0,4,16];
-const xpNeed=[0,80,220];
+// 每科升到 1、2、3 级要的经验。全科、慢病、精神心理的病例多，要的经验也多，其余科目少一些。
+const xpSteps=i=>i?i<3?[0,180,520]:[0,120,340]:[0,220,640];
 const xpBase=[20,30,40];
 // 进修新科目要先在这些科目里攒够经验：[科目, 经验]
 const courseNeeds=[[],[[0,60]],[[0,60]],[[2,80]],[[1,80],[3,80]],[[0,60]],[[0,60]],[[0,60]],[[0,80]]];
 const xpOf=i=>state.xp?.[i]||0;
-const levelOf=i=>xpNeed.filter(n=>xpOf(i)>=n).length;
+const levelOf=i=>xpSteps(i).filter(n=>xpOf(i)>=n).length;
 const tierOf=id=>cases[id].tier;
 const needAsk=c=>c.need||(mustAsk(c.source??cases.indexOf(c))?[1,2]:[]);
 const isRight=h=>h.right??!!(h.points[0]||h.fast);
@@ -4242,11 +4251,24 @@ function backfillXp(){
   if(state.tale)state.tale={key:state.tale.key,day:state.tale.day,pos:0,lines:[],script:3};
   state.xp=tracks.map((t,i)=>state.history.filter(h=>t.ids.includes(h.id)).reduce((sum,h)=>sum+Math.round(xpBase[(cases[h.id].tier||1)-1]*h.score/100),0));
 }
+// 旧存档按老的 80、220 点升级。换成新的经验条时，等级和这一级里的进度都不变。
+function migrateXp(s){
+  if(!s||s.xpV===2)return;
+  s.xpV=2;const old=[0,80,220];
+  s.xp=(s.xp||[]).map((n,i)=>{
+    n=n||0;const to=xpSteps(i),lv=old.filter(x=>n>=x).length;
+    return lv===3?to[2]+n-old[2]:Math.min(to[lv]-1,Math.round(to[lv-1]+(n-old[lv-1])/(old[lv]-old[lv-1])*(to[lv]-to[lv-1])));
+  });
+}
 function xpBar(i,extra=''){
-  const n=xpOf(i),lv=levelOf(i),to=xpNeed[lv];
+  const n=xpOf(i),lv=levelOf(i),to=xpSteps(i)[lv];
   return `<div class="xp" title="${tracks[i].name}经验 ${n}"><span>${icon(tracks[i].icon)}${tracks[i].name}</span><em class="lv${lv}">${lv} 级</em><i><b style="width:${to?Math.min(100,Math.round(100*n/to)):100}%"></b></i><small>${to?n+' / '+to:n+' · 已满级'}${extra}</small></div>`;
 }
 const needsOf=i=>courseNeeds[i].filter(([t,n])=>xpOf(t)<n);
+
+// 查体或检查已经看得清楚的事，不用再问一遍也算了解了：病例编号 → { 问题编号: [能看出来的检查] }。
+const shownBy={29:{1:[5]},30:{1:[5]},32:{1:[5]},33:{1:[5],2:[5]},35:{1:[5],2:[5]},37:{1:[5]},39:{0:[5]},41:{0:[5],1:[5]},43:{1:[5]},56:{0:[5]},57:{0:[5],1:[5,6]},58:{0:[5],1:[5]},62:{1:[5]},64:{1:[5]},69:{1:[5]},70:{0:[5]},71:{0:[5],1:[5]},73:{0:[5],2:[5]},75:{0:[5],1:[5]},84:{1:[5],2:[5]},85:{1:[5],2:[5]},87:{0:[6],1:[6]},89:{0:[5]},90:{1:[5]},92:{1:[5]},93:{1:[5]},94:{1:[5]},102:{1:[5]},31:{0:[5]}};
+const learned=(c,k,seen)=>seen.includes(k)||(shownBy[c.source??cases.indexOf(c)]?.[k]||[]).some(x=>seen.includes(x));
 
 // 抽一位患者：已学科目的病例都可能来。没见过、很久没见的更容易抽到，偶尔会来一个超出当前水平的。
 // 基础病症来得多一些。精神心理和精神科用药算作一类，同一天不扎堆。
@@ -4271,11 +4293,11 @@ function dayPlan(){
 }
 // 12:00 开诊，17:00 关门。问诊、检查和写病历都会让时钟往前走。
 const partOfDay=()=>state.now<720?'上午':state.now<1080?'下午':'晚间';
-// 病案电子化与监护仪会在患者坐下前把资料备好。
+// 病案电子化会在患者坐下前把既往病历调好。
 function newVisit(){
   const v=emptyVisit();
   if(owns(0))v.seen.push(3);
-  if(owns(1)||state.resupply!=null&&state.resupply===state.day-1)v.seen.push(4);
+  if(state.resupply!=null&&state.resupply===state.day-1)v.seen.push(4);
   v.began=state.now;
   v.seen.forEach(k=>v.stamps[k]=state.now);v.ready=v.seen.slice();
   return v;
@@ -4636,7 +4658,7 @@ function play(name){
   try{sounds[name]();}catch(e){console.error(e);}
 }
 // 每一步检查按名称选声音，没列出的用普通按键声。
-const stepSounds=[[/充气/,'pump'],[/放气/,'release'],[/体温|血氧|读数|读线|读取|比色|试纸/,'beep'],[/吹/,'blow'],[/采血|止血带/,'needle'],[/弃去|滴|试剂|染色|冲洗|耦合/,'drop'],[/静卧走纸|导联/,'ecg'],[/曝光/,'xray'],[/扫查|记录图像|蓝光/,'scan'],[/送检|离心|镜检|涂片/,'spin'],[/擦|拭|消毒|刮取|取样|取标本/,'swab'],[/音叉|耳/,'ring'],[/心|脉/,'heart'],[/肺|呼吸|胸/,'breath']];
+const stepSounds=[[/充气/,'pump'],[/放气/,'release'],[/体温|血氧|读数|读线|读取|比色|试纸/,'beep'],[/吹/,'blow'],[/采血|止血带/,'needle'],[/弃去|滴|试剂|染色|冲洗|耦合/,'drop'],[/静卧走纸|导联/,'ecg'],[/开始记录/,'ecg'],[/曝光/,'xray'],[/扫查|记录图像|蓝光/,'scan'],[/送检|离心|镜检|涂片/,'spin'],[/擦|拭|消毒|刮取|取样|取标本/,'swab'],[/音叉|耳/,'ring'],[/心|脉/,'heart'],[/肺|呼吸|胸/,'breath']];
 const stepSound=(name,lungs)=>lungs?'breath':stepSounds.find(([t])=>t.test(name))?.[1]||'tick';
 // 其余按钮按操作分类。检查、签字、救护车在各自的流程里出声。
 const buttonSounds={close:'back',cancel:'back',chart:'back',returnBook:'back',result:'back',archive:'back',home:'back',career:'back',editDx:'back',
@@ -6876,7 +6898,16 @@ const vagueTalk={
 };
 // 患者口里的病名，对应目录里的干扰项。
 const layName={紧张性头痛:'神经性头痛',偏头痛:'偏头痛',过敏性结膜炎:'眼睛过敏',麦粒肿:'针眼',急性中耳炎:'中耳炎',口腔念珠菌病:'真菌感染',流行性感冒:'流感',过敏性鼻炎:'鼻炎',急性细菌性扁桃体炎:'扁桃体发炎',肺炎:'肺炎',广泛性焦虑障碍:'焦虑症',睡眠呼吸暂停:'睡眠呼吸暂停',心力衰竭:'心脏不好',惊恐发作:'心脏病',急性咽炎:'咽炎',普通感冒:'感冒',胃食管反流:'胃病',急性胃肠炎:'吃坏了肚子',低血糖:'低血糖',高血压急症:'血压太高了',单纯焦虑:'太焦虑了',甲状腺功能亢进:'甲亢',慢性失眠:'失眠症',尿路感染:'尿路感染',颈椎病:'颈椎病',重性抑郁障碍:'抑郁症',缺铁性贫血:'贫血',湿疹:'湿疹',体癣:'癣',急性荨麻疹:'过敏',接触性皮炎:'皮肤过敏',踝部骨折:'骨折',踝关节扭伤:'扭着了',糖尿病周围神经病变:'糖尿病引起的',肾结石:'肾结石',急性膀胱炎:'尿路感染',子宫内膜异位症:'子宫内膜异位',水痘:'水痘',外耳道炎:'外耳道发炎',创伤后应激障碍:'创伤后应激障碍',惊恐障碍:'惊恐障碍',适应障碍:'心情不好而已',流行性感冒:'流感',单纯睡眠不足:'没睡够',抑郁症复发:'抑郁症又犯了',蜂窝织炎:'皮肤感染'};
-const trapLines=[n=>`我上网查过了，说就是${n}，您直接按这个开药就行。`,n=>`我朋友跟我一模一样，人家就是${n}。`,n=>`上回在别处看，那边说像${n}。`,n=>`我自己觉得是${n}，应该错不了。`];
+const trapLines=[n=>`会不会是${n}啊？`,n=>`我自己觉得像${n}，也说不准。`,n=>`我妹妹得过${n}，她说听着差不多。`,n=>`上回在别处看，那边说像${n}。`,n=>`来之前我还跟家里人说，八成是${n}。`,n=>`前几年我有过一回${n}，这次感觉有点像。`,n=>`同事都说是${n}，我就过来看看。`,n=>`我最怕的就是${n}。`];
+// 最近几位说过的句式先不用，免得听着重复。
+const trapHeard=[];
+function trapSay(name,child){
+  const all=trapLines.map((_,i)=>i).filter(i=>!(child&&trapGrown.has(i))),fresh=all.filter(i=>!trapHeard.includes(i)),i=pickOne(fresh.length?fresh:all);
+  trapHeard.push(i);if(trapHeard.length>8)trapHeard.shift();
+  return trapLines[i](name);
+}
+// 只能是患者说自己的句子，家长带孩子来时不用。
+const trapGrown=new Set([1,5]);
 const chatter=['对了，窗台外头那盆花是谁养的？长得真好。','我车停在路边，不要紧吧？','等会儿还得去趟菜市场，今天鱼便宜。','排我前面那位咳得可厉害了。','您这儿跟我小时候来的时候不太一样了。','外头风真大，头发都吹乱了。'];
 const dodges=['嗯……怎么说呢。','这个跟我的病有关系吗？……行，我说。','您等等，我想想啊。','您不问，我都没往那上头想。'];
 const parentDodges=['这个我得想想……','平时不是我一个人带，我把知道的都告诉您。'];
@@ -6938,13 +6969,13 @@ function dealMods(id,say,age=baseOf(id)[2]){
     // 自带语气的来法不再插别的闲话。
     toned=!!variants[id]?.[m.variant]?.reply;
   const names=(variants[id]?.[m.variant]?.dx||c.dx).slice(1).flatMap(n=>layName[n]?[layName[n]]:[]);
-  const bag=shuffle([vague&&!m.main&&'vague',!grave&&!psychotic&&names.length&&'trap',!grave&&!toned&&'dodge',!grave&&!toned&&!psychotic&&c.mood!=='low'&&!c.child&&'chat'].filter(Boolean));
+  const bag=shuffle([vague&&!m.main&&'vague',!grave&&!psychotic&&names.length&&!/网上|上网|手机上|测试|会不会|是不是/.test(m.say)&&Math.random()<.4&&'trap',!grave&&!toned&&'dodge',!grave&&!toned&&!psychotic&&c.mood!=='low'&&!c.child&&'chat'].filter(Boolean));
   if(variants[id]?.[m.variant]?.dx||variants[id]?.[m.variant]?.probe)m.reply=variants[id][m.variant].reply;
   else if(variants[id]?.[m.variant]?.look)m.reply=variants[id][m.variant].reply||(c.child?null:pickOne(plainThanks));
   const count=[[0,1,1],[1,2,2],[2,2,3]][lv-1];
   const take=bag.slice(0,pickOne(count));
   if(take.includes('vague'))[m.main,m.say]=vague;
-  if(take.includes('trap'))m.say+=pickOne(trapLines)(pickOne(names)).replace('我自己觉得',c.child?'我们自己觉得':'我自己觉得');
+  if(take.includes('trap'))m.say+=trapSay(pickOne(names),c.child);
   if(take.includes('chat'))m.say+=pickOne([...chatter,...(state.cat?catChat():[]),...(age>=60?elderChat:age>=32&&age<=48?grownChat:[]),...seasonChat[dateOf().season],...seasonChat[dateOf().season]]);
   if(take.includes('dodge'))m.dodge=[Math.floor(Math.random()*3),pickOne(c.child?parentDodges:dodges)];
   if(!m.v&&(c.brief[4]||'')==='体征平稳'){
@@ -7103,7 +7134,7 @@ const looks={
  ['胸闷、下巴发酸 20 分钟|牙帮子酸，胸口闷，我还以为是牙的毛病。走到您这儿出了一身汗，腿也软。|胸口往左胳膊、往下巴走，沉沉的，停下来也不好，二十多分钟了。|上礼拜搬东西的时候闷过一阵，坐下就过去了。|高血压、高血糖，药在吃。烟没戒掉。|胸闷放射到左臂和下颌，持续 20 多分钟|近期劳力时胸闷|高血压、糖尿病、吸烟']],
 7:[['几乎不睡、话多花钱 9 天|我来是给你们送个机会！这条街我都看好了，全盘下来，你也入一股！|精力？我现在一个人顶十个！我爱人说我这九天没正经躺下过，她懂什么。|昨晚开快车，他们就把钥匙藏了。钱不够我再去借，这点钱算什么。|没喝酒没吃药。前几年消沉过好长一阵，那才叫有病，现在好着呢。|精力旺盛 9 天，几乎不睡|开快车，还想借钱|无物质使用，以前有消沉期']],
 8:[['夜里咳醒、嗓子发酸 3 周|半夜老是呛醒，嗓子又酸又辣，早上起来声音也哑。我吃了一盒止咳药，没用。|走路爬楼都没事，胸口也没有压着的感觉。就是躺下以后，酸水往上冒。|咽东西不卡，大便颜色正常，体重没变。|三个星期，差不多天天晚上有。下班晚，十点多才吃饭，吃完就躺。|平卧后反酸，与活动无关|无吞咽困难、黑便、消瘦|三周几乎每晚，饭后就睡'],
- ['胸口烧灼、打嗝 3 周|胸口火辣辣的，老打嗝。我上网一查，说胸口疼都要查心脏，吓得我赶紧来了。|跟使劲没关系，快走也没事，不闷也不出汗。吃撑了、弯腰系鞋带的时候最明显。|没有。吃得下，没瘦，大便也正常。|三周了，几乎每晚都来。晚饭吃得晚，还爱喝碗汤再睡。|饱食、弯腰诱发，与活动无关|无吞咽困难、黑便、消瘦|三周几乎每晚，晚饭晚']],
+ ['胸口烧灼、打嗝 3 周|胸口火辣辣的，老打嗝。我爱人说胸口疼得查查心脏，催着我来的。|跟使劲没关系，快走也没事，不闷也不出汗。吃撑了、弯腰系鞋带的时候最明显。|没有。吃得下，没瘦，大便也正常。|三周了，几乎每晚都来。晚饭吃得晚，还爱喝碗汤再睡。|饱食、弯腰诱发，与活动无关|无吞咽困难、黑便、消瘦|三周几乎每晚，晚饭晚']],
 9:[['说话不清、手抖，今天站不稳|……手……抖。老伴说：“他早上连扣子都系不上，说话含含糊糊的，我还当他没睡醒。”|老伴说：“碳酸锂吃了好多年，管情绪的。前两天腰疼，又自己吃了布洛芬。”|拉了两天，东西也吃不进，水就抿几口。今天还吐了。|两只手都抖，腿也不听使唤，得有人架着。|长期服锂，新用布洛芬|腹泻呕吐，饮水少|双侧震颤，站立不稳']],
 10:[['头晕、心烦，脑袋里过电 2 天|一转眼珠子，脑袋里就“滋”一下，跟过电似的。我怕是中风，一晚上没敢睡。|抗抑郁的药，文拉法辛，吃完了没顾上去开，断了三天。以前从没断过。|没有，话说得清楚，手脚有劲，头也不怎么疼。就是晕，有点恶心。|心情没什么变化，该笑还笑，没想过伤害自己。|停服文拉法辛 3 天|无神经系统警报症状|情绪稳定，无自伤想法']],
 11:[['一个月瘦了 3 公斤，夜里睡不着|朋友见了我都问是不是病了，衣服全大了一号。可是脑子又确实比以前清楚。|上个月专科诊断是多动症，开了哌甲酯。白天坐得住了，躺下却比以前晚一个钟头睡着。|三公斤。中午看见饭就不想动筷子，晚上才吃一点。|没有胸痛，也没晕过。药是按医嘱吃的，没多吃。|上月开始用哌甲酯，入睡延迟|1 个月瘦 3 kg，午餐减少|无胸痛晕厥，未自行加量']],
@@ -7156,7 +7187,7 @@ const looks={
 53:[['早上手抖、恶心，喝口酒才好|我这手早上起来抖得厉害，细一点的活都干不了。是不是缺钙啊？|早起最抖，恶心，冒汗。……不瞒您说，喝两口就压下去了。|一天一斤白的，七八年了。早些年三两就倒，现在一斤没事。|戒过。上个月硬停了一天，心慌、出汗、抖得厉害，晚上又喝了。没抽过，也没看见怪东西。|晨起手抖出汗，饮酒后缓解|白酒约 1 斤/日，7–8 年，耐受|停酒 1 天出现戒断，无抽搐幻觉']],
 54:[['头晕、没力气，牙一碰凉的就酸|牙医说我门牙里头磨坏了，问我是不是老反酸，让我来查查胃。|……不是反酸。是我自己，吃多了会想办法弄出来。最近腿老抽筋，我就查了缺钾。|晚上没人的时候，停不下来，三四个人的饭量。吃完就特别恨自己。|一个礼拜三四回，快一年了。|暴食后有清除行为|单次大量进食，失控、自责|每周 3–4 次，近 1 年']],
 55:[['后脑勺发紧、脖子酸 4 天|我头上老是发沉，下午最厉害，眼睛都不想睁。家里人说是颈椎的问题，让我来拍个片子。|两边都有，从太阳穴箍到后脑勺，闷着疼，不跳。走路爬楼不会加重。|不恶心，不怕光。没突然疼得受不了，手脚也有劲。|连着加班，一坐十个钟头，每天睡五个多小时。前天吃了次止痛药，好了。|双侧紧箍样，活动不加重|无恶心怕光，无神经系统症状|久坐、睡眠不足，止痛药有效']],
-56:[['舌头破了，吃饭疼 3 天|我现在吃饭只敢用一边嚼，说话都疼。网上说溃疡会变成癌，我昨天一晚上没睡好。|舌头边一个，下嘴唇里头一个，小小的，三天。|没发烧，身上别处都没破，也没起疹子。|老长，一年三四回，一熬夜就来，一个礼拜左右就好。|两处小溃疡，3 天|无发热，无皮疹，其他部位无破溃|每年 3–4 次，熬夜诱发，约一周自愈']],
+56:[['舌头破了，吃饭疼 3 天|我现在吃饭只敢用一边嚼，说话都疼。我昨天喝口粥都疼得直吸气。|舌头边一个，下嘴唇里头一个，小小的，三天。|没发烧，身上别处都没破，也没起疹子。|老长，一年三四回，一熬夜就来，一个礼拜左右就好。|两处小溃疡，3 天|无发热，无皮疹，其他部位无破溃|每年 3–4 次，熬夜诱发，约一周自愈']],
 57:[['两只眼睛先后发红、发黏 2 天|早上眼睛睁不开，拿热毛巾敷了半天才行。照镜子一看，两只眼睛都红了。|右眼先红的，前天。今天左边也开始了。黄的，黏糊糊，擦了又有。|磨得慌，不算疼。擦干净了看得清，太阳底下也不难受。|我不戴隐形眼镜。前几天给两个红眼的孩子擦过脸。|右眼起病，黄黏分泌物，晨起粘住|无眼痛、怕光，视力清楚|不戴隐形，接触过红眼的孩子']],
 58:[['左眼皮鼓包、一眨就疼 2 天|明天要拍证件照，眼睛肿成这样。能不能现在就给我挤了？|前天先痒，昨天红了，今天鼓起来一个黄尖。|看东西没影响，眼珠子转着不疼，没发烧。|没敢挤，就是老忍不住揉。去年也长过，热敷好的。|2 天，先痒后痛，出现脓头|视力正常，转眼不痛，无发热|常揉眼，未挤压，去年有过']],
 59:[['肚子胀，三四天没大便|我肚子胀得很，吃一点就饱了。朋友给了我一包清肠茶，我没敢喝。|三四天才一次，像羊粪蛋，得使劲。换了新岗位以后就这样，一个多月了。|没有血，没瘦。胀归胀，排完就松快，放屁也有。|菜吃得少，中午对付一口。怕上班跑厕所，水也不怎么喝。没吃药。|3–4 天一次，干硬，1 个月|无便血、消瘦，能排气|纤维和饮水少，常憋便，未用药']],
@@ -7319,7 +7350,7 @@ const moreTones={
 32:'腰背一侧灼痛，长出水疱|大夫，我这后腰疼了好几天，我家老头子说是抱孙子闪着了，给我贴了膏药，越贴越疼。|先是疼，像针扎一样，一阵一阵的，疼了两天。昨天早上一看，长了一串小水泡。|就右边，从后背绕到前面肚子。左边没有。|脸上没有，眼睛也没事。水痘小时候出过。最近带孙子，觉也睡不好，累得很。|我就说不是闪了腰嘛，他还不信。那膏药我就不贴了。',
 33:'运动扭伤，外脚踝肿了 5 小时|医生，您能先别跟我妈说吗？我打球把脚崴了，她本来就不让我打。|跳起来抢篮板，下来没站稳，脚往里崴的。外面一下子就肿了。|能走，有点瘸。从球场过来都是我自己走的。|外面靠前面这里最疼。不麻，脚趾头都能动。|没断就好。那要几天才能走路不瘸啊，我怕她看出来。',
 34:'脚趾红肿、疼得一夜没睡|哎哟，大夫，你慢点碰。我这脚趾头疼了一夜，被子都不敢盖。|半夜两点疼醒的，天没亮就肿了，又红又烫。去年也有过一次，忍了一个礼拜自己好的。|没发冷，也没发烧。脚上没破。|前天陪客户吃饭，吃的海鲜，啤酒喝了不少。平时不吃药。前年胃溃疡出过血，还住了院。|那以后陪客户我只能喝茶了。止疼药我这个胃能吃吗？',
-35:'手指发麻、夜里醒好几回 2 个月|医生，我在网上查了，手麻有说是中风的，有说是颈椎的，越看越害怕，我就赶紧来了。|晚上最明显，半夜会麻醒，甩一甩就好。骑车、手机拿久了也会麻。|拇指、食指、中指，还有无名指靠里面这半边。小指没事，我自己试过好几次。|脖子不疼，转头也没影响。左手偶尔有一点。|不是中风就好。那我晚上先戴护腕试试，手机也少玩点。',
+35:'手指发麻、夜里醒好几回 2 个月|医生，我手麻好久了，同事有说是中风的，有说是颈椎的，说得我心里挺害怕，就赶紧来了。|晚上最明显，半夜会麻醒，甩一甩就好。骑车、手机拿久了也会麻。|拇指、食指、中指，还有无名指靠里面这半边。小指没事，我自己试过好几次。|脖子不疼，转头也没影响。左手偶尔有一点。|不是中风就好。那我晚上先戴护腕试试，手机也少玩点。',
 36:'腰痛后双腿无力、尿不出|是我几个工友给我抬来的，我说不用，他们非要抬。……我是有点站不稳。|五天前搬东西，腰里响了一下。先是右边腿抽着疼，今天早上起来两条腿都没劲了。|没……昨天晚上到现在没尿。肚子鼓着，就是不想尿。你不问我还不好意思说。|麻的，像坐在厚垫子上。擦屁股都没啥感觉。|不能等明天啊？……那行吧，还得麻烦他们再抬我一趟。',
 37:'小便刺痛、跑厕所 2 天|医生，我尿尿疼，两天了，老想往厕所跑。平时上班我能憋一上午，现在十分钟都不行。|两天了，尿急，次数多，尿的时候像针扎一样。看着有点浑。|没发烧，腰不酸，也不恶心，吃饭正常。|不会怀孕的，月经一周前刚完。白带没有变化。|好。不好意思，厕所在哪儿啊？我又想去了。',
 38:'每次月经都疼得出冷汗|医生，我来月经每次都疼得出冷汗，这个月疼得课都没去上。|来月经第二年开始的，每个月都疼，头一两天最厉害，后面就好了。|量正常的，平时不疼，也没有不该出血的时候出血。|没有怀孕的可能。吃过布洛芬，有用，胃没事，也没过敏。|那下个月快来的时候我先把药带在身上。',
@@ -7624,7 +7655,7 @@ const grownChat=['我孩子在外头写作业呢，一会儿还得检查。','�
 const seasonChat={春:['柳絮飘得人直揉眼睛。','地里正忙，我是抽空来的。','今天早上下了场小雨，路上都是泥。'],夏:['外头热得地都烫脚，您这儿凉快。','知了叫了一中午，吵死了。','我出门忘了带伞，晒得够呛。'],秋:['满街桂花香，您闻见没有？','早晚凉了，我多套了件外衣。','刚收完稻子，腰都直不起来，不过今天不是为这个。'],冬:['手都冻僵了，让我先搓搓。','路上结冰，我是一步一步挪来的。','您这儿有暖气真好，外头风跟刀子似的。','我带了自己家种的橘子，放门口了。']};
 dodges.push('……您问这个干什么？','哎呀，这谁记得住。','这个家里人才清楚，今天没跟来。','就那样吧，跟平时差不多。','您先别管这个，我就想知道要不要紧。','好像有，又好像没有，我说不好。','这个不太好说，等会儿再讲行吗？','前两天的事了，我想想……算了，想不起来。');
 parentDodges.push('他自己说不清楚，我也只能猜。','白天在幼儿园，老师没跟我提。','这个得问他姥姥，她带得多。','我一着急全忘了，您让我缓缓。');
-trapLines.push(n=>`手机上做了个测试，说我九成是${n}。`,n=>`我们家有过${n}的，症状跟我一个样。`,n=>`药店的人听我一说，就讲是${n}，药我都买好了。`,n=>`您就写${n}吧，我单位那边好请假。`,n=>`我舅舅当过几年卫生员，他一看就说是${n}。`);
+trapLines.push(n=>`药店的人听我一说，讲可能是${n}，让我来看看再说。`,n=>`家里老人一口咬定是${n}。`,n=>`隔壁邻居说她那回是${n}，开头也是这样的。`,n=>`我们家有人得过${n}，所以我有点担心。`,n=>`我在手机上查了查，看着有点像${n}。`,n=>`要真是${n}，是不是得吃好久的药？`);
 Object.assign(layName,{传染性单核细胞增多症:'接吻病',消化性溃疡:'胃溃疡',良性阵发性位置性眩晕:'耳石症',心房颤动:'心律不齐',甲状腺功能减退:'甲减',慢性阻塞性肺疾病:'老慢支',疥疮:'长虫子',膝骨关节炎:'老寒腿',肩周炎:'五十肩',肩袖损伤:'筋拉伤了',前列腺增生:'前列腺的毛病',功能性便秘:'上火',单纯疱疹:'上火起泡',霰粒肿:'针眼',银屑病:'牛皮癣',腰椎间盘突出:'腰突',化脓性关节炎:'关节发炎',急性支气管炎:'气管炎',急性肾盂肾炎:'肾炎',细菌性阴道病:'妇科炎症',急性阑尾炎:'阑尾炎'});
 
 </script>
@@ -8032,7 +8063,7 @@ const isBlood=k=>(k===6||k===7||k>=100&&k<200)&&!paperwork.test(testName(k))&&la
 function minutesOf(k){
   if(isAsk(k))return 3;
   if(k===3)return 5;
-  if(k===4)return owns(gearNo.cuff)?5:12;
+  if(k===4)return owns(1)?1:owns(gearNo.cuff)?5:12;
   if(k===5)return owns(7)?3:8;
   if(k>=200)return psyScales[scaleIds[k-200]].items.length>=9?10:5;
   if(k===6&&hasScale(caseId()))return psyScales[fixedSheets[caseId()][0]].items.length>=9?10:5;
@@ -8116,21 +8147,23 @@ let bench=null;
 const testName=k=>labFor(k)?.[1]||current().tests[k-6][0];
 function manualCheck(k){
   if(has(k))return false;
-  if(k===4)return true;
-  if(k===5)return !owns(7);
-  return (k===6||k===7||k>=100&&k<200)&&!owns(toolOf(testName(k)))&&!paperwork.test(testName(k))&&!gearTest.test(testName(k));
+  return k===4||k===5||(k===6||k===7||k>=100&&k<200)&&!paperwork.test(testName(k));
 }
 const checksOf=()=>current().examRows||examRows[caseId()];
 function benchKit(k){
-  if(k===4&&owns(1))return {title:'多参数监护仪 · 生命体征',icon:'heart',face:'monitor',steps:['电源','血压测量'],help:['袖带、血氧夹和体温探头都接好了，先打开电源。','按「血压测量」，等袖带充气再放气。']};
+  if(k===4&&owns(1))return {title:'多参数监护仪 · 生命体征',icon:'heart',face:'monitor',steps:['血压测量'],help:['袖带、血氧夹和体温探头都接好了，按「血压测量」。']};
   if(k===4&&owns(gearNo.cuff))return {title:'电子血压计 · 生命体征',icon:'heart',face:'cuff',steps:['电源','开始'],help:['袖带绑在上臂，和心脏同高。先按电源。','请患者别说话、别动，按「开始」。']};
   if(k===4)return {title:'汞柱血压计 · 生命体征',icon:'heart',steps:['夹腋下体温计','绑紧袖带','放好听诊器','充气','缓慢放气','数一分钟脉搏','夹上血氧夹'],
     help:['患者静坐五分钟后，把体温计夹在腋下。','袖带绑在裸露的上臂，和心脏同高。','听诊器放在肘窝内侧，贴住肱动脉。','连按气囊，打到听不见脉搏音以后再高一点。','一点一点放气，记下脉搏音出现和消失的读数。','手指搭在手腕上，看着表数满一分钟。','夹住食指，等数值稳定后记录。']};
+  // 电子听诊器：按一下，各处依次查完。
+  const auto=k===5&&owns(7)?'开始':'',once=['按「开始」，结果会自动记录。'];
   const lung=k===5&&(listenIds.includes(caseId())||/肺部|双肺/.test(current().exam[0]));
-  if(lung)return {title:'听诊器 · 双肺对照',icon:'exam',lungs:true,steps:['左上','右上','左中','右中','左下','右下'],
-    help:Array.from({length:6},(_,i)=>i%2?'同一高度换到对侧，听完一次完整的呼吸，左右对照。':['从上往下听，先听左上。请他张口深呼吸。','往下移一格。','再往下，听肺底。'][i/2])};
-  if(k===5)return {title:'专项查体 · '+current().exam[0],icon:'exam',steps:checksOf().map(r=>r.split('|')[0]),found:checksOf().map(r=>r.split('|')[1]),help:['点患者身上标出的位置，一处一处查，结果会自动记下来。']};
-  const name=testName(k),steps=labKits.find(([test])=>test.test(name))[1];
+  if(lung)return {title:(auto?'电子听诊器':'听诊器')+' · 双肺对照',icon:'exam',lungs:true,auto,steps:['左上','右上','左中','右中','左下','右下'],
+    help:auto?once:Array.from({length:6},(_,i)=>i%2?'同一高度换到对侧，听完一次完整的呼吸，左右对照。':['从上往下听，先听左上。请他张口深呼吸。','往下移一格。','再往下，听肺底。'][i/2])};
+  if(k===5)return {title:'专项查体 · '+current().exam[0],icon:'exam',auto,steps:checksOf().map(r=>r.split('|')[0]),found:checksOf().map(r=>r.split('|')[1]),help:auto?once:['点患者身上标出的位置，一处一处查，结果会自动记下来。']};
+  const name=testName(k);
+  if(gearTest.test(name)||owns(toolOf(name)))return labView.device(name,isBlood(k)&&state.visit.seen.some(isBlood));
+  const steps=labKits.find(([test])=>test.test(name))[1];
   return {title:'检验台 · '+name,icon:'lab',steps,help:['点画面上标出的位置，按顺序做完。']};
 }
 // 结果逐项显示：还没做到的先留空位，窗口大小不变。
@@ -8144,9 +8177,10 @@ function workstation(k,fresh){
   if(fresh){clearTimeout(bench?.hit?.timer);bench={k,step:0,pump:0};}
   const kit=benchKit(k),{step}=bench,done=step>=kit.steps.length,rows=benchFindings(k,kit,step),view=scope.viewOf(k,kit,step);
   const pads=()=>kit.steps.map((t,i)=>`<button class="pad ${i<step?'done':''} ${i===step-1?'just':''}" data-do="sensor:${k*10+i}" ${i===step?'':'disabled'}>${(i<step?'✓ ':'')+t}</button>`).join('');
+  const place=!step&&kit.auto&&!bench.hit?{...kit,steps:[kit.auto,...kit.steps.slice(1)]}:kit;
   const list=k>5?`<ol class="findings steps">${kit.steps.map((t,i)=>`<li class="${i<step?'':i===step?'now':'wait'}"><i aria-hidden="true">${i<step?'✓':i+1}</i><b>${t}</b></li>`).join('')}</ol>`:'';
   panel(icon(kit.icon)+kit.title,`<div class="town-strip">${patient()[0]}　用时约 ${minutesOf(k)} 分钟 <b>${Math.min(step+1,kit.steps.length)} / ${kit.steps.length}</b></div>
-  <div class="check-row">${view?scope.html(k,kit,view,done):`<div class="device bench">${patientPic()}<div class="pads">${pads()}</div></div>`}${list}
+  <div class="check-row">${view?scope.html(k,place,view,done):`<div class="device bench">${patientPic()}<div class="pads">${pads()}</div></div>`}${list}
   ${rows.length?`<ul class="findings ${k===4?'pair':''}">${rows.map(([name,text],i)=>`<li class="${text?'':'wait'} ${kit.found&&i===step?'now':''}"><b>${name}</b><span>${text||'—'}</span></li>`).join('')}</ul>`:''}</div>
   <p>${done?(rows.length?'检查做完了，结果也会记进病历。':'检查做完了，报告已经出来。'):kit.help[Math.min(step,kit.help.length-1)]}</p>`,'procedure',
   btn('benchDone',rows.length?'看完了 ›':'查看报告 ›','primary').replace('<button','<button'+(done?'':' disabled')),done?'benchDone':'close');
@@ -8158,6 +8192,14 @@ function runStep(k){
   benchSound(k,benchKit(k));
   bench.step++;
   workstation(k);refreshGuide();
+}
+// 按一下当前这一步，动作做完再到下一步。自动的设备会接着做完。
+function pressStep(k){
+  const kit=benchKit(k),view=scope.viewOf(k,kit,bench.step),at=bench;
+  const next=()=>{if(kit.auto&&bench===at&&dialog.open&&bench.step<kit.steps.length)pressStep(k);};
+  if(!view){runStep(k);if(kit.auto)setTimeout(next,document.body.classList.contains('still')?0:380);return;}
+  if(!bench.hit)benchSound(k,kit);
+  scope.press(view,()=>{if(++bench.pump<view.pts.length){workstation(k);if(kit.auto)next();return;}bench.pump=0;bench.step++;workstation(k);refreshGuide();next();});
 }
 const benchReady=()=>!!bench&&bench.step>=benchKit(bench.k).steps.length;
 function finishBench(){
@@ -8190,11 +8232,7 @@ function procedureRoute(op,id){
     case 'sensor':{
       const k=Math.floor(n/10),i=n%10;
       if(!bench||bench.k!==k||i!==bench.step)break;
-      const kit=benchKit(k),view=scope.viewOf(k,kit,i);
-      if(!view){runStep(k);break;}
-      if(!bench.hit)benchSound(k,kit);
-      scope.press(view,()=>{if(++bench.pump<view.pts.length){workstation(k);return;}bench.pump=0;bench.step++;workstation(k);refreshGuide();});
-      break;
+      pressStep(k);break;
     }
     case 'benchDone':if(performance.now()-panelAt>350)finishBench();break;
     case 'dial':if(state.phase==='visit')ambulance(n+1);break;
@@ -8606,7 +8644,7 @@ const hose=[[74,76],[92,54],[128,40],[168,96],[186,126]];
 function vitalView(kit,step){
   const v=current().v,[high,low]=v[2].split('/').map(Number),done=step>=kit.steps.length;
   if(kit.face){
-    const big=kit.face==='monitor',on=step>0;
+    const big=kit.face==='monitor',on=step>0||kit.steps.length===1;
     return {map:'arm',dev:kit.face,on,done,v,high,low,pts:[big?[on?160:142,79]:[on?188:150,70]],tool:'none',dur:on?2.6:.4,o:{cuff:1,clip:1,hose:big?[[74,74],[90,50],[120,40],[136,46]]:[[74,74],[92,56],[112,50],[126,54]]}};
   }
   const pump=[0,0,0,8,4][step]||1,spots=[[42,60],[66,62],[96,94],[192,128],[176,116],[140,100],[180,100]];
@@ -8826,7 +8864,7 @@ maps.ecg=(o,p,t)=>{px(0,108,W,36,C.wood);px(0,108,W,2,'#c98a55');box(12,70,216,5
  const a=(o.n||0)*1+e;dot(46,104,12,12,C.edge);dot(46,104,10,10,'#4b4f57');line([[46,104],[46+Math.sin(a)*8,104-Math.cos(a)*8]],'#fff',3);dot(200,104,11,10,C.edge);dot(200,104,9,8,p>=0?C.green:'#3da35d');for(let i=0;i<6;i++)px(76+i*16,102,10,5,o.switch&&i===o.n?C.gold:C.metal2);};
 
 /* 超声：探头在肚子上走，屏幕跟着变 */
-maps.sono=(o,p,t)=>{const g=pen();g.save();g.translate(-46,0);maps.abdomen({},-1,t);g.restore();if(o.gel)for(let i=0;i<o.gel;i++)dot(60+rough(i,1)*32,54+rough(i,2)*56,8,5,'#a8dcf0');
+maps.sono=(o,p,t)=>{const g=pen();g.save();g.translate(-46,0);maps[o.body||'abdomen']({},-1,t);g.restore();if(o.gel)for(let i=0;i<o.gel;i++)dot(60+rough(i,1)*32,54+rough(i,2)*56,8,5,'#a8dcf0');
  box(150,6,84,88,C.coat);box(155,11,74,70,'#05090c');for(let i=0;i<4;i++)dot(166+i*16,88,4,2,C.metal2);if(!o.scan)return;
  const [mx,my]=o.at,still=o.freeze&&p>=0,s=still?0:t*3|0,X=Math.round(mx/6),Y=Math.round(my/6);
  for(let y=0;y<32;y++)for(let x=-17;x<18;x++){const r=y+3;if(Math.abs(x)>r*.6||x*x+r*r>1150)continue;const d1=((x+4-(X%7)+3)/8)**2+((y-16+(Y%5))/6)**2,d2=((x-7+(X%5))/5)**2+((y-9)/4)**2;let v=.25+.5*rough(x+X*3,y+Y*5)+.12*rough(x,y+s)+.2*Math.sin((y+x*.4+Y)*.55);if(d1<1)v*=.15;else if(d1<1.35)v+=.35;if(d2<1)v*=.25;v*=1-y/60;const n=Math.max(8,Math.min(235,v*230|0));px(191+x*2,14+y*2,2,2,`rgb(${n},${n},${Math.min(255,n+10)})`);}
@@ -8869,7 +8907,7 @@ const labScenes=[
  [/荧光素/,t=>[form(),v('eye',[[120,98]],'dropper',{fluid:'#e8a02c'},.9),v('blue',[[120,74]],'none',{pos:/阳性|点状着色|见着色/.test(t)&&!/未见着色/.test(t)},1.6),v('eye',[[150,80]],'dropper',{fluid:'#9fd4ee'},1)]],
  [/音叉/,()=>[v('hand',[[150,76]],'fork',{},.9),v('ear',[[110,76]],'fork'),v('ear',[[178,74]],'fork'),v('head',[[120,34]],'fork')]],
  [/指尖|随机血糖/,t=>[v('finger',[[160,72]],'cotton',{},.8),v('finger',[[178,72]],'none',{drop:'new'},1),v('finger',[[166,72]],'cotton',{drop:'wipe'},.8),v('finger',[[178,72]],'none',{drop:'keep',meter:t.match(/\d+\.\d/)?.[0]||'5.4'},1.7)]],
- [/X 线/,(t,name)=>{const m=name+current().main,part=/胸部/.test(name)?'chest':/膝/.test(m)?'knee':/肩/.test(m)?'shoulder':/腰|背/.test(m)?'spine':/踝|脚|足|趾/.test(m)?'ankle':'hand';return [form(),v('metal',[[120,78]],'none',{},1.2),v('aim',[aimAt[part].slice(1,3)],'none',{part},1),v('expose',[[87,96]],'none',{},1),v('dark',[[120,112]],'none',{part},1.8),v('light',[[120,64]],'none',{part,pic:filmOf(name,t)?.[0]},1)];}],
+ [/X 线/,(t,name)=>{const part=partOf(name);return [form(),v('metal',[[120,78]],'none',{},1.2),v('aim',[aimAt[part].slice(1,3)],'none',{part},1),v('expose',[[87,96]],'none',{},1),v('dark',[[120,112]],'none',{part},1.8),v('light',[[120,64]],'none',{part,pic:filmOf(name,t)?.[0]},1)];}],
  [/超声/,(t,name)=>{const zones=/泌尿/.test(name)?[[46,60],[102,60],[74,116]]:/盆腔/.test(name)?[[48,46],[100,46],[74,82],[74,118]]:[[48,46],[100,46],[100,98],[50,98]];return [talk(),v('sono',[[60,60],[90,96]],'gel',{},.6),v('sono',zones,'probe',{gel:6,scan:1},1.3),v('sono',[[192,88]],'none',{gel:6,scan:1,freeze:1},1.3)];}],
  [/皮屑镜检/,t=>[v('hand',[[180,78]],'lens'),v('hand',[[180,78]],'dropper',{fluid:'#e8cf6b'}),v('hand',[[180,78]],'blade',{},.9),field(/见疥螨|虫卵\|阳性|螨/.test(t)&&!/未见/.test(t)?'mite':'skin')]],
  [/皮屑/,t=>[v('patch',[[124,72]],'cotton',{wipe:1}),v('patch',[[160,60],[92,92]],'blade',{},.8),v('slide',[[128,74]],'none',{},1.2),field(/可见真菌|菌丝\|阳性/.test(t)?'hypha':'skin')]],
@@ -8879,11 +8917,75 @@ const labScenes=[
  [/尿(?!酸)/,t=>[form(),v('cup',[[150,84]]),v('strip',[[55,60]],'none',{bad:wbc(t)},1.7),field(wbc(t)?'white':'few')]],
  [/./,()=>[form(),v('draw',[[66,64]],'none',{},.9),v('draw',[[104,94]],'none',{band:1,needle:1},1.6),v('spin',[[196,66]],'none',{layers:1},2.2),v('rack',[[78,60],[122,60],[166,60]],'none',{},.8),v('reader',[[57,60]],'none',{},1.8)]]
 ];
-return (k,kit,step)=>{
-  const name=testName(k),text=kinds(k,name),n=kit.steps.length;let list=null;
-  for(const [test,make] of labScenes)if(test.test(name)&&(list=make(text,name)))break;
-  const view={...list[Math.min(step,n-1)]};view.keep=step>=n;return view;
+
+/* 自动设备：放好样本或摆好位置，按下设备上的按钮，机器自己做完。 */
+const start=[196,111];
+const button=(on,x=start[0],y=start[1])=>{dot(x,y,13,9,C.edge);dot(x,y-1,11,7,on?C.green:'#3da35d');px(x-5,y-4,7,2,'#ffffff88');};
+maps.analyzer=(o,p,t)=>{px(0,118,W,26,C.wood);px(0,118,W,2,'#c98a55');box(18,22,204,102,C.coat);px(18,116,204,8,C.coat2);px(22,26,196,3,'#fff');
+ // 样本舱
+ box(30,38,86,70,'#33465c');px(34,42,78,62,'#1c2a3a');const go=o.run&&p>=0,a=go?ease(Math.min(1,p*1.25))*TAU*3:0,cx=73,cy=73;dot(cx,cy,30,26,'#4d5f78');dot(cx,cy,26,22,'#5f738e');
+ const put=o.run?6:p<0?0:Math.floor(p*6.99);for(let i=0;i<6;i++){const u=a+i*TAU/6,x=cx+Math.cos(u)*18,y=cy+Math.sin(u)*15;dot(x,y,5,5,C.edge);dot(x,y,4,4,i<put?o.c||blood:'#1c2a3a');if(i<put)px(x-2,y-3,2,2,'#fff8');}dot(cx,cy,5,5,C.metal);
+ if(o.run){if(go&&p<.85){const y=44+Math.abs(Math.sin(t*9))*16;line([[104,40],[104,y+4],[90,y+4],[90,y+12]],C.metal,3);}}else if(p<0||p<1){const e=p<0?0:p,x=128-e*40,y=30-e*2+hump(e)*18;tube(x,y,34,o.c||blood,.6,o.cup?'#4d8ad0':'#8a5ab0');}
+ // 屏幕和进度
+ box(126,36,84,50,C.screen);const q=go?Math.min(1,p*1.15):0;for(let i=0;i<5;i++){const w=[34,26,40,22,30][i];px(131,42+i*7,14,2,'#4f7f86');if(q>i/6+.1)px(150,42+i*7,w*Math.min(1,(q-i/6-.1)*7),3,i%2?C.cyan:C.green);}line([[131,79],[204,79],[204,82],[131,82]],'#4f7f86',1,true);px(132,80,72*q,2,C.gold);
+ if(q>=1||go&&p>.8){const h=(p-.8)*5*26;px(128,92,46,5,C.dark);box(132,96,38,Math.max(2,h),'#fff8e6');for(let i=0;i<4;i++)if(h>6+i*6)px(136,99+i*6,[28,20,25,16][i],2,C.mark);}else px(128,92,46,5,C.dark);
+ button(go&&(t*4|0)%2);};
+maps.wired=(o,p,t)=>maps.leads({...o,n:p<0?0:Math.floor(p*6.99)},p,t);
+maps.dr=(o,p,t)=>{px(0,126,W,18,'#1b2c40');const g=pen();g.save();g.translate(-62,-6);maps.stand({},-1,t);g.restore();box(82,22,7,84,C.metal);box(84,106,3,22,C.metal2);box(4,40,22,20,C.coat);poly([[26,44],[34,40],[34,62],[26,57]],C.metal);
+ const go=p>=0,on=go&&p<.28;if(on)alpha(.35+.2*Math.sin(t*40),()=>poly([[34,43],[82,24],[82,100],[34,60]],'#e9f7a8'));dot(15,34,4,4,on?C.red:'#6a2a26');
+ box(104,6,126,92,C.coat);box(110,11,114,82,'#05090c');const e=go?Math.max(0,(p-.3)/.6):0,m=o.pic&&strip(examSheets[o.pic[0]]);
+ if(e>0){g.save();g.beginPath();g.rect(126,12,82,80*Math.min(1,e));g.clip();if(m){const n=o.pic[1]-1;g.drawImage(m,n%3*m.width/3,(n/3|0)*m.height/2,m.width/3,m.height/2,127,12,80,80);}else film(o.part,131,12,72,80,1);g.restore();if(e<1)px(126,12+80*e,82,2,C.cyan);}
+ else if(!go)line([[150,40],[184,40],[184,64],[150,64]],'#24414a',2,true);
+ px(160,98,14,8,C.metal2);box(142,104,88,18,C.metal);for(let i=0;i<3;i++)px(148+i*12,110,8,5,C.metal2);button(on);};
+maps.echo=(o,p,t)=>{const g=pen();maps.sono(o,p,t);if(!o.scan)return;const still=o.freeze&&p>=0,q=still?1:Math.floor(t*3)%2;alpha(.8,()=>{line([[178,34],[198,34],[198,48],[178,48]],C.gold,1,true);dot(184,42,5+q,3,'#e0483a');dot(191,40,4,3,'#3a72e0');px(224,16,3,22,'#e0483a');px(224,38,3,22,'#3a72e0');});};
+maps.slit=(o,p,t)=>{maps.eye({},-1,t);alpha(.5,()=>px(0,0,W,H,'#081018'));const e=p<0?.5:o.shot?.5:ease(p),x=o.shot?o.haze?122:136:98+e*46;
+ if(o.haze)alpha(.45,()=>dot(120,74,24,24,'#dfe9ee'));alpha(.75,()=>poly(curve([[x-3,46],[x+3,46],[x+8,74],[x+3,102],[x-3,102],[x+2,74]]),'#f4ffd8'));if(o.grain){dot(138,76,3,3,C.dark);dot(138,76,2,2,'#cfc9b8');if(Math.abs(x-136)<9)ring(138,76,6,6,'#c6f04c',1);}
+ for(const s of [-1,1])for(const u of [-1,1]){px(s<0?44:186,u<0?20:121,10,2,C.gold);px(s<0?44:194,u<0?20:113,2,10,C.gold);}
+ box(206,86,26,44,C.metal);line([[219,96],[219+(p<0||o.shot?0:Math.sin(p*TAU)*7),78]],C.edge,6);dot(219+(p<0||o.shot?0:Math.sin(p*TAU)*7),76,6,6,C.dark);button(o.shot&&p>=0,219,114);if(o.shot&&p>=0&&p<.3)alpha(.9-p*3,()=>px(0,0,W,H,'#fff'));};
+maps.puff=(o,p,t)=>{const g=pen();g.save();g.translate(-44,0);maps.eye({},-1,t);g.restore();px(140,0,100,H,'#2b3b50');flesh([[136,64],[150,54],[176,52],[176,96],[150,94],[136,84]],{fill:C.metal,shade:C.metal2,round:false});const e=p<0?0:p,k=o.go&&p>=0?(e*4)%1:0;if(o.go&&p>=0&&e<.9)alpha(.8*(1-k),()=>{for(let i=0;i<3;i++)line([[132-k*36,68+i*6],[122-k*36,68+i*6]],'#fff',2);});
+ if(!o.go){const d=(1-ease(e))*14;ring(76+d,74-d/2,14,14,C.green,2);ring(76,74,18,18,C.gold,2);}
+ box(168,10,64,66,C.screen);['右','左'].forEach((_,i)=>{dot(177,26+i*30,3,3,i?C.cyan:C.green);const s=o.go&&e>(i?.85:.45)?String(o.n2[i]):'--';digits(s,224-wide(s,4),16+i*30,i?C.cyan:C.green,4);});box(164,84,68,44,C.coat);button(o.go&&p>=0,198,108);};
+maps.reading=(o,p,t)=>{table();box(18,58,54,62,'#3d5a80');box(24,64,42,24,'#a9bd98');for(let i=0;i<3;i++)px(29+i*12,72,8,3,'#4a5a44');dot(45,104,7,7,C.metal);const link=o.go||p>.5,y=o.go||p<0?0:0;line(curve([[link?72:66,96],[84,118],[92,110],[link?98:88,96]],false),C.dark,3);if(!o.go&&p>=0)box(40+ease(p)*0,46-hump(p)*8+y,10,12,C.metal);
+ box(98,8,132,94,C.coat);box(104,14,120,76,C.screen);const e=o.go&&p>=0?Math.min(1,p*1.15):0;
+ if(o.kind==='bp'){for(let i=0;i<4;i++)px(106,24+i*18,116,1,'#1d3a42');for(let i=0;i<24;i++)if(e>i/24){const night=i>9&&i<18,[a,b]=night?o.night:o.dayt,w=(rough(i,3)-.5)*9,Y=v=>86-(v+w-40)*.52;px(108+i*4.8,Y(a),3,Y(b)-Y(a),night?C.cyan:C.green);}}
+ else{const m=strip(o.src),g=pen();if(m&&e>0)g.drawImage(m,0,0,232*e,74,105,15,118*e,37);for(let i=0;i<24;i++)if(e>i/24)px(108+i*4.8,86-(8+rough(i,9)*8+(o.fast&&i===4?14:0)),3,8+rough(i,9)*8+(o.fast&&i===4?14:0),o.fast&&i===4?C.gold:C.green);}
+ box(98,102,132,22,C.metal);button(o.go&&p>=0&&p<1&&(t*4|0)%2,196,113);};
+
+// [检查名, 设备名, 步骤, 提示, 画面]
+const eyes=t=>['右眼','左眼'].map(n=>new RegExp(n+'\\|(\\d+)').exec(t)?.[1]||'15');
+const pair=(t,n)=>(new RegExp(n+'\\|(\\d+)/(\\d+)').exec(t)||/(\d+)\/(\d+)/.exec(t)||[0,120,76]).slice(1).map(Number);
+const devices=[
+ [/动态血压/,'动态血压监测仪',['接上记录盒','读取数据'],['昨天戴的记录盒取下来了，接到电脑上。','按「读取数据」，一天一夜的血压会画出来。'],t=>{const o={kind:'bp',dayt:pair(t,'白天平均'),night:pair(t,'夜间平均')};return [v('reading',[[45,54]],'none',o,.8),v('reading',[[196,113]],'none',{...o,go:1},2)];}],
+ [/动态心电/,'动态心电监测仪',['接上记录盒','读取数据'],['昨天戴的记录盒取下来了，接到电脑上。','按「读取数据」，等整段心电图分析完。'],t=>{const r=+(/最快心率\|(\d+)/.exec(t)?.[1]||76),o={src:ecgPicture('sinus',r),fast:r>150};return [v('reading',[[45,54]],'none',o,.8),v('reading',[[196,113]],'none',{...o,go:1},2)];}],
+ [/裂隙灯/,'裂隙灯显微镜',['移动光带','拍摄'],['下巴放稳，推动手柄，让光带扫过角膜。','按手柄上的按钮拍下来。'],t=>{const o={grain:/角膜\|.*颗粒/.test(t),haze:/角膜\|.*水肿/.test(t)};return [v('slit',[[219,77]],'none',o,1.6),v('slit',[[219,113]],'none',{...o,shot:1},.9)];}],
+ [/眼压/,'非接触眼压计',['对准瞳孔','开始测量'],['请患者看着里面的绿点，把光圈对准瞳孔。','按「开始测量」，双眼各喷一下气。'],t=>[v('puff',[[76,74]],'none',{n2:eyes(t)},1),v('puff',[[198,107]],'none',{go:1,n2:eyes(t)},2)]],
+ [/心电图/,'十二导联心电图机',['贴好导联','开始记录'],['皮肤擦净，十个电极一次贴好。','请患者躺着别动，按「开始记录」。'],t=>[v('wired',[[160,89]],'none',{},1.4),v('ecg',[[200,104]],'none',{src:ecgPicture(...ecgOf(t))},2)]],
+ [/X 线/,'数字化 X 线机',['摆好体位','曝光'],['核对姓名和孕情，取下金属物品，对准要拍的部位。','请患者别动，按「曝光」，片子直接传到屏幕上。'],(t,name)=>{const part=partOf(name);return [v('aim',[aimAt[part].slice(1,3)],'none',{part},1),v('dr',[start],'none',{part,pic:filmOf(name,t)?.[0]},1.9)];}],
+ [/超声/,'彩色超声诊断仪',['扫查','冻结图像'],['涂好耦合剂，拿探头慢慢扫过去。','看清楚了，按「冻结图像」存下来。'],(t,name)=>{const body=/肩/.test(name)?'shoulder':/静脉|下肢/.test(name)?'leg':'abdomen',pts={shoulder:[[120,48]],leg:[[66,48]],abdomen:[[48,46],[100,46],[74,96]]}[body],o={gel:body==='abdomen'?4:0,scan:1,body};return [v('echo',pts,'probe',o,1.1),v('echo',[[192,88]],'none',{...o,freeze:1},1.2)];}],
+ [/便常规/,'全自动便检仪',['留取样本','放进分析仪','开始'],0,()=>loaded3([v('sample',[[148,62]])],'#a98056')],
+ [/尿(?!酸)常规/,'全自动尿检仪',['留取样本','放进分析仪','开始'],0,()=>loaded3([v('cup',[[150,84]])],'#e8cf6b')]
+];
+const loaded3=(first,c)=>[...first,v('analyzer',[[108,46]],'none',{c,cup:c!==blood},1.1),v('analyzer',[start],'none',{c,run:1},2.6)];
+const runHelp=['样本贴好条码，请患者稍等。','把样本放进样本舱。','关上舱盖，按「开始」，机器会自己做完并打印报告。'];
+const bloodRun=['全自动分析仪',['抽血','放进分析仪','开始'],['扎好止血带，抽一管静脉血。',...runHelp.slice(1)],()=>loaded3([v('draw',[[104,94]],'none',{band:1,needle:1},1.4)],blood)];
+// 分析仪做不了的检查，准备步骤由助手做好，只留要紧的两步：[检查名, 留下的手工步骤]
+const shortCut=[[/呼气试验|肺功能（|快速抗原|流感|拭子|卧立位|峰流速|指尖|随机血糖|分泌物/,[1,3]],[/位置诱发|视力|荧光素|音叉/,[1,2]],[/潜血|皮屑镜检|妊娠|药物筛查/,[2,3]],[/皮屑/,[1,3]]];
+const partOf=name=>{const m=name+current().main;return /胸部/.test(name)?'chest':/膝/.test(m)?'knee':/肩/.test(m)?'shoulder':/腰|背/.test(m)?'spine':/踝|脚|足|趾/.test(m)?'ankle':'hand';};
+// 有设备时的步骤。同一位患者抽过血，就用留下的那管。
+function device(name,drawn){
+  const at=devices.find(([test])=>test.test(name));
+  if(at)return {title:at[1]+' · '+name,icon:'lab',steps:at[2],help:at[3]||runHelp,make:at[4]};
+  const cut=labTests.test(name)?null:shortCut.find(([test])=>test.test(name));
+  if(cut){const all=labKits.find(([test])=>test.test(name))[1];return {title:'检验台 · '+name,icon:'lab',steps:cut[1].map(i=>all[i]),pick:cut[1],help:['准备已经做好，点画面上标出的位置。']};}
+  const [title,steps,help,make]=bloodRun,from=drawn?1:0;
+  return {title:title+' · '+name,icon:'lab',steps:steps.slice(from),help:drawn?['用刚才留下的那管血，放进样本舱。',runHelp[2]]:help,make:()=>make().slice(from)};
+}
+const show=(k,kit,step)=>{
+  const name=testName(k),text=kinds(k,name),n=kit.steps.length;let list=kit.make?.(text,name);
+  if(!list)for(const [test,make] of labScenes)if(test.test(name)&&(list=make(text,name)))break;
+  const i=Math.min(step,n-1),view={...list[kit.pick?.[i]??i]};view.keep=step>=n;return view;
 };
+return Object.assign(show,{device});
 })();
 
 </script>
@@ -9038,8 +9140,8 @@ function catRoute(op,id){
 // 升级画面：科目升级时记进 state.ups，看完复盘点「下一位」或结算后点「经营诊所」时放出来。考试通过也用同一个彩头。
 // 每科这一级新开放的内容，按病例和诊断的难度算，不受当天候诊名单影响。
 function levelNews(i,lv,before){
-  const tier=lv+Number(i>0),now=openNow(),fresh=k=>now[k].filter(x=>!before[k].includes(x));
-  return {dx:diagnoses.filter(n=>dxTrack.get(n)===i&&dxTier.get(n)===tier&&(gearDx[n]==null||owns(gearDx[n]))),lab:fresh(1),scale:fresh(2)};
+  const now=openNow(),fresh=k=>now[k].filter(x=>!before[k].includes(x));
+  return {dx:diagnoses.filter(n=>dxTrack.get(n)===i&&dxTier.get(n)===lv&&(gearDx[n]==null||owns(gearDx[n]))),lab:fresh(1),scale:fresh(2)};
 }
 const news=(img,name,list)=>list.length?`<section class="news-row">${icon(img)}<div><b>${name}</b><p>${list.map(x=>`<span>${x}</span>`).join('')}</p></div></section>`:'';
 // 光芒、彩纸和徽章。彩纸的位置按编号排，不用随机数，重画时不会跳。
@@ -9049,7 +9151,7 @@ function cheerTop(img,title,sub){
     <div class="badge">${icon(img)}</div><h3>${title}</h3><p>${sub}</p></div>`;
 }
 function showLevelUp(next){
-  const {track:i,lv,dx,lab,scale,fame}=state.ups[0],t=tracks[i],to=xpNeed[lv];
+  const {track:i,lv,dx,lab,scale,fame}=state.ups[0],t=tracks[i],to=xpSteps(i)[lv];
   const hides=lv===2&&Object.keys(hidden).some(id=>trackOf(+id)===i);
   const changes=lv===2?['检查报告只写结果，要自己判断',...(hides?['有的患者不会一次说全，要顺着话追问']:[])]:[];
   panel(icon('star')+'科目升级',`${cheerTop(t.icon,t.name,`<span class="lv-old">${lv-1} 级</span><i>›</i><span class="lv-new">${lv} 级</span>`)}
@@ -9553,7 +9655,7 @@ function devValues(){
 function devLevel(i,lv){
   if(!lv){if(i)state.unlocked=state.unlocked.filter(x=>x!==i);state.xp[i]=0;return;}
   if(!known(i))state.unlocked.push(i);
-  state.xp[i]=xpNeed[lv-1];
+  state.xp[i]=xpSteps(i)[lv-1];
 }
 function devGear(i,on){
   const need=equipment[i][4];
@@ -9633,11 +9735,11 @@ function devOpen(id,c=cases[id],lv=1){
   const i=trackOf(id),g=gearCases[id];
   if(!known(i))state.unlocked.push(i);
   if(g!=null&&!owns(g))devGear(g,true);
-  if(levelOf(i)<lv)state.xp[i]=xpNeed[lv-1];
+  if(levelOf(i)<lv)state.xp[i]=xpSteps(i)[lv-1];
   const name=lookup(c.dx[0])||c.dx[0],t=dxTrack.get(name);
   if(t==null||availableDx(name))return;
   if(!known(t))state.unlocked.push(t);
-  while(!availableDx(name)&&levelOf(t)<3)state.xp[t]=xpNeed[levelOf(t)];
+  while(!availableDx(name)&&levelOf(t)<3)state.xp[t]=xpSteps(t)[levelOf(t)];
 }
 function devCast(id,v){
   devOpen(id,variants[id]?.[v]?.dx?variants[id][v]:cases[id],variants[id]?.[v]?.lv||1);
@@ -9765,7 +9867,7 @@ function devRoute(op,id){
     case 'devRich':state.cash+=10000;done();break;
     case 'devAll':tracks.forEach((_,i)=>devLevel(i,+id||(i?0:1)));state.ups=[];done();break;
     case 'devLv':devLevel(+a,+b);state.ups=[];done();break;
-    case 'devNear':state.xp[+id]=xpNeed[levelOf(+id)]-1;done();break;
+    case 'devNear':state.xp[+id]=xpSteps(+id)[levelOf(+id)]-1;done();break;
     case 'devGear':
       if(id==='all')equipment.forEach((_,i)=>devGear(i,true));
       else if(id==='none'){state.perks=[];state.gearDue=[];}
@@ -9843,7 +9945,7 @@ const mainKey='qingchuan.save.2';
 let storageKey=devOn()?devKeys.save:mainKey;
 const start=720;
 const emptyVisit=()=>({seen:[],stamps:{},label:'',draft:'',tx:null,med:null});
-const newGame=()=>({epoch:0,gearV:1,hoursV:1,day:0,now:start,points:0,phase:'visit',visit:emptyVisit(),line:firstLine(),history:[],quick:false,motion:true,unlocked:[0],cleared:[],cash:0,afternoon:'',perks:[],track:0,xp:tracks.map(()=>0),started:false,coach:true,scaleSet:2});
+const newGame=()=>({epoch:0,xpV:2,gearV:1,hoursV:1,day:0,now:start,points:0,phase:'visit',visit:emptyVisit(),line:firstLine(),history:[],quick:false,motion:true,unlocked:[0],cleared:[],cash:0,afternoon:'',perks:[],track:0,xp:tracks.map(()=>0),started:false,coach:true,scaleSet:2});
 let state,reportKey=null;
 try {
   state=JSON.parse(localStorage.getItem(storageKey));
@@ -9868,6 +9970,7 @@ if(state.credits!=null){
 }
 state.epoch??=state.day;
 backfillXp();
+migrateXp(state);
 if(state.visit?.label&&dxRename[state.visit.label]){state.visit.label=renameDx(state.visit.label);state.visit.draft=state.visit.label;}
 // 房租已取消：旧存档的欠款清零。
 migrateScales(state);
@@ -10102,7 +10205,7 @@ function grade(c,v){
   const fast=correct&&plan==='urgent';
   // 藏着的急症要细问才问得出来，不算耽误。
   const delay=!c.probes&&(fast&&(elapsed()>urgentLimit())||fast&&v.seen.some(k=>(k===6||k===7||k>=100)&&!(c.quick||{6:[6],9:[7]}[c.source??cases.indexOf(c)]||[]).includes(k)));
-  const found=c.key.filter(i=>v.seen.includes(i)).length;
+  const found=c.key.filter(i=>learned(c,i,v.seen)).length;
   // 线索不齐不扣分。问全了，或急症及时呼叫 120，另有少量经验。
   const full=fast&&!c.probes?!delay:c.key.length>0&&found===c.key.length;
   // 隐情没问出来时，只按诊断和处置的对错算，不算漏掉急症。

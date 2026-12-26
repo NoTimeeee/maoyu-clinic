@@ -117,7 +117,7 @@ maps.ecg=(o,p,t)=>{px(0,108,W,36,C.wood);px(0,108,W,2,'#c98a55');box(12,70,216,5
  const a=(o.n||0)*1+e;dot(46,104,12,12,C.edge);dot(46,104,10,10,'#4b4f57');line([[46,104],[46+Math.sin(a)*8,104-Math.cos(a)*8]],'#fff',3);dot(200,104,11,10,C.edge);dot(200,104,9,8,p>=0?C.green:'#3da35d');for(let i=0;i<6;i++)px(76+i*16,102,10,5,o.switch&&i===o.n?C.gold:C.metal2);};
 
 /* 超声：探头在肚子上走，屏幕跟着变 */
-maps.sono=(o,p,t)=>{const g=pen();g.save();g.translate(-46,0);maps.abdomen({},-1,t);g.restore();if(o.gel)for(let i=0;i<o.gel;i++)dot(60+rough(i,1)*32,54+rough(i,2)*56,8,5,'#a8dcf0');
+maps.sono=(o,p,t)=>{const g=pen();g.save();g.translate(-46,0);maps[o.body||'abdomen']({},-1,t);g.restore();if(o.gel)for(let i=0;i<o.gel;i++)dot(60+rough(i,1)*32,54+rough(i,2)*56,8,5,'#a8dcf0');
  box(150,6,84,88,C.coat);box(155,11,74,70,'#05090c');for(let i=0;i<4;i++)dot(166+i*16,88,4,2,C.metal2);if(!o.scan)return;
  const [mx,my]=o.at,still=o.freeze&&p>=0,s=still?0:t*3|0,X=Math.round(mx/6),Y=Math.round(my/6);
  for(let y=0;y<32;y++)for(let x=-17;x<18;x++){const r=y+3;if(Math.abs(x)>r*.6||x*x+r*r>1150)continue;const d1=((x+4-(X%7)+3)/8)**2+((y-16+(Y%5))/6)**2,d2=((x-7+(X%5))/5)**2+((y-9)/4)**2;let v=.25+.5*rough(x+X*3,y+Y*5)+.12*rough(x,y+s)+.2*Math.sin((y+x*.4+Y)*.55);if(d1<1)v*=.15;else if(d1<1.35)v+=.35;if(d2<1)v*=.25;v*=1-y/60;const n=Math.max(8,Math.min(235,v*230|0));px(191+x*2,14+y*2,2,2,`rgb(${n},${n},${Math.min(255,n+10)})`);}
@@ -160,7 +160,7 @@ const labScenes=[
  [/荧光素/,t=>[form(),v('eye',[[120,98]],'dropper',{fluid:'#e8a02c'},.9),v('blue',[[120,74]],'none',{pos:/阳性|点状着色|见着色/.test(t)&&!/未见着色/.test(t)},1.6),v('eye',[[150,80]],'dropper',{fluid:'#9fd4ee'},1)]],
  [/音叉/,()=>[v('hand',[[150,76]],'fork',{},.9),v('ear',[[110,76]],'fork'),v('ear',[[178,74]],'fork'),v('head',[[120,34]],'fork')]],
  [/指尖|随机血糖/,t=>[v('finger',[[160,72]],'cotton',{},.8),v('finger',[[178,72]],'none',{drop:'new'},1),v('finger',[[166,72]],'cotton',{drop:'wipe'},.8),v('finger',[[178,72]],'none',{drop:'keep',meter:t.match(/\d+\.\d/)?.[0]||'5.4'},1.7)]],
- [/X 线/,(t,name)=>{const m=name+current().main,part=/胸部/.test(name)?'chest':/膝/.test(m)?'knee':/肩/.test(m)?'shoulder':/腰|背/.test(m)?'spine':/踝|脚|足|趾/.test(m)?'ankle':'hand';return [form(),v('metal',[[120,78]],'none',{},1.2),v('aim',[aimAt[part].slice(1,3)],'none',{part},1),v('expose',[[87,96]],'none',{},1),v('dark',[[120,112]],'none',{part},1.8),v('light',[[120,64]],'none',{part,pic:filmOf(name,t)?.[0]},1)];}],
+ [/X 线/,(t,name)=>{const part=partOf(name);return [form(),v('metal',[[120,78]],'none',{},1.2),v('aim',[aimAt[part].slice(1,3)],'none',{part},1),v('expose',[[87,96]],'none',{},1),v('dark',[[120,112]],'none',{part},1.8),v('light',[[120,64]],'none',{part,pic:filmOf(name,t)?.[0]},1)];}],
  [/超声/,(t,name)=>{const zones=/泌尿/.test(name)?[[46,60],[102,60],[74,116]]:/盆腔/.test(name)?[[48,46],[100,46],[74,82],[74,118]]:[[48,46],[100,46],[100,98],[50,98]];return [talk(),v('sono',[[60,60],[90,96]],'gel',{},.6),v('sono',zones,'probe',{gel:6,scan:1},1.3),v('sono',[[192,88]],'none',{gel:6,scan:1,freeze:1},1.3)];}],
  [/皮屑镜检/,t=>[v('hand',[[180,78]],'lens'),v('hand',[[180,78]],'dropper',{fluid:'#e8cf6b'}),v('hand',[[180,78]],'blade',{},.9),field(/见疥螨|虫卵\|阳性|螨/.test(t)&&!/未见/.test(t)?'mite':'skin')]],
  [/皮屑/,t=>[v('patch',[[124,72]],'cotton',{wipe:1}),v('patch',[[160,60],[92,92]],'blade',{},.8),v('slide',[[128,74]],'none',{},1.2),field(/可见真菌|菌丝\|阳性/.test(t)?'hypha':'skin')]],
@@ -170,9 +170,73 @@ const labScenes=[
  [/尿(?!酸)/,t=>[form(),v('cup',[[150,84]]),v('strip',[[55,60]],'none',{bad:wbc(t)},1.7),field(wbc(t)?'white':'few')]],
  [/./,()=>[form(),v('draw',[[66,64]],'none',{},.9),v('draw',[[104,94]],'none',{band:1,needle:1},1.6),v('spin',[[196,66]],'none',{layers:1},2.2),v('rack',[[78,60],[122,60],[166,60]],'none',{},.8),v('reader',[[57,60]],'none',{},1.8)]]
 ];
-return (k,kit,step)=>{
-  const name=testName(k),text=kinds(k,name),n=kit.steps.length;let list=null;
-  for(const [test,make] of labScenes)if(test.test(name)&&(list=make(text,name)))break;
-  const view={...list[Math.min(step,n-1)]};view.keep=step>=n;return view;
+
+/* 自动设备：放好样本或摆好位置，按下设备上的按钮，机器自己做完。 */
+const start=[196,111];
+const button=(on,x=start[0],y=start[1])=>{dot(x,y,13,9,C.edge);dot(x,y-1,11,7,on?C.green:'#3da35d');px(x-5,y-4,7,2,'#ffffff88');};
+maps.analyzer=(o,p,t)=>{px(0,118,W,26,C.wood);px(0,118,W,2,'#c98a55');box(18,22,204,102,C.coat);px(18,116,204,8,C.coat2);px(22,26,196,3,'#fff');
+ // 样本舱
+ box(30,38,86,70,'#33465c');px(34,42,78,62,'#1c2a3a');const go=o.run&&p>=0,a=go?ease(Math.min(1,p*1.25))*TAU*3:0,cx=73,cy=73;dot(cx,cy,30,26,'#4d5f78');dot(cx,cy,26,22,'#5f738e');
+ const put=o.run?6:p<0?0:Math.floor(p*6.99);for(let i=0;i<6;i++){const u=a+i*TAU/6,x=cx+Math.cos(u)*18,y=cy+Math.sin(u)*15;dot(x,y,5,5,C.edge);dot(x,y,4,4,i<put?o.c||blood:'#1c2a3a');if(i<put)px(x-2,y-3,2,2,'#fff8');}dot(cx,cy,5,5,C.metal);
+ if(o.run){if(go&&p<.85){const y=44+Math.abs(Math.sin(t*9))*16;line([[104,40],[104,y+4],[90,y+4],[90,y+12]],C.metal,3);}}else if(p<0||p<1){const e=p<0?0:p,x=128-e*40,y=30-e*2+hump(e)*18;tube(x,y,34,o.c||blood,.6,o.cup?'#4d8ad0':'#8a5ab0');}
+ // 屏幕和进度
+ box(126,36,84,50,C.screen);const q=go?Math.min(1,p*1.15):0;for(let i=0;i<5;i++){const w=[34,26,40,22,30][i];px(131,42+i*7,14,2,'#4f7f86');if(q>i/6+.1)px(150,42+i*7,w*Math.min(1,(q-i/6-.1)*7),3,i%2?C.cyan:C.green);}line([[131,79],[204,79],[204,82],[131,82]],'#4f7f86',1,true);px(132,80,72*q,2,C.gold);
+ if(q>=1||go&&p>.8){const h=(p-.8)*5*26;px(128,92,46,5,C.dark);box(132,96,38,Math.max(2,h),'#fff8e6');for(let i=0;i<4;i++)if(h>6+i*6)px(136,99+i*6,[28,20,25,16][i],2,C.mark);}else px(128,92,46,5,C.dark);
+ button(go&&(t*4|0)%2);};
+maps.wired=(o,p,t)=>maps.leads({...o,n:p<0?0:Math.floor(p*6.99)},p,t);
+maps.dr=(o,p,t)=>{px(0,126,W,18,'#1b2c40');const g=pen();g.save();g.translate(-62,-6);maps.stand({},-1,t);g.restore();box(82,22,7,84,C.metal);box(84,106,3,22,C.metal2);box(4,40,22,20,C.coat);poly([[26,44],[34,40],[34,62],[26,57]],C.metal);
+ const go=p>=0,on=go&&p<.28;if(on)alpha(.35+.2*Math.sin(t*40),()=>poly([[34,43],[82,24],[82,100],[34,60]],'#e9f7a8'));dot(15,34,4,4,on?C.red:'#6a2a26');
+ box(104,6,126,92,C.coat);box(110,11,114,82,'#05090c');const e=go?Math.max(0,(p-.3)/.6):0,m=o.pic&&strip(examSheets[o.pic[0]]);
+ if(e>0){g.save();g.beginPath();g.rect(126,12,82,80*Math.min(1,e));g.clip();if(m){const n=o.pic[1]-1;g.drawImage(m,n%3*m.width/3,(n/3|0)*m.height/2,m.width/3,m.height/2,127,12,80,80);}else film(o.part,131,12,72,80,1);g.restore();if(e<1)px(126,12+80*e,82,2,C.cyan);}
+ else if(!go)line([[150,40],[184,40],[184,64],[150,64]],'#24414a',2,true);
+ px(160,98,14,8,C.metal2);box(142,104,88,18,C.metal);for(let i=0;i<3;i++)px(148+i*12,110,8,5,C.metal2);button(on);};
+maps.echo=(o,p,t)=>{const g=pen();maps.sono(o,p,t);if(!o.scan)return;const still=o.freeze&&p>=0,q=still?1:Math.floor(t*3)%2;alpha(.8,()=>{line([[178,34],[198,34],[198,48],[178,48]],C.gold,1,true);dot(184,42,5+q,3,'#e0483a');dot(191,40,4,3,'#3a72e0');px(224,16,3,22,'#e0483a');px(224,38,3,22,'#3a72e0');});};
+maps.slit=(o,p,t)=>{maps.eye({},-1,t);alpha(.5,()=>px(0,0,W,H,'#081018'));const e=p<0?.5:o.shot?.5:ease(p),x=o.shot?o.haze?122:136:98+e*46;
+ if(o.haze)alpha(.45,()=>dot(120,74,24,24,'#dfe9ee'));alpha(.75,()=>poly(curve([[x-3,46],[x+3,46],[x+8,74],[x+3,102],[x-3,102],[x+2,74]]),'#f4ffd8'));if(o.grain){dot(138,76,3,3,C.dark);dot(138,76,2,2,'#cfc9b8');if(Math.abs(x-136)<9)ring(138,76,6,6,'#c6f04c',1);}
+ for(const s of [-1,1])for(const u of [-1,1]){px(s<0?44:186,u<0?20:121,10,2,C.gold);px(s<0?44:194,u<0?20:113,2,10,C.gold);}
+ box(206,86,26,44,C.metal);line([[219,96],[219+(p<0||o.shot?0:Math.sin(p*TAU)*7),78]],C.edge,6);dot(219+(p<0||o.shot?0:Math.sin(p*TAU)*7),76,6,6,C.dark);button(o.shot&&p>=0,219,114);if(o.shot&&p>=0&&p<.3)alpha(.9-p*3,()=>px(0,0,W,H,'#fff'));};
+maps.puff=(o,p,t)=>{const g=pen();g.save();g.translate(-44,0);maps.eye({},-1,t);g.restore();px(140,0,100,H,'#2b3b50');flesh([[136,64],[150,54],[176,52],[176,96],[150,94],[136,84]],{fill:C.metal,shade:C.metal2,round:false});const e=p<0?0:p,k=o.go&&p>=0?(e*4)%1:0;if(o.go&&p>=0&&e<.9)alpha(.8*(1-k),()=>{for(let i=0;i<3;i++)line([[132-k*36,68+i*6],[122-k*36,68+i*6]],'#fff',2);});
+ if(!o.go){const d=(1-ease(e))*14;ring(76+d,74-d/2,14,14,C.green,2);ring(76,74,18,18,C.gold,2);}
+ box(168,10,64,66,C.screen);['右','左'].forEach((_,i)=>{dot(177,26+i*30,3,3,i?C.cyan:C.green);const s=o.go&&e>(i?.85:.45)?String(o.n2[i]):'--';digits(s,224-wide(s,4),16+i*30,i?C.cyan:C.green,4);});box(164,84,68,44,C.coat);button(o.go&&p>=0,198,108);};
+maps.reading=(o,p,t)=>{table();box(18,58,54,62,'#3d5a80');box(24,64,42,24,'#a9bd98');for(let i=0;i<3;i++)px(29+i*12,72,8,3,'#4a5a44');dot(45,104,7,7,C.metal);const link=o.go||p>.5,y=o.go||p<0?0:0;line(curve([[link?72:66,96],[84,118],[92,110],[link?98:88,96]],false),C.dark,3);if(!o.go&&p>=0)box(40+ease(p)*0,46-hump(p)*8+y,10,12,C.metal);
+ box(98,8,132,94,C.coat);box(104,14,120,76,C.screen);const e=o.go&&p>=0?Math.min(1,p*1.15):0;
+ if(o.kind==='bp'){for(let i=0;i<4;i++)px(106,24+i*18,116,1,'#1d3a42');for(let i=0;i<24;i++)if(e>i/24){const night=i>9&&i<18,[a,b]=night?o.night:o.dayt,w=(rough(i,3)-.5)*9,Y=v=>86-(v+w-40)*.52;px(108+i*4.8,Y(a),3,Y(b)-Y(a),night?C.cyan:C.green);}}
+ else{const m=strip(o.src),g=pen();if(m&&e>0)g.drawImage(m,0,0,232*e,74,105,15,118*e,37);for(let i=0;i<24;i++)if(e>i/24)px(108+i*4.8,86-(8+rough(i,9)*8+(o.fast&&i===4?14:0)),3,8+rough(i,9)*8+(o.fast&&i===4?14:0),o.fast&&i===4?C.gold:C.green);}
+ box(98,102,132,22,C.metal);button(o.go&&p>=0&&p<1&&(t*4|0)%2,196,113);};
+
+// [检查名, 设备名, 步骤, 提示, 画面]
+const eyes=t=>['右眼','左眼'].map(n=>new RegExp(n+'\\|(\\d+)').exec(t)?.[1]||'15');
+const pair=(t,n)=>(new RegExp(n+'\\|(\\d+)/(\\d+)').exec(t)||/(\d+)\/(\d+)/.exec(t)||[0,120,76]).slice(1).map(Number);
+const devices=[
+ [/动态血压/,'动态血压监测仪',['接上记录盒','读取数据'],['昨天戴的记录盒取下来了，接到电脑上。','按「读取数据」，一天一夜的血压会画出来。'],t=>{const o={kind:'bp',dayt:pair(t,'白天平均'),night:pair(t,'夜间平均')};return [v('reading',[[45,54]],'none',o,.8),v('reading',[[196,113]],'none',{...o,go:1},2)];}],
+ [/动态心电/,'动态心电监测仪',['接上记录盒','读取数据'],['昨天戴的记录盒取下来了，接到电脑上。','按「读取数据」，等整段心电图分析完。'],t=>{const r=+(/最快心率\|(\d+)/.exec(t)?.[1]||76),o={src:ecgPicture('sinus',r),fast:r>150};return [v('reading',[[45,54]],'none',o,.8),v('reading',[[196,113]],'none',{...o,go:1},2)];}],
+ [/裂隙灯/,'裂隙灯显微镜',['移动光带','拍摄'],['下巴放稳，推动手柄，让光带扫过角膜。','按手柄上的按钮拍下来。'],t=>{const o={grain:/角膜\|.*颗粒/.test(t),haze:/角膜\|.*水肿/.test(t)};return [v('slit',[[219,77]],'none',o,1.6),v('slit',[[219,113]],'none',{...o,shot:1},.9)];}],
+ [/眼压/,'非接触眼压计',['对准瞳孔','开始测量'],['请患者看着里面的绿点，把光圈对准瞳孔。','按「开始测量」，双眼各喷一下气。'],t=>[v('puff',[[76,74]],'none',{n2:eyes(t)},1),v('puff',[[198,107]],'none',{go:1,n2:eyes(t)},2)]],
+ [/心电图/,'十二导联心电图机',['贴好导联','开始记录'],['皮肤擦净，十个电极一次贴好。','请患者躺着别动，按「开始记录」。'],t=>[v('wired',[[160,89]],'none',{},1.4),v('ecg',[[200,104]],'none',{src:ecgPicture(...ecgOf(t))},2)]],
+ [/X 线/,'数字化 X 线机',['摆好体位','曝光'],['核对姓名和孕情，取下金属物品，对准要拍的部位。','请患者别动，按「曝光」，片子直接传到屏幕上。'],(t,name)=>{const part=partOf(name);return [v('aim',[aimAt[part].slice(1,3)],'none',{part},1),v('dr',[start],'none',{part,pic:filmOf(name,t)?.[0]},1.9)];}],
+ [/超声/,'彩色超声诊断仪',['扫查','冻结图像'],['涂好耦合剂，拿探头慢慢扫过去。','看清楚了，按「冻结图像」存下来。'],(t,name)=>{const body=/肩/.test(name)?'shoulder':/静脉|下肢/.test(name)?'leg':'abdomen',pts={shoulder:[[120,48]],leg:[[66,48]],abdomen:[[48,46],[100,46],[74,96]]}[body],o={gel:body==='abdomen'?4:0,scan:1,body};return [v('echo',pts,'probe',o,1.1),v('echo',[[192,88]],'none',{...o,freeze:1},1.2)];}],
+ [/便常规/,'全自动便检仪',['留取样本','放进分析仪','开始'],0,()=>loaded3([v('sample',[[148,62]])],'#a98056')],
+ [/尿(?!酸)常规/,'全自动尿检仪',['留取样本','放进分析仪','开始'],0,()=>loaded3([v('cup',[[150,84]])],'#e8cf6b')]
+];
+const loaded3=(first,c)=>[...first,v('analyzer',[[108,46]],'none',{c,cup:c!==blood},1.1),v('analyzer',[start],'none',{c,run:1},2.6)];
+const runHelp=['样本贴好条码，请患者稍等。','把样本放进样本舱。','关上舱盖，按「开始」，机器会自己做完并打印报告。'];
+const bloodRun=['全自动分析仪',['抽血','放进分析仪','开始'],['扎好止血带，抽一管静脉血。',...runHelp.slice(1)],()=>loaded3([v('draw',[[104,94]],'none',{band:1,needle:1},1.4)],blood)];
+// 分析仪做不了的检查，准备步骤由助手做好，只留要紧的两步：[检查名, 留下的手工步骤]
+const shortCut=[[/呼气试验|肺功能（|快速抗原|流感|拭子|卧立位|峰流速|指尖|随机血糖|分泌物/,[1,3]],[/位置诱发|视力|荧光素|音叉/,[1,2]],[/潜血|皮屑镜检|妊娠|药物筛查/,[2,3]],[/皮屑/,[1,3]]];
+const partOf=name=>{const m=name+current().main;return /胸部/.test(name)?'chest':/膝/.test(m)?'knee':/肩/.test(m)?'shoulder':/腰|背/.test(m)?'spine':/踝|脚|足|趾/.test(m)?'ankle':'hand';};
+// 有设备时的步骤。同一位患者抽过血，就用留下的那管。
+function device(name,drawn){
+  const at=devices.find(([test])=>test.test(name));
+  if(at)return {title:at[1]+' · '+name,icon:'lab',steps:at[2],help:at[3]||runHelp,make:at[4]};
+  const cut=labTests.test(name)?null:shortCut.find(([test])=>test.test(name));
+  if(cut){const all=labKits.find(([test])=>test.test(name))[1];return {title:'检验台 · '+name,icon:'lab',steps:cut[1].map(i=>all[i]),pick:cut[1],help:['准备已经做好，点画面上标出的位置。']};}
+  const [title,steps,help,make]=bloodRun,from=drawn?1:0;
+  return {title:title+' · '+name,icon:'lab',steps:steps.slice(from),help:drawn?['用刚才留下的那管血，放进样本舱。',runHelp[2]]:help,make:()=>make().slice(from)};
+}
+const show=(k,kit,step)=>{
+  const name=testName(k),text=kinds(k,name),n=kit.steps.length;let list=kit.make?.(text,name);
+  if(!list)for(const [test,make] of labScenes)if(test.test(name)&&(list=make(text,name)))break;
+  const i=Math.min(step,n-1),view={...list[kit.pick?.[i]??i]};view.keep=step>=n;return view;
 };
+return Object.assign(show,{device});
 })();

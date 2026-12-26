@@ -2,12 +2,13 @@
 // 诊断决定声望和收入（声望的算法在 fame.js）；处置影响经验；线索不齐不扣，问全了略有加成。
 // 首班三位：普通感冒、过敏性鼻炎、急性胃肠炎。
 const firstLine=()=>[0,4,16];
-const xpNeed=[0,80,220];
+// 每科升到 1、2、3 级要的经验。全科、慢病、精神心理的病例多，要的经验也多，其余科目少一些。
+const xpSteps=i=>i?i<3?[0,180,520]:[0,120,340]:[0,220,640];
 const xpBase=[20,30,40];
 // 进修新科目要先在这些科目里攒够经验：[科目, 经验]
 const courseNeeds=[[],[[0,60]],[[0,60]],[[2,80]],[[1,80],[3,80]],[[0,60]],[[0,60]],[[0,60]],[[0,80]]];
 const xpOf=i=>state.xp?.[i]||0;
-const levelOf=i=>xpNeed.filter(n=>xpOf(i)>=n).length;
+const levelOf=i=>xpSteps(i).filter(n=>xpOf(i)>=n).length;
 const tierOf=id=>cases[id].tier;
 const needAsk=c=>c.need||(mustAsk(c.source??cases.indexOf(c))?[1,2]:[]);
 const isRight=h=>h.right??!!(h.points[0]||h.fast);
@@ -26,11 +27,24 @@ function backfillXp(){
   if(state.tale)state.tale={key:state.tale.key,day:state.tale.day,pos:0,lines:[],script:3};
   state.xp=tracks.map((t,i)=>state.history.filter(h=>t.ids.includes(h.id)).reduce((sum,h)=>sum+Math.round(xpBase[(cases[h.id].tier||1)-1]*h.score/100),0));
 }
+// 旧存档按老的 80、220 点升级。换成新的经验条时，等级和这一级里的进度都不变。
+function migrateXp(s){
+  if(!s||s.xpV===2)return;
+  s.xpV=2;const old=[0,80,220];
+  s.xp=(s.xp||[]).map((n,i)=>{
+    n=n||0;const to=xpSteps(i),lv=old.filter(x=>n>=x).length;
+    return lv===3?to[2]+n-old[2]:Math.min(to[lv]-1,Math.round(to[lv-1]+(n-old[lv-1])/(old[lv]-old[lv-1])*(to[lv]-to[lv-1])));
+  });
+}
 function xpBar(i,extra=''){
-  const n=xpOf(i),lv=levelOf(i),to=xpNeed[lv];
+  const n=xpOf(i),lv=levelOf(i),to=xpSteps(i)[lv];
   return `<div class="xp" title="${tracks[i].name}经验 ${n}"><span>${icon(tracks[i].icon)}${tracks[i].name}</span><em class="lv${lv}">${lv} 级</em><i><b style="width:${to?Math.min(100,Math.round(100*n/to)):100}%"></b></i><small>${to?n+' / '+to:n+' · 已满级'}${extra}</small></div>`;
 }
 const needsOf=i=>courseNeeds[i].filter(([t,n])=>xpOf(t)<n);
+
+// 查体或检查已经看得清楚的事，不用再问一遍也算了解了：病例编号 → { 问题编号: [能看出来的检查] }。
+const shownBy={29:{1:[5]},30:{1:[5]},32:{1:[5]},33:{1:[5],2:[5]},35:{1:[5],2:[5]},37:{1:[5]},39:{0:[5]},41:{0:[5],1:[5]},43:{1:[5]},56:{0:[5]},57:{0:[5],1:[5,6]},58:{0:[5],1:[5]},62:{1:[5]},64:{1:[5]},69:{1:[5]},70:{0:[5]},71:{0:[5],1:[5]},73:{0:[5],2:[5]},75:{0:[5],1:[5]},84:{1:[5],2:[5]},85:{1:[5],2:[5]},87:{0:[6],1:[6]},89:{0:[5]},90:{1:[5]},92:{1:[5]},93:{1:[5]},94:{1:[5]},102:{1:[5]},31:{0:[5]}};
+const learned=(c,k,seen)=>seen.includes(k)||(shownBy[c.source??cases.indexOf(c)]?.[k]||[]).some(x=>seen.includes(x));
 
 // 抽一位患者：已学科目的病例都可能来。没见过、很久没见的更容易抽到，偶尔会来一个超出当前水平的。
 // 基础病症来得多一些。精神心理和精神科用药算作一类，同一天不扎堆。
@@ -55,11 +69,11 @@ function dayPlan(){
 }
 // 12:00 开诊，17:00 关门。问诊、检查和写病历都会让时钟往前走。
 const partOfDay=()=>state.now<720?'上午':state.now<1080?'下午':'晚间';
-// 病案电子化与监护仪会在患者坐下前把资料备好。
+// 病案电子化会在患者坐下前把既往病历调好。
 function newVisit(){
   const v=emptyVisit();
   if(owns(0))v.seen.push(3);
-  if(owns(1)||state.resupply!=null&&state.resupply===state.day-1)v.seen.push(4);
+  if(state.resupply!=null&&state.resupply===state.day-1)v.seen.push(4);
   v.began=state.now;
   v.seen.forEach(k=>v.stamps[k]=state.now);v.ready=v.seen.slice();
   return v;

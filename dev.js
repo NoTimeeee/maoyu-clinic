@@ -54,7 +54,7 @@ function devValues(){
 function devLevel(i,lv){
   if(!lv){if(i)state.unlocked=state.unlocked.filter(x=>x!==i);state.xp[i]=0;return;}
   if(!known(i))state.unlocked.push(i);
-  state.xp[i]=xpNeed[lv-1];
+  state.xp[i]=xpSteps(i)[lv-1];
 }
 function devGear(i,on){
   const need=equipment[i][4];
@@ -134,11 +134,11 @@ function devOpen(id,c=cases[id],lv=1){
   const i=trackOf(id),g=gearCases[id];
   if(!known(i))state.unlocked.push(i);
   if(g!=null&&!owns(g))devGear(g,true);
-  if(levelOf(i)<lv)state.xp[i]=xpNeed[lv-1];
+  if(levelOf(i)<lv)state.xp[i]=xpSteps(i)[lv-1];
   const name=lookup(c.dx[0])||c.dx[0],t=dxTrack.get(name);
   if(t==null||availableDx(name))return;
   if(!known(t))state.unlocked.push(t);
-  while(!availableDx(name)&&levelOf(t)<3)state.xp[t]=xpNeed[levelOf(t)];
+  while(!availableDx(name)&&levelOf(t)<3)state.xp[t]=xpSteps(t)[levelOf(t)];
 }
 function devCast(id,v){
   devOpen(id,variants[id]?.[v]?.dx?variants[id][v]:cases[id],variants[id]?.[v]?.lv||1);
@@ -266,7 +266,7 @@ function devRoute(op,id){
     case 'devRich':state.cash+=10000;done();break;
     case 'devAll':tracks.forEach((_,i)=>devLevel(i,+id||(i?0:1)));state.ups=[];done();break;
     case 'devLv':devLevel(+a,+b);state.ups=[];done();break;
-    case 'devNear':state.xp[+id]=xpNeed[levelOf(+id)]-1;done();break;
+    case 'devNear':state.xp[+id]=xpSteps(+id)[levelOf(+id)]-1;done();break;
     case 'devGear':
       if(id==='all')equipment.forEach((_,i)=>devGear(i,true));
       else if(id==='none'){state.perks=[];state.gearDue=[];}

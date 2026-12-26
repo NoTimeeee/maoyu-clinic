@@ -2,13 +2,13 @@
 const fees=[0,180,420,760,880,360,380,440,460];
 const equipment=[
  ['病案电子化','folder',480,'患者坐下前，既往病历已经调好。'],
- ['多参数监护仪','heart',640,'患者坐下就夹上，血压、心率、血氧和体温自动记进病历。',12],
- ['血球与生化分析仪','lab',960,'抽血、拭子和尿便化验上机自动出结果。'],
+ ['多参数监护仪','heart',640,'患者坐下就夹好，按一下「血压测量」，血压、心率、血氧和体温一起出来。',12],
+ ['血球与生化分析仪','lab',960,'样本放进去，按「开始」，自动化验并打印报告。拭子、镜检也能少做几步。'],
  ['重点标记笔','pen',360,'在病历上把有效信息列成简短的要点，标出关键线索和异常体征。'],
  ['健康宣传栏','people',420,'门口立一块，诊室里挂一块，每月换一期。没预约的人更容易进来看看。'],
  ['日间观察室','cross',3600,'每日预约增加 1 人，诊断正确时每例增加 ¥15 护理补贴。'],
  ['社区签约站','bag',1400,'接入镇卫生中心的随访服务，诊断正确时每例增加 ¥20 签约补贴。'],
- ['电子听诊器','exam',780,'滤掉杂音，听诊和专项查体自动记录。'],
+ ['电子听诊器','exam',780,'滤掉杂音。听诊和专项查体按一下就依次查完，自动记录。'],
  ['裂隙灯与眼压计','exam',1100,'看清角膜和前房，量眼压。'],
  ['动态血压监测仪','heart',1200,'戴一天一夜，白天和夜里都自动量。',,1],
  ['动态心电监测仪','heart',1500,'戴一天一夜，抓住来去匆匆的心慌。',13,1],
@@ -45,8 +45,16 @@ const dxCourse=[
 for(const [g,,course] of extraDx)dxCourse[g].push(course);
 const dxTrack=new Map(dxGroups.flatMap((g,i)=>g[2].map((n,j)=>[n,dxCourse[i][j]])));
 // 病名要等对应科目学过、经验够到那一档才出现。已经排进今天候诊的病例除外，免得旧存档写不出诊断。
-const dxTier=new Map(diagnoses.map(n=>{const own=cases.filter(c=>(lookup(c.dx[0])||c.dx[0])===n).map(c=>c.tier);return [n,own.length?Math.min(...own):extraDx.find(x=>x[1]===n)?.[3]||1];}));
-const tierOpen=(i,tier)=>known(i)&&tier<=levelOf(i)+Number(i>0);
+// 病例和病名在科目几级出现。没列出的都是 1 级。
+const tierPlan=[
+ [57,59,61,8,17,64,85, 5,22,46,48,82,83,23, 65,97,98,99,100,68,69,87,89,96, 7,53,54, 14,27, 32,70, 34,35,73,90, 74, 43,76],
+ [18,62,63,91, 47,49,24,50,51, 6,21,66,67,92,95,103, 9,26,52, 28,77, 71, 36,94, 40, 44,75]
+];
+cases.forEach((c,i)=>{c.tier=tierPlan[1].includes(i)?3:tierPlan[0].includes(i)?2:1;});
+const dxPlan={2:'细菌性鼻窦炎、口腔念珠菌病、突发性耳聋、眼眶蜂窝织炎、肠梗阻、高血压急症、心力衰竭、尿路感染、睡眠呼吸暂停、场所恐怖症、惊恐发作、单次惊恐发作、严重慢性失眠、躁狂复发、神经性厌食、蜂窝织炎、跟腱断裂、化脓性关节炎、肾结石、急性肾盂肾炎、子宫内膜异位症、急性支气管炎',3:'颈椎病、急性应激障碍、产后情绪低落、短暂精神病性障碍、精神分裂症、妄想障碍、糖尿病周围神经病变、银屑病、腰椎间盘突出、急性阑尾炎、猩红热、单纯性热性惊厥'};
+const dxAt=n=>dxPlan[3].split('、').includes(n)?3:dxPlan[2].split('、').includes(n)?2:1;
+const dxTier=new Map(diagnoses.map(n=>{const own=cases.filter(c=>(lookup(c.dx[0])||c.dx[0])===n).map(c=>c.tier);return [n,own.length?Math.min(...own):dxAt(n)];}));
+const tierOpen=(i,tier)=>known(i)&&tier<=levelOf(i);
 const availableDx=n=>(gearDx[n]==null||owns(gearDx[n]))&&tierOpen(dxTrack.get(n),dxTier.get(n))||(state.line||[]).some(id=>(lookup(cases[id].dx[0])||cases[id].dx[0])===n);
 const visibleDrug=d=>availableDrug(d)||(['result','archive'].includes(bookFrom)&&selected===d.id);
 const details=[
@@ -152,7 +160,7 @@ function review(h,archived){
   const c=caseView(h.id,h.mods),v=h.v,applied=v.tx==='rx'?v.med:v.tx;
   const legacy=h.points.length===4,labels=legacy?['诊断','处置','指导','线索']:['诊断','处置',h.fast&&!c.probes?'时效':'线索'];
   const free=h.points.length===2,max=legacy?[25,35,15,25]:free?[45,55]:[35,40,25],right=isRight(h),track=trackOf(h.id);
-  const gaps=h.fast&&!c.probes?[]:c.key.filter(k=>!v.seen.includes(k));
+  const gaps=h.fast&&!c.probes?[]:c.key.filter(k=>!learned(c,k,v.seen));
   const bars=h.points.map((p,i)=>i===0?`<div class="${right?'hit':'miss'}"><small>诊断</small><b>${right?'✓ 正确':'✗ 有出入'}</b></div>`:`<div><small>${labels[i]}</small><b>${p} / ${max[i]}</b><progress max="${max[i]}" value="${p}"></progress></div>`).join('')+(free&&(h.fast&&!c.probes||c.key.length)?`<div class="${h.full?'hit':''}"><small>${labels[2]}</small><b>${h.fast&&!c.probes?(h.delay?'延误':'及时'):c.key.length-gaps.length+' / '+c.key.length}${h.extra?`　经验 +${h.extra}`:''}</b></div>`:'');
   const notes=[h.danger?(c.probes?'有需要立即转急诊的情况，没有处理，经验大幅减少。':'这是急症，需要立即呼叫 120。处置延误，经验大幅减少。'):'',h.delay?`从坐下到叫救护车用了 ${h.took??'较长'} 分钟。急症超过 ${urgentLimit()} 分钟，或者先做了不必要的检查，都算延误。`:'',h.unsafe?'处方核对遗漏了'+[...[3,...needAsk(c)].filter(k=>!v.seen.includes(k)).map(k=>actions(c)[k][0]),h.needLabs].filter(Boolean).join('、'):'',!h.points[0]?'对照下方依据，重新判断病名。':'',!h.points[1]?'处置不符合本例，复习可选方案。':''].filter(Boolean);
   panel(icon('folder')+(archived?'病历回顾':'接诊复盘'),`<div class="receipt"><div><b>${recordPatient(h)[0]}　·　${c.dx[0]}</b><p>声望 ${addSign(h.delta)}　${h.income!=null?'本例收入 ¥'+h.income:''}</p></div>${h.xp!=null?`<strong>+${h.xp} <small>经验</small></strong>`:`<strong>${h.score} <small>/ 100</small></strong>`}</div>
