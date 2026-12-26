@@ -15,7 +15,7 @@ const labCatalog=[
  ['lipid','血脂',0,'血清 · 空腹',()=>['总胆固醇|4.6 mmol/L|＜ 5.2','低密度脂蛋白|2.7 mmol/L|＜ 3.4','甘油三酯|1.3 mmol/L|＜ 1.7'],/血脂|糖脂/,'adult'],
  ['thyroid','甲状腺功能',0,'血清',()=>['TSH|2.2 mIU/L|0.75–5.60','FT4|16 pmol/L|12–22'],/甲状腺/,'adult'],
  ['ferritin','血清铁蛋白',0,'血清',()=>[bySex('铁蛋白|126 μg/L|≥ 30','铁蛋白|52 μg/L|≥ 30')],/铁蛋白/,'adult'],
- ['b12','维生素 B12',0,'血清',()=>['维生素 B12|468 ng/L|＞ 350'],/B12/,'adult'],
+ ['b12','维生素 B12',0,'血清',()=>['维生素 B12|468 ng/L|180–914'],/B12/,'adult'],
  ['uric','血尿酸',0,'血清',()=>[bySex('尿酸|342 μmol/L|208–428','尿酸|268 μmol/L|155–357')],/尿酸/,'adult'],
  ['urine','尿常规',0,'中段尿',()=>['白细胞|阴性|阴性','隐血|阴性|阴性','蛋白|阴性|阴性','葡萄糖|阴性|阴性'],/尿常规/],
  ['hcg','尿妊娠试验',0,'晨尿或随机尿',()=>['人绒毛膜促性腺激素|阴性|阴性'],/妊娠试验/,'fertile'],
@@ -64,7 +64,7 @@ function labResult(l){
   let rows=make();
   if(id==='stand'&&fact['收缩压下降']){const [s,d]=current().v[2].split('/').map(Number);rows=[`卧位|${s+2}/${d} mmHg`,`立位 3 分钟|${s-20}/${d-6} mmHg`,'收缩压下降|22 mmHg ↑|＜ 20'];}
   else rows=rows.map(r=>{const [label,,range]=r.split('|');return fact[label]?[label,fact[label],...(range?[range]:[])].join('|'):r;});
-  return {name,kind:name+' · '+kind,rows,note:fact.note||'未见明显异常。'};
+  return {name,kind:name+' · '+kind,rows,note:fact.note||(id==='ebv'?'以前感染过，不是近期感染。':'未见明显异常。')};
 }
 // 病例自带的检查归到哪一类。
 const tabOf=name=>/量表/.test(name)?3:/糖脂/.test(name)?0:/记录|日记|日志|核验|随身|既往|评估/.test(name)?4:/动态|裂隙灯|眼压/.test(name)?1:/X 线|超声/.test(name)?2:/视力|荧光素|音叉|心电|指尖|卧立位|峰流速|肺功能（|位置诱发/.test(name)?1:0;

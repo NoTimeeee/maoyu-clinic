@@ -22,7 +22,8 @@ labCatalog.push(
  ['spiro','肺功能（用药前后）',1,'吸入支气管舒张剂后',()=>['FEV1/FVC|0.81|≥ 0.70','FEV1 占预计值|94 %|≥ 80'],/肺功能（|峰流速/,'adult'],
  ['turn','位置诱发试验',1,'双侧对比',()=>['右侧悬头位|未诱发眼震','左侧悬头位|未诱发眼震'],/位置诱发/,'dizzy'],
  ['slit','裂隙灯检查',1,'裂隙灯显微镜',()=>['角膜|透明，未见着色','前房|清，深度正常'],/裂隙灯/,'eye'],
- ['iop','眼压测量',1,'非接触眼压计',()=>['右眼|15 mmHg|10–21','左眼|14 mmHg|10–21'],/眼压/,'eye']
+ ['iop','眼压测量',1,'非接触眼压计',()=>['右眼|15 mmHg|10–21','左眼|14 mmHg|10–21'],/眼压/,'eye'],
+ ['ebv','EB 病毒抗体',0,'血清',()=>['VCA-IgM|阴性|阴性','VCA-IgG|阳性','EBNA-IgG|阳性'],/EB 病毒/,'gland']
 );
 // 检查跟着科目开放，数字是需要学过的科目，任意一科即可。2 级才出现的写在 labLate。
 Object.assign(labNeeds,{glucose:[1,4],lipid:[1,4],thyroid:[1,2],ferritin:[1],b12:[1,4],uric:[6],hcg:[7],stand:[1,3],sono:[1,7],bone:[6],troponin:[1],bnp:[1],ddimer:[1],ck:[1,4],spiro:[1],psa:[7],koh:[5]});
@@ -30,12 +31,12 @@ const labLate=new Set(['strep','hp','fob','turn','vision']);
 // 有设备才能做的检查。
 const labGear={slit:8,iop:8};
 const labOpen=id=>(labGear[id]==null||owns(labGear[id]))&&(labNeeds[id]||[0]).some(known)&&(!labLate.has(id)||levelOf(0)>=2||(labNeeds[id]||[]).some(known));
-Object.assign(labWhen,{prostate:c=>male()&&years()>=50,skin:c=>trackOf(c.source)===5||/疹|痒|斑|皮/.test(c.main),eye:c=>/眼/.test(c.main),dizzy:c=>/晕|旋/.test(c.main)});
+Object.assign(labWhen,{prostate:c=>male()&&years()>=50,skin:c=>trackOf(c.source)===5||/疹|痒|斑|皮/.test(c.main),eye:c=>/眼/.test(c.main),dizzy:c=>/晕|旋/.test(c.main),gland:c=>/咽|嗓|淋巴|发热|高热/.test(c.main)});
 const moreFacts={
  6:{troponin:{'高敏肌钙蛋白 T':'62 ng/L ↑',note:'升高，支持心肌损伤。已耽误转运。'},ddimer:{'D-二聚体':'0.46 mg/L FEU',note:''}},
  18:{ddimer:{'D-二聚体':'1.34 mg/L FEU ↑',note:'感染和高龄都会升高，没有特异性。'},bnp:{'NT-proBNP':'420 ng/L ↑',note:'轻度升高，感染和高龄可见。'}},
  26:{ck:{肌酸激酶:'620 U/L ↑',note:'肌肉持续阵挛所致。'}},40:{ddimer:{'D-二聚体':'0.92 mg/L FEU ↑',note:'没有特异性。'}},
- 62:{crp:{'超敏 C 反应蛋白':'18 mg/L ↑',note:'轻中度升高，病毒感染也可见。'},liver:{谷丙转氨酶:'86 U/L ↑',note:'EB 病毒感染常伴一过性转氨酶升高。'},sono:{肝胆胰脾:'脾长 13.4 cm，轻度增大 ↑',note:'脾大。'}},
+ 62:{ebv:{'VCA-IgM':'阳性 ↑','VCA-IgG':'阳性','EBNA-IgG':'阴性',note:'近期感染 EB 病毒，支持传染性单核细胞增多症。'},crp:{'超敏 C 反应蛋白':'18 mg/L ↑',note:'轻中度升高，病毒感染也可见。'},liver:{谷丙转氨酶:'86 U/L ↑',note:'EB 病毒感染常伴一过性转氨酶升高，几周后复查。'},sono:{肝胆胰脾:'脾长 13.4 cm，轻度增大 ↑',note:'脾大。'}},
  66:{bnp:{'NT-proBNP':'680 ng/L ↑',note:'房颤时可升高。'},ddimer:{'D-二聚体':'0.41 mg/L FEU',note:''},stand:{refuse:'心律不齐，读数波动大，未采用。'}},
  67:{troponin:{'高敏肌钙蛋白 T':'24 ng/L ↑',note:'轻度升高，右心负荷增加也可见。'},ddimer:{'D-二聚体':'4.20 mg/L FEU ↑',note:'明显升高。'},bnp:{'NT-proBNP':'410 ng/L ↑',note:'右心负荷增加也可升高。'},crp:{'超敏 C 反应蛋白':'22 mg/L ↑',note:'轻度升高。'},stand:{refuse:'起身即眼前发黑，未完成。'},spiro:{refuse:'吸气疼痛，无法配合。'}},
  68:{lipid:{总胆固醇:'6.8 mmol/L ↑',低密度脂蛋白:'4.6 mmol/L ↑',note:'甲状腺功能减退常伴胆固醇升高，先治原发病。'},ck:{肌酸激酶:'312 U/L ↑',note:'甲状腺功能减退可伴轻度升高。'},ferritin:{铁蛋白:'41 μg/L',note:'不缺铁。'}},

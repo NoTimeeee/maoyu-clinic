@@ -211,8 +211,8 @@ function guidePlan(){
   }else if(k!==99){
     title='还可以补问或检查';tip='点「继续接诊」回到诊室，下一步建议'+label+'。已填的内容会保留。';highlight='close';
   }else if(!v.label){
-    tip=v.draft.trim()?'从下方目录点选病名，或换个短关键词。确认病名后就可以选处置。':
-      ['在「呼吸与五官」中找“普通感冒”，或直接输入“感冒”。','试试搜索“鼻炎”，结合诱因和眼部检查选择病名。','回想问诊和检查，选出最能解释主诉的诊断。'][n];
+    tip=v.draft.trim()?'从搜索结果点选病名，或换个短关键词。确认病名后就可以选处置。':
+      ['在「呼吸与五官」的「感冒与咽喉」里找“普通感冒”，或直接输入“感冒”。','试试搜索“鼻炎”，结合诱因和眼部检查选择病名。','回想问诊和检查，选出最能解释主诉的诊断。'][n];
   }else if(coldLesson()){
     title='再想想线索';tip='对照流涕、咽痛和查体，试着在目录里找「普通感冒」，再练习选药。';
   }else if(!v.tx){
@@ -324,28 +324,40 @@ const dxGroups=[
 for(const [g,name] of extraDx)dxGroups[g][2].push(name);
 const ungrouped=diagnoses.filter(n=>!dxGroups.some(([, ,names])=>names.includes(n)));
 if(ungrouped.length)dxGroups.push(['其他','folder',ungrouped]);
-// Keep the directory in the same visit, including when the plan is redrawn.
+// 诊断菜单：左侧大类，右侧上方小类。只管怎么摆，说明和治疗仍按 dxGroups 的位置取。新增病名要在这里放一个位置，漏放的归到「其他」。
+const dxMenu=[
+  ['呼吸与五官',[['感冒与咽喉','普通感冒|流行性感冒|急性咽炎|急性细菌性扁桃体炎|传染性单核细胞增多症'],['肺部','肺炎|慢性阻塞性肺疾病|肺结核|自发性气胸'],['鼻与口腔','过敏性鼻炎|细菌性鼻窦炎|口腔溃疡|单纯疱疹|口腔念珠菌病'],['眼','细菌性结膜炎|过敏性结膜炎|麦粒肿|霰粒肿|角膜异物|急性闭角型青光眼|眼眶蜂窝织炎'],['耳','耵聍栓塞|突发性耳聋|急性中耳炎|外耳道炎']]],
+  ['心血管',[['血压','高血压（初次发现）|高血压控制稳定|高血压急症|白大衣高血压|隐匿性高血压|夜间高血压|药物相关血压升高|药物相关低血压|降压药过量'],['胸痛与心衰','疑似急性冠脉综合征|稳定型心绞痛|胸壁肌肉拉伤|心力衰竭'],['心律','心房颤动|阵发性室上性心动过速|室性早搏|三度房室传导阻滞'],['血栓','疑似肺栓塞|下肢深静脉血栓']]],
+  ['消化与代谢',[['胃肠','急性胃肠炎|单纯胃肠炎|胃食管反流|消化性溃疡|功能性便秘|肠梗阻|急性阑尾炎'],['内分泌','2 型糖尿病|低血糖|甲状腺功能亢进|甲状腺功能减退'],['贫血与电解质','缺铁性贫血|疑似维生素 B12 缺乏|低钾血症']]],
+  ['神经与睡眠',[['头痛与头晕','紧张性头痛|偏头痛|良性阵发性位置性眩晕'],['脑与神经','疑似短暂性脑缺血发作|颈椎病|糖尿病周围神经病变|良性生理性震颤'],['睡眠','短期失眠|单纯短期失眠|短期失眠明显改善|单纯失眠|慢性失眠|严重慢性失眠|单纯睡眠不足|睡眠呼吸暂停']]],
+  ['精神心理',[['抑郁','重性抑郁障碍|抑郁症复发|持续性抑郁障碍|产后情绪低落'],['双相','双相Ⅰ型障碍（躁狂发作）|双相Ⅱ型障碍（抑郁发作）|躁狂复发'],['焦虑','广泛性焦虑障碍|单纯焦虑|惊恐障碍|惊恐发作|单次惊恐发作|社交焦虑障碍|场所恐怖症'],['强迫与应激','强迫症|适应障碍|急性应激障碍|创伤后应激障碍'],['精神病性','短暂精神病性障碍|精神分裂症样障碍|精神分裂症|妄想障碍'],['发育、进食与物质','注意缺陷多动障碍|神经性贪食|神经性厌食|酒精使用障碍']]],
+  ['皮肤',[['过敏与炎症','急性荨麻疹|湿疹|接触性皮炎|银屑病|玫瑰糠疹|冻疮'],['感染','体癣|带状疱疹|脓疱疮|蜂窝织炎|疥疮']]],
+  ['骨骼肌肉',[['肩与手','肩周炎|肩袖损伤|腕管综合征|桡骨远端骨折'],['腰背','急性腰肌扭伤|腰椎间盘突出|腰椎压缩性骨折|疑似马尾综合征'],['膝与踝','踝关节扭伤|踝部骨折|跟腱断裂|膝骨关节炎'],['关节炎','痛风性关节炎|化脓性关节炎']]],
+  ['妇产与泌尿',[['泌尿','尿路感染|急性膀胱炎|急性肾盂肾炎|肾结石|前列腺增生'],['妇产','原发性痛经|子宫内膜异位症|外阴阴道念珠菌病|细菌性阴道病|疑似异位妊娠']]],
+  ['儿童',[['发热与皮疹','手足口病|水痘|幼儿急疹|猩红热|川崎病'],['呼吸','儿童哮喘|急性支气管炎'],['急症','单纯性热性惊厥|疑似脑膜炎|疑似肠套叠']]],
+  ['药物与中毒',[['精神科用药','疑似锂中毒|疑似抗抑郁药停药反应|疑似舍曲林初期不良反应|疑似 5-羟色胺综合征|疑似兴奋剂相关不良反应|疑似抗精神病药代谢不良反应'],['其他用药','抗组胺药相关嗜睡|药物相关咳嗽|疑似他汀相关肌肉不良反应|药物戒断'],['环境与中毒','中暑（热衰竭）|疑似一氧化碳中毒']]],
+  ['未见异常',[['检查与评估','健康检查未见异常|未见精神障碍']]]
+].map(([name,subs])=>[name,subs.map(([sub,list])=>[sub,list.split('|')])]);
+{const placed=new Set(dxMenu.flatMap(m=>m[1].flatMap(x=>x[1]))),rest=dxGroups.flatMap(g=>g[2]).filter(n=>!placed.has(n));if(rest.length)dxMenu.push(['其他',[['其他',rest]]]);}
+// 同一位患者反复打开诊断时，停在上次看的地方。
 const dxViews=new WeakMap();
 function setupDiagnoses(v){
-  const field=$('dxentry'),list=$('dxlist'),sections=$('dxsections');
+  const field=$('dxentry'),list=$('dxlist'),sections=$('dxsections'),tabs=$('dxtabs');
   if(v.locked){guidePlan();return;}
-  const view=dxViews.get(v)||{
-    group:dxGroups.findIndex(([, ,names])=>names.includes(v.label)),
-    query:v.label?'':v.draft||'',top:0
-  };
+  const open=names=>names.some(availableDx),subsOf=g=>dxMenu[g][1].map((x,i)=>[i,...x]).filter(x=>open(x[2]));
+  const groups=dxMenu.map((m,i)=>i).filter(i=>subsOf(i).length);
+  const place=name=>{for(const g of groups)for(const [i,,names] of subsOf(g))if(names.includes(name))return {group:g,sub:i};return {group:groups[0],sub:subsOf(groups[0])[0][0]};};
+  const view=dxViews.get(v)||{...place(v.label),query:v.label?'':v.draft||'',top:0};
   dxViews.set(v,view);
-  field.value=v.draft||v.label||'';
-  sections.innerHTML=[['全部'],...dxGroups].map(([name,,names],i)=>i&&!names.some(availableDx)?'':
-    `<button type="button" data-group="${i-1}" aria-controls="dxlist">${name}</button>`
-  ).join('');
+  field.value=view.query;
+  sections.innerHTML=groups.map(i=>`<button type="button" data-group="${i}" aria-controls="dxlist">${dxMenu[i][0]}</button>`).join('');
   function update(){
-    const detail=$('dxdetail');
+    const detail=$('dxdetail'),{group,sub,query}=view;
     detail.innerHTML=v.label?dxDescription(v.label):'<p class="dx-blank">选一个病名，这里会显示典型表现、鉴别要点和治疗。</p>';
     guidePlan();
-    const {group,query}=view;
-    const items=(query?resultsFor(query):group<0?dxGroups.flatMap(g=>g[2]):dxGroups[group][2]).filter(availableDx);
-    for(const button of sections.children)button.setAttribute('aria-pressed',String(+button.dataset.group===group));
-    $('dxcount').textContent=items.length+' 项';
+    const items=(query?resultsFor(query):dxMenu[group][1][sub][1]).filter(availableDx);
+    for(const button of sections.children)button.setAttribute('aria-pressed',String(!query&&+button.dataset.group===group));
+    tabs.innerHTML=query?`<span role="status">搜索“${query.replace(/[&<>"]/g,'')}”，${items.length} 项</span>`:subsOf(group).map(([i,name])=>`<button type="button" data-sub="${i}" aria-controls="dxlist" aria-pressed="${i===sub}">${name}</button>`).join('');
     detail.scrollTop=0;dialog.querySelector('[data-do="lockDx"]').disabled=!v.label;
     list.innerHTML=items.map(name=>{
       const chosen=v.label===name;
@@ -353,24 +365,28 @@ function setupDiagnoses(v){
     }).join('')||'<div class="dx-empty">没有匹配的病名，试试更短的关键词。<button type="button" class="text-btn" id="dxreset">清空搜索</button></div>';
     list.scrollTop=view.top;
   }
+  const go=next=>{field.value='';if(!v.label)v.draft='';Object.assign(view,next,{query:'',top:0});update();};
   list.onscroll=()=>{view.top=list.scrollTop;};
   sections.onclick=e=>{
     const target=e.target.closest('[data-group]');
-    if(!target)return;
-    Object.assign(view,{group:+target.dataset.group,query:'',top:0});
-    update();
+    if(target)go({group:+target.dataset.group,sub:subsOf(+target.dataset.group)[0][0]});
+  };
+  tabs.onclick=e=>{
+    const target=e.target.closest('[data-sub]');
+    if(target)go({sub:+target.dataset.sub});
   };
   field.oninput=()=>{
-    v.draft=field.value;const found=lookup(v.draft);v.label=availableDx(found)?found:'';
-    Object.assign(view,{query:v.draft.trim(),group:-1,top:0});
+    const text=field.value.trim();
+    if(text){const found=lookup(text);v.draft=text;v.label=availableDx(found)?found:'';}else if(!v.label)v.draft='';
+    Object.assign(view,{query:text,top:0});
     $('missing').textContent='';
     save();update();
   };
   list.onclick=e=>{
-    if(e.target.id==='dxreset'){field.value='';field.oninput();return;}
+    if(e.target.id==='dxreset'){go({});return;}
     const button=e.target.closest('[data-dx]');
     if(!button)return;
-    v.label=v.draft=field.value=diagnoses[+button.dataset.dx];
+    v.label=v.draft=diagnoses[+button.dataset.dx];
     view.top=list.scrollTop;
     $('missing').textContent='';
     save();update();
