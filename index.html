@@ -1244,9 +1244,8 @@ button.chip.drug:hover{background:#d9f0df}
 #dxsections button{flex:none;text-align:left;padding:.42rem .8rem;color:#33292a}
 #dxsections button:hover{background:#f7ebcd}
 #dxsections button[aria-pressed=true]{background:var(--teal);color:#fff9df;font-weight:bold}
-/* 小类跟在大类名后面，用底线标签，和左侧的主菜单分开 */
+/* 小类用底线标签，和左侧的主菜单分开 */
 .dx-sub{grid-column:2/-1;display:flex;align-items:flex-end;gap:1.2rem;border-bottom:2px solid #dcc9a0}
-.dx-sub h3{flex:none;margin:0;padding:.2rem 0 .4rem;font-size:1.15rem;color:#19594e}
 #dxtabs{display:flex;flex-wrap:wrap;gap:0 1.1rem;font-size:.92rem}
 #dxtabs button{margin-bottom:-2px;padding:.3rem .1rem .4rem;border-bottom:3px solid transparent;color:#706247}
 #dxtabs button:hover{color:#33292a}
@@ -1283,7 +1282,7 @@ button.chip.drug:hover{background:#d9f0df}
  .dx-pick{grid-template:auto auto 38dvh auto/6.4rem minmax(0,1fr);height:auto;gap:.6rem .7rem}
  .dx-pick .field input{font-size:16px}
  #dxsections{grid-row:2/4}#dxsections button{padding:.5rem .4rem}
- .dx-sub{grid-column:2;display:block}.dx-sub h3{padding:0}
+ .dx-sub{grid-column:2}
  #dxtabs{gap:0 .9rem}#dxtabs button{padding:.45rem 0}
  #dxlist{grid-column:2}#dxlist [data-dx]{min-height:2.9rem;align-items:center}
  #dxdetail{grid-column:1/-1;overflow:visible}
@@ -3822,8 +3821,7 @@ function setupDiagnoses(v){
     guidePlan();
     const items=(query?resultsFor(query):dxMenu[group][1][sub][1]).filter(availableDx);
     for(const button of sections.children)button.setAttribute('aria-pressed',String(!query&&+button.dataset.group===group));
-    $('dxgroup').textContent=query?'搜索结果':dxMenu[group][0];
-    tabs.innerHTML=query?`<span role="status">${items.length} 项</span>`:subsOf(group).map(([i,name])=>`<button type="button" data-sub="${i}" aria-controls="dxlist" aria-pressed="${i===sub}">${name}</button>`).join('');
+    tabs.innerHTML=query?`<span role="status">搜索结果 ${items.length} 项</span>`:subsOf(group).map(([i,name])=>`<button type="button" data-sub="${i}" aria-controls="dxlist" aria-pressed="${i===sub}">${name}</button>`).join('');
     detail.scrollTop=0;dialog.querySelector('[data-do="lockDx"]').disabled=!v.label;
     list.innerHTML=items.map(name=>{
       const chosen=v.label===name;
@@ -10087,7 +10085,7 @@ function dxForm(){
 const dxStep=`<div class="dx-pick">
     <div class="field"><input type="search" autocomplete="off" maxlength="60" id="dxentry" aria-label="搜索诊断" placeholder="搜索病名、简称或关键词"></div>
     <nav id="dxsections" aria-label="诊断大类"></nav>
-    <div class="dx-sub"><h3 id="dxgroup"></h3><nav id="dxtabs" aria-label="诊断小类"></nav></div>
+    <div class="dx-sub"><nav id="dxtabs" aria-label="诊断小类"></nav></div>
     <div id="dxlist" role="group" aria-label="可选诊断"></div>
     <section id="dxdetail" aria-live="polite"></section></div>`;
 function planStep(v){

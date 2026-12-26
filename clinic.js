@@ -357,8 +357,7 @@ function setupDiagnoses(v){
     guidePlan();
     const items=(query?resultsFor(query):dxMenu[group][1][sub][1]).filter(availableDx);
     for(const button of sections.children)button.setAttribute('aria-pressed',String(!query&&+button.dataset.group===group));
-    $('dxgroup').textContent=query?'搜索结果':dxMenu[group][0];
-    tabs.innerHTML=query?`<span role="status">${items.length} 项</span>`:subsOf(group).map(([i,name])=>`<button type="button" data-sub="${i}" aria-controls="dxlist" aria-pressed="${i===sub}">${name}</button>`).join('');
+    tabs.innerHTML=query?`<span role="status">搜索结果 ${items.length} 项</span>`:subsOf(group).map(([i,name])=>`<button type="button" data-sub="${i}" aria-controls="dxlist" aria-pressed="${i===sub}">${name}</button>`).join('');
     detail.scrollTop=0;dialog.querySelector('[data-do="lockDx"]').disabled=!v.label;
     list.innerHTML=items.map(name=>{
       const chosen=v.label===name;
