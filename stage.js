@@ -193,13 +193,13 @@ function typeInto(el,text,then){
   if(still()){el.textContent=text;return then?.();}
   let n=0;el.textContent='';el.classList.add('typing');
   // 第一个字立刻出现，后面每 26 毫秒一个。
-  const step=()=>{n+=1;el.textContent=text.slice(0,n);letterSound(text[n-1]);if(n>=text.length||!el.isConnected)endLine();},timer=setInterval(step,26);
+  const step=()=>{n+=1;el.textContent=text.slice(0,n);letterSound(text[n-1]);moveLips(text[n-1],n);if(n>=text.length||!el.isConnected)endLine();},timer=setInterval(step,26);
   typing={el,text,timer,then};step();
 }
 function endLine(){
   if(!typing)return;
   const {el,text,timer,then}=typing;
-  clearInterval(timer);el.textContent=text;el.classList.remove('typing');typing=null;
+  clearInterval(timer);el.textContent=text;el.classList.remove('typing');typing=null;moveLips('');
   if(el.isConnected)then?.();
 }
 // 点一下直接显示全部，后面还有一段的也一起显示。
@@ -227,11 +227,12 @@ function storyScene({key,bg='room',art='',sitting=false,hour=1040,rain,title='',
     if(cast.dataset.id!==id){
       cast.dataset.id=id;
       cast.innerHTML=(actor?`<div class="figure main">${actor}<em></em></div>`:'')+(other!=null?`<div class="figure guest"><div class="town-face" style="${faceStyle(other)}"></div><em></em></div>`:'');
+      bringAlive(cast);
     }
     const guest=other!=null&&speakers[speaking]===other&&speaking!==name;
     cast.querySelectorAll('.figure').forEach(el=>{
       const on=kind==='speech'&&(el.classList.contains('guest')?!!guest:speaking===name);
-      el.classList.toggle('dim',kind==='speech'&&!on);
+      el.classList.toggle('dim',kind==='speech'&&!on);el.classList.toggle('talks',on);
       el.dataset.mood=on||kind==='narration'&&el.classList.contains('main')?mood:'';
       el.querySelector('em').textContent=on?emotes[mood]||'':'';
     });

@@ -640,6 +640,12 @@ dialog.diagnosis .inner{display:block}
 @keyframes walkIn{from{opacity:.4;transform:translateX(30%)}10%{opacity:1}55%{transform:translate(12%,-1.4%)}100%{transform:none}}
 @keyframes walkOut{to{opacity:0;transform:translateX(-46%)}}
 .sprite,.figure .town-face{animation:breathe 3.8s ease-in-out infinite;transform-origin:50% 100%}
+/* 眨眼和说话的补丁，跟着底图一起动 */
+.sprite,.figure .town-face{position:relative}
+.lids,.lips{position:absolute;inset:0;background-size:inherit;background-position:inherit;background-repeat:no-repeat;image-rendering:inherit;opacity:0;pointer-events:none}
+.lids{animation:blink 4.6s step-end infinite}
+.lips.open{opacity:1}
+@keyframes blink{0%{opacity:0}96%{opacity:1}99.4%{opacity:0}}
 @keyframes breathe{50%{transform:scale(1.004,1.013)}}
 #actor[data-mood=pain] .sprite{animation:ache 1.5s steps(5) infinite}
 #actor[data-mood=tremble] .sprite{animation:tremble .24s steps(2) infinite}
@@ -9168,6 +9174,34 @@ const cheerDue=(op,id)=>!!state.ups?.length&&(op==='next'&&state.phase==='result
 
 </script>
 <script>
+// 画像会眨眼、说话时会张嘴。每张底图配两张透明补丁，叠上去就是闭眼和张嘴，位置和底图对齐。
+const faceLayers={
+ people0:['assets/face/blink-people0.webp?v=220ad9f41d','assets/face/talk-people0.webp?v=86bbb02c87'],people1:['assets/face/blink-people1.webp?v=949379e9d8','assets/face/talk-people1.webp?v=d7c256fd85'],people2:['assets/face/blink-people2.webp?v=a473ae79de','assets/face/talk-people2.webp?v=a69ec8a6ef'],
+ young:['assets/face/blink-faces-young.webp?v=57cd960452','assets/face/talk-faces-young.webp?v=740738d2db'],middle:['assets/face/blink-faces-middle.webp?v=bb794d23f6','assets/face/talk-faces-middle.webp?v=8111c76ce0'],elder:['assets/face/blink-faces-elder.webp?v=f8c78c6209','assets/face/talk-faces-elder.webp?v=cce3943002'],child:['assets/face/blink-faces-child.webp?v=767768f60d','assets/face/talk-faces-child.webp?v=6a867c9c77'],
+ sheet0:['assets/face/blink-neighbours0.webp?v=e1a4631384','assets/face/talk-neighbours0.webp?v=304fb79ae9'],sheet1:['assets/face/blink-neighbours1.webp?v=627923292a','assets/face/talk-neighbours1.webp?v=8ea1a817cb'],zhao:['assets/face/blink-zhao.webp?v=ee78fdc78a','assets/face/talk-zhao.webp?v=dd707a7cc2'],
+ 周岚:['assets/face/blink-zhoulan.webp?v=fb9acab8f9','assets/face/talk-zhoulan.webp?v=d664e0590e'],何敏:['assets/face/blink-hemin.webp?v=713829984d','assets/face/talk-hemin.webp?v=37170e297b'],孟秀芝:['assets/face/blink-mengxiuzhi.webp?v=62d9467e96','assets/face/talk-mengxiuzhi.webp?v=49a83392bf'],钱广发:['assets/face/blink-qianguangfa.webp?v=c2cf52246a','assets/face/talk-qianguangfa.webp?v=d1c4e09eb2'],赵建平:['assets/face/blink-zhaojianping.webp?v=f166d79800','assets/face/talk-zhaojianping.webp?v=82009bd7af'],宋老板:['assets/face/blink-laosong.webp?v=237a0d117e','assets/face/talk-laosong.webp?v=29b21ca555'],沈奶奶:['assets/face/blink-shennainai.webp?v=fdc95b2e9e','assets/face/talk-shennainai.webp?v=d45f606498'],唐师傅:['assets/face/blink-tangshifu.webp?v=a8ff74a98f','assets/face/talk-tangshifu.webp?v=11aaad4577'],乐乐妈妈:['assets/face/blink-leleandmom.webp?v=f6638d17d7','assets/face/talk-leleandmom.webp?v=bce7cffe7c'],老人:['assets/face/blink-chenhuaimin.webp?v=633e9046ad','assets/face/talk-chenhuaimin.webp?v=8a590c146d']
+};
+// 和 peopleArt 的图集顺序对应。
+const sheetNames=['people0','people1','people2','young','middle','elder','child'];
+function layersOf(el){
+  const own=['zhao','sheet0','sheet1'].find(k=>el.classList.contains(k));if(own)return faceLayers[own];
+  const src=el.style.backgroundImage,sheet=peopleArt.findIndex(a=>a.some(x=>src.includes(x)));
+  return faceLayers[sheet<0?Object.keys(mainFaces).find(n=>src.includes(mainFaces[n])):sheetNames[sheet]];
+}
+function bringAlive(root){
+  root.querySelectorAll('.sprite,.town-face').forEach(el=>{
+    const pics=el.childElementCount?null:layersOf(el);if(!pics)return;
+    el.innerHTML=`<i class="lids" style="background-image:url('${pics[0]}');animation-duration:${(3.6+Math.random()*2.6).toFixed(2)}s;animation-delay:${(-Math.random()*3).toFixed(2)}s"></i><i class="lips" style="background-image:url('${pics[1]}')"></i>`;
+  });
+}
+// 字往外冒的时候嘴一张一合，遇到标点和停下来时合上。
+function moveLips(char,n){
+  const on=!!char&&!/[，。！？、；：…\s]/.test(char)&&n%8<4;
+  document.querySelectorAll('#actor .person:not(.leaving)>.sprite>.lips,.figure.talks .lips').forEach(el=>el.classList.toggle('open',on&&(!el.closest('#actor')||!!$('words')&&!document.querySelector('.speech .result-tag'))));
+}
+
+</script>
+<script>
 // Full-screen scenes: the clinic by time of day, evening settlement, the office, story scenes,
 // and the first-shift spotlight. Small dialogs still use panel() in game.js.
 const still=()=>!state.motion||matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -9363,13 +9397,13 @@ function typeInto(el,text,then){
   if(still()){el.textContent=text;return then?.();}
   let n=0;el.textContent='';el.classList.add('typing');
   // 第一个字立刻出现，后面每 26 毫秒一个。
-  const step=()=>{n+=1;el.textContent=text.slice(0,n);letterSound(text[n-1]);if(n>=text.length||!el.isConnected)endLine();},timer=setInterval(step,26);
+  const step=()=>{n+=1;el.textContent=text.slice(0,n);letterSound(text[n-1]);moveLips(text[n-1],n);if(n>=text.length||!el.isConnected)endLine();},timer=setInterval(step,26);
   typing={el,text,timer,then};step();
 }
 function endLine(){
   if(!typing)return;
   const {el,text,timer,then}=typing;
-  clearInterval(timer);el.textContent=text;el.classList.remove('typing');typing=null;
+  clearInterval(timer);el.textContent=text;el.classList.remove('typing');typing=null;moveLips('');
   if(el.isConnected)then?.();
 }
 // 点一下直接显示全部，后面还有一段的也一起显示。
@@ -9397,11 +9431,12 @@ function storyScene({key,bg='room',art='',sitting=false,hour=1040,rain,title='',
     if(cast.dataset.id!==id){
       cast.dataset.id=id;
       cast.innerHTML=(actor?`<div class="figure main">${actor}<em></em></div>`:'')+(other!=null?`<div class="figure guest"><div class="town-face" style="${faceStyle(other)}"></div><em></em></div>`:'');
+      bringAlive(cast);
     }
     const guest=other!=null&&speakers[speaking]===other&&speaking!==name;
     cast.querySelectorAll('.figure').forEach(el=>{
       const on=kind==='speech'&&(el.classList.contains('guest')?!!guest:speaking===name);
-      el.classList.toggle('dim',kind==='speech'&&!on);
+      el.classList.toggle('dim',kind==='speech'&&!on);el.classList.toggle('talks',on);
       el.dataset.mood=on||kind==='narration'&&el.classList.contains('main')?mood:'';
       el.querySelector('em').textContent=on?emotes[mood]||'':'';
     });
@@ -10108,6 +10143,7 @@ function render(){
     actorId=look;
     const before=$('actor').querySelector('.person:not(.leaving)');
     $('actor').innerHTML=`<div class="person${kid?' with-kid':''}"><div class="sprite" style="${faceStyle(p,outfit)}"></div>${kid?`<div class="kid"><div class="sprite" style="${faceStyle(...kid)}"></div></div>`:''}<img class="sweat" src="${pixels.drop[0]}" alt=""><img class="emote" id="emote" alt="" hidden></div>`;
+    bringAlive($('actor'));
     if(state.phase==='visit'&&$('title').hidden)play('arrive');
     // 画像没下载完就先等着，到了再走进来，不会走到一半才显出人。
     whenReady(faceArt(...(kid||[p,outfit])),$('actor').querySelector('.person'));

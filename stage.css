@@ -27,6 +27,12 @@
 @keyframes walkIn{from{opacity:.4;transform:translateX(30%)}10%{opacity:1}55%{transform:translate(12%,-1.4%)}100%{transform:none}}
 @keyframes walkOut{to{opacity:0;transform:translateX(-46%)}}
 .sprite,.figure .town-face{animation:breathe 3.8s ease-in-out infinite;transform-origin:50% 100%}
+/* 眨眼和说话的补丁，跟着底图一起动 */
+.sprite,.figure .town-face{position:relative}
+.lids,.lips{position:absolute;inset:0;background-size:inherit;background-position:inherit;background-repeat:no-repeat;image-rendering:inherit;opacity:0;pointer-events:none}
+.lids{animation:blink 4.6s step-end infinite}
+.lips.open{opacity:1}
+@keyframes blink{0%{opacity:0}96%{opacity:1}99.4%{opacity:0}}
 @keyframes breathe{50%{transform:scale(1.004,1.013)}}
 #actor[data-mood=pain] .sprite{animation:ache 1.5s steps(5) infinite}
 #actor[data-mood=tremble] .sprite{animation:tremble .24s steps(2) infinite}

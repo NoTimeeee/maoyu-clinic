@@ -179,6 +179,7 @@ function render(){
     actorId=look;
     const before=$('actor').querySelector('.person:not(.leaving)');
     $('actor').innerHTML=`<div class="person${kid?' with-kid':''}"><div class="sprite" style="${faceStyle(p,outfit)}"></div>${kid?`<div class="kid"><div class="sprite" style="${faceStyle(...kid)}"></div></div>`:''}<img class="sweat" src="${pixels.drop[0]}" alt=""><img class="emote" id="emote" alt="" hidden></div>`;
+    bringAlive($('actor'));
     if(state.phase==='visit'&&$('title').hidden)play('arrive');
     // 画像没下载完就先等着，到了再走进来，不会走到一半才显出人。
     whenReady(faceArt(...(kid||[p,outfit])),$('actor').querySelector('.person'));
