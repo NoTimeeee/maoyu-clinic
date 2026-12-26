@@ -335,16 +335,16 @@
   .check-row .findings,.check-row .findings.pair{margin:0;grid-template-columns:1fr}
 }
 canvas.scope{display:block;width:100%;height:100%;image-rendering:pixelated}
-.spot{position:absolute;width:3rem;height:3rem;margin:-1.5rem;padding:0;background:none;border:0;box-shadow:none;cursor:pointer}
-.spot i{position:absolute;inset:.45rem;border:.2rem solid #ffcf62;border-radius:50%;box-shadow:0 0 0 .14rem #101f33,inset 0 0 0 .14rem #101f33;animation:spot 1.1s steps(3) infinite alternate}
+.scope-box .spot{position:absolute;width:3rem;height:3rem;margin:-1.5rem;padding:0;background:none;border:0;box-shadow:none;cursor:pointer}
+.scope-box .spot i{position:absolute;inset:.45rem;border:.2rem solid #ffcf62;border-radius:50%;box-shadow:0 0 0 .14rem #101f33,inset 0 0 0 .14rem #101f33;animation:spot 1.1s steps(3) infinite alternate}
 @keyframes spot{to{inset:.05rem;border-color:#fff3b8}}
-.still .spot i{animation:none}
-.spot span{position:absolute;left:3.1rem;top:50%;transform:translateY(-50%);white-space:nowrap;padding:.15rem .5rem;background:#fff6dd;color:#2a2335;border:.14rem solid #101f33;font-size:1rem;line-height:1.35;font-weight:bold}
-.spot.left span{left:auto;right:3.1rem}
-.spot small{margin-left:.45rem;font-size:.85rem;color:#7a5b2a}
-.spot:hover,.spot:active,.spot:focus{background:none;transform:none;filter:none}
-.spot:hover span,.spot:focus-visible span{background:#ffe9a8}
-.busy .spot i,.busy .spot span{visibility:hidden}
+.still .scope-box .spot i{animation:none}
+.scope-box .spot span{position:absolute;left:3.1rem;top:50%;transform:translateY(-50%);white-space:nowrap;padding:.15rem .5rem;background:#fff6dd;color:#2a2335;border:.14rem solid #101f33;font-size:1rem;line-height:1.35;font-weight:bold}
+.scope-box .spot.left span{left:auto;right:3.1rem}
+.scope-box .spot small{margin-left:.45rem;font-size:.85rem;color:#7a5b2a}
+.scope-box .spot:hover,.scope-box .spot:active,.scope-box .spot:focus{background:none;transform:none;filter:none}
+.scope-box .spot:hover span,.scope-box .spot:focus-visible span{background:#ffe9a8}
+.scope-box.busy .spot i,.busy .scope-box .spot i,.scope-box.busy .spot span,.busy .scope-box .spot span{visibility:hidden}
 .findings li.now{border-left-color:#e2a52f;background:#fff1c9}
 .gear-shot .exam-pic{width:9rem;margin:0 auto}
 .gear-shot{background:#21364b;border:.18rem solid #14233a;border-radius:.4rem;margin-bottom:.7rem;padding:.4rem}
