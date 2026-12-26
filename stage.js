@@ -125,24 +125,25 @@ function tween(ms,step,done){
 }
 
 /* Settlement: the light goes, the lamp comes on and the takings are counted. */
+const signed=n=>(n<0?'−¥':'+¥')+Math.abs(n);
 function settlement({rows,total,balance,notes,foot,play:animate}){
   openStage('settle',`${setHtml}<div class="evening"><time></time><h2>${dateOf().short}</h2><p>今日营业结束</p></div>
     <section class="bill" aria-label="今日账单"><h3>今日账单</h3><div class="bill-rows">${rows.join('')}</div>
-    <div class="bill-total"><span>今日入账<b class="takings">+¥${total}</b></span><span>余额<b>¥${balance}</b></span></div>
+    <div class="bill-total"><span>今日入账<b class="takings">${signed(total)}</b></span><span>余额<b>¥${balance}</b></span></div>
     <div class="bill-notes">${notes}</div><div class="bill-foot">${foot}</div></section>`);
   const room=stage.querySelector('.room'),time=stage.querySelector('time'),end=1260;
   drawRoom(room,end,{calendar:true});time.textContent=clock(end);
   if(!animate||still())return;
   const from=Math.min(1200,Math.max(state.now,870)),items=[...stage.querySelectorAll('.bill-rows>*')],takings=stage.querySelector('.takings');
   stage.classList.add('running');
-  const finish=()=>{stage.classList.remove('running');stage.onclick=null;setLight(room,end);time.textContent=clock(end);takings.textContent='+¥'+total;items.forEach(el=>el.classList.add('in'));};
+  const finish=()=>{stage.classList.remove('running');stage.onclick=null;setLight(room,end);time.textContent=clock(end);takings.textContent=signed(total);items.forEach(el=>el.classList.add('in'));};
   let seen=0;
   tween(5600,(t,raw)=>{
     if(!stage.classList.contains('running'))return;
     const min=from+(end-from)*t;setLight(room,min);time.textContent=clock(Math.floor(min));
     const count=Math.min(items.length,1+Math.floor(ramp(raw,0,.7)*(items.length-.01)));
     for(;seen<count;seen++){items[seen].classList.add('in');play('coin');}
-    takings.textContent='+¥'+Math.round(total*ramp(raw,.03,.76));
+    takings.textContent=signed(Math.round(total*ramp(raw,.03,.76)));
   },()=>stage.classList.contains('running')&&finish());
   stage.onclick=e=>{e.stopPropagation();finish();};
 }
@@ -276,7 +277,7 @@ function showTale(archive=-1){
   const main=isMain(key),view=main?mainView(key.slice(5),lines.slice(0,r.at+1)):null,look=main?{hour:r.morning?500:1060,...mainLooks[key.slice(5)],art:view.art}:sceneLooks[key]||{},delivery=isDelivery(key),phone=look.bg==='phone';
   // Someone who came along stays in view once they have spoken.
   const guest=phone||main?null:lines.slice(0,r.at+1).map(l=>speakers[l.match(/^([^：]{1,6})：/)?.[1]]).filter(x=>x!=null).at(-1)??null;
-  const controls=!more&&block?.consult?btn('consult','开始看诊 ›','primary'):!more&&block?.answers?(block.ask?`<b class="tale-ask">${block.ask}${block.need?`<small>${(r.found||[]).filter(i=>i<block.need).length} / ${block.need}</small>`:''}</b>`:'')+block.answers.map(([label],j)=>r.found?.includes(j)?`<button type="button" class="answer found" disabled>${label}</button>`:btn('respond:'+j,label,'answer')).join(''):
+  const controls=!more&&block?.consult?btn('consult','开始看诊 ›','primary'):!more&&block?.answers?(block.ask?`<b class="tale-ask">${block.ask}${block.need?`<small>${(r.found||[]).filter(i=>i<block.need).length} / ${block.need}</small>`:''}</b>`:'')+block.answers.map(([label,,,,cost],j)=>cost&&state.cash<cost?`<button type="button" class="answer" disabled>${label}<small>　¥${cost}，钱不够</small></button>`:r.found?.includes(j)?`<button type="button" class="answer found" disabled>${label}</button>`:btn('respond:'+j,label+(cost?`<small>　¥${cost}</small>`:''),'answer')).join(''):
     btn('turnPage',more||block?'继续 ›':delivery?'签收货物':phone?'收起手机':r.morning?'开始接诊':look.sitting?'回到诊室':main?'继续 ›':'结束会面','primary');
   storyScene({key,...look,title,sub:arc+' · '+dateOf(r.day).short,actor:phone||look.sitting?'':portrait(key),other:guest,speaking:said,name,line,controls,opening:r.at===0&&!r.consult&&lines.length<=1&&!joinsOn(key),...(main?mainLook(r,view):{})});
   if(r.consult&&!more&&block?.consult)return showConsult(block.consult);

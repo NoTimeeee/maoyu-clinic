@@ -10,7 +10,7 @@ function rollStreak(perfect){
 
 /* 考核达标，镇卫生院给一笔补助。超过分数线 15 分以上，再给同样一笔。 */
 const grants=[300,400,500,600],grantOver=15;
-const grantOf=n=>grants[n]*(gearScore()>=Math.min(100,reviews[n][2]+grantOver)?2:1);
+const grantOf=n=>grants[n]*(gearScore()>=Math.min(gearFull,reviews[n][2]+grantOver)?2:1);
 const payGrant=n=>{state.extra={day:state.day,name:reviews[n][0]+'达标补助',note:'镇卫生院',sum:grantOf(n)};};
 
 /* 专科研修：科目满级以后可以再读一次，以后这一科诊断正确，每例多收专科诊费。 */

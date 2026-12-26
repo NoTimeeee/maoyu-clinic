@@ -1500,7 +1500,7 @@ dialog.journal-town{width:54rem;height:min(42rem,90dvh)}
 /* 设备柜分类 */
 .page2 .page-body{overflow:hidden;display:flex;padding-top:.8rem}
 .shelf-book{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:.8rem}
-.shelf-tabs button{display:flex;align-items:center;gap:.4rem;padding:.5rem .8rem}
+.shelf-tabs{gap:.35rem}.shelf-tabs button{display:flex;align-items:center;gap:.35rem;padding:.5rem .55rem;font-size:.93rem;white-space:nowrap}
 .shelf-list{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#b2a17b transparent}
 .shelf-list>h3:first-child{margin-top:0}
 .gear-from{display:block;margin:.15rem 0;color:#20655c!important;font-weight:700}
@@ -3172,13 +3172,14 @@ dxChecks['未见精神障碍']='问清遇到了什么事、多久了、每天占
 <script>
 // 诊所设备。设备种类参照《乡镇卫生院医用装备配置标准》（WS/T 843—2025）里的品目，价钱是游戏里的。
 // 编号写在存档 state.perks 里，只能往后加。文字和价钱在 town.js 的 equipment。
-const gearNo={slit:8,abpm:9,holter:10,colorEcho:11,cuff:12,ecg:13,dr:14,radio:15};
+const gearNo={slit:8,abpm:9,holter:10,colorEcho:11,cuff:12,ecg:13,dr:14,radio:15,crash:16,aed:17,power:18,remote:19,fridge:20};
 // 设备柜分页：[名称, 图标, 设备编号]
-const shelfTabs=[['基础设备','heart',[12,1,7,2,13,14]],['专科设备','exam',[8,9,10,11]],['病案文具','pen',[0,3]],['宣传与活动','people',[4,15,5,6]],['小猫与摆件','bag',[]]];
+const shelfTabs=[['基础设备','heart',[12,1,7,2,13,14]],['专科设备','exam',[8,9,10,11]],['急救与保障','siren',[16,17,18,19,20]],['病案文具','pen',[0,3]],['宣传与活动','people',[4,15,5,6]],['小猫与摆件','bag',[]]];
 // 旧设备 › 新设备，以及用时，显示在设备柜里。
 const gearFrom={12:['汞柱血压计',12,5],1:['电子血压计',5,0],7:['普通听诊器',8,3],2:['手工化验和显微镜',26,10],13:['单道手动心电图机',10,4],14:['胶片 X 线机和观片灯',33,13]};
-// 器材的 [配置分, 检测费, 诊断奖励]。能计分的加起来正好 100 分，数值在大纲「器材表」里定。
-const gearWorth={12:[4,0,0],1:[7,0,0],0:[5,0,0],7:[7,5,0],13:[6,40,30],2:[8,15,10],8:[9,60,40],9:[9,80,50],10:[12,100,60],14:[14,80,60],11:[19,120,80]};
+// 器材的 [配置分, 检测费, 诊断奖励]。前 11 件加起来 100 分，数值在大纲「器材表」里定。急救与保障 5 件另有 50 分，共 150 分。
+const gearWorth={12:[4,0,0],1:[7,0,0],0:[5,0,0],7:[7,5,0],13:[6,40,30],2:[8,15,10],8:[9,60,40],9:[9,80,50],10:[12,100,60],14:[14,80,60],11:[19,120,80],16:[10,0,0],17:[12,0,40],18:[8,0,0],19:[12,0,40],20:[8,0,0]};
+const gearFull=Object.values(gearWorth).reduce((s,w)=>s+w[0],0);
 const gearScore=()=>Object.keys(gearWorth).reduce((s,i)=>s+(owns(+i)?gearWorth[i][0]:0),0);
 // 转走的理由，写在晚间账单上。
 const gearAway={8:['眼睛磨得睁不开，看不清角膜','裂隙灯'],9:['血压时高时低，一直没弄明白','动态血压监测仪'],10:['心慌一阵一阵，到诊所时已经好了','动态心电监测仪'],11:['一侧小腿肿痛，要看血管','彩超']};
@@ -3287,6 +3288,9 @@ function gearFees(c,v,right){
     const g=gearOf(k,c);if(g==null||!owns(g)||!gearWorth[g]?.[1])continue;
     if(gearRelated(c,k))list.set(g,[g,gearWorth[g][1],right?gearWorth[g][2]:0]);else if(k!==5)idle++;
   }
+  // 除颤仪和远程会诊没有检测费，急症、疑难病例诊断正确时各有一份奖励。
+  if(right&&owns(gearNo.aed)&&c.tx[0]==='urgent')list.set(gearNo.aed,[gearNo.aed,0,gearWorth[gearNo.aed][2]]);
+  if(right&&owns(gearNo.remote)&&tierOf(c.source??cases.indexOf(c))===3)list.set(gearNo.remote,[gearNo.remote,0,gearWorth[gearNo.remote][2]]);
   return {list:[...list.values()],idle};
 }
 const feeSum=(h,i)=>(h.gear||[]).reduce((s,x)=>s+x[i],0);
@@ -3318,7 +3322,7 @@ function migrateGear(s){
 }
 let shelfTab=0;
 function shelfPage(){
-  if(practiceSave&&shelfTab===4)shelfTab=0;
+  if(practiceSave&&shelfTab===5)shelfTab=0;
   const card=i=>{
     const [name,img,cost,desc,pre,track]=equipment[i],from=gearFrom[i],own=owns(i);
     const lock=own?'✓ 在用':pre!=null&&!owns(pre)?'先买'+equipment[pre][0]:track!=null&&!known(track)?'先学'+tracks[track].name:cost>state.cash?'¥'+cost:'';
@@ -3328,9 +3332,9 @@ function shelfPage(){
   };
   const rent=shelfTab===0&&!owns(1)?'<article>'+icon('heart')+'<div><b>租用监护仪 · 一天</b><p>第二天的体征自动测好，含送货和耗材。</p></div>'+(state.resupply===state.day?'<small>✓ 已订购</small>':state.cash>=120?btn('restock','订购 ¥120','option'):'<small>¥120</small>')+'</article>':'';
   const total=gearScore();
-  return `<div class="shelf-book"><div class="ledger-tabs shelf-tabs">${shelfTabs.map(([t,img],i)=>practiceSave&&i===4?'':btn('shelf:'+i,icon(img)+`<span>${t}</span>`,i===shelfTab?'current':'')).join('')}</div>
-    ${shelfTab<3?`<div class="gear-total"><b>诊所配置分　${total} / 100</b><i><b style="width:${total}%"></b></i><small>和病情有关的检查才收检测费，诊断正确另有奖励。</small></div>`:''}${shelfTab<3?reviewLine():''}
-    <div class="shelf-list">${shelfTab===4?catShelf()+keepsakes():`<div class="shop-list shelf-grid">${shelfTabs[shelfTab][2].map(card).join('')}${rent}</div>${shelfTab===3?deedList():''}`}</div></div>`;
+  return `<div class="shelf-book"><div class="ledger-tabs shelf-tabs">${shelfTabs.map(([t,img],i)=>practiceSave&&i===5?'':btn('shelf:'+i,icon(img)+`<span>${t}</span>`,i===shelfTab?'current':'')).join('')}</div>
+    ${shelfTab<4?`<div class="gear-total"><b>诊所配置分　${total} / ${gearFull}</b><i><b style="width:${total/gearFull*100}%"></b></i><small>和病情有关的检查才收检测费，诊断正确另有奖励。</small></div>`:''}${shelfTab<4?reviewLine():''}
+    <div class="shelf-list">${shelfTab===5?catShelf()+keepsakes():`<div class="shop-list shelf-grid">${shelfTabs[shelfTab][2].map(card).join('')}${rent}</div>${shelfTab===4?deedList():''}`}</div></div>`;
 }
 // 买到能接新病例的设备时，庆祝一下。
 function showGear(i){
@@ -3906,7 +3910,12 @@ const equipment=[
  ['电子血压计','heart',320,'上臂式，绑好袖带按一下，血压和脉搏一起出来。'],
  ['十二导联心电图机','heart',680,'十二个导联同步记录，自动走纸。'],
  ['数字化 X 线机（DR）','lab',2400,'拍完直接在屏幕上看，不用暗室洗片。'],
- ['村广播和义诊通知','people',680,'大喇叭每周播一次，赶集日贴义诊通知，来的人更多。',4]
+ ['村广播和义诊通知','people',680,'大喇叭每周播一次，赶集日贴义诊通知，来的人更多。',4],
+ ['抢救车与供氧设备','cross',1500,'氧气、急救药和简易呼吸器放在一辆车上，推过来就能用。急症处理的时限从 45 分钟放宽到 60 分钟。'],
+ ['除颤仪（AED）','heart',2400,'心跳骤停时按语音提示除颤。等救护车的时候心里有底。',16],
+ ['备用电源','gear',1800,'停电时自动接上，监护仪、心电图机和冷藏柜不断电。'],
+ ['远程会诊系统','book',2800,'疑难的病例可以连线县医院的专科医生，一起看片子和心电图。',14],
+ ['医用冷藏柜','pill',1200,'疫苗、胰岛素和试剂恒温保存，温度自动记录。']
 ];
 const owns=i=>state.perks.includes(i);
 // 每天预约 2 到 4 人：每三天里 2、3、4 各出现一次，顺序打乱。第一天固定 3 人。由天数和声望决定，读档不会变。
@@ -3959,7 +3968,7 @@ function endDay(){
   const rows=today(),right=rows.filter(isRight).length,perfect=right===rows.length,play=state.phase!=='summary';
   const talk=state.lastTale?.day===calendarDay()?state.lastTale:null;
   if(play){
-    state.reward=rows.reduce((sum,h)=>sum+income(h),0)+rollStreak(perfect)+(talk?.fee||0)+(state.extra?.day===state.day?state.extra.sum:0)-(state.food=state.cat?catFood:0);
+    state.reward=rows.reduce((sum,h)=>sum+income(h),0)+rollStreak(perfect)+(talk?.fee||0)+(state.extra?.day===state.day?state.extra.sum:0)-(state.spent?.day===state.day?state.spent.sum:0)-(state.food=state.cat?catFood:0);
     const rank=fameRank();
     state.streak=practiceSave?0:addFame(fameStreak());
     state.cash=Math.max(0,state.cash+state.reward);if(!practiceSave)keepLedger();
@@ -3971,6 +3980,7 @@ function endDay(){
     ...rows.map(h=>btn('past:'+state.history.indexOf(h),`<span><strong>${recordPatient(h)[0]}</strong>　${caseView(h.id,h.mods).dx[0]}<small>${patientWord(h)}</small></span><b>${isRight(h)?'✓':'✗'}　${h.income!=null?money(h.income):''}</b>`,'past')),
     ...(talk?.fee?[line('傍晚来访 · '+(isMain(talk.key)?stories[talk.key][1]:neighbours[stories[talk.key][0]][0]),talk.right?'诊断正确':'诊断有出入','+¥'+talk.fee)]:[]),
     ...(state.extra?.day===state.day?[line(state.extra.name,state.extra.note,'+¥'+state.extra.sum)]:[]),
+    ...(state.spent?.day===state.day?[line(state.spent.name,'诊所出的钱'+(state.spent.fame?`，声望 +${state.spent.fame}`:''),'−¥'+state.spent.sum)]:[]),
     ...(state.away!=null?[line('转去县医院',gearAway[state.away][0]+'，诊所没有'+gearAway[state.away][1],'未接诊')]:[]),
     ...(state.missed?[line('改约',`17:00 关门前没轮到 ${state.missed} 人`,'未接诊')]:[]),
     ...(state.food?[line('猫粮',state.cat.name+'今天的口粮','−¥'+state.food)]:[]),
@@ -4038,12 +4048,12 @@ function review(h,archived){
   const free=h.points.length===2,max=legacy?[25,35,15,25]:free?[45,55]:[35,40,25],right=isRight(h),track=trackOf(h.id);
   const gaps=h.fast&&!c.probes?[]:c.key.filter(k=>!v.seen.includes(k));
   const bars=h.points.map((p,i)=>i===0?`<div class="${right?'hit':'miss'}"><small>诊断</small><b>${right?'✓ 正确':'✗ 有出入'}</b></div>`:`<div><small>${labels[i]}</small><b>${p} / ${max[i]}</b><progress max="${max[i]}" value="${p}"></progress></div>`).join('')+(free&&(h.fast&&!c.probes||c.key.length)?`<div class="${h.full?'hit':''}"><small>${labels[2]}</small><b>${h.fast&&!c.probes?(h.delay?'延误':'及时'):c.key.length-gaps.length+' / '+c.key.length}${h.extra?`　经验 +${h.extra}`:''}</b></div>`:'');
-  const notes=[h.danger?(c.probes?'有需要立即转急诊的情况，没有处理，经验大幅减少。':'这是急症，需要立即呼叫 120。处置延误，经验大幅减少。'):'',h.delay?`从坐下到叫救护车用了 ${h.took??'较长'} 分钟。急症超过 ${urgentLimit} 分钟，或者先做了不必要的检查，都算延误。`:'',h.unsafe?'处方核对遗漏了'+[...[3,...needAsk(c)].filter(k=>!v.seen.includes(k)).map(k=>actions(c)[k][0]),h.needLabs].filter(Boolean).join('、'):'',!h.points[0]?'对照下方依据，重新判断病名。':'',!h.points[1]?'处置不符合本例，复习可选方案。':''].filter(Boolean);
+  const notes=[h.danger?(c.probes?'有需要立即转急诊的情况，没有处理，经验大幅减少。':'这是急症，需要立即呼叫 120。处置延误，经验大幅减少。'):'',h.delay?`从坐下到叫救护车用了 ${h.took??'较长'} 分钟。急症超过 ${urgentLimit()} 分钟，或者先做了不必要的检查，都算延误。`:'',h.unsafe?'处方核对遗漏了'+[...[3,...needAsk(c)].filter(k=>!v.seen.includes(k)).map(k=>actions(c)[k][0]),h.needLabs].filter(Boolean).join('、'):'',!h.points[0]?'对照下方依据，重新判断病名。':'',!h.points[1]?'处置不符合本例，复习可选方案。':''].filter(Boolean);
   panel(icon('folder')+(archived?'病历回顾':'接诊复盘'),`<div class="receipt"><div><b>${recordPatient(h)[0]}　·　${c.dx[0]}</b><p>声望 ${addSign(h.delta)}　${h.income!=null?'本例收入 ¥'+h.income:''}</p></div>${h.xp!=null?`<strong>+${h.xp} <small>经验</small></strong>`:`<strong>${h.score} <small>/ 100</small></strong>`}</div>
   ${h.xp!=null&&!archived?`<div class="xp-list">${xpBar(track)}</div>${h.up?`<div class="level-up">${icon('star')}<b>${tracks[track].name}升到 ${h.up} 级${state.ups?.at(-1)?.fame?`　声望 +${state.ups.at(-1).fame}`:''}</b></div>`:''}`:''}
   <div class="scores">${bars}</div>
   <div class="compare-record"><section><small>你的记录</small><h3>${renameDx(v.label)||c.dx[v.dx]||'诊断待查'}</h3>${applied==='urgent'?'呼叫 120':planName(applied)||'待查'}</section><section><small>参考判断 · 可选方案</small><h3>${c.dx[0]}</h3>${c.tx.map(planName).join(' / ')}</section></div>
-  ${h.gear?.length||h.idle?`<p class="fee-note"><b>检测收入　</b>${(h.gear||[]).map(([g,a,b])=>`${equipment[g][0]} ¥${a}${b?` + 奖励 ¥${b}`:''}`).join('，')}${h.idle?`${h.gear?.length?'。':''}有 ${h.idle} 项检查和病情无关，不收费`:''}</p>`:''}
+  ${h.gear?.length||h.idle?`<p class="fee-note"><b>检测收入　</b>${(h.gear||[]).map(([g,a,b])=>equipment[g][0]+[a&&' ¥'+a,b&&' 奖励 ¥'+b].filter(Boolean).join(' +')).join('，')}${h.idle?`${h.gear?.length?'。':''}有 ${h.idle} 项检查和病情无关，不收费`:''}</p>`:''}
   ${notes.length?'<div class="caution"><b>下次注意</b><p>'+notes.join('</p><p>')+'</p></div>':tipLine('本例完成',h.fast&&!c.probes?'及时呼叫了 120。':gaps.length?'诊断和处置都正确。':'诊断和处置都正确，关键线索也问全了。')}
   ${gaps.length?`<p><b>还可以了解　</b>${gaps.map(k=>actions(c)[k][0].replace(/？$/,'')).join('、')}</p>`:''}
   ${hiddenReview(h,c)}<h3>解析</h3><p>${c.why}</p>
@@ -4125,7 +4135,7 @@ function rollStreak(perfect){
 
 /* 考核达标，镇卫生院给一笔补助。超过分数线 15 分以上，再给同样一笔。 */
 const grants=[300,400,500,600],grantOver=15;
-const grantOf=n=>grants[n]*(gearScore()>=Math.min(100,reviews[n][2]+grantOver)?2:1);
+const grantOf=n=>grants[n]*(gearScore()>=Math.min(gearFull,reviews[n][2]+grantOver)?2:1);
 const payGrant=n=>{state.extra={day:state.day,name:reviews[n][0]+'达标补助',note:'镇卫生院',sum:grantOf(n)};};
 
 /* 专科研修：科目满级以后可以再读一次，以后这一科诊断正确，每例多收专科诊费。 */
@@ -5145,10 +5155,12 @@ function storyAction(id){
   r.shown=false;
   if(block?.answers){
     const option=block.answers[id];if(!option)return;
-    const [label,answer,flag,skip]=option;
+    const [label,answer,flag,skip,cost]=option;
+    if(cost&&state.cash<cost)return;
     if(block.need&&r.found?.includes(+id))return;
     if(flag==='photo')state.photo=true;
     if(flag)state.flags[flag]=(state.flags[flag]||0)+1;
+    if(cost)payMain(flag,cost);
     // act 是做法，不是医生说的话。need 要找齐前几项才往下走。
     const said=[...(block.act?[]:['医生：'+label]),...(answer?answer.split('|'):[])];
     if(block.need){(r.found??=[]).push(+id);r.shown=true;}
@@ -5479,7 +5491,7 @@ const mainScenes={
      ],
      [
       "后面几次要多少分？",
-      "何敏：八月五十，十一月七十，年底八十五。每次都要够，所以你们早点做准备吧。"
+      "何敏：会一次比一次高，具体多少县里还在商量，定下来我再告诉你。你们先把五月这次准备好吧。"
      ]
     ]
    },
@@ -5763,6 +5775,21 @@ const mainScenes={
     "beats": [
      "何敏：陈大夫，沈奶奶的女儿刚给我打电话，说她妈妈今天站都站不起来了，是不是跟井水有关系？|医生：我怀疑是铅中毒，血样已经送去市里了。|何敏：你怀疑了怎么不先告诉我？这种几个人一起生病的，不用等结果就要报。|医生：是我的问题。我现在就把名单发给您。|何敏：好，县疾控明天上午过来。"
     ]
+   },
+   "何敏：等一下，还有个事。东头那几户不能用井水了，卫生院会安排人送水，不过最快也要过几天才能到。|周岚：他们这几天都是去亲戚家提水的，年纪大的提不动，挺不方便的。",
+   {
+    "pick": [
+     [
+      "那这几天先由诊所出钱，给他们买桶装水吧",
+      "周岚：好，我算了一下，六百块差不多够了。我现在就打电话去订，让他们直接送到家里。",
+      "payWater",
+      600
+     ],
+     [
+      "那就等卫生院送吧，麻烦您帮忙催一催",
+      "何敏：好，我明天一早就去问。|周岚：这几天谁家不够用，就来我们这儿接一点，自来水没问题的。"
+     ]
+    ]
    }
   ]
  },
@@ -5776,6 +5803,21 @@ const mainScenes={
   "title": "验血",
   "beats": [
    "何敏：大家排好队，一个一个来，吃过饭的也可以抽。|工人：大夫，要抽多少啊？我有点怕这个。|周岚：就一管，很快的，你把头转过去别看。",
+   "何敏：陈大夫，验血的钱我先跟你说一下。厂里答应报销了，不过要走流程，没那么快。|周岚：刚才有几个人听说要自己先垫，就在犹豫要不要验。",
+   {
+    "pick": [
+     [
+      "诊所先出一部分吧，让大家今天都验了",
+      "何敏：也好，那先出九百，剩下的我让化验那边记账。|周岚：那我去跟他们说一声，不用自己掏钱了。",
+      "payBlood",
+      900
+     ],
+     [
+      "能不能先记账，等厂里报销了再结？",
+      "何敏：可以的，我去跟化验那边说。|周岚：那我去告诉大家，今天先验，不用急着交钱。"
+     ]
+    ]
+   },
    "宋老板：陈大夫，俺的结果出来了，上面说血铅高。这个能治好吗？|医生：能治。明天有车送你们去市里的医院，要住院用药，把铅排出来。你这个发现得不算晚。|宋老板：中，那俺回去跟媳妇说一声。摊子又得停几天了。",
    "乐乐妈妈：医生，乐乐的是一百八十六，是不是很严重啊？|医生：孩子超过一百就算高了，要重视，不过这个数一般还不用吃排铅的药。先别再去那边玩了，明天一起去市里，让儿科的医生再抽一次血核对一下。|乐乐妈妈：都怪我，我要是不让他去那边玩就好了。|周岚：你又不知道那个土有问题，谁都不知道啊。先把孩子看好，别想这些了。",
    "何敏：郑主管，这份材料需要你们厂盖章，你看一下。|郑远山：这块地以前是炼铅坊？|何敏：对，一九八六年到一九九二年。你不知道吗？|郑远山：我只知道我爸在那边上过班，我妈说是个翻砂厂。",
@@ -5983,7 +6025,22 @@ const mainScenes={
      ]
     ]
    },
-   "钱广发：井台上我的名字，你让他们铲掉吧。我不配。|医生：这个等以后再说。天冷了，我送您回去吧。|钱广发：不用，我自己走，没多远。"
+   "钱广发：井台上我的名字，你让他们铲掉吧。我不配。|医生：这个等以后再说。天冷了，我送您回去吧。|钱广发：不用，我自己走，没多远。",
+   "郑远山：陈大夫，你在这儿啊，我正想找你呢。这口井以后不能用了，东头这几户得换水管，接自来水。镇上说会来做，就是要排期，可能得等到明年。|医生：那他们现在怎么用水？|郑远山：还是靠人送。我问过工程队，要是自己先弄，材料和人工一共一千二，这两天就能开工。",
+   {
+    "pick": [
+     [
+      "这个钱诊所来出吧，让他们早点用上水",
+      "郑远山：那太好了，我现在就去跟工程队说。挖沟我叫几个工友来帮忙，能快一点。",
+      "payWell",
+      1200
+     ],
+     [
+      "那就等镇上排期吧，送水的事我再去跟卫生院说说",
+      "郑远山：行，镇上那边我也去催一催。谁家提不动水，我让工友帮着送。"
+     ]
+    ]
+   }
   ]
  },
  "autumn": {
@@ -6249,7 +6306,7 @@ const mainScenes={
    {
     "when": "春检，通过",
     "beats": [
-     "何敏：我算了一下，够三十分了，这次没问题。|周岚：太好了，我昨天还担心呢。|何敏：旧的那些也别扔，停电的时候说不定还能用。|何敏：下次是八月第五天，要到五十分。你们别太累，慢慢来吧。"
+     "何敏：我算了一下，够三十分了，这次没问题。|周岚：太好了，我昨天还担心呢。|何敏：旧的那些也别扔，停电的时候说不定还能用。|何敏：对了，县里刚加了几项，有急救用的，也有停电的时候保障用的，买了都能加分。不过加了项目，后面的分数线也跟着提高了。|医生：那下次要多少分？|何敏：八月第五天要到六十，十一月九十五，年底一百三。你们先看看缺什么，慢慢来吧。"
     ]
    },
    {
@@ -6261,7 +6318,7 @@ const mainScenes={
    {
     "when": "夏检，通过",
     "beats": [
-     "何敏：五十分，通过了。今天人这么多，我就不耽误你们了。|周岚：外面还有几个没抽血的，抽完就好了。|何敏：这次铅中毒的事，县里也知道是你们先发现的。你们辛苦了。"
+     "何敏：六十分够了，通过了。今天人这么多，我就不耽误你们了。|周岚：外面还有几个没抽血的，抽完就好了。|何敏：这次铅中毒的事，县里也知道是你们先发现的。你们辛苦了。"
     ]
    },
    {
@@ -6273,19 +6330,34 @@ const mainScenes={
    {
     "when": "秋检，通过",
     "beats": [
-     "何敏：七十分，通过了。答复写好了吗？|医生：写好了，都在这里，后面附了我爷爷的门诊簿和收据。|何敏：好，我带回去看。……这些东西能留到现在，真不容易啊。"
+     "何敏：九十五分够了，通过了。答复写好了吗？|医生：写好了，都在这里，后面附了我爷爷的门诊簿和收据。|何敏：好，我带回去看。……这些东西能留到现在，真不容易啊。",
+     "周岚：小陈，你来里间看一下，昨天下雨，屋顶漏水了，我先把机器盖起来了。|医生：屋顶不是才修过吗？|周岚：那次修的是前面，里间没动。刘师傅来看过了，说要换瓦，一共一千五，最好在入冬以前弄好。",
+     {
+      "pick": [
+       [
+        "那就现在修吧，别等到下雪了",
+        "周岚：好，我让刘师傅明天就来。他说天晴的话，两天就能弄完。",
+        "payRoof",
+        1500
+       ],
+       [
+        "先拿盆接着吧，等开春了再修",
+        "周岚：也行，我把东西挪开一点，再盖块塑料布。刘师傅说开春修也来得及。"
+       ]
+      ]
+     }
     ]
    },
    {
     "when": "秋检，没通过",
     "beats": [
-     "何敏：答复我先收下，这个跟考核是两回事。设备这边，还是没到七十分。|医生：差得不多，能不能通融一下？|何敏：不行的。我给你们通融了，别的点来问我，我怎么解释呢？"
+     "何敏：答复我先收下，这个跟考核是两回事。设备这边，还是没到九十五分。|医生：差得不多，能不能通融一下？|何敏：不行的。我给你们通融了，别的点来问我，我怎么解释呢？"
     ]
    },
    {
     "when": "年底，没通过",
     "beats": [
-     "何敏：八十五分没有到，明天名单就要贴出来了。|周岚：一点办法都没有了吗？|何敏：我今天还去问过，能不能多留一个点，县里没同意。|何敏：陈大夫，你们做得挺好的，真的。对不起啊。"
+     "何敏：一百三十分没有到，明天名单就要贴出来了。|周岚：一点办法都没有了吗？|何敏：我今天还去问过，能不能多留一个点，县里没同意。|何敏：陈大夫，你们做得挺好的，真的。对不起啊。"
     ]
    }
   ]
@@ -6493,7 +6565,7 @@ const soloFace=src=>`<div class="town-face solo" style="background-image:url('${
 const mainFace=name=>mainFaces[name]?soloFace(mainFaces[name]):knownFaces[name]?.()||'';
 
 /* 考核：[名称, 主线第几天, 分数线]。 */
-const reviews=[['春检',24,30],['夏检',40,50],['秋检',54,70],['年底考核',60,85]];
+const reviews=[['春检',24,30],['夏检',40,60],['秋检',54,95],['年底考核',60,130]];
 // 没通过退回几天，每差 1 分木板下有多少钱。
 const rewind=5,stashPer=60;
 // 十章最早哪天出现。升过几次级就开放到第几章，到了 late 那天还没开放也会出现。
@@ -6529,7 +6601,7 @@ function mainScript(id,beats){
       consults[key]={track:1,...x,tx:call?['120',...x.tx.slice(1)]:x.tx,call:call?x.tx[0]:''};
       return [{consult:key}];
     }
-    return [{answers:b.pick.map(([label,answer,flag])=>[label,answer||'',flag&&'m_'+flag]),ask:b.ask,act:b.act,need:b.ask&&findAll[id]||0}];
+    return [{answers:b.pick.map(([label,answer,flag,cost])=>[label,answer||'',flag&&'m_'+flag,,cost]),ask:b.ask,act:b.act,need:b.ask&&findAll[id]||0}];
   });
   return flat(beats);
 }
@@ -6539,6 +6611,14 @@ const mainTitles={late:'夜里疼了一宿',letterLate:'沾了泥的信',after:'
 for(const [id,s] of Object.entries(mainScenes))if(!['pre','exam','mayday'].includes(id))addMain(id,mainTitles[id]||s.title,s.beats);
 addMain('pre','回诊所的头一天',mainScenes.pre.beats.filter(b=>!b.doc));
 reviews.forEach(([name],n)=>addMain('exam'+(n+1),name,mainScenes.exam.beats.filter(b=>b.when.startsWith(name.slice(0,2)))));
+
+/* 主线里要花钱的选择：钱从当晚的账上出，声望 +2。钱不够时那一项点不了，总有一项不花钱。 */
+const giveFame=2;
+const mainCosts={payWater:'东头的桶装水',payBlood:'验血的化验费',payWell:'老井换水管',payRoof:'修屋顶'};
+function payMain(flag,sum){
+  if(!sum)return;
+  const n=addFame(giveFame);state.spent={day:state.day,name:mainCosts[flag.slice(2)]||'帮忙出的钱',sum,fame:n};
+}
 
 /* 进度 */
 function mainState(s=state){
@@ -6628,7 +6708,7 @@ function mainAfter(key){
 }
 // 醒来是五天前。钱、器材、经验和看过的剧情都留着，刚看完的这一天算作那一天。
 function rewindDays(){
-  delete state.extra;
+  delete state.extra;delete state.spent;
   const from=state.day,to=from-rewind,cal=calendarDay()-rewind;
   for(const h of state.history)if(h.day>=to)h.day=h.day===from?to:to-1;
   for(const r of state.diary||[])if(r.day>cal)r.day=cal;
@@ -6652,7 +6732,7 @@ function nextReview(){
 }
 function reviewLine(){
   const r=nextReview();if(!r)return '';
-  return `<div class="review-line ${r.gap?'short':''}">${icon('folder')}<span><b>${r.name}</b>${r.left>0?`${r.date.short}，还有 ${r.left} 天`:'就在今天傍晚'}</span><span>要到 ${r.need} 分，现在 ${gearScore()} 分</span><small>达标补助 ¥${grants[r.n]}，到 ${Math.min(100,r.need+grantOver)} 分以上 ¥${grants[r.n]*2}</small><strong>${r.gap?`还差 ${r.gap} 分`:'已经达标'}</strong></div>`;
+  return `<div class="review-line ${r.gap?'short':''}">${icon('folder')}<span><b>${r.name}</b>${r.left>0?`${r.date.short}，还有 ${r.left} 天`:'就在今天傍晚'}</span><span>要到 ${r.need} 分，现在 ${gearScore()} 分</span><small>达标补助 ¥${grants[r.n]}，到 ${Math.min(gearFull,r.need+grantOver)} 分以上 ¥${grants[r.n]*2}</small><strong>${r.gap?`还差 ${r.gap} 分`:'已经达标'}</strong></div>`;
 }
 const reviewOn=(month,d)=>{const r=nextReview();return r&&r.date.month===month&&r.date.d===d&&r.left>0&&r.left<=9?r.name:'';};
 // 上报以后的五天，来看病的人少一些。
@@ -7880,7 +7960,9 @@ function minutesOf(k){
   return owns(tool)?Math.ceil(n/2):Math.round(n*1.3);
 }
 // 诊所 12:00 开诊，17:00 关门。关门时正在看的那位看完，后面没轮到的改约。
-const closing=1020,urgentLimit=45;
+const closing=1020;
+// 急症从坐下到叫救护车的时限，有抢救车和氧气时宽一些。
+const urgentLimit=()=>owns(gearNo.crash)?60:45;
 // 写病历的时间，病案电子化以后减半。
 const recordTime=()=>owns(0)?8:20;
 // 送走一位、请进下一位。
@@ -8424,24 +8506,25 @@ function tween(ms,step,done){
 }
 
 /* Settlement: the light goes, the lamp comes on and the takings are counted. */
+const signed=n=>(n<0?'−¥':'+¥')+Math.abs(n);
 function settlement({rows,total,balance,notes,foot,play:animate}){
   openStage('settle',`${setHtml}<div class="evening"><time></time><h2>${dateOf().short}</h2><p>今日营业结束</p></div>
     <section class="bill" aria-label="今日账单"><h3>今日账单</h3><div class="bill-rows">${rows.join('')}</div>
-    <div class="bill-total"><span>今日入账<b class="takings">+¥${total}</b></span><span>余额<b>¥${balance}</b></span></div>
+    <div class="bill-total"><span>今日入账<b class="takings">${signed(total)}</b></span><span>余额<b>¥${balance}</b></span></div>
     <div class="bill-notes">${notes}</div><div class="bill-foot">${foot}</div></section>`);
   const room=stage.querySelector('.room'),time=stage.querySelector('time'),end=1260;
   drawRoom(room,end,{calendar:true});time.textContent=clock(end);
   if(!animate||still())return;
   const from=Math.min(1200,Math.max(state.now,870)),items=[...stage.querySelectorAll('.bill-rows>*')],takings=stage.querySelector('.takings');
   stage.classList.add('running');
-  const finish=()=>{stage.classList.remove('running');stage.onclick=null;setLight(room,end);time.textContent=clock(end);takings.textContent='+¥'+total;items.forEach(el=>el.classList.add('in'));};
+  const finish=()=>{stage.classList.remove('running');stage.onclick=null;setLight(room,end);time.textContent=clock(end);takings.textContent=signed(total);items.forEach(el=>el.classList.add('in'));};
   let seen=0;
   tween(5600,(t,raw)=>{
     if(!stage.classList.contains('running'))return;
     const min=from+(end-from)*t;setLight(room,min);time.textContent=clock(Math.floor(min));
     const count=Math.min(items.length,1+Math.floor(ramp(raw,0,.7)*(items.length-.01)));
     for(;seen<count;seen++){items[seen].classList.add('in');play('coin');}
-    takings.textContent='+¥'+Math.round(total*ramp(raw,.03,.76));
+    takings.textContent=signed(Math.round(total*ramp(raw,.03,.76)));
   },()=>stage.classList.contains('running')&&finish());
   stage.onclick=e=>{e.stopPropagation();finish();};
 }
@@ -8575,7 +8658,7 @@ function showTale(archive=-1){
   const main=isMain(key),view=main?mainView(key.slice(5),lines.slice(0,r.at+1)):null,look=main?{hour:r.morning?500:1060,...mainLooks[key.slice(5)],art:view.art}:sceneLooks[key]||{},delivery=isDelivery(key),phone=look.bg==='phone';
   // Someone who came along stays in view once they have spoken.
   const guest=phone||main?null:lines.slice(0,r.at+1).map(l=>speakers[l.match(/^([^：]{1,6})：/)?.[1]]).filter(x=>x!=null).at(-1)??null;
-  const controls=!more&&block?.consult?btn('consult','开始看诊 ›','primary'):!more&&block?.answers?(block.ask?`<b class="tale-ask">${block.ask}${block.need?`<small>${(r.found||[]).filter(i=>i<block.need).length} / ${block.need}</small>`:''}</b>`:'')+block.answers.map(([label],j)=>r.found?.includes(j)?`<button type="button" class="answer found" disabled>${label}</button>`:btn('respond:'+j,label,'answer')).join(''):
+  const controls=!more&&block?.consult?btn('consult','开始看诊 ›','primary'):!more&&block?.answers?(block.ask?`<b class="tale-ask">${block.ask}${block.need?`<small>${(r.found||[]).filter(i=>i<block.need).length} / ${block.need}</small>`:''}</b>`:'')+block.answers.map(([label,,,,cost],j)=>cost&&state.cash<cost?`<button type="button" class="answer" disabled>${label}<small>　¥${cost}，钱不够</small></button>`:r.found?.includes(j)?`<button type="button" class="answer found" disabled>${label}</button>`:btn('respond:'+j,label+(cost?`<small>　¥${cost}</small>`:''),'answer')).join(''):
     btn('turnPage',more||block?'继续 ›':delivery?'签收货物':phone?'收起手机':r.morning?'开始接诊':look.sitting?'回到诊室':main?'继续 ›':'结束会面','primary');
   storyScene({key,...look,title,sub:arc+' · '+dateOf(r.day).short,actor:phone||look.sitting?'':portrait(key),other:guest,speaking:said,name,line,controls,opening:r.at===0&&!r.consult&&lines.length<=1&&!joinsOn(key),...(main?mainLook(r,view):{})});
   if(r.consult&&!more&&block?.consult)return showConsult(block.consult);
@@ -8776,8 +8859,8 @@ function devValues(){
    +devRow(`声望档位<small>${fameRanks[fameRank()][1]}</small>`,fameRanks.map(([n,name])=>devBtn('devFame:'+n,`${n} ${name}`,fameRanks[fameRank()][0]===n)).join('')+devBtn('devFame:100','100'))
    +devRow('全部科目',devBtn('devAll:0','都没学')+devBtn('devAll:1','全部 1 级')+devBtn('devAll:2','全部 2 级')+devBtn('devAll:3','全部 3 级'))
    +tracks.map((t,i)=>devRow(`${t.name}<small>经验 ${xpOf(i)}</small>`,(i?devBtn(`devLv:${i}-0`,'没学',!known(i)):'')+[1,2,3].map(n=>devBtn(`devLv:${i}-${n}`,n+' 级',known(i)&&levelOf(i)===n)).join('')+(known(i)&&levelOf(i)<3?devBtn('devNear:'+i,'差 1 点升级'):''))).join('')
-   +devRow(`器材<small>配置分 ${gearScore()} / 100</small>`,devBtn('devGear:all','全部置办')+devBtn('devGear:none','全部清空'))
-   +shelfTabs.slice(0,4).map(([name,,ids])=>devRow(name,ids.map(i=>devBtn('devGear:'+i,equipment[i][0],owns(i))).join(''))).join('')
+   +devRow(`器材<small>配置分 ${gearScore()} / ${gearFull}</small>`,devBtn('devGear:all','全部置办')+devBtn('devGear:none','全部清空'))
+   +shelfTabs.slice(0,5).map(([name,,ids])=>devRow(name,ids.map(i=>devBtn('devGear:'+i,equipment[i][0],owns(i))).join(''))).join('')
    +devRow('小猫',devBtn('devCat',state.nest?'收走猫窝和小猫':'放好猫窝',!!state.nest));
 }
 function devLevel(i,lv){
@@ -8807,7 +8890,7 @@ function devStart(day){
   if(state.lastTale?.day>=day)state.lastTale=null;
   for(const y of Object.keys(state.ledger||{}))if(+y>dateOf(day).year)delete state.ledger[y];
   state.tale=null;state.greet=null;state.ups=[];state.coach=false;state.started=true;
-  delete state.extra;if(state.main){if(state.main.found&&day<=state.main.base+59)delete state.main.found;state.main.feasts=(state.main.feasts||[]).filter(d=>d<day);delete state.main.few;}
+  delete state.extra;delete state.spent;if(state.main){if(state.main.found&&day<=state.main.base+59)delete state.main.found;state.main.feasts=(state.main.feasts||[]).filter(d=>d<day);delete state.main.few;}
   state.day=at-1;state.phase='summary';actorId=-1;bench=null;
   if(at)startShift();
   else{state.day=0;state.phase='visit';state.now=start;state.line=firstLine().slice(0,capacity());prepareCast();state.visit=newVisit();resume();}
@@ -9332,7 +9415,7 @@ function grade(c,v){
   const plan=v.tx==='rx'?v.med:v.tx,correct=c.tx.includes(plan);
   const fast=correct&&plan==='urgent';
   // 藏着的急症要细问才问得出来，不算耽误。
-  const delay=!c.probes&&(fast&&(elapsed()>urgentLimit)||fast&&v.seen.some(k=>(k===6||k===7||k>=100)&&!(c.quick||{6:[6],9:[7]}[c.source??cases.indexOf(c)]||[]).includes(k)));
+  const delay=!c.probes&&(fast&&(elapsed()>urgentLimit())||fast&&v.seen.some(k=>(k===6||k===7||k>=100)&&!(c.quick||{6:[6],9:[7]}[c.source??cases.indexOf(c)]||[]).includes(k)));
   const found=c.key.filter(i=>v.seen.includes(i)).length;
   // 线索不齐不扣分。问全了，或急症及时呼叫 120，另有少量经验。
   const full=fast&&!c.probes?!delay:c.key.length>0&&found===c.key.length;

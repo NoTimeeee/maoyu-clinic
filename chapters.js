@@ -26,7 +26,7 @@ const soloFace=src=>`<div class="town-face solo" style="background-image:url('${
 const mainFace=name=>mainFaces[name]?soloFace(mainFaces[name]):knownFaces[name]?.()||'';
 
 /* 考核：[名称, 主线第几天, 分数线]。 */
-const reviews=[['春检',24,30],['夏检',40,50],['秋检',54,70],['年底考核',60,85]];
+const reviews=[['春检',24,30],['夏检',40,60],['秋检',54,95],['年底考核',60,130]];
 // 没通过退回几天，每差 1 分木板下有多少钱。
 const rewind=5,stashPer=60;
 // 十章最早哪天出现。升过几次级就开放到第几章，到了 late 那天还没开放也会出现。
@@ -62,7 +62,7 @@ function mainScript(id,beats){
       consults[key]={track:1,...x,tx:call?['120',...x.tx.slice(1)]:x.tx,call:call?x.tx[0]:''};
       return [{consult:key}];
     }
-    return [{answers:b.pick.map(([label,answer,flag])=>[label,answer||'',flag&&'m_'+flag]),ask:b.ask,act:b.act,need:b.ask&&findAll[id]||0}];
+    return [{answers:b.pick.map(([label,answer,flag,cost])=>[label,answer||'',flag&&'m_'+flag,,cost]),ask:b.ask,act:b.act,need:b.ask&&findAll[id]||0}];
   });
   return flat(beats);
 }
@@ -72,6 +72,14 @@ const mainTitles={late:'夜里疼了一宿',letterLate:'沾了泥的信',after:'
 for(const [id,s] of Object.entries(mainScenes))if(!['pre','exam','mayday'].includes(id))addMain(id,mainTitles[id]||s.title,s.beats);
 addMain('pre','回诊所的头一天',mainScenes.pre.beats.filter(b=>!b.doc));
 reviews.forEach(([name],n)=>addMain('exam'+(n+1),name,mainScenes.exam.beats.filter(b=>b.when.startsWith(name.slice(0,2)))));
+
+/* 主线里要花钱的选择：钱从当晚的账上出，声望 +2。钱不够时那一项点不了，总有一项不花钱。 */
+const giveFame=2;
+const mainCosts={payWater:'东头的桶装水',payBlood:'验血的化验费',payWell:'老井换水管',payRoof:'修屋顶'};
+function payMain(flag,sum){
+  if(!sum)return;
+  const n=addFame(giveFame);state.spent={day:state.day,name:mainCosts[flag.slice(2)]||'帮忙出的钱',sum,fame:n};
+}
 
 /* 进度 */
 function mainState(s=state){
@@ -161,7 +169,7 @@ function mainAfter(key){
 }
 // 醒来是五天前。钱、器材、经验和看过的剧情都留着，刚看完的这一天算作那一天。
 function rewindDays(){
-  delete state.extra;
+  delete state.extra;delete state.spent;
   const from=state.day,to=from-rewind,cal=calendarDay()-rewind;
   for(const h of state.history)if(h.day>=to)h.day=h.day===from?to:to-1;
   for(const r of state.diary||[])if(r.day>cal)r.day=cal;
@@ -185,7 +193,7 @@ function nextReview(){
 }
 function reviewLine(){
   const r=nextReview();if(!r)return '';
-  return `<div class="review-line ${r.gap?'short':''}">${icon('folder')}<span><b>${r.name}</b>${r.left>0?`${r.date.short}，还有 ${r.left} 天`:'就在今天傍晚'}</span><span>要到 ${r.need} 分，现在 ${gearScore()} 分</span><small>达标补助 ¥${grants[r.n]}，到 ${Math.min(100,r.need+grantOver)} 分以上 ¥${grants[r.n]*2}</small><strong>${r.gap?`还差 ${r.gap} 分`:'已经达标'}</strong></div>`;
+  return `<div class="review-line ${r.gap?'short':''}">${icon('folder')}<span><b>${r.name}</b>${r.left>0?`${r.date.short}，还有 ${r.left} 天`:'就在今天傍晚'}</span><span>要到 ${r.need} 分，现在 ${gearScore()} 分</span><small>达标补助 ¥${grants[r.n]}，到 ${Math.min(gearFull,r.need+grantOver)} 分以上 ¥${grants[r.n]*2}</small><strong>${r.gap?`还差 ${r.gap} 分`:'已经达标'}</strong></div>`;
 }
 const reviewOn=(month,d)=>{const r=nextReview();return r&&r.date.month===month&&r.date.d===d&&r.left>0&&r.left<=9?r.name:'';};
 // 上报以后的五天，来看病的人少一些。

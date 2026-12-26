@@ -47,8 +47,8 @@ function devValues(){
    +devRow(`声望档位<small>${fameRanks[fameRank()][1]}</small>`,fameRanks.map(([n,name])=>devBtn('devFame:'+n,`${n} ${name}`,fameRanks[fameRank()][0]===n)).join('')+devBtn('devFame:100','100'))
    +devRow('全部科目',devBtn('devAll:0','都没学')+devBtn('devAll:1','全部 1 级')+devBtn('devAll:2','全部 2 级')+devBtn('devAll:3','全部 3 级'))
    +tracks.map((t,i)=>devRow(`${t.name}<small>经验 ${xpOf(i)}</small>`,(i?devBtn(`devLv:${i}-0`,'没学',!known(i)):'')+[1,2,3].map(n=>devBtn(`devLv:${i}-${n}`,n+' 级',known(i)&&levelOf(i)===n)).join('')+(known(i)&&levelOf(i)<3?devBtn('devNear:'+i,'差 1 点升级'):''))).join('')
-   +devRow(`器材<small>配置分 ${gearScore()} / 100</small>`,devBtn('devGear:all','全部置办')+devBtn('devGear:none','全部清空'))
-   +shelfTabs.slice(0,4).map(([name,,ids])=>devRow(name,ids.map(i=>devBtn('devGear:'+i,equipment[i][0],owns(i))).join(''))).join('')
+   +devRow(`器材<small>配置分 ${gearScore()} / ${gearFull}</small>`,devBtn('devGear:all','全部置办')+devBtn('devGear:none','全部清空'))
+   +shelfTabs.slice(0,5).map(([name,,ids])=>devRow(name,ids.map(i=>devBtn('devGear:'+i,equipment[i][0],owns(i))).join(''))).join('')
    +devRow('小猫',devBtn('devCat',state.nest?'收走猫窝和小猫':'放好猫窝',!!state.nest));
 }
 function devLevel(i,lv){
@@ -78,7 +78,7 @@ function devStart(day){
   if(state.lastTale?.day>=day)state.lastTale=null;
   for(const y of Object.keys(state.ledger||{}))if(+y>dateOf(day).year)delete state.ledger[y];
   state.tale=null;state.greet=null;state.ups=[];state.coach=false;state.started=true;
-  delete state.extra;if(state.main){if(state.main.found&&day<=state.main.base+59)delete state.main.found;state.main.feasts=(state.main.feasts||[]).filter(d=>d<day);delete state.main.few;}
+  delete state.extra;delete state.spent;if(state.main){if(state.main.found&&day<=state.main.base+59)delete state.main.found;state.main.feasts=(state.main.feasts||[]).filter(d=>d<day);delete state.main.few;}
   state.day=at-1;state.phase='summary';actorId=-1;bench=null;
   if(at)startShift();
   else{state.day=0;state.phase='visit';state.now=start;state.line=firstLine().slice(0,capacity());prepareCast();state.visit=newVisit();resume();}

@@ -43,7 +43,9 @@ function minutesOf(k){
   return owns(tool)?Math.ceil(n/2):Math.round(n*1.3);
 }
 // 诊所 12:00 开诊，17:00 关门。关门时正在看的那位看完，后面没轮到的改约。
-const closing=1020,urgentLimit=45;
+const closing=1020;
+// 急症从坐下到叫救护车的时限，有抢救车和氧气时宽一些。
+const urgentLimit=()=>owns(gearNo.crash)?60:45;
 // 写病历的时间，病案电子化以后减半。
 const recordTime=()=>owns(0)?8:20;
 // 送走一位、请进下一位。

@@ -275,7 +275,7 @@ function grade(c,v){
   const plan=v.tx==='rx'?v.med:v.tx,correct=c.tx.includes(plan);
   const fast=correct&&plan==='urgent';
   // 藏着的急症要细问才问得出来，不算耽误。
-  const delay=!c.probes&&(fast&&(elapsed()>urgentLimit)||fast&&v.seen.some(k=>(k===6||k===7||k>=100)&&!(c.quick||{6:[6],9:[7]}[c.source??cases.indexOf(c)]||[]).includes(k)));
+  const delay=!c.probes&&(fast&&(elapsed()>urgentLimit())||fast&&v.seen.some(k=>(k===6||k===7||k>=100)&&!(c.quick||{6:[6],9:[7]}[c.source??cases.indexOf(c)]||[]).includes(k)));
   const found=c.key.filter(i=>v.seen.includes(i)).length;
   // 线索不齐不扣分。问全了，或急症及时呼叫 120，另有少量经验。
   const full=fast&&!c.probes?!delay:c.key.length>0&&found===c.key.length;

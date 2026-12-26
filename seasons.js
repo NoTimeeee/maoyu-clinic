@@ -343,10 +343,12 @@ function storyAction(id){
   r.shown=false;
   if(block?.answers){
     const option=block.answers[id];if(!option)return;
-    const [label,answer,flag,skip]=option;
+    const [label,answer,flag,skip,cost]=option;
+    if(cost&&state.cash<cost)return;
     if(block.need&&r.found?.includes(+id))return;
     if(flag==='photo')state.photo=true;
     if(flag)state.flags[flag]=(state.flags[flag]||0)+1;
+    if(cost)payMain(flag,cost);
     // act 是做法，不是医生说的话。need 要找齐前几项才往下走。
     const said=[...(block.act?[]:['医生：'+label]),...(answer?answer.split('|'):[])];
     if(block.need){(r.found??=[]).push(+id);r.shown=true;}
