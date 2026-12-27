@@ -453,25 +453,33 @@ function tickDsm(i){
   if(book)dialog.querySelector('.dsm article').innerHTML=dsmBody(row);else renderChart();
   (book?dialog:$('clipboard')).querySelector(`[data-do="dsmTick:${i}"]`)?.focus({preventScroll:true});
 }
-// 手册里的条目全部可查。病历夹旁边的诊断条件跟着诊断开放，没有对应病例的条目，精神心理到 2 级再出现。
-const dsmOpen=(i,j)=>i>0&&(n=>n?availableDx(n):levelOf(2)>=2)(diagnoses.find(n=>n.replace(/（.*/,'')===dsmGuide[i][2][j][0]));
+// 条目跟着诊断开放。没有对应诊断的，有依附的条目就跟着它，其余精神心理到 2 级再出现。
+const dsmWith={分裂情感性障碍:'精神分裂症',环性心境障碍:'双相Ⅱ型障碍'};
+// 诊断条件里引用了别的条目时，被引用的条目不能更晚开放：条目 → 引用的条目。
+const dsmRefs={分裂情感性障碍:['重性抑郁障碍','双相Ⅰ型障碍'],双相Ⅱ型障碍:['重性抑郁障碍','双相Ⅰ型障碍'],环性心境障碍:['重性抑郁障碍','双相Ⅱ型障碍'],持续性抑郁障碍:['重性抑郁障碍'],神经性贪食:['神经性厌食'],精神分裂症样障碍:['精神分裂症'],妄想障碍:['精神分裂症']};
+const dsmReady=name=>{const n=diagnoses.find(n=>n.replace(/（.*/,'')===name);return n?availableDx(n):dsmWith[name]?dsmReady(dsmWith[name]):levelOf(2)>=2;};
+const dsmNamed=name=>dsmReady(name)||Object.entries(dsmRefs).some(([from,to])=>to.includes(name)&&dsmNamed(from));
+const dsmOpen=(i,j)=>i===0||dsmNamed(dsmGuide[i][2][j][0]);
 const dsmTabOpen=i=>dsmGuide[i][2].some((_,j)=>dsmOpen(i,j));
 function showDsm(){
-  const [,,list]=dsmGuide[dsmTab]||dsmGuide[dsmTab=0],row=list[dsmPick]||list[dsmPick=0];
-  panel(icon('book')+'手册',`${bookTabs(2)}<nav class="range-tabs" aria-label="诊断分类">${dsmGuide.map(([n],i)=>`<button type="button" data-do="dsm:${i}" aria-pressed="${i===dsmTab}">${n}</button>`).join('')}</nav>
-   <div class="dsm ${state.phase==='visit'?'with-facts':''}"><nav aria-label="条目">${list.map(([n],i)=>`<button type="button" data-do="dsmItem:${i}" aria-pressed="${i===dsmPick}">${n}</button>`).join('')}</nav>
+  if(!dsmGuide[dsmTab]||!dsmTabOpen(dsmTab))dsmTab=0;
+  const list=dsmGuide[dsmTab][2];
+  if(!list[dsmPick]||!dsmOpen(dsmTab,dsmPick))dsmPick=list.findIndex((_,j)=>dsmOpen(dsmTab,j));
+  const row=list[dsmPick];
+  panel(icon('book')+'手册',`${bookTabs(2)}<nav class="range-tabs" aria-label="诊断分类">${dsmGuide.map(([n],i)=>!dsmTabOpen(i)?'':`<button type="button" data-do="dsm:${i}" aria-pressed="${i===dsmTab}">${n}</button>`).join('')}</nav>
+   <div class="dsm ${state.phase==='visit'?'with-facts':''}"><nav aria-label="条目">${list.map(([n],i)=>!dsmOpen(dsmTab,i)?'':`<button type="button" data-do="dsmItem:${i}" aria-pressed="${i===dsmPick}">${n}</button>`).join('')}</nav>
    <article>${dsmBody(row)}</article>${dsmFacts()}</div>`,'book-modal dsm-book','<small>来源：DSM-5</small>',bookFrom||'close');
 }
 
 // 接诊时病历夹可以翻到「诊断条件」：先是目录，点开条目后逐条勾选，左边照常问诊。换一位患者就翻回病历。
 let sideFor=0,sideLast=0,sideRow=null,sideFactsOn=false;
-const canSide=()=>state.phase==='visit'&&known(2)&&dsmGuide.some((_,i)=>dsmTabOpen(i));
+const canSide=()=>state.phase==='visit'&&known(2)&&dsmGuide.some((_,i)=>i&&dsmTabOpen(i));
 const sideOpen=()=>canSide()&&sideFor===number();
 const sideTop=()=>{const el=$('clipboard').querySelector('.side-dsm');if(el)el.scrollTop=0;};
 const sideTabs=()=>{const on=sideOpen();return `<nav class="side-tabs" aria-label="病历夹">${btn('side:chart',icon('cross')+'门诊病历',on?'':'current')}${btn('side:dsm',icon('ask')+'精神诊断条件',on?'current':'')}</nav>`;};
 function sideDsm(){
   const row=sideRow&&dsmOpen(...sideRow)?dsmGuide[sideRow[0]][2][sideRow[1]]:null;
-  if(!row)return `<div class="side-dsm">${dsmGuide.map(([group,,list],i)=>!dsmTabOpen(i)?'':`<h4>${group}</h4><div class="side-list">${list.map(([n],j)=>{
+  if(!row)return `<div class="side-dsm">${dsmGuide.map(([group,,list],i)=>!i||!dsmTabOpen(i)?'':`<h4>${group}</h4><div class="side-list">${list.map(([n],j)=>{
     const got=state.visit.dsm?.[n]?.length;
     return dsmOpen(i,j)?btn(`sidePick:${i}-${j}`,`<span>${n}</span>${got?`<small>已符合 ${got} 项</small>`:''}`):'';}).join('')}</div>`).join('')}</div>`;
   return `<div class="side-head">${btn('sideList','‹ 目录','text-btn')}<b>${row[0]}</b>${btn('sideFacts','临床资料 '+(sideFactsOn?'▴':'▾'),'text-btn')}</div>

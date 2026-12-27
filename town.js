@@ -70,10 +70,11 @@ const dxPlan=[,,'过敏性结膜炎、霰粒肿、口腔念珠菌病、细菌性
  '突发性耳聋、眼眶蜂窝织炎、肠梗阻、高血压急症、心力衰竭、惊恐发作、单次惊恐发作、严重慢性失眠、躁狂复发、蜂窝织炎、跟腱断裂、化脓性关节炎、肾结石、急性肾盂肾炎、子宫内膜异位症',
  '颈椎病、急性应激障碍、短暂精神病性障碍、精神分裂症、银屑病、腰椎间盘突出、急性阑尾炎、猩红热','产后情绪低落、妄想障碍、糖尿病周围神经病变、单纯性热性惊厥'].map(s=>s.split('、'));
 const dxLevel=new Map(diagnoses.map(n=>{const own=cases.flatMap((c,i)=>(lookup(c.dx[0])||c.dx[0])===n?[levelAt(i)]:[]);return [n,own.length?Math.min(...own):planLv(dxPlan,n)];}));
+// 两种诊断只差病程，要放在一起看，按较早的一级同时开放。对应的病例不提前。
+for(const pair of [['精神分裂症','精神分裂症样障碍']]){const lv=Math.min(...pair.map(n=>dxLevel.get(n)));pair.forEach(n=>dxLevel.set(n,lv));}
 const levelOpen=(i,lv)=>known(i)&&lv<=levelOf(i);
 const availableDx=n=>(gearDx[n]==null||owns(gearDx[n]))&&levelOpen(dxTrack.get(n),dxLevel.get(n))||(state.line||[]).some(id=>(lookup(cases[id].dx[0])||cases[id].dx[0])===n);
-// 查阅时药品全部可见，开药时只列能开的。
-const visibleDrug=d=>bookFrom!=='diagnose'||availableDrug(d);
+const visibleDrug=d=>availableDrug(d)||(['result','archive'].includes(bookFrom)&&selected===d.id);
 const details=[
  ['流涕、咽痛、轻咳常一起出现。','以咽痛为主，询问发热与吞咽情况。','关注发热、扁桃体渗出和颈部压痛。仅凭外观难确定病原。','发热、咳嗽伴气促时需要考虑肺部感染。','鼻眼痒、阵发喷嚏、清涕常与接触诱因有关。','鼻塞、面部压痛，需要了解病程是否迁延或先好转又加重。'],
  ['对照多次家庭及诊室血压，核对服药与耐受情况。','血压明显升高伴急性器官损害时需紧急评估。','持续胸部压迫感、放射痛、冷汗都是警报。','活动后气促、平卧困难及下肢水肿值得关注。','疼痛可随局部活动或按压变化，仍须先排查急症。'],

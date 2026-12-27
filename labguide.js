@@ -1,4 +1,4 @@
-// 手册的「检查介绍」：[用途, 什么时候查, 怎么看结果]。编号与 labCatalog 相同，手册里全部可查。
+// 手册的「检查介绍」：[用途, 什么时候查, 怎么看结果]。编号与 labCatalog 相同，跟着科目和等级开放。
 const labGuide={
  cbc:['检测红细胞、白细胞和血小板的数量及相关参数，用于评价贫血、感染和出血倾向。','发热、乏力、面色苍白、皮肤瘀斑，或需要初步判断感染类型。','白细胞和中性粒细胞升高提示细菌感染，淋巴细胞比例升高多见于病毒感染。血红蛋白降低为贫血，应结合平均红细胞体积分类：降低者首先考虑缺铁，升高者考虑维生素 B12 或叶酸缺乏。'],
  crp:['C 反应蛋白为急性时相蛋白，用于评价炎症的存在及其程度。','发热、咳嗽、关节红肿等疑似感染或炎症性疾病，以及疗效监测。','轻度升高可见于病毒感染，显著升高提示细菌感染或急性炎症。本指标缺乏定位价值，起病数小时内可正常。'],
@@ -66,8 +66,8 @@ const scaleGuide={
 // 核对过原文的条目附上出处。
 const guideFrom={hp:['MedlinePlus 幽门螺杆菌检查','https://medlineplus.gov/ency/article/007501.htm'],fob:['MedlinePlus 便潜血','https://medlineplus.gov/lab-tests/fecal-occult-blood-test-fobt'],ddimer:['MedlinePlus D-二聚体','https://medlineplus.gov/lab-tests/d-dimer-test'],psa:['NHS PSA 检查','https://www.nhs.uk/tests-and-treatments/psa-test/']};
 let guideTab=0,guidePick='';
-const guideRows=tab=>tab===3?Object.keys(scaleGuide).map(id=>[id,psyScales[id].name,scaleGuide[id],psyScales[id].tag]):
-  [...labCatalog.filter(l=>l[2]===tab&&labGuide[l[0]]).map(l=>[l[0],l[1],labGuide[l[0]],l[3]]),...caseGuide.filter(g=>g[1]===tab).map(g=>[g[0],g[0],g[3],''])];
+const guideRows=tab=>tab===3?Object.keys(scaleGuide).filter(id=>known(2)&&availableDx(scaleFor[id])).map(id=>[id,psyScales[id].name,scaleGuide[id],psyScales[id].tag]):
+  [...labCatalog.filter(l=>l[2]===tab&&labOpen(l[0])).map(l=>[l[0],l[1],labGuide[l[0]],l[3]]),...caseGuide.filter(g=>g[1]===tab&&g[2].some(known)&&(g[4]==null||owns(g[4]))).map(g=>[g[0],g[0],g[3],''])];
 function showLabGuide(){
   if(!guideRows(guideTab).length)guideTab=0;
   const rows=guideRows(guideTab),one=rows.find(r=>r[0]===guidePick)||rows[0],[id,name,[use,when,read],kind]=one;

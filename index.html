@@ -3047,25 +3047,33 @@ function tickDsm(i){
   if(book)dialog.querySelector('.dsm article').innerHTML=dsmBody(row);else renderChart();
   (book?dialog:$('clipboard')).querySelector(`[data-do="dsmTick:${i}"]`)?.focus({preventScroll:true});
 }
-// 手册里的条目全部可查。病历夹旁边的诊断条件跟着诊断开放，没有对应病例的条目，精神心理到 2 级再出现。
-const dsmOpen=(i,j)=>i>0&&(n=>n?availableDx(n):levelOf(2)>=2)(diagnoses.find(n=>n.replace(/（.*/,'')===dsmGuide[i][2][j][0]));
+// 条目跟着诊断开放。没有对应诊断的，有依附的条目就跟着它，其余精神心理到 2 级再出现。
+const dsmWith={分裂情感性障碍:'精神分裂症',环性心境障碍:'双相Ⅱ型障碍'};
+// 诊断条件里引用了别的条目时，被引用的条目不能更晚开放：条目 → 引用的条目。
+const dsmRefs={分裂情感性障碍:['重性抑郁障碍','双相Ⅰ型障碍'],双相Ⅱ型障碍:['重性抑郁障碍','双相Ⅰ型障碍'],环性心境障碍:['重性抑郁障碍','双相Ⅱ型障碍'],持续性抑郁障碍:['重性抑郁障碍'],神经性贪食:['神经性厌食'],精神分裂症样障碍:['精神分裂症'],妄想障碍:['精神分裂症']};
+const dsmReady=name=>{const n=diagnoses.find(n=>n.replace(/（.*/,'')===name);return n?availableDx(n):dsmWith[name]?dsmReady(dsmWith[name]):levelOf(2)>=2;};
+const dsmNamed=name=>dsmReady(name)||Object.entries(dsmRefs).some(([from,to])=>to.includes(name)&&dsmNamed(from));
+const dsmOpen=(i,j)=>i===0||dsmNamed(dsmGuide[i][2][j][0]);
 const dsmTabOpen=i=>dsmGuide[i][2].some((_,j)=>dsmOpen(i,j));
 function showDsm(){
-  const [,,list]=dsmGuide[dsmTab]||dsmGuide[dsmTab=0],row=list[dsmPick]||list[dsmPick=0];
-  panel(icon('book')+'手册',`${bookTabs(2)}<nav class="range-tabs" aria-label="诊断分类">${dsmGuide.map(([n],i)=>`<button type="button" data-do="dsm:${i}" aria-pressed="${i===dsmTab}">${n}</button>`).join('')}</nav>
-   <div class="dsm ${state.phase==='visit'?'with-facts':''}"><nav aria-label="条目">${list.map(([n],i)=>`<button type="button" data-do="dsmItem:${i}" aria-pressed="${i===dsmPick}">${n}</button>`).join('')}</nav>
+  if(!dsmGuide[dsmTab]||!dsmTabOpen(dsmTab))dsmTab=0;
+  const list=dsmGuide[dsmTab][2];
+  if(!list[dsmPick]||!dsmOpen(dsmTab,dsmPick))dsmPick=list.findIndex((_,j)=>dsmOpen(dsmTab,j));
+  const row=list[dsmPick];
+  panel(icon('book')+'手册',`${bookTabs(2)}<nav class="range-tabs" aria-label="诊断分类">${dsmGuide.map(([n],i)=>!dsmTabOpen(i)?'':`<button type="button" data-do="dsm:${i}" aria-pressed="${i===dsmTab}">${n}</button>`).join('')}</nav>
+   <div class="dsm ${state.phase==='visit'?'with-facts':''}"><nav aria-label="条目">${list.map(([n],i)=>!dsmOpen(dsmTab,i)?'':`<button type="button" data-do="dsmItem:${i}" aria-pressed="${i===dsmPick}">${n}</button>`).join('')}</nav>
    <article>${dsmBody(row)}</article>${dsmFacts()}</div>`,'book-modal dsm-book','<small>来源：DSM-5</small>',bookFrom||'close');
 }
 
 // 接诊时病历夹可以翻到「诊断条件」：先是目录，点开条目后逐条勾选，左边照常问诊。换一位患者就翻回病历。
 let sideFor=0,sideLast=0,sideRow=null,sideFactsOn=false;
-const canSide=()=>state.phase==='visit'&&known(2)&&dsmGuide.some((_,i)=>dsmTabOpen(i));
+const canSide=()=>state.phase==='visit'&&known(2)&&dsmGuide.some((_,i)=>i&&dsmTabOpen(i));
 const sideOpen=()=>canSide()&&sideFor===number();
 const sideTop=()=>{const el=$('clipboard').querySelector('.side-dsm');if(el)el.scrollTop=0;};
 const sideTabs=()=>{const on=sideOpen();return `<nav class="side-tabs" aria-label="病历夹">${btn('side:chart',icon('cross')+'门诊病历',on?'':'current')}${btn('side:dsm',icon('ask')+'精神诊断条件',on?'current':'')}</nav>`;};
 function sideDsm(){
   const row=sideRow&&dsmOpen(...sideRow)?dsmGuide[sideRow[0]][2][sideRow[1]]:null;
-  if(!row)return `<div class="side-dsm">${dsmGuide.map(([group,,list],i)=>!dsmTabOpen(i)?'':`<h4>${group}</h4><div class="side-list">${list.map(([n],j)=>{
+  if(!row)return `<div class="side-dsm">${dsmGuide.map(([group,,list],i)=>!i||!dsmTabOpen(i)?'':`<h4>${group}</h4><div class="side-list">${list.map(([n],j)=>{
     const got=state.visit.dsm?.[n]?.length;
     return dsmOpen(i,j)?btn(`sidePick:${i}-${j}`,`<span>${n}</span>${got?`<small>已符合 ${got} 项</small>`:''}`):'';}).join('')}</div>`).join('')}</div>`;
   return `<div class="side-head">${btn('sideList','‹ 目录','text-btn')}<b>${row[0]}</b>${btn('sideFacts','临床资料 '+(sideFactsOn?'▴':'▾'),'text-btn')}</div>
@@ -4218,10 +4226,11 @@ const dxPlan=[,,'过敏性结膜炎、霰粒肿、口腔念珠菌病、细菌性
  '突发性耳聋、眼眶蜂窝织炎、肠梗阻、高血压急症、心力衰竭、惊恐发作、单次惊恐发作、严重慢性失眠、躁狂复发、蜂窝织炎、跟腱断裂、化脓性关节炎、肾结石、急性肾盂肾炎、子宫内膜异位症',
  '颈椎病、急性应激障碍、短暂精神病性障碍、精神分裂症、银屑病、腰椎间盘突出、急性阑尾炎、猩红热','产后情绪低落、妄想障碍、糖尿病周围神经病变、单纯性热性惊厥'].map(s=>s.split('、'));
 const dxLevel=new Map(diagnoses.map(n=>{const own=cases.flatMap((c,i)=>(lookup(c.dx[0])||c.dx[0])===n?[levelAt(i)]:[]);return [n,own.length?Math.min(...own):planLv(dxPlan,n)];}));
+// 两种诊断只差病程，要放在一起看，按较早的一级同时开放。对应的病例不提前。
+for(const pair of [['精神分裂症','精神分裂症样障碍']]){const lv=Math.min(...pair.map(n=>dxLevel.get(n)));pair.forEach(n=>dxLevel.set(n,lv));}
 const levelOpen=(i,lv)=>known(i)&&lv<=levelOf(i);
 const availableDx=n=>(gearDx[n]==null||owns(gearDx[n]))&&levelOpen(dxTrack.get(n),dxLevel.get(n))||(state.line||[]).some(id=>(lookup(cases[id].dx[0])||cases[id].dx[0])===n);
-// 查阅时药品全部可见，开药时只列能开的。
-const visibleDrug=d=>bookFrom!=='diagnose'||availableDrug(d);
+const visibleDrug=d=>availableDrug(d)||(['result','archive'].includes(bookFrom)&&selected===d.id);
 const details=[
  ['流涕、咽痛、轻咳常一起出现。','以咽痛为主，询问发热与吞咽情况。','关注发热、扁桃体渗出和颈部压痛。仅凭外观难确定病原。','发热、咳嗽伴气促时需要考虑肺部感染。','鼻眼痒、阵发喷嚏、清涕常与接触诱因有关。','鼻塞、面部压痛，需要了解病程是否迁延或先好转又加重。'],
  ['对照多次家庭及诊室血压，核对服药与耐受情况。','血压明显升高伴急性器官损害时需紧急评估。','持续胸部压迫感、放射痛、冷汗都是警报。','活动后气促、平卧困难及下肢水肿值得关注。','疼痛可随局部活动或按压变化，仍须先排查急症。'],
@@ -4874,13 +4883,18 @@ const indicatorGroups=[
   '来源：北医三院检验参考区间；铁缺乏综述（PMC8744124）；BMJ 2024 维生素 B12 指南摘要；利兹教学医院血锂说明；量表附录见设置中的资料来源。']
 ];
 let rangeTab=0;
+// 指标跟着科目开放：[组, 需要的科目]，单项写在 rangeNeeds。
+const groupNeeds=[[0],[0],[1,4],[0],[1,2],[1]],rangeNeeds={'铁蛋白':[1],'维生素 B12':[1,4],血锂:[3],'PHQ-9 抑郁量表':[2],'GAD-7 焦虑量表':[2]};
+const rangeRows=i=>indicatorGroups[i][2].filter(r=>!rangeNeeds[r[0]]||rangeNeeds[r[0]].some(known));
+const rangeOpen=i=>(groupNeeds[i]||[0]).some(known);
 function showRanges(){
-  const [name,,rows,from]=indicatorGroups[rangeTab],c=state.phase==='visit'&&has(4)?current():null;
+  if(!rangeOpen(rangeTab))rangeTab=0;
+  const [name,,,from]=indicatorGroups[rangeTab],rows=rangeRows(rangeTab),c=state.phase==='visit'&&has(4)?current():null;
   const mine=c&&rangeTab===0?{体温:c.v[0]+' ℃',心率:c.v[1]+' 次/分',呼吸频率:resp[caseId()]+' 次/分','血压 · 诊室':c.v[2],血氧饱和度:c.v[3]+' %'}:{};
-  panel(icon('book')+'手册',`${bookTabs(1)}<nav class="range-tabs" aria-label="指标分类">${indicatorGroups.map(([n,img],i)=>`<button type="button" data-do="range:${i}" aria-pressed="${i===rangeTab}">${icon(img)}${n}</button>`).join('')}</nav>
+  panel(icon('book')+'手册',`${bookTabs(1)}<nav class="range-tabs" aria-label="指标分类">${indicatorGroups.map(([n,img],i)=>!rangeOpen(i)?'':`<button type="button" data-do="range:${i}" aria-pressed="${i===rangeTab}">${icon(img)}${n}</button>`).join('')}</nav>
     <div class="ranges"><h3>${name}</h3>${rows.map(([label,value,tip])=>`<div class="range"><b>${label}</b><strong>${value}</strong>${mine[label]?`<em>${patient()[0]} ${mine[label]}</em>`:''}<p>${tip}</p></div>`).join('')}<small>${from}</small></div>`,'book-modal range-book','<small>成人一般参考，以实际检验单上的范围为准。仅供游戏学习。</small>',bookFrom||'close');
 }
-const bookTabs=i=>`<nav class="book-tabs" aria-label="手册">${[['book','pill','药品',0],['ills','cross','病症',4],['dsm','ask','精神诊断',2],['words','folder','名词解释',5],['labGuide','lab','检查介绍',3],['ranges','heart','指标范围',1]].map(([op,img,name,k])=>btn(op,icon(img)+name,i===k?'current':'')).join('')}</nav>`+(i===0&&bookFrom==='diagnose'?'':findBar());
+const bookTabs=i=>`<nav class="book-tabs" aria-label="手册">${[['book','pill','药品',0],['ills','cross','病症',4],['dsm','ask','精神诊断',2],['words','folder','名词解释',5],['labGuide','lab','检查介绍',3],['ranges','heart','指标范围',1]].map(([op,img,name,k])=>op==='dsm'&&!known(2)?'':btn(op,icon(img)+name,i===k?'current':'')).join('')}</nav>`+(i===0&&bookFrom==='diagnose'?'':findBar());
 
 </script>
 <script>
@@ -8113,7 +8127,7 @@ dsmGuide[0][2][1].labels=['精神病性障碍','创伤相关障碍','抑郁障�
 
 </script>
 <script>
-// 手册的「检查介绍」：[用途, 什么时候查, 怎么看结果]。编号与 labCatalog 相同，手册里全部可查。
+// 手册的「检查介绍」：[用途, 什么时候查, 怎么看结果]。编号与 labCatalog 相同，跟着科目和等级开放。
 const labGuide={
  cbc:['检测红细胞、白细胞和血小板的数量及相关参数，用于评价贫血、感染和出血倾向。','发热、乏力、面色苍白、皮肤瘀斑，或需要初步判断感染类型。','白细胞和中性粒细胞升高提示细菌感染，淋巴细胞比例升高多见于病毒感染。血红蛋白降低为贫血，应结合平均红细胞体积分类：降低者首先考虑缺铁，升高者考虑维生素 B12 或叶酸缺乏。'],
  crp:['C 反应蛋白为急性时相蛋白，用于评价炎症的存在及其程度。','发热、咳嗽、关节红肿等疑似感染或炎症性疾病，以及疗效监测。','轻度升高可见于病毒感染，显著升高提示细菌感染或急性炎症。本指标缺乏定位价值，起病数小时内可正常。'],
@@ -8181,8 +8195,8 @@ const scaleGuide={
 // 核对过原文的条目附上出处。
 const guideFrom={hp:['MedlinePlus 幽门螺杆菌检查','https://medlineplus.gov/ency/article/007501.htm'],fob:['MedlinePlus 便潜血','https://medlineplus.gov/lab-tests/fecal-occult-blood-test-fobt'],ddimer:['MedlinePlus D-二聚体','https://medlineplus.gov/lab-tests/d-dimer-test'],psa:['NHS PSA 检查','https://www.nhs.uk/tests-and-treatments/psa-test/']};
 let guideTab=0,guidePick='';
-const guideRows=tab=>tab===3?Object.keys(scaleGuide).map(id=>[id,psyScales[id].name,scaleGuide[id],psyScales[id].tag]):
-  [...labCatalog.filter(l=>l[2]===tab&&labGuide[l[0]]).map(l=>[l[0],l[1],labGuide[l[0]],l[3]]),...caseGuide.filter(g=>g[1]===tab).map(g=>[g[0],g[0],g[3],''])];
+const guideRows=tab=>tab===3?Object.keys(scaleGuide).filter(id=>known(2)&&availableDx(scaleFor[id])).map(id=>[id,psyScales[id].name,scaleGuide[id],psyScales[id].tag]):
+  [...labCatalog.filter(l=>l[2]===tab&&labOpen(l[0])).map(l=>[l[0],l[1],labGuide[l[0]],l[3]]),...caseGuide.filter(g=>g[1]===tab&&g[2].some(known)&&(g[4]==null||owns(g[4]))).map(g=>[g[0],g[0],g[3],''])];
 function showLabGuide(){
   if(!guideRows(guideTab).length)guideTab=0;
   const rows=guideRows(guideTab),one=rows.find(r=>r[0]===guidePick)||rows[0],[id,name,[use,when,read],kind]=one;
@@ -9838,7 +9852,7 @@ Centor评分|用于估计咽痛患者 A 组链球菌感染可能性的评分，�
 #精神症状
 精神病性症状|以现实检验能力受损为特征的症状，主要包括妄想、幻觉和显著的思维、行为紊乱。
 精神病性特征|心境发作期间出现妄想或幻觉时所使用的标注，心境缓解后随之消失。
-活动期症状|精神分裂症活动期的特征性表现，包括妄想、幻觉、言语紊乱、行为紊乱或紧张症、阴性症状。详见精神分裂症条目。
+活动期症状|精神分裂症活动期的特征性表现，包括妄想、幻觉、言语紊乱、行为紊乱或紧张症、阴性症状，诊断要求至少符合 2 类，其中至少 1 类为妄想、幻觉或言语紊乱。
 妄想|与事实不符、证据充分仍不能动摇的病理性信念。
 幻觉|缺乏相应外界刺激时产生的知觉体验，可涉及听、视、嗅、味、触等感觉。
 幻听|听觉领域的幻觉，以言语性幻听最具诊断意义，是精神分裂症最常见的幻觉形式。
@@ -9859,7 +9873,7 @@ Centor评分|用于估计咽痛患者 A 组链球菌感染可能性的评分，�
 心境发作|达到规定病程和症状数目的异常心境状态，包括抑郁发作、躁狂发作和轻躁狂发作。
 心境障碍|以显著而持久的心境改变为主要特征的一组精神障碍，包括抑郁障碍和双相障碍。
 抑郁发作|即重性抑郁发作，指持续至少 2 周，以情绪低落或兴趣减退为核心，9 项症状中至少符合 5 项。
-重性抑郁发作|见抑郁发作。其完整标准列于重性抑郁障碍条目。
+重性抑郁发作|见抑郁发作。
 躁狂发作|心境高涨或易激惹，伴精力增加，持续至少 1 周或需要住院，并引起显著功能损害。
 躁狂|躁狂发作的核心状态，表现为心境高涨、思维奔逸和活动增多。
 轻躁狂发作|症状与躁狂发作相同但程度较轻，持续至少连续 4 日，不引起显著功能损害。
@@ -10081,12 +10095,16 @@ let illTab=0,illPick=0,wordTab=0;
 const illName=n=>n.replace(/^疑似/,'');
 // 按诊断目录分组。精神障碍另有「精神诊断」，不在这里重复。
 const illGroups=dxGroups.map(g=>[g[0],g[2].filter(n=>illness[n])]).filter(g=>g[1].length);
+const illOpen=(i,j)=>availableDx(illGroups[i][1][j]),illTabOpen=i=>illGroups[i][1].some((_,j)=>illOpen(i,j));
 const illLabels=['概述','临床表现','诊断要点','鉴别诊断','治疗原则','转诊指征'];
 function showIlls(){
-  const [,list]=illGroups[illTab]||illGroups[illTab=0],name=list[illPick]||list[illPick=0];
+  if(!illGroups[illTab]||!illTabOpen(illTab))illTab=Math.max(0,illGroups.findIndex((_,i)=>illTabOpen(i)));
+  const list=illGroups[illTab][1];
+  if(!list[illPick]||!illOpen(illTab,illPick))illPick=Math.max(0,list.findIndex((_,j)=>illOpen(illTab,j)));
+  const name=list[illPick];
   const top=dialog.querySelector('.guide-list')?.scrollTop||0,left=dialog.querySelector('.guide-list')?.scrollLeft||0,same=dialog.querySelector('.lab-guide')?.dataset.tab==='ill'+illTab;
-  panel(icon('book')+'手册',`${bookTabs(4)}<nav class="range-tabs" aria-label="病症分类">${illGroups.map(([n],i)=>`<button type="button" data-do="illTab:${i}" aria-pressed="${i===illTab}">${n}</button>`).join('')}</nav>
-    <div class="lab-guide" data-tab="ill${illTab}"><div class="guide-list">${list.map((n,i)=>`<button type="button" data-do="illPick:${i}" aria-pressed="${i===illPick}">${illName(n)}</button>`).join('')}</div>
+  panel(icon('book')+'手册',`${bookTabs(4)}<nav class="range-tabs" aria-label="病症分类">${illGroups.map(([n],i)=>!illTabOpen(i)?'':`<button type="button" data-do="illTab:${i}" aria-pressed="${i===illTab}">${n}</button>`).join('')}</nav>
+    <div class="lab-guide" data-tab="ill${illTab}"><div class="guide-list">${list.map((n,i)=>!illOpen(illTab,i)?'':`<button type="button" data-do="illPick:${i}" aria-pressed="${i===illPick}">${illName(n)}</button>`).join('')}</div>
     <article class="guide-card"><h3>${illName(name)}</h3>${illness[name].map((t,i)=>`<h4>${illLabels[i]}</h4><p>${t}</p>`).join('')}</article></div>`,
     'book-modal range-book','<small>仅供游戏学习，真实情况请咨询医生。</small>',bookFrom||'close');
   const menu=dialog.querySelector('.guide-list');
@@ -10100,27 +10118,26 @@ function showWords(){
     'book-modal range-book','<small>仅供游戏学习，真实情况请咨询医生。</small>',bookFrom||'close');
 }
 
-/* 搜索：框一直在手册上方，结果就在当前页显示，清空后回到原来的内容。每条：[类别, 名称, 内容, 打开的位置] */
+/* 搜索：框一直在手册上方，只列已经开放的内容，名词解释全部可查。结果就在当前页显示，清空后回到原来的内容。每条：[类别, 名称, 内容, 打开的位置] */
 let findText='',keepFind=false;
 const findBar=()=>{
   if(!keepFind)findText='';keepFind=false;
   return `<div class="search book-find"><input id="findBox" type="search" maxlength="30" value="${findText.replace(/[&"<]/g,c=>`&#${c.charCodeAt()};`)}" placeholder="搜索病症、症状、名词、药品、检查…" aria-label="搜索手册"><span id="findCount"></span></div><div class="find-list" id="findList" hidden></div>`;
 };
 const plain=t=>String(t||'').replace(/\|/g,' ').replace(/<[^>]*>/g,'');
-let findCache;
 function findRows(){
-  if(findCache)return findCache;
   const rows=[];
-  illGroups.forEach(([,list],i)=>list.forEach((n,j)=>rows.push(['病症',illName(n),illness[n].join(' '),`ill-${i}-${j}`])));
-  dsmGuide.forEach(([,,list],i)=>list.forEach((r,j)=>{
+  illGroups.forEach(([,list],i)=>list.forEach((n,j)=>illOpen(i,j)&&rows.push(['病症',illName(n),illness[n].join(' '),`ill-${i}-${j}`])));
+  if(known(2))dsmGuide.forEach(([,,list],i)=>list.forEach((r,j)=>{
+    if(!dsmOpen(i,j))return;
     rows.push([i?'精神诊断':'面谈方法',r[0],[...(dsmIntro[r[0]]||[]),...r.slice(2),...(dsmPoints[r[0]]||[]).slice(1),r[1]].filter(x=>typeof x==='string').join(' '),`dsm-${i}-${j}`]);
     (dsmWords[r[0]]||[]).forEach(([w,t],k)=>i&&rows.push([r[0],w,t,`dsm-${i}-${j}-${k}`]));
   }));
   wordGuide.forEach(([,list],i)=>list.forEach(([w,t],j)=>rows.push(['名词',w,t,`word-${i}-${j}`])));
-  drugs.forEach(d=>rows.push(['药品',d.cn,[d.use,d.type,d.guide,d.risk,d.en].join(' '),'drug-'+d.id]));
+  drugs.filter(availableDrug).forEach(d=>rows.push(['药品',d.cn,[d.use,d.type,d.guide,d.risk,d.en].join(' '),'drug-'+d.id]));
   labTabs.forEach((_,i)=>guideRows(i).forEach(([id,name,text],k)=>rows.push(['检查',name,text.join(' '),`lab-${i}-${k}`])));
-  indicatorGroups.forEach(([,,every],i)=>every.forEach(r=>rows.push(['指标',r[0],r[1]+'　'+r[2],'range-'+i])));
-  return findCache=rows.map(r=>[...r,r[1].toLowerCase(),plain(r[2]).toLowerCase()]);
+  indicatorGroups.forEach((_,i)=>rangeOpen(i)&&rangeRows(i).forEach(r=>rows.push(['指标',r[0],r[1]+'　'+r[2],'range-'+i])));
+  return rows.map(r=>[...r,r[1].toLowerCase(),plain(r[2]).toLowerCase()]);
 }
 // 平时的说法对应的术语，正文用的是术语。
 const sameWords={拉肚子:'腹泻',发烧:'发热',没兴趣:'兴趣减退',心慌:'心悸',喘不上气:'气促',喘:'气促',流鼻涕:'鼻涕',睡不着:'入睡困难',打呼噜:'打鼾',打呼:'打鼾',肚子疼:'腹痛',肚子痛:'腹痛',胃疼:'上腹痛',胃痛:'上腹痛',嗓子疼:'咽痛',喉咙痛:'咽痛',喉咙疼:'咽痛',头疼:'头痛',腰疼:'腰痛',胸口疼:'胸痛',胸口痛:'胸痛',关节疼:'关节疼痛',拉血:'便血',耳屎:'耵聍',针眼:'麦粒肿',中风:'卒中',宫外孕:'异位妊娠',没力气:'乏力',没劲:'乏力',出汗多:'多汗',反胃:'恶心',吐:'呕吐',痒:'瘙痒',抽筋:'抽搐',骨裂:'骨折',耳石症:'位置性眩晕',高血糖:'血糖升高',鼻炎:'鼻炎'};
