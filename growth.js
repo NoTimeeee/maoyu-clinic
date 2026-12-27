@@ -74,7 +74,8 @@ const mindCase=id=>[2,3].includes(trackOf(id))||[12,13,14].includes(id);
 // 总人数按选中科目所占比例的 0.4 次方减少（fame.js 的 crowdMean）。这两天刚看过的病不来，免得天天遇到同一种。
 // 等级越高的科目，上门的患者越多。
 const levelPull=i=>1+.15*(levelOf(i)-1);
-const picksOf=()=>(state.picks||[]).filter(known);
+// 全科基础一直接诊，旧存档停掉的也算接。
+const picksOf=()=>state.picks?.length?[...new Set([0,...state.picks])].filter(known):[];
 const takes=i=>!picksOf().length||picksOf().includes(i);
 function takeShare(){
   if(!picksOf().length)return 1;

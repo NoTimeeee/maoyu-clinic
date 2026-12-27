@@ -4429,18 +4429,17 @@ function deedList(){
     const done=deedsNow().includes(i),lock=done?'✓ 今年办过了':!known(track)?'先学'+tracks[track].name:deedToday()?'今晚已经定了一项':state.cash<cost?'¥'+cost:'';
     return `<article class="${done?'read':lock?'shut':''}">${icon(img)}<div><b>${name}</b><p>${text}</p><p class="gear-worth"><span>${tracks[track].name}经验 +${deedXp}</span><span>声望 +${deedFame}</span></p></div>${lock?`<small>${lock}</small>`:btn('deed:'+i,'举办 ¥'+cost,'option')}</article>`;}).join('')}</div>`;
 }
-/* 明天接哪些科：学了两科以后，每科可以单独停诊，至少留一科。抽取规则在 growth.js 的 drawCase。 */
+/* 明天接哪些科：学了两科以后，除了全科基础，每科可以单独停诊。抽取规则在 growth.js 的 drawCase。 */
 function focusRows(){
-  const open=tracks.map((_,i)=>i).filter(known),on=open.filter(takes);
+  const open=tracks.map((_,i)=>i).filter(known);
   if(practiceSave||open.length<2)return `<div class="xp-list">${open.map(i=>xpBar(i)).join('')}</div>`;
-  return `<div class="focus-head"><h3>明天接诊</h3></div><div class="focus-list">${open.map(i=>`<div class="${takes(i)?'':'off'}">${xpBar(i)}${takes(i)&&on.length===1?'<span></span>':btn('take:'+i,takes(i)?'不接这科':'恢复接诊','pin')}</div>`).join('')}</div>`;
+  return `<div class="focus-head"><h3>明天接诊</h3></div><div class="focus-list">${open.map(i=>`<div class="${takes(i)?'':'off'}">${xpBar(i)}${!i?'<span></span>':btn('take:'+i,takes(i)?'不接这科':'恢复接诊','pin')}</div>`).join('')}</div>`;
 }
 function handleEconomy(op,id){
-  const i=+id;if(!closed()||practiceSave)return false;
+  const i=+id;if(op==='take'&&!i)return true;if(!closed()||practiceSave)return false;
   switch(op){
     case 'take':{
       const on=tracks.map((_,x)=>x).filter(x=>known(x)&&takes(x)),next=on.includes(i)?on.filter(x=>x!==i):known(i)?[...on,i]:on;
-      if(!next.length)return true;
       // 每一科都选上，就等于全部接诊。
       state.picks=next.length===tracks.filter((_,x)=>known(x)).length?[]:next;
       const top=stage.querySelector('.page-body')?.scrollTop||0;save();career(0);stage.querySelector('.page-body').scrollTop=top;return true;
@@ -4545,7 +4544,8 @@ const mindCase=id=>[2,3].includes(trackOf(id))||[12,13,14].includes(id);
 // 总人数按选中科目所占比例的 0.4 次方减少（fame.js 的 crowdMean）。这两天刚看过的病不来，免得天天遇到同一种。
 // 等级越高的科目，上门的患者越多。
 const levelPull=i=>1+.15*(levelOf(i)-1);
-const picksOf=()=>(state.picks||[]).filter(known);
+// 全科基础一直接诊，旧存档停掉的也算接。
+const picksOf=()=>state.picks?.length?[...new Set([0,...state.picks])].filter(known):[];
 const takes=i=>!picksOf().length||picksOf().includes(i);
 function takeShare(){
   if(!picksOf().length)return 1;
