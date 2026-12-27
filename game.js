@@ -16,7 +16,7 @@ const mainKey='qingchuan.save.2';
 let storageKey=devOn()?devKeys.save:mainKey;
 const start=720;
 const emptyVisit=()=>({seen:[],stamps:{},label:'',draft:'',tx:null,med:null});
-const newGame=()=>({epoch:0,xpV:2,gearV:1,hoursV:1,day:0,now:start,points:0,phase:'visit',visit:emptyVisit(),line:firstLine(),history:[],quick:false,motion:true,unlocked:[0],cleared:[],cash:0,afternoon:'',perks:[],track:0,xp:tracks.map(()=>0),started:false,coach:true,scaleSet:2});
+const newGame=()=>({epoch:0,dsmSet:2,xpV:2,gearV:1,hoursV:1,day:0,now:start,points:0,phase:'visit',visit:emptyVisit(),line:firstLine(),history:[],quick:false,motion:true,unlocked:[0],cleared:[],cash:0,afternoon:'',perks:[],track:0,xp:tracks.map(()=>0),started:false,coach:true,scaleSet:2});
 let state,reportKey=null;
 try {
   state=JSON.parse(localStorage.getItem(storageKey));
@@ -53,6 +53,7 @@ if(state.visit?.label&&dxRename[state.visit.label]){state.visit.label=renameDx(s
 for(const c of Object.values(state.cast||{}))if(c?.mods?.say)c.mods.say=c.mods.say.replace(/[^。？！]*您就写[^。]*吧，我单位那边好请假。/g,'')||undefined;
 // 房租已取消：旧存档的欠款清零。
 migrateScales(state);
+migrateTicks(state);
 migrateGear(state);
 migrateHours(state);
 mainState(state);
