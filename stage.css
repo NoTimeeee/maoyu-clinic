@@ -566,6 +566,12 @@ button.chip.drug:hover{background:#d9f0df}
 .dsm article h3{margin:.1rem 0}
 .dsm section{border-top:1px dashed #cfbc91;padding:.45rem 0}.dsm section p{margin:.2rem 0;line-height:1.65}
 .dsm section b{color:#775931}
+.dsm .word-lead{margin:.35rem 0 .6rem;line-height:1.7}.dsm .word.found{background:#fff0bf;box-shadow:0 0 0 .35rem #fff0bf}
+.find-list{flex:1;min-height:0;overflow:auto;display:grid;gap:.35rem;align-content:start;scrollbar-width:thin}
+.find-list button{display:grid;grid-template-columns:5.2rem minmax(8rem,14rem) 1fr;gap:.8rem;align-items:baseline;text-align:left;padding:.55rem .8rem;background:#fffaf0;border:1px solid #d8c9a6}
+.find-list button:hover{background:#daeee0}.find-list em{font-style:normal;color:#8a6a3a;font-size:.9rem}.find-list span{color:#4d4a44;line-height:1.55}
+#findCount{position:absolute;right:.9rem;top:50%;translate:0 -50%;color:#846842}
+@media(max-width:760px),(max-aspect-ratio:9/10){.find-list button{grid-template-columns:auto 1fr;gap:.2rem .6rem}.find-list span{grid-column:1/-1}}
 .pad.just{animation:pressed .16s steps(3)}
 @keyframes pressed{from{transform:translateY(.18rem);background:#ffcf67}}
 @media(max-width:760px),(max-aspect-ratio:9/10){

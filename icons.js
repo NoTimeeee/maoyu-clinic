@@ -19,6 +19,7 @@ const art = {
  star:['#d68132','M10 1h4v3h1v2h1v2h7v4h-2v2h-2v2h1v6h-4v-1h-2v-1h-4v1H8v1H4v-6h1v-2H3v-2H1V8h7V6h1V4h1z',
  '#ffd457','M11 2h2v3h1v2h1v2h7v2h-2v2h-2v2h-1v1h1v4h-2v-1h-2v-1h-4v1H8v1H6v-4h1v-2H5v-2H3v-2H2V9h7V7h1V5h1z',
  '#fff6a9','M11 4h1v4h-1v2h-1v1H4v-1h5V9h1V7h1z'],
+ find:['#172034','M6 1h7v1h2v1h1v2h1v7h-1v2h2v1h1v1h1v1h1v1h1v1h1v3h-1v1h-3v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h-2v1H6v-1H4v-1H3v-2H2V5h1V3h1V2h2z','#7cc8e6','M7 4h5v1h2v2h1v4h-1v1h-1v1h-1v1H7v-1H5v-2H4V7h1V5h2z','#e4f7ff','M7 5h3v1H8v1H6v3H5V7h1V6h1z','#d68132','M16 15h1v1h1v1h1v1h1v1h1v2h-2v-1h-1v-1h-1v-1h-1v-1h-1v-1h1z'],
  book:['#151d33','M3 3h2V2h6v1h2V2h7v1h2v1h2v16h-8v1H8v-1H0V4h3z','#bd6b4c','M1 5h22v14h-8v1H9v-1H1z',
  '#f6c677','M2 4h8v1h4V4h8v14h-8v1h-4v-1H2z',
  '#fff2cc','M3 3h7v1h1v13h-1v-1H3zM14 4h1V3h6v13h-6v1h-2V4z',

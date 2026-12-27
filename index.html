@@ -1179,6 +1179,12 @@ button.chip.drug:hover{background:#d9f0df}
 .dsm article h3{margin:.1rem 0}
 .dsm section{border-top:1px dashed #cfbc91;padding:.45rem 0}.dsm section p{margin:.2rem 0;line-height:1.65}
 .dsm section b{color:#775931}
+.dsm .word-lead{margin:.35rem 0 .6rem;line-height:1.7}.dsm .word.found{background:#fff0bf;box-shadow:0 0 0 .35rem #fff0bf}
+.find-list{flex:1;min-height:0;overflow:auto;display:grid;gap:.35rem;align-content:start;scrollbar-width:thin}
+.find-list button{display:grid;grid-template-columns:5.2rem minmax(8rem,14rem) 1fr;gap:.8rem;align-items:baseline;text-align:left;padding:.55rem .8rem;background:#fffaf0;border:1px solid #d8c9a6}
+.find-list button:hover{background:#daeee0}.find-list em{font-style:normal;color:#8a6a3a;font-size:.9rem}.find-list span{color:#4d4a44;line-height:1.55}
+#findCount{position:absolute;right:.9rem;top:50%;translate:0 -50%;color:#846842}
+@media(max-width:760px),(max-aspect-ratio:9/10){.find-list button{grid-template-columns:auto 1fr;gap:.2rem .6rem}.find-list span{grid-column:1/-1}}
 .pad.just{animation:pressed .16s steps(3)}
 @keyframes pressed{from{transform:translateY(.18rem);background:#ffcf67}}
 @media(max-width:760px),(max-aspect-ratio:9/10){
@@ -1761,6 +1767,7 @@ const art = {
  star:['#d68132','M10 1h4v3h1v2h1v2h7v4h-2v2h-2v2h1v6h-4v-1h-2v-1h-4v1H8v1H4v-6h1v-2H3v-2H1V8h7V6h1V4h1z',
  '#ffd457','M11 2h2v3h1v2h1v2h7v2h-2v2h-2v2h-1v1h1v4h-2v-1h-2v-1h-4v1H8v1H6v-4h1v-2H5v-2H3v-2H2V9h7V7h1V5h1z',
  '#fff6a9','M11 4h1v4h-1v2h-1v1H4v-1h5V9h1V7h1z'],
+ find:['#172034','M6 1h7v1h2v1h1v2h1v7h-1v2h2v1h1v1h1v1h1v1h1v1h1v3h-1v1h-3v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h-2v1H6v-1H4v-1H3v-2H2V5h1V3h1V2h2z','#7cc8e6','M7 4h5v1h2v2h1v4h-1v1h-1v1h-1v1H7v-1H5v-2H4V7h1V5h2z','#e4f7ff','M7 5h3v1H8v1H6v3H5V7h1V6h1z','#d68132','M16 15h1v1h1v1h1v1h1v1h1v2h-2v-1h-1v-1h-1v-1h-1v-1h-1v-1h1z'],
  book:['#151d33','M3 3h2V2h6v1h2V2h7v1h2v1h2v16h-8v1H8v-1H0V4h3z','#bd6b4c','M1 5h22v14h-8v1H9v-1H1z',
  '#f6c677','M2 4h8v1h4V4h8v14h-8v1h-4v-1H2z',
  '#fff2cc','M3 3h7v1h1v13h-1v-1H3zM14 4h1V3h6v13h-6v1h-2V4z',
@@ -2882,26 +2889,26 @@ const dsmGuide=[
  ['面谈方法','ask',[
   ['病程怎么问','Course of illness','先问第一次出现是什么时候，当时发生了什么。再问怎么发展：突然还是慢慢，一直有还是一阵一阵，最重的是哪一段。','数清发作次数、每次多久、中间有没有完全恢复。许多诊断只差在时间上。','问清用药、饮酒、咖啡因、甲状腺和近期疾病。','把现在这一次和以往的发作分开记。','有家人在场时，分别听患者和家人的说法。'],
   ['安全评估','Safety assessment','直接、平静地问：有没有觉得活着没意思？有没有想过结束生命？直接问不会让人产生这种念头。','从一闪而过的想法，到反复想、有打算、做过准备，逐层问清。','同时问有没有伤害别人的想法，有没有听见声音命令自己。','留意独处、饮酒、近期重大丧失和既往尝试，也记下牵挂的人和能求助的人。','有计划或难以保证安全，不让患者独处，联系家人并立即转急诊。'],
-  ['功能与共病','Functioning','问工作学习、人际关系、自理三方面，和发病前比。','症状再多，没有痛苦或功能受损，也不一定构成障碍。','焦虑、抑郁、物质使用和躯体病常常同时存在。','文化、宗教和近期丧亲的正常反应要分开看。','用同一张量表隔一段时间再测，看变化。']]],
+  ['功能与共病','Functioning','问工作学习、人际关系、自理三方面，和发病前比。','症状再多，没有痛苦或功能受损，也不一定构成障碍。','焦虑、抑郁、物质使用（如酒精、毒品）和躯体病常常同时存在。','文化、宗教和近期丧亲的正常反应要分开看。','用同一张量表隔一段时间再测，看变化。']]],
  ['神经发育','book',[
-  ['注意缺陷多动障碍','ADHD','注意缺陷或多动冲动，各有 9 项表现。儿童需要至少 6 项，17 岁及以上至少 5 项。','持续至少 6 个月。|12 岁以前就有其中一些症状。|至少在两个场合有表现，例如家里和单位。','睡眠不足、焦虑、心境障碍和物质使用。','注意缺陷为主、多动冲动为主、组合表现；轻、中、重度。','行为策略与环境调整，药物由专科启动。']]],
+  ['注意缺陷多动障碍','ADHD','注意缺陷或多动冲动，各有 9 项表现。儿童需要至少 6 项，17 岁及以上至少 5 项。','持续至少 6 个月。|12 岁以前就有其中一些症状。|至少在两个场合有表现，例如家里和单位。','睡眠不足、焦虑、心境障碍和物质使用（如酒精、毒品）。','注意缺陷为主、多动冲动为主、组合表现；轻、中、重度。','行为策略与环境调整，药物由专科启动。']]],
  ['精神病性','exam',[
-  ['精神分裂症','Schizophrenia','妄想、幻觉、言语紊乱、行为紊乱或紧张症、阴性症状，至少 2 项，其中至少 1 项是前三项之一。','总病程至少 6 个月。|其中妄想、幻觉等症状明显的阶段，至少 1 个月。','物质、躯体疾病、伴精神病性特征的心境障碍。','首次或多次发作；是否伴紧张症。','抗精神病药、心理社会康复、家庭支持。'],
-  ['精神分裂症样障碍','Schizophreniform disorder','症状要求与精神分裂症相同。','总病程满 1 个月，但不到 6 个月。','物质、躯体疾病、伴精神病性特征的心境障碍。','起病快、病前功能好、没有情感平淡等，提示预后较好。','尽早专科治疗，满 6 个月时复评诊断。'],
-  ['短暂精神病性障碍','Brief psychotic disorder','妄想、幻觉、言语紊乱至少 1 项，可有行为紊乱。','1 天到 1 个月，之后完全恢复。','谵妄、物质、文化认可的反应。','有无明显应激源，是否产后起病。','保障安全，专科评估，随访是否复发。'],
-  ['妄想障碍','Delusional disorder','一个或多个妄想，没有其他突出的精神病性症状。','至少 1 个月。','强迫症缺乏自知力、物质、神经认知障碍。','被害、嫉妒、夸大、躯体等类型。','先建立信任，再谈治疗。'],
-  ['分裂情感性障碍','Schizoaffective disorder','精神分裂症活动期症状与心境发作同时存在。','整个病程的大部分时间里，都有抑郁发作或躁狂发作。|另外还有至少 2 周，情绪没有发作，妄想或幻觉照样在。','伴精神病性特征的抑郁或双相。','双相型、抑郁型。','由专科制定方案。']]],
+  ['精神分裂症','Schizophrenia','妄想、幻觉、言语紊乱、行为紊乱或紧张症、阴性症状，至少 2 项，其中至少 1 项是前三项之一。','总病程至少 6 个月，包括症状较轻的前驱期和残留期。|其中活动期症状（妄想、幻觉、言语紊乱等）至少持续 1 个月。','物质影响（如酒精、毒品）、躯体疾病、伴精神病性特征的心境障碍（抑郁或双相）。','首次或多次发作；是否伴紧张症。','抗精神病药、心理社会康复、家庭支持。'],
+  ['精神分裂症样障碍','Schizophreniform disorder','症状要求与精神分裂症相同。','总病程满 1 个月，但不到 6 个月。','物质影响（如酒精、毒品）、躯体疾病、伴精神病性特征的心境障碍（抑郁或双相）。','起病快、病前功能好、没有情感平淡等，提示预后较好。','尽早专科治疗，满 6 个月时复评诊断。'],
+  ['短暂精神病性障碍','Brief psychotic disorder','妄想、幻觉、言语紊乱至少 1 项，可有行为紊乱。','1 天到 1 个月，之后完全恢复。','谵妄、物质影响（如酒精、毒品）、文化认可的反应。','有无明显应激源，是否产后起病。','保障安全，专科评估，随访是否复发。'],
+  ['妄想障碍','Delusional disorder','一个或多个妄想，没有其他突出的精神病性症状。','至少 1 个月。','强迫症缺乏自知力（不觉得自己的想法有问题）、物质影响（如酒精、毒品）、神经认知障碍。','被害、嫉妒、夸大、躯体等类型。','先建立信任，再谈治疗。'],
+  ['分裂情感性障碍','Schizoaffective disorder','精神分裂症的活动期症状和心境发作（抑郁或躁狂）在同一段病程里同时出现，情绪恢复以后，妄想或幻觉仍会持续一段时间。','从起病到现在的总病程（活动期加残留期）里，大部分时间都有心境发作（抑郁或躁狂）。|另外还有至少 2 周，没有心境发作（抑郁或躁狂），妄想或幻觉照样在。','酒精、毒品等物质，药物或躯体疾病引起的。伴精神病性特征的抑郁或双相：情绪恢复后，妄想和幻觉也跟着消失。','双相型、抑郁型。','由专科制定方案。']]],
  ['双相','heart',[
-  ['双相Ⅰ型障碍','Bipolar I disorder','至少有过一次躁狂发作：情绪高涨或易激惹，精力增加，加上 3 项表现（只有易激惹时 4 项）。','躁狂至少持续 1 周，几乎每天大部分时间都有。严重到需要住院的，不满 1 周也算。','甲亢、激素、兴奋剂和抗抑郁药诱发。','当前为躁狂发作、轻躁狂发作或抑郁发作；快速循环；伴混合特征。','保障安全，心境稳定剂或抗精神病药，避免单用抗抑郁药。'],
+  ['双相Ⅰ型障碍','Bipolar I disorder','至少有过一次躁狂发作：情绪高涨或易激惹，精力增加，加上 3 项表现（只有易激惹时 4 项）。','躁狂至少持续 1 周，几乎每天大部分时间都有。严重到需要住院的，不满 1 周也算。','甲亢、激素、兴奋剂和抗抑郁药诱发。','当前为躁狂发作、轻躁狂发作或抑郁发作；快速循环型；伴混合特征。','保障安全，心境稳定剂或抗精神病药，避免单用抗抑郁药。'],
   ['双相Ⅱ型障碍','Bipolar II disorder','至少一次轻躁狂和一次重性抑郁发作，从来没有躁狂。','轻躁狂至少连续 4 天，几乎每天大部分时间都有。','把轻躁狂当成“状态好”而漏问。','当前为轻躁狂发作或抑郁发作；伴焦虑痛苦等。','转专科。抑郁患者都要问有没有过兴奋期。'],
-  ['环性心境障碍','Cyclothymic disorder','多次轻躁狂症状和抑郁症状，都够不上完整发作。','至少持续 2 年（儿童青少年 1 年）。|这段时间里，至少一半时间有症状。|每次没有症状的间隔都不超过 2 个月。','物质、甲状腺疾病。','可伴焦虑痛苦。','心理教育，规律作息，专科随访。']]],
+  ['环性心境障碍','Cyclothymic disorder','多次轻躁狂症状和抑郁症状，都够不上完整发作。','至少持续 2 年（儿童青少年 1 年）。|这段时间里，至少一半时间有症状。|每次没有症状的间隔都不超过 2 个月。','物质影响（如酒精、毒品）、甲状腺疾病。','可伴焦虑痛苦。','心理教育，规律作息，专科随访。']]],
  ['抑郁','moon',[
-  ['重性抑郁障碍','Major depressive disorder','9 项中至少 5 项，其中必须有情绪低落或兴趣减退。其余包括食欲体重、睡眠、动作快慢、疲乏、自责、注意力和死亡念头。','同一个 2 周内几乎每天都有，与以前相比有改变。','双相、物质、甲状腺疾病。正常悲伤要结合个人经历判断。','单次或复发；轻、中、重度；伴焦虑痛苦、精神病性特征、围产期起病、季节性等。','心理治疗、抗抑郁药或两者结合，早期复诊看安全。'],
-  ['持续性抑郁障碍','Persistent depressive disorder','多数日子情绪低落，加上食欲、睡眠、精力、自信、注意力、无望感中的至少 2 项。','至少持续 2 年（儿童青少年 1 年）。|这段时间里，每次没有症状的间隔都不超过 2 个月。','重性抑郁、双相、甲减、物质。','纯恶劣心境；伴持续或间歇的重性抑郁发作。','常被当成性格。心理治疗与药物都可以有帮助。'],
+  ['重性抑郁障碍','Major depressive disorder','9 项中至少 5 项，其中必须有情绪低落或兴趣减退。其余包括食欲体重、睡眠、动作快慢、疲乏、自责、注意力和死亡念头。','同一个 2 周内几乎每天都有，与以前相比有改变。','双相、物质影响（如酒精、毒品）、甲状腺疾病。正常悲伤要结合个人经历判断。','单次或复发；轻、中、重度；伴焦虑痛苦、精神病性特征、围产期起病、季节性等。','心理治疗、抗抑郁药或两者结合，早期复诊看安全。'],
+  ['持续性抑郁障碍','Persistent depressive disorder','多数日子情绪低落，加上食欲、睡眠、精力、自信、注意力、无望感中的至少 2 项。','至少持续 2 年（儿童青少年 1 年）。|这段时间里，每次没有症状的间隔都不超过 2 个月。','重性抑郁、双相、甲减、物质影响（如酒精、毒品）。','纯恶劣心境；伴持续或间歇的重性抑郁发作。','常被当成性格。心理治疗与药物都可以有帮助。'],
   ['经前期烦躁障碍','Premenstrual dysphoric disorder','经前一周情绪波动、易怒、低落或紧张，加上躯体和行为症状，共至少 5 项。','多数月经周期都会出现，来经后几天内减轻。|连续记录两个周期，确认有这个规律。','其他障碍在经前加重。','','记录症状日记，再讨论治疗。']]],
  ['焦虑','star',[
   ['广泛性焦虑障碍','Generalized anxiety disorder','对多件事过度担心，难以控制，伴坐立不安、易疲劳、注意力差、易怒、肌肉紧张、睡眠差中至少 3 项。','多数日子都有，至少 6 个月。','甲亢、咖啡因、药物，其他焦虑障碍。','','认知行为治疗，SSRI 或 SNRI。'],
-  ['惊恐障碍','Panic disorder','反复出现没有预兆的惊恐发作，几分钟内达到顶峰，13 项症状中至少 4 项。','至少有一次发作以后，这种担心或行为改变持续了至少 1 个月。','心律失常、甲亢、哮喘、物质。','惊恐发作也可以作为其他障碍的标注。','认知行为治疗，SSRI。'],
+  ['惊恐障碍','Panic disorder','反复出现没有预兆的惊恐发作，几分钟内达到顶峰，13 项症状中至少 4 项。','至少有一次发作以后，这种担心或行为改变持续了至少 1 个月。','心律失常、甲亢、哮喘、物质影响（如酒精、毒品）。','惊恐发作也可以作为其他障碍的标注。','认知行为治疗，SSRI。'],
   ['社交焦虑障碍','Social anxiety disorder','害怕在他人注视下出丑或被否定，相关场合几乎总是引发焦虑，回避或硬撑。','一般至少 6 个月。','惊恐障碍、场所恐怖症、孤独症谱系。','仅限表演场合。','认知行为治疗，SSRI。'],
   ['场所恐怖症','Agoraphobia','害怕公共交通、开阔处、封闭处、排队或人群、独自离家中至少两类，担心出事时跑不掉。','一般至少 6 个月。','只怕某一种场合时考虑特定恐怖症。','可与惊恐障碍同时诊断。','逐级暴露，SSRI。']]],
  ['强迫与创伤','folder',[
@@ -2913,7 +2920,7 @@ const dsmGuide=[
  ['进食与睡眠','clock',[
   ['神经性贪食','Bulimia nervosa','反复暴食并感到失控，之后用不当办法抵消，自我评价过度受体重身材影响。','暴食和抵消行为平均每周都至少 1 次，持续至少 3 个月。','神经性厌食（体重明显偏低）、暴食障碍（没有抵消行为）。','按每周抵消行为的次数分轻、中、重、极重度。','认知行为治疗，查电解质和心电图。'],
   ['神经性厌食','Anorexia nervosa','限制进食使体重明显偏低，强烈害怕增重，看待自己的体形有偏差。','不设最短时长。','甲亢、消化道疾病、抑郁。','限制型、暴食清除型；成人按 BMI 分严重度。','先看躯体危险，再做营养和心理治疗。'],
-  ['失眠障碍','Insomnia disorder','入睡难、睡不稳或早醒，对睡眠不满意，有足够的睡觉机会。','每周至少 3 晚，持续至少 3 个月。','睡眠呼吸暂停、不宁腿、作息压缩、物质。','阵发性、持续性、复发性。','首选失眠认知行为治疗。']]],
+  ['失眠障碍','Insomnia disorder','入睡难、睡不稳或早醒，对睡眠不满意，有足够的睡觉机会。','每周至少 3 晚，持续至少 3 个月。','睡眠呼吸暂停、不宁腿、作息压缩、物质影响（如酒精、毒品）。','阵发性、持续性、复发性。','首选失眠认知行为治疗。']]],
  ['物质与认知','pill',[
   ['酒精使用障碍','Alcohol use disorder','失控、渴求、角色受损、危险使用、耐受、戒断等 11 项中至少 2 项。','这些表现出现在同一个 12 个月内。','焦虑、失眠、手抖可能是戒断的表现。','轻度 2–3 项，中度 4–5 项，重度 6 项及以上；早期或持续缓解。','先评估戒断风险。长期大量饮酒者不要自行突然停。'],
   ['谵妄','Delirium','注意力和意识在数小时到数天内变化，时好时坏，伴定向、记忆或感知问题。','急性起病，常在夜间加重。','感染、药物、电解质、缺氧、戒断。','活动过多型、过少型、混合型。','按急症查病因。老人突然糊涂，先想到它。'],
@@ -2922,14 +2929,14 @@ const dsmGuide=[
 // 逐条核对的要点：[达标要求, 条目…]。病程和排除另列，病程有几个条件时用竖线分开，各占一条。
 const dsmPoints={
  注意缺陷多动障碍:['注意缺陷和多动冲动两组，任一组达到 5 项（儿童 6 项）','注意：粗心，细节出错','注意：难以保持专注','注意：别人说话时像没在听','注意：做事有头无尾','注意：安排不好任务和时间','注意：逃避费脑子的事','注意：丢三落四','注意：容易被带跑','注意：日常事情转头就忘','多动：手脚小动作多','多动：该坐时坐不住','多动：乱跑，或心里静不下来','多动：难以安静地玩和休息','多动：像上了发条','多动：话多','冲动：抢着回答','冲动：难以排队等待','冲动：打断或插入别人'],
- 精神分裂症:['至少 2 项，其中至少 1 项是前三项','妄想','幻觉','言语紊乱','明显的行为紊乱或紧张症','情感平淡、意志减退','工作、人际或自理明显下降'],
- 精神分裂症样障碍:['前五项至少 2 项，其中至少 1 项是前三项','妄想','幻觉','言语紊乱','明显的行为紊乱或紧张症','情感平淡、意志减退'],
- 短暂精神病性障碍:['至少 1 项，且包含前三项之一','妄想','幻觉','言语紊乱','明显的行为紊乱或紧张症'],
- 妄想障碍:['全部符合','一个或多个妄想','从未满足精神分裂症的症状要求','除妄想的影响外，功能没有明显受损','如有心境发作，时间比妄想短'],
- 分裂情感性障碍:['全部符合','精神分裂症的活动期症状','出现这些症状的同时，也有过抑郁发作或躁狂发作'],
- '双相Ⅰ型障碍':['第 1 项必备，其余至少 3 项（只有易激惹时 4 项）','情绪持续高涨或易激惹，同时精力增加','自我评价膨胀','睡得少也不困','话多，停不下来','想法一个接一个','容易分心','目标活动增多或坐立不安','挥霍、冒险等高风险行为','功能明显受损、需要住院或伴精神病性症状'],
- '双相Ⅱ型障碍':['前三项全部符合','有过轻躁狂发作：情绪高涨或易激惹，精力增加，伴至少 3 项表现','有过重性抑郁发作','从未有过躁狂发作','轻躁狂期别人看得出变化','轻躁狂期没有明显功能损害，不需住院'],
- 环性心境障碍:['全部符合','多次出现轻躁狂症状，达不到发作标准','多次出现抑郁症状，达不到发作标准','引起痛苦或影响功能'],
+ 精神分裂症:['至少 2 项，其中至少 1 项是前三项','妄想（坚信不符合事实的事，别人讲道理也动摇不了）','幻觉（没有外界刺激却听到、看到东西，最常见的是听见有人说话）','言语紊乱（说话东拉西扯，前后接不上）','明显的行为紊乱或紧张症（举止怪异、无故激动，或僵住不动、不说话）','阴性症状：表情和情绪变少（情感平淡），做事没有动力（意志减退）','工作、人际或自理明显下降'],
+ 精神分裂症样障碍:['前五项至少 2 项，其中至少 1 项是前三项','妄想（坚信不符合事实的事，别人讲道理也动摇不了）','幻觉（没有外界刺激却听到、看到东西，最常见的是听见有人说话）','言语紊乱（说话东拉西扯，前后接不上）','明显的行为紊乱或紧张症（举止怪异、无故激动，或僵住不动、不说话）','阴性症状：表情和情绪变少（情感平淡），做事没有动力（意志减退）'],
+ 短暂精神病性障碍:['至少 1 项，且包含前三项之一','妄想（坚信不符合事实的事，别人讲道理也动摇不了）','幻觉（没有外界刺激却听到、看到东西，最常见的是听见有人说话）','言语紊乱（说话东拉西扯，前后接不上）','明显的行为紊乱或紧张症（举止怪异、无故激动，或僵住不动、不说话）'],
+ 妄想障碍:['全部符合','一个或多个妄想（坚信不符合事实的事，别人讲道理也动摇不了）','从未满足精神分裂症的症状要求（没有突出的幻觉、言语紊乱等）','除妄想的影响外，功能没有明显受损','如果有过心境发作（抑郁或躁狂），持续时间明显比妄想短'],
+ 分裂情感性障碍:['全部符合','有精神分裂症的活动期症状：妄想、幻觉、言语紊乱、行为紊乱或紧张症、阴性症状，至少 2 项，其中至少 1 项是前三项之一','在同一段没有中断的病程里，这些症状和心境发作（抑郁或躁狂）同时出现过。如果是抑郁发作，必须有情绪低落，只有兴趣减退不算'],
+ '双相Ⅰ型障碍':['第 1 项必备，其余至少 3 项（只有易激惹时 4 项）','情绪持续高涨或易激惹（一点小事就发火），同时精力增加','自我评价膨胀（觉得自己特别了不起）','睡得少也不困','话多，停不下来','想法一个接一个','容易分心','活动明显增多（工作、社交、计划一件接一件），或坐立不安','挥霍、冒险等高风险行为','功能明显受损、需要住院或伴精神病性症状（妄想、幻觉）'],
+ '双相Ⅱ型障碍':['前三项全部符合','有过轻躁狂发作：情绪高涨或易激惹（一点小事就发火），精力增加，伴至少 3 项表现（如睡得少也不困、话多、冲动花钱）','有过重性抑郁发作（连续 2 周，至少 5 项抑郁表现）','从未有过躁狂发作（满 1 周，或严重到需要住院）','轻躁狂期别人看得出变化','轻躁狂期没有明显功能损害，不需住院'],
+ 环性心境障碍:['全部符合','多次出现轻躁狂症状（情绪高涨、精力旺盛、睡得少等），达不到发作标准','多次出现抑郁症状（情绪低落、没兴趣、疲乏等），达不到发作标准','引起痛苦或影响功能'],
  重性抑郁障碍:['至少 5 项，其中必须有第 1 或第 2 项','几乎每天情绪低落','对几乎所有活动失去兴趣或乐趣','食欲或体重明显改变','失眠或睡得过多','动作言语变慢或坐立不安，别人看得出','疲乏、没有精力','觉得自己没有价值，过分自责','难以集中注意力，犹豫不决','反复想到死亡，或有自杀想法、计划、行为','引起明显痛苦或功能受损'],
  持续性抑郁障碍:['第 1 项必备，第 2 至 7 项至少 2 项','多数日子的大部分时间情绪低落','食欲差或吃得过多','失眠或睡得过多','精力差、容易累','自信心低','难以集中注意力或做决定','感到无望','引起痛苦或影响功能'],
  经前期烦躁障碍:['合计至少 5 项，前四项至少 1 项','情绪波动大','易怒或人际冲突增多','情绪低落、无望、自责','紧张、焦虑','兴趣下降','难以集中注意力','乏力','食欲改变或特别想吃某样东西','睡得过多或失眠','感到失控','乳房胀痛、腹胀等躯体不适'],
@@ -2946,14 +2953,14 @@ const dsmPoints={
  神经性厌食:['全部符合','限制进食，体重明显偏低','强烈害怕增重，或持续阻碍体重增加','看待自己体形有偏差，或不承认低体重的危险'],
  失眠障碍:['第 1 至 3 项至少 1 项，后两项符合','入睡困难','夜里反复醒来或再难入睡','早醒后睡不着','有足够的睡觉机会','引起痛苦或影响白天功能'],
  酒精使用障碍:['至少 2 项；2–3 项轻度，4–5 项中度，6 项及以上重度','喝得比打算的多或久','想减量却做不到','在找酒、喝酒和醒酒上花很多时间','渴求喝酒','耽误工作、学业或家务','人际出问题仍继续喝','放弃重要活动','在危险场合反复喝','知道伤身体或心理仍继续喝','耐受：需要喝更多，或同样的量不管用','戒断：停酒后手抖、出汗、心慌，或靠喝酒缓解'],
- 谵妄:['全部符合','注意力和对周围的觉察下降','与平时相比是新变化，一天里时好时坏','另有记忆、定向、语言或感知问题','有躯体疾病、物质或药物的证据'],
+ 谵妄:['全部符合','注意力和对周围的觉察下降','与平时相比是新变化，一天里时好时坏','另有记忆、定向、语言或感知问题','有证据说明是躯体疾病、酒精等物质或药物引起的'],
  重度神经认知障碍:['全部符合','记忆、语言、执行等至少一方面比以前明显下降','知情人或测验能证实','日常事务需要别人帮忙']
 };
 let dsmTab=0,dsmPick=0;
 // 从诊断目录跳到对应条目。
 function dsmFind(name){
   const key=name.replace(/（.*/,'');
-  for(let i=1;i<dsmGuide.length;i++){const j=dsmGuide[i][2].findIndex(r=>r[0]===key);if(j>=0)return [i,j];}
+  for(let i=1;i<wordTab;i++){const j=dsmGuide[i][2].findIndex(r=>r[0]===key);if(j>=0)return [i,j];}
   return null;
 }
 // 每种诊断怎么算够数：[标题, 从第几条, 到第几条, 至少几条]，0 表示不单独要求。没写在这里的要全部符合。
@@ -3020,7 +3027,8 @@ function factList(){
 const dsmFacts=()=>state.phase==='visit'?`<aside class="dsm-facts" aria-label="临床资料"><h4>临床资料</h4>${factList()}</aside>`:'';
 function dsmBody(row){
   const text=(label,t)=>t?`<section><b>${label}</b><p>${t}</p></section>`:'';
-  return `<h3>${row[0]}</h3><small lang="en">${row[1]}</small>`+(dsmTab===0?(row.labels||['怎么问','追问什么','还要排查','记录要点','下一步']).map((l,i)=>text(l,row[i+2])).join(''):dsmSheet(row)+text('标注说明',row[5])+text('治疗方向',row[6]));
+  if(dsmTab===wordTab)return `<h3>${row[0]}</h3><p class="word-lead">${row[1]}</p>`+row[2].map(([w,t])=>`<section class="word" data-word="${w}"><b>${w}</b><p>${t}</p></section>`).join('');
+  return `<h3>${row[0]}</h3><small lang="en">${row[1]}</small>`+(dsmTab===0?(row.labels||['怎么问','追问什么','还要排查','记录要点','下一步']).map((l,i)=>text(l,row[i+2])).join(''):text('主要表现',row[2])+dsmSheet(row)+text('标注说明',row[5])+text('治疗方向',row[6]));
 }
 function tickDsm(i){
   // 弹窗开着勾的是手册里的条目，否则是病历旁边那一页。
@@ -3031,26 +3039,26 @@ function tickDsm(i){
   (book?dialog:$('clipboard')).querySelector(`[data-do="dsmTick:${i}"]`)?.focus({preventScroll:true});
 }
 // 条目跟着诊断开放。没有对应病例的条目，精神心理到 2 级再出现。
-const dsmOpen=(i,j)=>i===0||(n=>n?availableDx(n):levelOf(2)>=2)(diagnoses.find(n=>n.replace(/（.*/,'')===dsmGuide[i][2][j][0]));
+const dsmOpen=(i,j)=>i===0||i===wordTab||(n=>n?availableDx(n):levelOf(2)>=2)(diagnoses.find(n=>n.replace(/（.*/,'')===dsmGuide[i][2][j][0]));
 const dsmTabOpen=i=>dsmGuide[i][2].some((_,j)=>dsmOpen(i,j));
 function showDsm(){
   if(!dsmTabOpen(dsmTab))dsmTab=0;
   if(!dsmGuide[dsmTab][2][dsmPick]||!dsmOpen(dsmTab,dsmPick))dsmPick=dsmGuide[dsmTab][2].findIndex((_,j)=>dsmOpen(dsmTab,j));
   const row=dsmGuide[dsmTab][2][dsmPick]||dsmGuide[dsmTab][2][0];
-  panel(icon('book')+'手册',`${bookTabs(2)}<nav class="range-tabs" aria-label="诊断分类">${dsmGuide.map(([n],i)=>!dsmTabOpen(i)?'':`<button type="button" data-do="dsm:${i}" aria-pressed="${i===dsmTab}">${n}</button>`).join('')}</nav>
-   <div class="dsm ${state.phase==='visit'?'with-facts':''}"><nav aria-label="条目">${dsmGuide[dsmTab][2].map(([n],i)=>!dsmOpen(dsmTab,i)?'':`<button type="button" data-do="dsmItem:${i}" aria-pressed="${i===dsmPick}">${n}</button>`).join('')}</nav>
-   <article>${dsmBody(row)}</article>${dsmFacts()}</div>`,'book-modal dsm-book','<small>来源：DSM-5</small>',bookFrom||'close');
+  panel(icon('book')+'手册',`${bookTabs(2)}<nav class="range-tabs" aria-label="诊断分类">${[0,wordTab,...dsmGuide.keys()].filter((i,k)=>(k<2||i&&i!==wordTab)&&dsmTabOpen(i)).map(i=>`<button type="button" data-do="dsm:${i}" aria-pressed="${i===dsmTab}">${dsmGuide[i][0]}</button>`).join('')}</nav>
+   <div class="dsm ${state.phase==='visit'&&dsmTab!==wordTab?'with-facts':''}"><nav aria-label="条目">${dsmGuide[dsmTab][2].map(([n],i)=>!dsmOpen(dsmTab,i)?'':`<button type="button" data-do="dsmItem:${i}" aria-pressed="${i===dsmPick}">${n}</button>`).join('')}</nav>
+   <article>${dsmBody(row)}</article>${dsmTab===wordTab?'':dsmFacts()}</div>`,'book-modal dsm-book','<small>来源：DSM-5</small>',bookFrom||'close');
 }
 
 // 接诊时病历夹可以翻到「诊断条件」：先是目录，点开条目后逐条勾选，左边照常问诊。换一位患者就翻回病历。
 let sideFor=0,sideLast=0,sideRow=null,sideFactsOn=false;
-const canSide=()=>state.phase==='visit'&&known(2)&&dsmGuide.some((_,i)=>i&&dsmTabOpen(i));
+const canSide=()=>state.phase==='visit'&&known(2)&&dsmGuide.some((_,i)=>i&&i<wordTab&&dsmTabOpen(i));
 const sideOpen=()=>canSide()&&sideFor===number();
 const sideTop=()=>{const el=$('clipboard').querySelector('.side-dsm');if(el)el.scrollTop=0;};
 const sideTabs=()=>{const on=sideOpen();return `<nav class="side-tabs" aria-label="病历夹">${btn('side:chart',icon('cross')+'门诊病历',on?'':'current')}${btn('side:dsm',icon('ask')+'精神诊断条件',on?'current':'')}</nav>`;};
 function sideDsm(){
   const row=sideRow&&dsmOpen(...sideRow)?dsmGuide[sideRow[0]][2][sideRow[1]]:null;
-  if(!row)return `<div class="side-dsm">${dsmGuide.map(([group,,list],i)=>!i||!dsmTabOpen(i)?'':`<h4>${group}</h4><div class="side-list">${list.map(([n],j)=>{
+  if(!row)return `<div class="side-dsm">${dsmGuide.map(([group,,list],i)=>!i||i===wordTab||!dsmTabOpen(i)?'':`<h4>${group}</h4><div class="side-list">${list.map(([n],j)=>{
     const got=state.visit.dsm?.[n]?.length;
     return dsmOpen(i,j)?btn(`sidePick:${i}-${j}`,`<span>${n}</span>${got?`<small>已符合 ${got} 项</small>`:''}`):'';}).join('')}</div>`).join('')}</div>`;
   return `<div class="side-head">${btn('sideList','‹ 目录','text-btn')}<b>${row[0]}</b>${btn('sideFacts','临床资料 '+(sideFactsOn?'▴':'▾'),'text-btn')}</div>
@@ -4868,7 +4876,7 @@ function showRanges(){
   panel(icon('book')+'手册',`${bookTabs(1)}<nav class="range-tabs" aria-label="指标分类">${indicatorGroups.map(([n,img],i)=>!rangeOpen(i)?'':`<button type="button" data-do="range:${i}" aria-pressed="${i===rangeTab}">${icon(img)}${n}</button>`).join('')}</nav>
     <div class="ranges"><h3>${name}</h3>${rows.map(([label,value,tip])=>`<div class="range"><b>${label}</b><strong>${value}</strong>${mine[label]?`<em>${patient()[0]} ${mine[label]}</em>`:''}<p>${tip}</p></div>`).join('')}<small>${from}</small></div>`,'book-modal range-book','<small>成人一般参考，以实际检验单上的范围为准。仅供游戏学习。</small>',bookFrom||'close');
 }
-const bookTabs=i=>`<nav class="book-tabs" aria-label="手册">${btn('book',icon('pill')+'药品',i?'':'current')}${btn('ranges',icon('heart')+'指标范围',i===1?'current':'')}${btn('labGuide',icon('lab')+'检查介绍',i===3?'current':'')}${known(2)?btn('dsm',icon('ask')+'精神诊断',i===2?'current':''):''}</nav>`;
+const bookTabs=i=>`<nav class="book-tabs" aria-label="手册">${btn('book',icon('pill')+'药品',i?'':'current')}${btn('ranges',icon('heart')+'指标范围',i===1?'current':'')}${btn('labGuide',icon('lab')+'检查介绍',i===3?'current':'')}${known(2)?btn('dsm',icon('ask')+'精神诊断',i===2?'current':''):''}${btn('find',icon('find')+'搜索',i===5?'current':'')}</nav>`;
 
 </script>
 <script>
@@ -5135,7 +5143,7 @@ const stepSounds=[[/充气/,'pump'],[/放气/,'release'],[/体温|血氧|读数|
 const stepSound=(name,lungs)=>lungs?'breath':stepSounds.find(([t])=>t.test(name))?.[1]||'tick';
 // 其余按钮按操作分类。检查、签字、救护车在各自的流程里出声。
 const buttonSounds={close:'back',cancel:'back',chart:'back',returnBook:'back',result:'back',archive:'back',home:'back',career:'back',editDx:'back',
-  book:'page',examBook:'page',examPage:'page',examBack:'back',ranges:'page',labGuide:'page',guideTab:'page',guidePick:'page',range:'page',read:'page',reread:'page',folk:'page',ledgerTab:'page',shelf:'page',drug:'page',compareDrug:'page',filter:'page',dsm:'page',dsmItem:'page',side:'page',sideList:'back',sidePick:'page',sideFacts:'soft',chapter:'page',handbook:'page',journal:'page',log:'page',past:'page',nextLesson:'page',prevLesson:'page',lesson:'page',refs:'page',sources:'page',turnPage:'soft',story:'page',
+  book:'page',examBook:'page',examPage:'page',examBack:'back',ranges:'page',labGuide:'page',guideTab:'page',guidePick:'page',range:'page',read:'page',reread:'page',folk:'page',ledgerTab:'page',shelf:'page',drug:'page',compareDrug:'page',filter:'page',dsm:'page',dsmItem:'page',find:'page',findGo:'page',side:'page',sideList:'back',sidePick:'page',sideFacts:'soft',chapter:'page',handbook:'page',journal:'page',log:'page',past:'page',nextLesson:'page',prevLesson:'page',lesson:'page',refs:'page',sources:'page',turnPage:'soft',story:'page',
   menu:'open',diagnose:'open',settings:'open',labs:'soft',office:'open',queue:'open',perk:'open',begin:'lock',chatSend:'tick',verdictDone:'page',closingDone:'page',shift:'lock',welcome:'lock',lockDx:'lock',choose:'lock',scaleDone:'tick',judge:'tick',treat:'tick',probe:'tick',aid:'tick',dsmTick:'tick',buyClear:'coin',buy:'coin',finishLesson:'soft',dial:'dial',ambulance:'startle',sendCar:'siren',
   sensor:'',sign:'',pet:'',getCat:'coin',getNest:'coin',nameCat:'lock',cheered:'lock'};
 document.addEventListener('click',e=>{
@@ -8878,6 +8886,8 @@ function procedureRoute(op,id){
     case 'sidePick':if(sideOpen()){sideRow=id.split('-').map(Number);renderChart();sideTop();}break;
     case 'sideFacts':if(sideOpen()){sideFactsOn=!sideFactsOn;renderChart();}break;
     case 'dsmTick':tickDsm(n);break;
+    case 'find':showFind();break;
+    case 'findGo':openFound(id);break;
     case 'dsmItem':dsmPick=n;showDsm();break;
     case 'dsmOf':{const [a,b]=dsmFind(id);dsmTab=a;dsmPick=b;bookFrom='diagnose';showDsm();break;}
     default:return false;
@@ -9613,11 +9623,115 @@ return Object.assign(show,{device});
 
 </script>
 <script>
+// 手册：名词解释和搜索。
+// 手册里的「名词解释」：诊断条件里用到的说法都在这里查。每页：[标题, 说明, [名词, 意思]…]。永远放在 dsmGuide 的最后一组。
+dsmGuide.push(['名词解释','book',[
+ ['精神分裂症的活动期症状','指精神分裂症正在明显发作时的五类表现。要有至少 2 类，每类在 1 个月里的大部分时间都在，并且至少 1 类是妄想、幻觉或言语紊乱。治疗有效时可以不满 1 个月。',[
+  ['妄想','坚信不符合事实的事，别人拿出证据也动摇不了。例如认定邻居在监视自己，或者觉得电视里的话是专门说给自己听的。'],
+  ['幻觉','没有外界刺激，却真切地听到、看到或感到什么。最常见的是幻听，例如听见有人议论自己。刚要睡着或刚醒时偶尔出现的不算。'],
+  ['言语紊乱','说话东拉西扯、答非所问，前后接不上，严重时别人完全听不懂。它反映的是思维混乱，不是口齿不清。'],
+  ['行为紊乱或紧张症','行为紊乱是举止明显反常，例如无故激动、大热天穿棉袄，或者日常小事也做不成。紧张症是动作和反应异常，例如长时间僵住不动、不说话、不理人。'],
+  ['阴性症状','原来有的能力减少了。最常见的是情感平淡（表情少，语调没有起伏）和意志减退（做事没有动力，洗漱、工作都懒得做）。'],
+  ['命令性幻听','听见有声音命令自己做事。内容涉及伤害自己或别人时，按紧急情况处理。']]],
+ ['心境发作（抑郁或躁狂）','一段明显的情绪异常期，和平时的自己不一样，并且要满足一定的天数和症状数。它不是普通的心情好坏。',[
+  ['重性抑郁发作','连续至少 2 周，下面 9 项里几乎每天都有至少 5 项，其中必须有前两项之一：情绪低落，对什么都没兴趣，食欲或体重改变，睡不着或睡太多，动作变慢或坐立不安，疲乏，觉得自己没有价值或过分自责，注意力差，反复想到死亡。'],
+  ['躁狂发作','至少 1 周（严重到需要住院时不限天数），情绪异常高涨或易激惹，同时精力特别旺盛。还要有至少 3 项：觉得自己特别了不起，睡得少也不困，话多，想法一个接一个，容易分心，活动明显增多，冲动花钱或冒险。只有易激惹时要 4 项。工作和生活会明显受影响。'],
+  ['轻躁狂发作','表现和躁狂一样，但程度较轻，至少连续 4 天。别人看得出变化，工作和生活没有明显受损，不需要住院，也没有妄想或幻觉。'],
+  ['易激惹','很容易烦躁、发火，一点小事就能引起强烈反应。'],
+  ['混合特征','同一次发作里，抑郁和躁狂的表现同时出现。例如情绪很低落，脑子却停不下来。'],
+  ['快速循环型','12 个月里至少有 4 次抑郁、躁狂或轻躁狂发作。'],
+  ['精神病性特征','抑郁或躁狂发作时，同时出现妄想或幻觉。情绪恢复以后，它们也跟着消失。'],
+  ['恶劣心境','长期情绪低落，程度比抑郁发作轻，但能持续两年以上。']]],
+ ['病程的几个阶段','病程是疾病从开始到现在的经过。许多诊断的症状差不多，区别就在持续了多久、中间有没有好转。',[
+  ['前驱期','明显发作之前的阶段。人慢慢变得孤僻、多疑、不爱收拾自己，还没有明显的妄想或幻觉。'],
+  ['活动期','妄想、幻觉、言语紊乱等症状最明显的阶段。'],
+  ['残留期','明显发作过去以后的阶段。妄想和幻觉减轻了，但可能还有情感平淡、不愿出门、想法古怪等表现。'],
+  ['总病程','前驱期、活动期和残留期加在一起的时间。精神分裂症看总病程满不满 6 个月，分裂情感性障碍看心境发作有没有占总病程的大部分。'],
+  ['缓解期','症状基本消失的阶段。问病史时要问清中间有没有完全好过、好了多久。'],
+  ['自知力','患者能不能认识到自己的想法或表现是疾病引起的。自知力差时，患者常常不愿意看病和吃药。']]],
+ ['焦虑、强迫与创伤','这几类障碍里常见的说法。',[
+  ['惊恐发作','突然一阵强烈的害怕，几分钟内到顶，伴心慌、出汗、发抖、喘不上气，常以为自己要死了。'],
+  ['回避行为','躲开会引起害怕或痛苦的人、地方和话题。当时舒服一些，时间长了生活范围会越来越小。'],
+  ['强迫观念','反复闯进脑子的念头或画面，自己不想要，也觉得难受，却赶不走。例如总担心手上有细菌。'],
+  ['强迫行为','为了减轻焦虑反复做的动作或默念，例如反复洗手、检查门锁。做完轻松一会儿，又得再做。'],
+  ['闯入性症状','创伤的画面、噩梦或身体反应不受控制地冒出来，像又经历了一遍。'],
+  ['解离','感觉和自己或周围隔开了，例如像在旁边看着自己，或者觉得四周不真实。'],
+  ['过度警觉','总觉得有危险，时刻留意周围，放松不下来，听到一点声响也会吓一跳。']]],
+ ['物质、进食与认知','物质指酒精、烟草、毒品，以及没有按医嘱使用的药物。',[
+  ['物质影响','酒精、毒品或药物本身也能引起妄想、焦虑、情绪低落等症状，停用后多半会减轻。下精神科诊断以前要先排除。'],
+  ['戒断','长期使用以后突然停下或减量，出现手抖、出汗、心慌、睡不着等不适。'],
+  ['震颤谵妄','严重的酒精戒断反应，意识混乱、发抖、发热，可能看见不存在的东西。有生命危险，要立即送急诊。'],
+  ['耐受','用久了以后，要用更多才有原来的效果，或者同样的量不管用了。'],
+  ['渴求','非常想喝酒或用某种物质，很难去想别的事。'],
+  ['暴食','一段时间内吃下明显过多的食物，并且觉得停不下来。'],
+  ['抵消行为','暴食以后，为了不长胖而采取的不当办法，对身体有害。'],
+  ['谵妄','几小时到几天内突然变糊涂，注意力差，时好时坏。多半由感染、药物、电解质紊乱等引起，要按急症查原因。']]],
+ ['治疗里的说法','治疗方向里常见的药物类别和心理治疗。',[
+  ['抗抑郁药','治疗抑郁和多种焦虑障碍的药，一般要 2 至 4 周才明显起效，不能自己突然停。SSRI（如舍曲林）和 SNRI（如文拉法辛）是其中常用的两类。'],
+  ['抗精神病药','减轻妄想和幻觉的药，也可以用于躁狂。要留意体重、血糖和手抖等反应。'],
+  ['心境稳定剂','控制和预防躁狂、抑郁反复发作的药，例如碳酸锂。有些需要定期抽血。'],
+  ['苯二氮卓类','起效快的镇静药，例如劳拉西泮。久用会产生依赖，一般只短期使用。'],
+  ['停药反应','突然停药或减得太快时出现的头晕、恶心、烦躁等不适，慢慢减量可以减少。'],
+  ['认知行为治疗','一种心理治疗。帮患者找出让自己难受的想法和做法，再一步步练习改变。'],
+  ['暴露与反应预防','治疗强迫症的方法。由治疗师陪着，逐步接触害怕的事，同时忍住不做强迫行为。'],
+  ['逐级暴露','从不太害怕的场合开始，一步步去面对，直到不再那么怕。'],
+  ['支持性会谈','认真听患者说，肯定对方的感受，一起想能做的事。']]]]]);
+const wordTab=dsmGuide.length-1;
+
+/* 搜索：药品、指标、检查、精神诊断和名词一起找，只列现在翻得到的。每条：[类别, 名称, 内容, 打开的位置] */
+let findText='';
+const plain=t=>String(t||'').replace(/\|/g,' ').replace(/<[^>]*>/g,'');
+function findRows(){
+  const rows=[];
+  if(known(2)){
+    dsmGuide[wordTab][2].forEach(([name,lead,words],j)=>{rows.push(['名词',name,lead+' '+words.map(w=>w[0]).join('、'),`dsm-${wordTab}-${j}`]);words.forEach(([w,t],k)=>rows.push(['名词',w,t,`dsm-${wordTab}-${j}-${k}`]));});
+    dsmGuide.forEach(([,,list],i)=>i!==wordTab&&list.forEach((r,j)=>dsmOpen(i,j)&&rows.push([i?'精神诊断':'面谈方法',r[0],[r[2],...(dsmPoints[r[0]]||[]).slice(1),...r.slice(3),r[1]].filter(x=>typeof x==='string').join(' '),`dsm-${i}-${j}`])));
+  }
+  drugs.filter(availableDrug).forEach(d=>rows.push(['药品',d.cn,[d.use,d.type,d.guide,d.risk,d.en].join(' '),'drug-'+d.id]));
+  indicatorGroups.forEach(([,,every],i)=>rangeOpen(i)&&every.filter(r=>!rangeNeeds[r[0]]||rangeNeeds[r[0]].some(known)).forEach(r=>rows.push(['指标',r[0],r[1]+'　'+r[2],'range-'+i])));
+  labTabs.forEach((_,i)=>guideRows(i).forEach(([id,name,text],k)=>rows.push(['检查',name,text.join(' '),`lab-${i}-${k}`])));
+  return rows;
+}
+// 名称对上的排前面，其次是内容里提到的。几个词用空格隔开时要都有。
+function findIn(text){
+  const words=text.trim().toLowerCase().split(/\s+/).filter(Boolean);if(!words.length)return [];
+  return findRows().map(r=>{
+    const name=r[1].toLowerCase(),body=plain(r[2]).toLowerCase();
+    if(!words.every(w=>name.includes(w)||body.includes(w)))return null;
+    return [name===words.join(' ')?0:words.every(w=>name.includes(w))?1:words.some(w=>name.includes(w))?2:3,r,words];
+  }).filter(Boolean).sort((a,b)=>a[0]-b[0]);
+}
+function snippet(text,words){
+  const t=plain(text),at=words.map(w=>t.toLowerCase().indexOf(w)).filter(i=>i>=0)[0]??0,from=at<34?0:at-16;
+  return (from?'…':'')+t.slice(from,from+76)+(t.length>from+76?'…':'');
+}
+function updateFind(){
+  const found=findIn(findText),list=$('findList');
+  $('findCount').textContent=findText.trim()?found.length+' 条':'';
+  list.innerHTML=found.map(([,r,words])=>`<button type="button" data-do="findGo:${r[3]}"><em>${r[0]}</em><b>${r[1]}</b><span>${snippet(r[2],words)}</span></button>`).join('')||(findText.trim()?'<p>没有找到，换个说法试试。</p>':'');
+}
+function showFind(){
+  panel(icon('book')+'手册',`${bookTabs(5)}<div class="search"><input id="findBox" type="search" maxlength="30" placeholder="搜病名、症状、名词、药品…" aria-label="搜索手册"><span id="findCount"></span></div><div class="find-list" id="findList"></div>`,'book-modal range-book','<small>仅供游戏学习，真实情况请咨询医生。</small>',bookFrom||'close');
+  const box=$('findBox');box.value=findText;box.oninput=()=>{findText=box.value;updateFind();$('findList').scrollTop=0;};
+  updateFind();if(!mobile())box.focus();
+}
+function openFound(id){
+  const [kind,a,b,c]=id.split('-');
+  if(kind==='dsm'){
+    dsmTab=+a;dsmPick=+b;showDsm();
+    if(c!=null){const el=dialog.querySelectorAll('.dsm .word')[+c];el?.scrollIntoView({block:'center'});el?.classList.add('found');}
+  }else if(kind==='range'){rangeTab=+a;showRanges();}
+  else if(kind==='lab'){guideTab=+a;guidePick=guideRows(+a)[+b]?.[0]||'';showLabGuide();}
+  else{selected=id.slice(5);filter=-1;query='';showBook();}
+}
+
+</script>
+<script>
 // 术语着色：面板和病历里的医学名词统一换成 .term 的颜色。按钮、标题、表格和量表原文不动。
 const termWords=[
- ...diagnoses.map(n=>n.replace(/^疑似|（.*/g,'')),...drugs.map(d=>d.cn),...dsmGuide.slice(1).flatMap(g=>g[2].map(r=>r[0])),
+ ...diagnoses.map(n=>n.replace(/^疑似|（.*/g,'')),...drugs.map(d=>d.cn),...dsmGuide.slice(1,-1).flatMap(g=>g[2].map(r=>r[0])),
  ...labCatalog.map(l=>l[1]).filter(n=>!/部位|心电图/.test(n)),
- ...`主诉 既往史 家族史 病程 自知力 妄想 幻觉 幻听 幻视 言语紊乱 行为紊乱 紧张症 阴性症状 情感平淡 意志减退 思维奔逸 强迫观念 强迫行为 闯入性记忆 解离 惊跳反应 过度警觉 回避行为 躁狂 轻躁狂 躁狂发作 轻躁狂发作 心境发作 抑郁发作 重性抑郁发作 轻躁狂症状 抑郁症状 孤独症谱系 暴食障碍 甲状腺功能减退 惊恐发作 戒断 耐受 渴求 震颤谵妄 自杀想法 自伤 暴食 补偿行为 体像 物质使用
+ ...`主诉 既往史 家族史 病程 自知力 妄想 幻觉 幻听 幻视 言语紊乱 行为紊乱 紧张症 阴性症状 情感平淡 意志减退 思维奔逸 强迫观念 强迫行为 闯入性记忆 解离 惊跳反应 过度警觉 回避行为 躁狂 轻躁狂 躁狂发作 轻躁狂发作 心境发作 抑郁发作 重性抑郁发作 心境发作（抑郁或躁狂） 活动期症状 活动期 残留期 前驱期 精神病性症状 精神病性特征 易激惹 混合特征 快速循环型 抵消行为 命令性幻听 物质影响 恶劣心境 逐级暴露 心境障碍 心境障碍（抑郁或双相） 轻躁狂症状 抑郁症状 孤独症谱系 暴食障碍 甲状腺功能减退 惊恐发作 戒断 耐受 渴求 震颤谵妄 自杀想法 自伤 暴食 补偿行为 体像 物质使用
  脓性渗出 扁桃体渗出 颈前淋巴结 颌下淋巴结 淋巴结 鼻黏膜 结膜 睑结膜 角膜 眼睑 睑缘 睫毛 瞳孔 对光反应 鼓膜 外耳道 耵聍 音叉 骨导 气导 荧光素染色 牙釉质 腮腺 黏膜 水疱 风团 脓疱 丘疹 红斑 鳞屑 菌丝 孢子 皮屑镜检 真菌镜检
  啰音 哮鸣音 呼吸音 实变 肺底 平卧困难 反跳痛 压痛 叩击痛 肌紧张 肠鸣音 粪块 脱水 黑便 便血 水样便 压榨样胸痛 压榨感 放射痛 冷汗 反酸 烧心 警报症状 警报信号 水肿 心悸 胸闷 气促 发绀 窦性心律 窦性心动过速 窦性心动过缓 T波低平 ST段抬高 ST段
  肌力 肌强直 反射亢进 踝阵挛 阵挛 共济失调 震颤 粗大震颤 局灶神经缺损 神经系统症状 颈软 颈部抵抗 直腿抬高试验 屈腕试验 会阴麻木 鞍区麻木 尿潴留 残余尿 骨性压痛点 跖趾关节 渥太华踝关节规则 Centor评分
@@ -9627,7 +9741,7 @@ const termWords=[
 // 日常也这么说的词不标。
 const plainWords=new Set(['失眠','激素','水肿']);
 const termRule=new RegExp([...new Set(termWords)].filter(w=>!plainWords.has(w)).sort((a,b)=>b.length-a.length).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g');
-const termSkip='button:not(.entry):not(.dsm-check button),h1,h2,h3,h4,table,nav,a,input,textarea,label,.term,.panel-top,.foot,.town-strip,.sheet-list,.scale-key,.sheet-source,.chip,.vitals,.type-line,small,dt';
+const termSkip='.word>b,button:not(.entry):not(.dsm-check button),h1,h2,h3,h4,table,nav,a,input,textarea,label,.term,.panel-top,.foot,.town-strip,.sheet-list,.scale-key,.sheet-source,.chip,.vitals,.type-line,small,dt';
 function paintTerms(root){
   const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),found=[];
   while(walk.nextNode()){
