@@ -527,7 +527,7 @@ function prepareCast(){
 function castFor(id){
   // 有的来法连身份也不同，例如产后天数。
   const dressed=x=>{const job=variants[id]?.[x.mods.variant]?.job;return job?{...x,person:[...x.person.slice(0,3),job]}:x;};
-  const portraits=new Set([...state.line.map(x=>cases[x].p),...state.cast.map(c=>c?.face)]);
+  const portraits=new Set(state.cast.map(c=>c?.face));
   const names=new Set(state.history.slice(-60).map(h=>recordPatient(h)[0]));
   const pick=a=>a[Math.floor(Math.random()*a.length)],manners=state.cast.map(c=>c?.manner).filter(Boolean);
     // 首班按教程走，之后每个人都抽一些变化。
@@ -535,18 +535,17 @@ function castFor(id){
     const prior=state.history.filter(h=>h.id===id),c=cases[id],base=baseOf(id);
     // 儿科站在后面的是家长，按原来那位的年龄和性别挑。
     if(c.child){
-      const [,sex,age]=patients[c.p],face=pick(facesFor(sex,age,c,portraits))??c.p;portraits.add(face);
-      return dressed({person:base,face,ask:c.ask,order:shuffle([0,1,2]),mods:dealMods(id,c.say)});
+      const [,sex,age]=patients[c.p],face=faceFor(sex,age,c,id,portraits)??c.p,mods=dealMods(id,c.say);portraits.add(face);
+      return dressed({person:base,face,kid:kidFace({...c,main:mods.main||c.main},id,true),ask:c.ask,order:shuffle([0,1,2]),mods});
     }
-    // 最早的十二位第一次来用自己的画像，其他人按年龄挑。
+    // 剧情里露过脸的人用自己的画像，其他人按年龄和性别抽。
     if(!prior.length){
-      const face=c.who?pick(facesFor(base[1],base[2],c,portraits))??c.p:c.p===6?jiangFaces.find(i=>!portraits.has(i))??jiangFaces[0]:c.p;portraits.add(face);
+      const face=base[0]==='陈宇航'?c.p:base[0]==='蒋国强'?jiangFaces.find(i=>!portraits.has(i))??jiangFaces[0]:faceFor(base[1],base[2],c,id,portraits)??c.p;portraits.add(face);
       return dressed({person:base,face,ask:c.ask,order:shuffle([0,1,2]),mods:dealMods(id,c.say)});
     }
-    portraits.delete(c.p);
     const previous=prior.at(-1).face??c.p;
     const age=Math.max(Math.min(18,base[2]),base[2]+Math.floor(Math.random()*13)-6);
-    const face=pick(facesFor(base[1],age,c,new Set([...portraits,previous])))??c.p;
+    const face=faceFor(base[1],age,c,id,new Set([...portraits,previous]))??c.p;
     portraits.add(face);
     let name;
     do{

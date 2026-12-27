@@ -35,11 +35,11 @@ async function prepareArt(){
 /* The clinic room */
 const gearArt=[
  ()=>sprite('computer',330,606),()=>sprite('monitor',783,474),()=>sprite('microscope',1122,618),()=>sprite('markers',318,798),
- ()=>sprite('board',450,372),()=>sprite('observe',609,396),()=>sprite('certificate',639,255),()=>sprite('stethoscope',1074,249),
+ ()=>sprite('board',450,372),()=>sprite('observe',600,396),()=>sprite('certificate',639,255),()=>sprite('stethoscope',1074,249),
  // 后买的设备。先画靠墙和地上的，地上的大件下半截被桌子挡住。
  ()=>sprite('gear-slit',952,629),()=>sprite('gear-recorders',806,806),()=>'',()=>behindDesk('gear-echo',1240,512),()=>sprite('gear-cuff',624,782),
- ()=>behindDesk('gear-ecg',1408,572),()=>sprite('gear-dr',532,640),()=>sprite('gear-radio',783,54),()=>behindDesk('gear-cart',812,574),
- ()=>sprite('gear-aed',768,302),()=>sprite('gear-power',1236,742),()=>sprite('gear-remote',428,204),()=>behindDesk('gear-fridge',1540,566)
+ ()=>behindDesk('gear-ecg',1408,572),()=>sprite('gear-dr',532,640),()=>sprite('gear-radio',783,33),()=>behindDesk('gear-cart',812,574),
+ ()=>sprite('gear-aed',762,352),()=>sprite('gear-power',1236,742),()=>sprite('gear-remote',428,204),()=>behindDesk('gear-fridge',1540,566)
 ];
 // 动态血压和动态心电的两个小盒子画在一张图里，买了哪个都放出来。
 const gearOrder=[0,1,2,3,4,5,6,7,19,15,17,16,11,13,20,14,8,12,9,18];

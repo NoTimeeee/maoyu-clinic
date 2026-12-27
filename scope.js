@@ -243,11 +243,16 @@ const dur={press:.65,rebound:1,listen:1.5,hammer:1,torch:.9,scope:1.3,lens:1,swa
 /* 查体：每一项点哪里、用什么。text 是这位患者的结果，画面跟着变，例如抖不抖、抬到多少度。 */
 const at=(map,pts,tool='press',o={})=>({map,pts,tool,o});
 const quad=[[92,52],[148,52],[148,106],[92,106]],lungF=[[92,54],[148,54],[88,92],[152,92]],valves=[[106,50],[134,50],[126,82],[144,92]];
+// 病例编号 → [哪几项, 部位, 位置, 是否画另一侧]：体癣在大腿内侧，带状疱疹在右腰背，静脉血栓在左小腿，银屑病在肘和膝。
+const skinSpots={31:[/形态|中央|分布/,'stand',[[112,100]]],32:[/分布|皮损|触碰/,'back',[[148,96]]],89:[/皮肤/,'leg',[[98,70]],1],110:[/肘膝|刮除/,'stand',[[94,62],[112,112]]]};
 function rowView(title,name,text=''){
   const has=re=>re.test(name),sore=/痛/.test(name+text)&&!/^无|不痛|无压痛|均无|无疼痛|阴性/.test(text)&&/痛|阳性/.test(text);
   if(/外阴|直肠|妇科|阴囊/.test(title)&&!/耻骨|腹/.test(name)||has(/肛周/))return null;
   const heart={heart:1,sound:'heart',beat:1.4,uneven:/不齐|不等|提前/.test(text),slow:/3\d 次/.test(text),murmur:/杂音/.test(text)&&!/无杂音|未闻/.test(text)};
   const lung={sound:'breath',wheeze:/哮鸣/.test(text)&&!/无哮/.test(text),crackle:/湿啰/.test(text)&&!/未闻/.test(text),weak:/低|减弱/.test(text)};
+  // 皮疹不长在手上的，画到长的地方。
+  const rash=skinSpots[current().source];
+  if(rash&&has(rash[0]))return {...at(rash[1],rash[2],has(/触碰/)?'swab':'lens'),...(rash[3]?{flip:rash[2].map(()=>1)}:{})};
   // 腹部
   if(has(/剑突/))return at('abdomen',[[120,30]],'press',{sore});
   if(has(/右上腹/))return at('abdomen',[quad[0]],'press',{sore});
@@ -448,22 +453,33 @@ function run(view){
   const at=bench,quiet=document.body.classList.contains('still');let last=0;
   cv.parentElement.onpointermove=e=>{if(e.pointerType==='touch')return;const r=cv.getBoundingClientRect();at.mouse=[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H];};
   cv.parentElement.onpointerleave=()=>{at.mouse=null;};
-  const frame=now=>{if(bench!==at||!cv.isConnected)return;if(now-last>58){last=now;paint(cv,view,quiet?.4:now/1000);}if(!quiet||at.hit)raf=requestAnimationFrame(frame);};
+  const frame=now=>{if(bench!==at||!cv.isConnected)return;if(now-last>(at.hit?14:58)){last=now;paint(cv,view,quiet?.4:now/1000);}if(!quiet||at.hit)raf=requestAnimationFrame(frame);};
   paint(cv,view,quiet?.4:performance.now()/1000);raf=requestAnimationFrame(frame);
 }
-// 点一下：手或仪器先做完动作，再算完成这一处。没等做完又点一下，就直接跳到下一处。
-function press(view,after){
-  if(bench.hit){clearTimeout(bench.hit.timer);bench.hit=null;after();return;}
+// 点一下：手或仪器先做完动作，再算完成这一处。没等做完又点一下，就直接跳到下一处；下一处已经标出来的，返回 true，接着做那一处。
+function press(view,after,k,kit){
+  if(bench.hit){const go=bench.hit.ahead;clearTimeout(bench.hit.timer);bench.hit=null;after();return go;}
   if(document.body.classList.contains('still')){after();return;}
   const at=bench,sec=timeOf(view);
   at.hit={at:performance.now(),dur:sec,timer:setTimeout(()=>{if(bench!==at||!dialog.open)return;at.hit=null;after();},sec*1000)};
-  dialog.querySelector('.scope-box').classList.add('busy');
+  if(!(at.hit.ahead=ahead(k,kit,view)))dialog.querySelector('.scope-box').classList.add('busy');
 }
 function html(k,kit,view,done){
-  const n=Math.min(bench.pump||0,view.pts.length-1),[x0,y,side]=view.pts[n],x=view.flip?.[n]?W-x0:x0,many=view.pts.length>1;
-  const name=side?side+(/^[左右]$/.test(side)?'侧':''):kit.steps[Math.min(bench.step,kit.steps.length-1)];
-  return `<div class="device scope-box"><canvas class="scope" width="${W}" height="${H}" role="img" aria-label="${kit.title}"></canvas>${done?'':`<button class="spot ${x>150?'left':''} ${y>112?'up':''}" data-do="sensor:${k*10+bench.step}" style="left:${x/W*100}%;top:${y/H*100}%"><i aria-hidden="true"></i><span>${name}${many&&!side?`<small>${n+1} / ${view.pts.length}</small>`:''}</span></button>`}</div>`;
+  return `<div class="device scope-box"><canvas class="scope" width="${W}" height="${H}" role="img" aria-label="${kit.title}"></canvas>${done?'':spotAt(k,kit,view,bench.step,Math.min(bench.pump||0,view.pts.length-1))}</div>`;
 }
-const timeOf=view=>view.dur||dur[view.tool]||1;
+function spotAt(k,kit,view,step,n){
+  const [x0,y,side]=view.pts[n],x=view.flip?.[n]?W-x0:x0,many=view.pts.length>1;
+  const name=kit.auto?kit.auto:side?side+(/^[左右]$/.test(side)?'侧':''):kit.steps[Math.min(step,kit.steps.length-1)];
+  return `<button class="spot ${x>150?'left':''} ${y>112?'up':''}" data-do="sensor:${k*10+step}" style="left:${x/W*100}%;top:${y/H*100}%"><i aria-hidden="true"></i><span>${name}${many&&!side&&!kit.auto?`<small>${n+1} / ${view.pts.length}</small>`:''}</span></button>`;
+}
+// 这一下还没做完，就先把下一处标出来，点它会直接接着做。换了部位的要等画面换过去。
+function ahead(k,kit,view){
+  const n=(bench.pump||0)+1,more=n<view.pts.length,step=bench.step+(more?0:1),next=more?view:step<kit.steps.length?viewOf(k,kit,step):null;
+  if(kit.auto||!next||next.map!==view.map||!view.flip?.[n-1]!==!next.flip?.[more?n:0])return false;
+  dialog.querySelector('.scope-box .spot').outerHTML=spotAt(k,kit,next,step,more?n:0);
+  return true;
+}
+// 动作做得利落一些，连着点时不用等。
+const timeOf=view=>(view.dur||dur[view.tool]||1)*.45;
 return {viewOf,html,run,press,paint,art:{W,H,TAU,C,px,poly,curve,line,oval,dot,ring,flesh,box,turn,digits,wide,ease,hump,maps,tools,dur,at,pen:()=>g}};
 })();

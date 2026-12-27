@@ -189,7 +189,7 @@ const patientMood={...Object.fromEntries(extraCases.map((c,i)=>[firstExtra+i,c.m
 function render(){
   document.body.classList.toggle('still',!state.motion);
   const p=castOf()?.face??current().p;
-  const outfit=castOf()?.outfit||0,kid=kidFace(current(),caseId()),look=p+'-'+outfit+(kid?'-'+caseId():'');
+  const outfit=castOf()?.outfit||0,kid=castOf()?.kid||kidFace(current(),caseId()),look=p+'-'+outfit+(kid?'-'+caseId()+kid[0]:'');
   if(actorId!==look){
     actorId=look;
     const before=$('actor').querySelector('.person:not(.leaving)');

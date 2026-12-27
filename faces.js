@@ -17,15 +17,22 @@ const faceBook=[
  ['男',18,34,/腹|肚|胃|恶心|吐|泻/],['男',32,50,/手麻|手腕|腕/],['男',44,62,/咳/],['男',58,78,/胸|心慌|气短|喘|闷/]
 ];
 const poseFits=(f,c)=>!faceBook[f][3]||faceBook[f][3].test(c.main+' '+c.dx[0]);
-// 年龄、性别、病情都对得上的画像。
-const facesFor=(sex,age,c,taken=new Set())=>faceBook.flatMap((x,i)=>x&&x[0]===sex&&age>=x[1]&&age<=x[2]&&!taken.has(i)&&poseFits(i,c)?[i]:[]);
-// 儿科：孩子的画像按年龄和性别定，三岁以内用上排。退烧贴只给发热的孩子，其余用去掉退烧贴的那张。
+// 性别一定要对，年龄差三岁以内都行。同一种病要常换人：动作对不上病情的只是少来一些，刚见过的脸也少来。
+const drawFrom=list=>{let roll=Math.random()*list.reduce((s,[,w])=>s+w,0);return (list.find(([,w])=>(roll-=w)<=0)||list[0])?.[0];};
+function faceFor(sex,age,c,id,taken=new Set()){
+  const same=state.history.filter(h=>h.id===id).slice(-3).map(h=>h.face),lately=state.history.slice(-10).map(h=>h.face);
+  const all=faceBook.flatMap((x,i)=>x&&x[0]===sex&&age>=x[1]-3&&age<=x[2]+3?[[i,(poseFits(i,c)?1:.4)*(same.includes(i)?.05:lately.includes(i)?.35:1)]]:[]),free=all.filter(([i])=>!taken.has(i));
+  return drawFrom(free.length?free:all);
+}
+// 儿科：孩子的画像在年龄、性别合适的几张里抽，记在 state.cast 的 kid 里。退烧贴只给发热的孩子，其余用去掉退烧贴的那张。
 const kidSheet=6,kidExtra=15;
-function kidFace(c,id){
+function kidFace(c,id,draw){
   if(!c.child)return null;
-  const [,sex,age]=baseOf(id),boy=sex==='男',q=(age>3?2:0)+Number(boy);
+  const [,sex,age]=baseOf(id),boy=sex==='男',q=(age>3?2:0)+Number(boy),hot=/热|烧/.test(c.main);
+  const main=[kidSheet*4+q,q===3&&!hot?1:0],extra=n=>[kidExtra*4+n,0];
+  if(draw)return pickOne([main,...(boy?[extra(age<=3?0:3)]:[...(hot&&age<=6?[extra(1)]:[]),...(age>3?[extra(2)]:[])])]);
   // 神情和动作正好对得上的孩子。
   const fit=boy?(age<3&&/哭/.test(c.main)?0:age>3&&/咳/.test(c.main)?3:-1):age<5&&/热|烧/.test(c.main)?1:age>3&&/右耳/.test(c.main)?2:-1;
   if(fit>=0)return [kidExtra*4+fit,0];
-  return [kidSheet*4+q,q===3&&!/热|烧/.test(c.main)?1:0];
+  return main;
 }

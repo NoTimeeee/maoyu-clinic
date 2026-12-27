@@ -53,8 +53,9 @@ function caseView(id,mods){
     if('spec' in x)c.spec=x.spec;
     if(x.rows)c.examRows=x.rows;
     c.brief=patchList(c.brief,x.brief);
-    c.ask=c.ask.map(([q,a],i)=>[q,x.ask?.[i]??a]);
-    if(x.more)c.more=c.more.map((m,i)=>x.more[i]?[m[0],m[1],x.more[i][0],x.more[i][1],m[4]]:m);
+    // q 换掉对不上这种来法的问法：数字是三个主要问题，m 加数字是追问。
+    c.ask=c.ask.map(([q,a],i)=>[x.q?.[i]??q,x.ask?.[i]??a]);
+    if(x.more||x.q)c.more=c.more?.map((m,i)=>x.more?.[i]||x.q?.['m'+i]?[m[0],x.q?.['m'+i]??m[1],...(x.more?.[i]||[m[2],m[3]]),m[4]]:m);
     if(x.also&&c.also)c.also=c.also.map((m,i)=>x.also[i]?[m[0],m[1],...x.also[i]]:m);
     if(x.reports)c.reportPatch=x.reports;
     if(x.labs)c.labPatch=x.labs;
@@ -66,6 +67,7 @@ function caseView(id,mods){
   for(const k of ['hard','stray'])if(mods[k])c[k]=mods[k];
   return c;
 }
+const noDisorder='未见精神障碍',calmOdds=()=>[.09,.1,.1,.11,.13][levelOf(2)-1]??.1;
 const pickOne=a=>a[Math.floor(Math.random()*a.length)];
 // 按科目等级抽几样变化。急症只会说得含糊，不会乱指病名，也不会岔开话题。
 function dealMods(id,say,age=baseOf(id)[2]){
@@ -75,9 +77,11 @@ function dealMods(id,say,age=baseOf(id)[2]){
   const all=(variants[id]||[]).flatMap((v,i)=>variantLevel(v)<=lv&&inSeason(v)&&(!v.dx||availableDx(v.dx[0]))?[[i,!!v.look]]:[]),open=all.filter(v=>!variants[id][v[0]].probe),deep=all.filter(v=>variants[id][v[0]].probe),met=new Set(state.history.filter(h=>h.id===id).map(h=>h.mods?.variant));
   // 自带诊断的来法：只差时长、够不上标准，或者其实是另一种病。没见过的更容易遇到。
   const twins=open.filter(v=>variants[id][v[0]].dx);
+  // 够不上任何诊断的单独抽，机会小得多，合起来约占精神科患者的 15%。
+  const calm=twins.filter(v=>variants[id][v[0]].dx[0]===noDisorder),odd=twins.filter(v=>!calm.includes(v));
   // 当季的说法先挑没听过的。
   const timely=open.filter(v=>variants[id][v[0]].when);
-  const pool=devPick?.id===id?devPick.v<0?[]:[[devPick.v]]:timely.length&&Math.random()<(timely.some(v=>!met.has(v[0]))?.65:.25)?timely:deep.length&&Math.random()<(deep.some(v=>!met.has(v[0]))?.5:.2)?deep:twins.length&&Math.random()<(twins.some(v=>!met.has(v[0]))?.5:.3)?twins:Math.random()<.28?open.filter(v=>!v[1]&&!twins.includes(v)):Math.random()<.9?open.filter(v=>v[1]):[],fresh=pool.filter(v=>!met.has(v[0]));
+  const pool=devPick?.id===id?devPick.v<0?[]:[[devPick.v]]:timely.length&&Math.random()<(timely.some(v=>!met.has(v[0]))?.65:.25)?timely:deep.length&&Math.random()<(deep.some(v=>!met.has(v[0]))?.5:.2)?deep:calm.length&&Math.random()<calmOdds()?calm:odd.length&&Math.random()<(odd.some(v=>!met.has(v[0]))?.5:.3)?odd:Math.random()<.28?open.filter(v=>!v[1]&&!twins.includes(v)):Math.random()<.9?open.filter(v=>v[1]):[],fresh=pool.filter(v=>!met.has(v[0]));
   if(pool.length){const x=pickOne(fresh.length?fresh:pool)[0];m.variant=x;const v=variants[id][x];if(v.main)m.main=v.main;if(v.say)m.say=v.say;if(v.v)m.v=v.v;}
   const grave=urgent||variants[id]?.[m.variant]?.tx?.[0]==='urgent',vague=c.vague||vagueTalk[id],
     // 自带语气的来法不再插别的闲话。

@@ -81,9 +81,16 @@ function rollDrops(){
   return Array.from({length:rest},(_,i)=>Math.floor(busy&&i%5<3?rush+Math.random()*75:firstDrop+span*(i+Math.random())/rest)).sort((a,b)=>a-b);
 }
 const moreToday=()=>!!state.drops?.length&&!!state.day&&!practiceSave&&!state.legacy;
+// 排好的人都看完了，离关门还早，就隔一阵再来一位。名气越大隔得越短。
+function lateDrop(){
+  if(state.drops?.length||!state.day||practiceSave||state.legacy)return;
+  const at=Math.floor(state.now+300/Math.max(3,crowdMean())*(.3+Math.random()*.9));
+  if(at<=lastDrop)state.drops=[at];
+}
 // 时钟走过谁的到达时间，谁就排进队伍。wait 为真时没人在等，直接等到下一位来。返回这次来了几位。
 function letIn(wait=false){
   let come=0;
+  if(wait&&index()===state.line.length-1)lateDrop();
   while(moreToday()&&(state.drops[0]<=state.now||wait&&index()===state.line.length-1)){
     state.now=Math.max(state.now,state.drops.shift());
     const more=dropIn();if(more==null)continue;
@@ -106,7 +113,7 @@ const examSheets={v:'assets/exam/do-vitals.webp',l:'assets/exam/do-lab.webp',m:'
 const gearScenes={1:'v6',2:'l4',8:'p1',9:'p2',10:'p3',11:'m6',12:'v2',13:'m2',14:'m5'};
 const scenePic=(id,cls='')=>{const n=id[1]-1;return `<i class="exam-pic ${cls}" style="background-image:url('${examSheets[id[0]]}');background-position:${n%3*50}% ${n>2?100:0}%"></i>`;};
 function patientPic(){
-  const cast=castOf(),kid=kidFace(current(),caseId());
+  const cast=castOf(),kid=cast?.kid||kidFace(current(),caseId());
   return `<i class="exam-pic who" style="${kid?faceStyle(...kid):faceStyle(cast?.face??current().p,cast?.outfit||0)}"></i>`;
 }
 let bench=null;
@@ -163,7 +170,12 @@ function pressStep(k){
   const kit=benchKit(k),view=scope.viewOf(k,kit,bench.step);
   if(!view)return runStep(k);
   if(!bench.hit)benchSound(k,kit);
-  scope.press(view,()=>{if(++bench.pump<view.pts.length)return workstation(k);bench.pump=0;bench.step++;workstation(k);refreshGuide();});
+  const after=()=>{
+    if(++bench.pump>=view.pts.length){bench.pump=0;bench.step++;}
+    workstation(k);if(!bench.pump)refreshGuide();
+    if(kit.auto&&!benchReady())pressStep(k);
+  };
+  if(scope.press(view,after,k,kit)&&!benchReady())pressStep(k);
 }
 const benchReady=()=>!!bench&&bench.step>=benchKit(bench.k).steps.length;
 function finishBench(){
@@ -208,7 +220,7 @@ function procedureRoute(op,id){
   switch(op){
     case 'sensor':{
       const k=Math.floor(n/10),i=n%10;
-      if(!bench||bench.k!==k||i!==bench.step)break;
+      if(!bench||bench.k!==k||i!==bench.step&&!(bench.hit?.ahead&&i===bench.step+1))break;
       pressStep(k);break;
     }
     case 'benchDone':if(performance.now()-panelAt>350)finishBench();break;

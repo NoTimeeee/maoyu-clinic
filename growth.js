@@ -69,6 +69,8 @@ const learned=(c,k,seen)=>seen.includes(k)||(shownBy[c.source??cases.indexOf(c)]
 
 // 抽一位患者：已学科目的病例都可能来。没见过、很久没见的更容易抽到。
 // 基础病症来得多一些。精神心理和精神科用药算作一类，同一天不扎堆。
+// 本来就够不上诊断的几个病例少来一些，见 variety.js 的 calmOdds。
+const calmPull=()=>[.08,.23,.32,.65,.85][levelOf(2)-1]??.4;
 const mindCase=id=>[2,3].includes(trackOf(id))||[12,13,14].includes(id);
 // 明天接哪些科：state.picks 为空时都接。只接几科时，这几科的患者变多，但总人数会少，
 // 总人数按选中科目所占比例的 0.4 次方减少（fame.js 的 crowdMean）。这两天刚看过的病不来，免得天天遇到同一种。
@@ -88,7 +90,7 @@ function drawCase(line){
     const gap=last.has(id)?state.day-last.get(id):99,fresh=gap>=99?6:Math.min(4,.02+gap*gap/12);
     // 不让同一天挤满同一科。全科基础刚开始只来容易分辨的病。
     const same=line.filter(x=>trackOf(x)===i||mindCase(x)&&mindCase(id)).length;
-    return [id,(levelOpen(i,levelAt(id))&&gearReady(id)?fresh:0)*levelPull(i)*(i===0?1.4:mindCase(id)?.75:1)*gearPull(id)*seasonPull(id)*famePull(tierOf(id))/(1+(i===0?1.4:2)*same)];
+    return [id,(levelOpen(i,levelAt(id))&&gearReady(id)?fresh:0)*levelPull(i)*(i===0?1.4:mindCase(id)?.75:1)*(cases[id].dx[0]===noDisorder?calmPull():1)*gearPull(id)*seasonPull(id)*famePull(tierOf(id))/(1+(i===0?1.4:2)*same)];
   }):[]).filter(([id,w])=>w>0&&!line.includes(id));
   const own=all.filter(([id])=>takes(trackOf(id))),rested=picksOf().length?own.filter(([id])=>!(state.day-last.get(id)<2)):own;
   // 选中的科目今天没有新的病可来时，不再来人。开门的第一位总要有。
