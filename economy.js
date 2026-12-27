@@ -38,13 +38,23 @@ const deedToday=()=>state.deedDay===state.day;
 const deedCrowd=()=>state.day&&state.deedDay===state.day-1?1.6:1;
 function deedList(){
   if(practiceSave)return '';
-  return `<h3>镇上的活动</h3><p class="deed-note">每晚可以定一项，每项一年办一次。办完的第二天，没预约的人更常来。</p><div class="shop-list shelf-grid">${deeds.map(([name,img,cost,track,text],i)=>{
+  return `<h3>镇上的活动</h3><p class="deed-note">每晚可以定一项，每项一年办一次。办完的第二天，来的人更多。</p><div class="shop-list shelf-grid">${deeds.map(([name,img,cost,track,text],i)=>{
     const done=deedsNow().includes(i),lock=done?'✓ 今年办过了':!known(track)?'先学'+tracks[track].name:deedToday()?'今晚已经定了一项':state.cash<cost?'¥'+cost:'';
     return `<article class="${done?'read':lock?'shut':''}">${icon(img)}<div><b>${name}</b><p>${text}</p><p class="gear-worth"><span>${tracks[track].name}经验 +${deedXp}</span><span>声望 +${deedFame}</span></p></div>${lock?`<small>${lock}</small>`:btn('deed:'+i,'举办 ¥'+cost,'option')}</article>`;}).join('')}</div>`;
+}
+/* 接诊重心：选一科，这一科的患者会多一些。学了两科以后，每科经验条都能点。抽取规则在 growth.js 的 drawCase。 */
+function focusRows(){
+  const open=tracks.map((_,i)=>i).filter(known),now=focusOf();
+  if(practiceSave||open.length<2)return `<div class="xp-list">${open.map(i=>xpBar(i)).join('')}</div>`;
+  return `<div class="focus-head"><h3>接诊重心</h3><small>选中的科目，患者会多一些</small></div><div class="focus-list">${open.map(i=>`<button type="button" data-do="focus:${i}" aria-pressed="${now===i}">${xpBar(i)}<span class="pin">${now===i?icon('star')+'重心':'设为重心'}</span></button>`).join('')}</div>`;
 }
 function handleEconomy(op,id){
   const i=+id;if(!closed()||practiceSave)return false;
   switch(op){
+    case 'focus':{
+      if(!known(i))return true;
+      const top=stage.querySelector('.page-body')?.scrollTop||0;state.focus=focusOf()===i?null:i;save();career(0);stage.querySelector('.page-body').scrollTop=top;return true;
+    }
     case 'deep':case 'deepGo':{
       if(!mastered(i)||deepDone(i)||state.cash<deepFees[i])return op==='deep'&&mastered(i)&&!deepDone(i)?(panel(icon(tracks[i].icon)+'专科研修',`<p>${tracks[i].name}的研修要 ¥${deepFees[i]}，还差 ¥${deepFees[i]-state.cash}。</p>`,'fund','','office:1'),true):true;
       if(op==='deep'){panel(icon(tracks[i].icon)+tracks[i].name+' · 专科研修',`<p>去县医院跟诊几个晚上，结业后挂专科诊牌。以后这一科诊断正确，每例多收 ¥${deepPay} 专科诊费。</p>${payNote(deepFees[i])}`,'fund',btn('deepGo:'+i,'报名','primary'),'office:1');return true;}

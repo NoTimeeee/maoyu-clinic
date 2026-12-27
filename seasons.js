@@ -233,7 +233,7 @@ function storyDue(){
 }
 // 几天以后，来看病的人结账时随口提了一句。没有过场，诊所照常营业。
 function townNews(){
-  if(state.news||practiceSave||!taleOf('zhao4')||taleDays('zhao4')<5||index()>=state.line.length-1||state.history.at(-1).fast)return false;
+  if(state.news||practiceSave||!taleOf('zhao4')||taleDays('zhao4')<5||index()>=state.line.length-1&&!moreToday()||state.history.at(-1).fast)return false;
   state.news=calendarDay();save();
   closePanel();reportKey=null;menu='';
   const name=patient()[0],box=$('conversation');

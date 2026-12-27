@@ -193,7 +193,12 @@ function nextReview(){
 }
 function reviewLine(){
   const r=nextReview();if(!r)return '';
-  return `<div class="review-line ${r.gap?'short':''}">${icon('folder')}<span><b>${r.name}</b>${r.left>0?`${r.date.short}，还有 ${r.left} 天`:'就在今天傍晚'}</span><span>要到 ${r.need} 分，现在 ${gearScore()} 分</span><small>达标补助 ¥${grants[r.n]}，到 ${Math.min(gearFull,r.need+grantOver)} 分以上 ¥${grants[r.n]*2}</small><strong>${r.gap?`还差 ${r.gap} 分`:'已经达标'}</strong></div>`;
+  // 一条进度条：旗子一是达标线，旗子二是补助翻倍线。达标线固定画在七成处，两面旗子才不会挤在一起。
+  const score=gearScore(),top=Math.min(gearFull,r.need+grantOver),at=score<r.need?score/r.need*70:top>r.need?70+Math.min(1,(score-r.need)/(top-r.need))*30:100;
+  const flag=(x,need,sum)=>`<span class="flag ${score>=need?'got':''}" style="left:${x}%"><b>${need}</b><small>¥${sum}</small></span>`;
+  const note=`${r.name}，${r.left>0?'还有 '+r.left+' 天':'今天傍晚'}。配置分 ${score}，${r.need} 分达标，补助 ¥${grants[r.n]}，${top} 分补助 ¥${grants[r.n]*2}。`;
+  return `<div class="review-bar ${r.gap?'short':''}" role="img" aria-label="${note}" title="${note}"><div class="due"><small>${r.name}</small><b>${r.left>0?r.left:'今天'}</b>${r.left>0?'<small>天后</small>':''}</div>
+   <div class="goal">${icon('bag')}<strong>${score}</strong><div class="rail"><i><b style="width:${at}%"></b></i>${flag(70,r.need,grants[r.n])}${top>r.need?flag(100,top,grants[r.n]*2):''}</div></div></div>`;
 }
 const reviewOn=(month,d)=>{const r=nextReview();return r&&r.date.month===month&&r.date.d===d&&r.left>0&&r.left<=9?r.name:'';};
 // 上报以后的五天，来看病的人少一些。

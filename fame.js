@@ -3,9 +3,9 @@
 const fameRanks=[
  [0,'刚接手','来的人不多，多是小毛病。'],
  [20,'街坊认得','来的人多了一些，偶尔有复杂的病。'],
- [45,'街坊信得过','常有没预约的人上门，复杂的病多起来。'],
+ [45,'街坊信得过','来的人不断，复杂的病多起来。'],
  [70,'镇上有名','外村的人也来，疑难的病不少，诊费更高。'],
- [90,'远近闻名','每天候诊都排得满，疑难的病最多，诊费最高。']
+ [90,'远近闻名','候诊的椅子常常坐满，疑难的病最多，诊费最高。']
 ];
 const fameRank=(n=state.points)=>fameRanks.findLastIndex(r=>n>=r[0]);
 const addFame=n=>{const before=state.points;state.points=Math.max(0,Math.min(100,before+n));return state.points-before;};
@@ -16,10 +16,10 @@ const fameOf=(right,tier,delay,danger)=>right?Math.max(1,tier-Number(!!delay)-Nu
 const fameUp=[0,0,2,3];
 // 晚间结算：最近十例里诊断对了八例以上，再加 1 点。
 const fameStreak=()=>{const last=state.history.slice(-10);return last.length===10&&last.filter(isRight).length>=8?1:0;};
-// 预约人数在原来的 2 到 4 人上增减，没预约的人上门的机会也随声望变。
+// 每天的基本人数在 2 到 4 人上增减，另外多来的机会也随声望变。
 // 开业到第一次春检（第 24 天）之前每天至少 3 人，好攒下启动资金。
 const startDays=24;
-// 进修过的科目越多，能看的病越多：每进修四科，每天多约 1 人；没预约的人每科多半成。
+// 进修过的科目越多，能看的病越多：每进修四科，每天多来 1 人；另外多来的机会每科多半成。
 const courseCount=()=>Math.max(0,state.unlocked.length-1);
 const courseSeats=(n=courseCount())=>Math.floor(n/4);
 const fameSeats=(base,day,n=state.points)=>Math.max(day<startDays||n>=70?3:2,n<20?Math.min(3,base):base)+courseSeats();
@@ -30,5 +30,5 @@ const famePull=(tier,n=state.points)=>{const r=n/100;return [1.5-.95*r,.35+1.15*
 const tierFee=[85,110,150],missFee=40;
 function fameBar(){
   const at=fameRank(),[from,name,text]=fameRanks[at],next=fameRanks[at+1];
-  return `<div class="fame"><div class="xp"><span>${icon('star')}声望</span><em class="lv${Math.min(3,1+(at>1)+(at>2))}">${name}</em><i><b style="width:${state.points}%"></b></i><small>${state.points} / 100</small></div><p>${text}${next?`到 ${next[0]} 是「${next[1]}」。`:''}</p></div>`;
+  return `<div class="fame" title="${text}${next?`到 ${next[0]} 是「${next[1]}」。`:''}"><div class="xp"><span>${icon('star')}声望</span><em class="lv${Math.min(3,1+(at>1)+(at>2))}">${name}</em><i class="ticks"><b style="width:${state.points}%"></b>${fameRanks.slice(1).map(r=>`<s style="left:${r[0]}%"></s>`).join('')}</i><small>${state.points} / 100</small></div></div>`;
 }

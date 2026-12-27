@@ -205,6 +205,7 @@ function act(k){
   if(!has(k)){
     state.now+=minutesOf(k);state.visit.seen.push(k);
     (state.visit.stamps??={})[k]=state.now;
+    const come=letIn();if(come&&!dialog.open)doorNote(`又来了 ${come} 位，在外面候诊`);
   }
   const ask=isAsk(k);reportKey=ask?null:k;menu='';displaying=k;animated=true;render();emote(k);
   if(k>3&&!ask)play('report');else if(k===3)play('page');
@@ -304,7 +305,7 @@ function sign(){
   if(v.tx==='rx')h.needLabs=rxNames(rxMissing(c,v.med,v));
   const fees=gearFees(c,v,right);h.gear=fees.list;h.idle=fees.idle;
   h.income=income(h);h.extra=result.full?Math.max(2,Math.round(xpBase[tier-1]*.1)):0;h.xp=Math.round(xpBase[tier-1]*result.score/100)+h.extra+bonusOf(v,c);h.up=gainXp(track,h.xp);
-  state.history.push(h);state.phase='result';state.now+=recordTime();
+  state.history.push(h);state.phase='result';state.now+=recordTime();letIn();
   render();resultPanel(h);
   play('stamp');play(right?'right':'wrong');
   if(state.motion&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
@@ -348,7 +349,7 @@ function updateBook(){
 }
 function queue(){
   panel(icon('people')+'今日候诊',`<h3>${dateOf().short} · 第 ${dayNum()} 班</h3>
-    <p>今天接诊 ${state.line.length} 人，现在 ${clock(state.now)}，17:00 关门。</p>
+    <p>今天来了 ${state.line.length} 人，现在 ${clock(state.now)}，17:00 关门。</p>
     ${state.line.map((id,i)=>{const c=cases[id],h=today()[i],who=castOf(i)?.person||baseOf(id);return `<div class="queue-row"><b>${pad(i+1)}　${who[0]}</b><span>${castOf(i)?.mods?.main||c.main}</span>${h?btn('past:'+state.history.indexOf(h),(isRight(h)?'✓':'✗')+' 复盘 ›','text-btn'):i===index()?'<b>接诊中</b>':'候诊中'}</div>`;}).join('')}
     ${state.history.length>today().length?'<h3>以往接诊</h3>'+state.history.filter(h=>h.day!==state.day).reverse().map(h=>btn('past:'+state.history.indexOf(h),`${recordPatient(h)[0]}　${h.mods?.main||cases[h.id].main}<b>${isRight(h)?'✓':'✗'} ›</b>`,'past')).join(''):''}`,'queue');
 }
@@ -392,11 +393,11 @@ function route(cmd){
   if(op==='archive')return resultPanel(selectedHistory,true);
   if(op==='next'&&state.phase==='result'){
     if(townNews())return;
-    const come=admitWalkIns();
+    const idle=index()===state.line.length-1,come=letIn(true);
     if(index()===state.line.length-1)return storyAfterClinic();
     if(closingDue())return closingTime();
     state.phase='visit';state.now+=turnover;state.visit=newVisit();resume();
-    if(come)doorNote(come);return;
+    if(idle&&come)doorNote('下一位患者到了');return;
   }
   if(['read','book','pick'].includes(op)){
     const inBook=op==='book'&&dialog.open&&dialog.classList.contains('book-modal');

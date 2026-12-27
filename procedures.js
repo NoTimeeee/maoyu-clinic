@@ -41,7 +41,7 @@ function minutesOf(k){
   const tool=toolOf(name);
   return owns(tool)?Math.ceil(n/2):Math.round(n*1.3);
 }
-// 诊所 12:00 开诊，17:00 关门。关门时正在看的那位看完，后面没轮到的改约。
+// 诊所 12:00 开诊，17:00 关门。关门时正在看的那位看完，后面没轮到的改天再来。
 const closing=1020;
 // 急症从坐下到叫救护车的时限，有抢救车和氧气时宽一些。
 const urgentLimit=()=>owns(gearNo.crash)?60:45;
@@ -54,7 +54,7 @@ const closingDue=()=>!!state.day&&!practiceSave&&!state.legacy&&state.now+turnov
 function closingTime(){
   renderHud();
   const rest=state.line.slice(index()+1).map((id,i)=>castOf(index()+1+i)?.person?.[0]||baseOf(id)[0]);
-  panel(icon('people')+'关门时间',`<p>现在 ${clock(state.now)}，诊所 17:00 关门。</p><p>${rest.join('、')}今天没轮到，周岚会帮着改约。</p>`,'fund',btn('rebook','知道了 ›','primary'),'');
+  panel(icon('people')+'关门时间',`<p>现在 ${clock(state.now)}，诊所 17:00 关门。</p><p>${rest.join('、')}今天没轮到，周岚请他们改天再来。</p>`,'fund',btn('rebook','知道了 ›','primary'),'');
 }
 function rebook(){
   if(state.phase!=='result'||!closingDue())return;
@@ -72,34 +72,33 @@ function migrateHours(s){
   if(v){if(v.began!=null)v.began+=move;for(const k in v.stamps||{})v.stamps[k]+=move;}
 }
 const elapsed=()=>state.now-(state.visit.began??state.now);
-const canWalkIn=()=>!!state.day&&!practiceSave&&!state.legacy&&!state.goHome&&(state.walkins||0)<2+owns(4)+owns(gearNo.radio)&&state.now<=closing-30;
-// 没预约的人一天里随时可能来：[从, 到, 机会]，具体时间开诊时抽好。
-const dropHours=[[725,790,.3],[790,860,.35],[860,930,.25],[930,closing-35,.25]];
-// 宣传栏和村广播各多五成机会。
-const rollDrops=()=>dropHours.flatMap(([a,b,p])=>Math.random()<Math.min(.85,p*fameCrowd()*deedCrowd()*(1+.5*owns(4)+.5*owns(gearNo.radio)))?[a+Math.floor(Math.random()*(b-a))]:[]);
-// 时钟走过谁的到达时间，谁就到门口。约好的都看完了就守在诊室，等下一位来，没人来就下班。
-function walkInDue(last){
-  if(!canWalkIn())return false;
-  state.drops??=rollDrops().filter(t=>t>state.now);
-  const t=state.drops[0];if(t==null||t>state.now&&!last)return false;
-  state.now=Math.max(state.now,t);return true;
+/* 患者按时间陆续到诊，没有预约。开诊时抽好当天每位的到达时间存在 state.drops，第一位开门就在。 */
+const lastDrop=closing-35,dropHours=[[725,790,.3],[790,860,.35],[860,930,.25],[930,lastDrop,.25]];
+// 当天的基本人数均匀散在下午，另外几段时间里各有机会多来一位。宣传栏、村广播、声望和进修的科目都会让人更多。
+function rollDrops(){
+  if(!state.day)return [];
+  const n=capacity()-1,step=(955-728)/Math.max(1,n);
+  const base=Array.from({length:n},(_,i)=>Math.floor(728+step*(i+Math.random())));
+  const more=dropHours.flatMap(([a,b,p])=>Math.random()<Math.min(.85,p*fameCrowd()*deedCrowd()*(1+.5*owns(4)+.5*owns(gearNo.radio)))?[a+Math.floor(Math.random()*(b-a))]:[]);
+  return [...base,...more].sort((a,b)=>a-b);
 }
-// 没预约的人一律排在最后，不用再问。返回这次来了几位。
-function admitWalkIns(){
+const moreToday=()=>!!state.drops?.length&&!!state.day&&!practiceSave&&!state.legacy;
+// 时钟走过谁的到达时间，谁就排进队伍。wait 为真时没人在等，直接等到下一位来。返回这次来了几位。
+function letIn(wait=false){
   let come=0;
-  while(walkInDue(index()===state.line.length-1)){
-    state.drops.shift();
+  while(moreToday()&&(state.drops[0]<=state.now||wait&&index()===state.line.length-1)){
+    state.now=Math.max(state.now,state.drops.shift());
     const more=dropIn();if(more==null)continue;
-    state.line.push(more);state.cast.push(castFor(more));state.walkins=(state.walkins||0)+1;come++;
+    state.line.push(more);state.cast.push(castFor(more));come++;
   }
   if(come)save();
   return come;
 }
-function doorNote(n){
+function doorNote(text){
   document.querySelectorAll('.door-note').forEach(el=>el.remove());
-  const wait=state.line.length-1-index(),el=document.createElement('div');
+  const el=document.createElement('div');
   el.className='door-note';el.setAttribute('role','status');
-  el.innerHTML=icon('people')+`<span>${wait?`来了 ${n} 位没预约的，已经排在后面`:'来了一位没预约的，直接请进来了'}</span>`;
+  el.innerHTML=icon('people')+`<span>${text}</span>`;
   document.body.append(el);play('door');setTimeout(()=>el.remove(),3200);
 }
 /* 六格图横三竖二，写法是「图名+第几格」。do 开头的是设备介绍里的仪器，其余是报告配图。 */
@@ -186,7 +185,7 @@ function ambulance(step=0){
   ${v.locked?`<p>会一并交接你的诊断：<b>${v.label}</b></p>`:''}`,'procedure ambulance-panel',btn('close','先不叫','text-btn')+(step===3?btn('sendCar','救护车已出发 · 完成转诊','primary'):''));
 }
 const hasScale=id=>!!fixedSheets[id];
-// 没预约的人有三成是来体检或量血压的，其余是普通患者。
+// 陆续来的人有三成是来体检或量血压的，其余是普通患者。
 const checkupIds=[78,79];
 function dropIn(){
   const last=id=>state.history.findLast(h=>h.id===id)?.day??-99;

@@ -271,7 +271,7 @@ function submitScale(id){
   const k=scaleKey(id);
   // 病例自带的量表记在原来的检查编号上，其余的另记。
   const at=fixedSheets[caseId()]?.[0]===id?6:k;
-  if(!has(at)){state.now+=minutesOf(at);state.visit.seen.push(at);}
+  if(!has(at)){state.now+=minutesOf(at);state.visit.seen.push(at);letIn();}
   (state.visit.stamps??={})[at]=state.now;
   render();showScale(id);
 }

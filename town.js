@@ -5,8 +5,8 @@ const equipment=[
  ['多参数监护仪','heart',640,'患者坐下就夹好，按一下「血压测量」，血压、心率、血氧和体温一起出来。',12],
  ['血球与生化分析仪','lab',960,'样本放进去，按「开始」，自动化验并打印报告。拭子、镜检也能少做几步。'],
  ['重点标记笔','pen',360,'在病历上把有效信息列成简短的要点，标出关键线索和异常体征。'],
- ['健康宣传栏','people',420,'门口立一块，诊室里挂一块，每月换一期。没预约的人更容易进来看看。'],
- ['日间观察室','cross',3600,'每日预约增加 1 人，诊断正确时每例增加 ¥15 护理补贴。'],
+ ['健康宣传栏','people',420,'门口立一块，诊室里挂一块，每月换一期。路过的人更容易进来看看。'],
+ ['日间观察室','cross',3600,'每天多来 1 人，诊断正确时每例增加 ¥15 护理补贴。'],
  ['社区签约站','bag',1400,'接入镇卫生中心的随访服务，诊断正确时每例增加 ¥20 签约补贴。'],
  ['电子听诊器','exam',780,'滤掉杂音。听诊和专项查体按一下就依次查完，自动记录。'],
  ['裂隙灯与眼压计','exam',1100,'看清角膜和前房，量眼压。'],
@@ -24,10 +24,9 @@ const equipment=[
  ['医用冷藏柜','pill',1200,'疫苗、胰岛素和试剂恒温保存，温度自动记录。']
 ];
 const owns=i=>state.perks.includes(i);
-// 每天预约 2 到 4 人：每三天里 2、3、4 各出现一次，顺序打乱。第一天固定 3 人。由天数和声望决定，读档不会变。
+// 每天的基本人数 2 到 4 人：每三天里 2、3、4 各出现一次，顺序打乱。第一天固定 3 人。到达时间在 procedures.js 的 rollDrops。由天数和声望决定，读档不会变。
 const bookings=[[2,3,4],[3,4,2],[4,2,3],[2,4,3],[3,2,4],[4,3,2]];
 const capacity=(day=state.day)=>(day?fameSeats(bookings[Math.floor((day-1)/3)*7%11%6][(day-1)%3],day):3)+Number(owns(5))-fewer(day);
-const nextShift=()=>state.started?state.day+1:0;
 const known=i=>state.unlocked.includes(i);
 const money=n=>'¥'+n;
 const subsidy=()=>15*owns(5)+20*owns(6);
@@ -100,7 +99,7 @@ function endDay(){
     ...(state.extra?.day===state.day?[line(state.extra.name,state.extra.note,'+¥'+state.extra.sum)]:[]),
     ...(state.spent?.day===state.day?[line(state.spent.name,'诊所出的钱'+(state.spent.fame?`，声望 +${state.spent.fame}`:''),'−¥'+state.spent.sum)]:[]),
     ...(state.away!=null?[line('转去县医院',gearAway[state.away][0]+'，诊所没有'+gearAway[state.away][1],'未接诊')]:[]),
-    ...(state.missed?[line('改约',`17:00 关门前没轮到 ${state.missed} 人`,'未接诊')]:[]),
+    ...(state.missed?[line('没轮到',`17:00 关门，${state.missed} 人改天再来`,'未接诊')]:[]),
     ...(state.food?[line('猫粮',state.cat.name+'今天的口粮','−¥'+state.food)]:[]),
     ...(perfect?[line('全部诊断正确',state.hot>1?`连续 ${state.hot} 天`:'今日 '+rows.length+' 例','+¥'+(state.bonus||40))]:[])],
     notes:`<p>接诊 ${rows.length} 人　诊断正确 ${right} 人　声望 ${state.points}${state.streak?'（近十例诊断准，+1）':''}${rows.some(h=>h.gear?.length)?`　检测费 ¥${rows.reduce((s,h)=>s+feeSum(h,1),0)}　诊断奖励 ¥${rows.reduce((s,h)=>s+feeSum(h,2),0)}`:''}</p>${gains.length?'<div class="xp-list">'+gains.map(([i,n])=>xpBar(i,'　+'+n)).join('')+'</div>':''}${state.rankUp?tipLine('声望 · '+fameRanks[state.rankUp][1],fameRanks[state.rankUp][2]):''}${practiceSave?'':annual()}
@@ -117,7 +116,7 @@ function career(tab=null){
   if(tab===0){
     const t=dateOf(),next=dateOf(calendarDay()+1);
     body=`<div class="week">${[1,2,3,4,5].map(d=>{const f=festivalOn(next.month,d);return `<div class="${d===next.d?'tomorrow':d<next.d?'gone':''}"><b>第${cn(d)}天</b><small>${reviewOn(next.month,d)||(d===next.d?'明天':f?f.name:'')}</small></div>`;}).join('')}<span>${cn(next.month)}月</span></div>
-    ${reviewLine()}<p>明天有 ${capacity(nextShift())} 位患者预约。</p>${fameBar()}<div class="xp-list">${tracks.map((t,i)=>known(i)?xpBar(i):'').join('')}</div>
+    ${reviewLine()}${fameBar()}${focusRows()}
     ${btn('shift','开诊 · 迎接第'+cn(next.d)+'天 ›','primary open-day')}`;
     if(!known(1)&&!known(2))body+=tipLine('镇上的来信',needsOf(1).length?'想接触更多病种和药品？全科经验到 60 后，去「进修书架」学一门新课。':'全科的底子够了。去「进修书架」学一门新课，会遇到更多病种和药品。');
   }else if(tab===1){
@@ -177,6 +176,6 @@ function review(h,archived){
   ${hiddenReview(h,c)}<h3>解析</h3><p>${c.why}</p>
   <p><b>随访与交代　</b>${c.advice}</p>${strayReview(h,c)}${timeReview(h,c)}${specReview(h,c)}${scaleReview(h)}
   ${v.tx==='rx'&&!h.points[1]&&medicine(applied)?'<div class="caution">'+medicine(applied).cn+'　'+medicine(applied).risk+'</div>':''}
-  <div class="related">${[...new Set([c.drug,v.tx==='rx'&&v.med].filter(Boolean))].map(id=>btn('read:'+id,icon('pill')+medicine(id).cn+' 用药指导','text-btn')).join('')}</div>`,'result review',archived?'':btn('next',index()===state.line.length-1?canWalkIn()?'守到下班':(!practiceSave&&storyDue()?([65,73,76,79].includes(storyDue())?'查看来信与电话':'傍晚来访'):'晚间结算'):closingDue()?'关门':'接诊下一位','primary'),archived?'queue':'');
+  <div class="related">${[...new Set([c.drug,v.tx==='rx'&&v.med].filter(Boolean))].map(id=>btn('read:'+id,icon('pill')+medicine(id).cn+' 用药指导','text-btn')).join('')}</div>`,'result review',archived?'':btn('next',index()===state.line.length-1?moreToday()?'等下一位':(!practiceSave&&storyDue()?([65,73,76,79].includes(storyDue())?'查看来信与电话':'傍晚来访'):'晚间结算'):closingDue()?'关门':'接诊下一位','primary'),archived?'queue':'');
 }
 

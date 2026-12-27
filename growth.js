@@ -49,6 +49,9 @@ const learned=(c,k,seen)=>seen.includes(k)||(shownBy[c.source??cases.indexOf(c)]
 // 抽一位患者：已学科目的病例都可能来。没见过、很久没见的更容易抽到，偶尔会来一个超出当前水平的。
 // 基础病症来得多一些。精神心理和精神科用药算作一类，同一天不扎堆。
 const mindCase=id=>[2,3].includes(trackOf(id))||[12,13,14].includes(id);
+// 接诊重心：每抽一位，有一半机会只在重心科目里抽。这几天刚看过的病不算，免得天天遇到同一种。
+const focusShare=.55,focusGap=()=>levelOf(state.focus)<2?3:4;
+const focusOf=()=>known(state.focus)?state.focus:null;
 function drawCase(line){
   const last=new Map(),faces=new Set(line.map(id=>cases[id].p));state.history.forEach(h=>last.set(h.id,h.day));
   const all=tracks.flatMap((t,i)=>known(i)?t.ids.map(id=>{
@@ -57,14 +60,16 @@ function drawCase(line){
     const same=line.filter(x=>trackOf(x)===i||mindCase(x)&&mindCase(id)).length;
     return [id,(!tierOpen(i,tierOf(id))||!gearReady(id)?0:over===1?fresh*.3:fresh)*(i===0?1.4:mindCase(id)?.75:1)*gearPull(id)*seasonPull(id)*famePull(tierOf(id))/(1+(i===0?1.4:2)*same)];
   }):[]).filter(([id,w])=>w>0&&!line.includes(id));
-  const apart=all.filter(([id])=>!faces.has(cases[id].p)),list=apart.length?apart:all;
+  const focus=focusOf(),own=focus!=null&&Math.random()<focusShare?all.filter(([id])=>trackOf(id)===focus&&!(state.day-last.get(id)<focusGap())):[];
+  const pool=own.length?own:all,apart=pool.filter(([id])=>!faces.has(cases[id].p)),list=apart.length?apart:pool;
   let roll=Math.random()*list.reduce((s,[,w])=>s+w,0);
   return (list.find(([,w])=>(roll-=w)<=0)||list[0])?.[0];
 }
 function dayPlan(){
   if(!state.day)return firstLine().slice(0,capacity());
   const line=[],first=gearFirst();if(first!=null)line.push(first);
-  while(line.length<capacity()){const id=drawCase(line);if(id==null)break;line.push(id);}
+  // 开门时只有第一位在等，其余的人按 state.drops 的时间陆续来。
+  if(!line.length){const id=drawCase(line);if(id!=null)line.push(id);}
   return line;
 }
 // 12:00 开诊，17:00 关门。问诊、检查和写病历都会让时钟往前走。
