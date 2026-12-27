@@ -193,7 +193,8 @@ let typing=null;
 function typeInto(el,text,then){
   finishTyping();
   if(!el)return;
-  if(still()){el.textContent=text;return then?.();}
+  // 放信、放通知的时候没有台词。
+  if(still()||!text){el.textContent=text;return then?.();}
   let n=0;el.textContent='';el.classList.add('typing');
   // 第一个字立刻出现，后面每 26 毫秒一个。
   const step=()=>{n+=1;el.textContent=text.slice(0,n);letterSound(text[n-1]);moveLips(text[n-1],n);if(n>=text.length||!el.isConnected)endLine();},timer=setInterval(step,26);
@@ -269,6 +270,8 @@ function showTale(archive=-1){
   // 剧情文本改过，旧存档停在半路的从这一段开头重来。
   if(r.script!==3)r=state.tale={key:r.key,day:r.day,pos:0,lines:[],script:3};
   const {key,lines}=r,[who,title,script]=stories[key],[name,arc]=neighbours[who];
+  if(r.card)return reviewCard();
+  if(key==='main-dream'&&!r.cut&&!lines.length)return closingScene();
   settlePos(r);
   let block=script[r.pos];
   if(!r.shown&&block&&!block.answers&&!block.consult){
@@ -284,6 +287,9 @@ function showTale(archive=-1){
   const controls=!more&&block?.consult?btn('consult','开始看诊 ›','primary'):!more&&block?.answers?(block.ask?`<b class="tale-ask">${block.ask}${block.need?`<small>${(r.found||[]).filter(i=>i<block.need).length} / ${block.need}</small>`:''}</b>`:'')+block.answers.map(([label,,,,cost],j)=>cost&&state.cash<cost?`<button type="button" class="answer" disabled>${label}<small>　¥${cost}，钱不够</small></button>`:r.found?.includes(j)?`<button type="button" class="answer found" disabled>${label}</button>`:btn('respond:'+j,label+(cost?`<small>　¥${cost}</small>`:''),'answer')).join(''):
     btn('turnPage',more||block?'继续 ›':delivery?'签收货物':phone?'收起手机':r.morning?'开始接诊':look.sitting?'回到诊室':main?'继续 ›':'结束会面','primary');
   storyScene({key,...look,title,sub:arc+' · '+dateOf(r.day).short,actor:phone||look.sitting?'':portrait(key),other:guest,speaking:said,name,line,controls,opening:r.at===0&&!r.consult&&lines.length<=1&&!joinsOn(key),...(main?mainLook(r,view):{})});
+  stage.classList.toggle('dreaming',look.art==='assets/story/clinic-closed-dream.webp');
+  // 从梦里醒过来。
+  if(key==='main-dream'&&!r.woke&&/^周岚：小新，醒醒/.test(line)){r.woke=true;play('door');passing('<b>原来是一场梦</b><p>离考核还有五天</p>','chapter-card waking',2600);}
   if(r.consult&&!more&&block?.consult)return showConsult(block.consult);
   if(phone){
     const log=stage.querySelector('.phone-log');

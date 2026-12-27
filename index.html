@@ -1675,6 +1675,62 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
 .vitals-list p{margin:0}
 .vitals-list small{display:block;color:#5d6b64}
 @media(max-width:560px){.vitals-list section{grid-template-columns:3rem 1fr}.vitals-list p{grid-column:1/-1}}
+
+/* 考核结果 */
+.verdict-dim{position:absolute;inset:0;background:#0b1122a6}
+.failed .set{filter:saturate(.35)}
+.verdict-card{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;width:min(34rem,92vw);padding:1.8rem 2.2rem;background:#fbf3dc;border:.24rem solid #7b5a2c;box-shadow:.5rem .6rem #0b112299;color:#3b352c;animation:propIn .3s steps(5) both}
+.verdict-card h2{margin:.3rem 0 1rem;font-size:2.2rem}
+.verdict-card>p{font-size:1.15rem;margin:1rem 0 1.4rem}
+.verdict-score{display:flex;align-items:flex-end;gap:.7rem}
+.verdict-score strong{font-size:4.6rem;line-height:1}
+.failed .verdict-score strong{color:#b3261e}
+.passed .verdict-score strong{color:#1b6b5e}
+.verdict-card .rail{height:.8rem;margin-top:.8rem;background:#dccda4;border:.14rem solid #7b5a2c}
+.verdict-card .rail i{display:block;height:100%;background:#2f8a6b}
+.failed .verdict-card .rail i{background:#b3261e}
+.verdict-stamp{position:absolute;right:1.6rem;top:4.4rem;padding:.35em .55em;border:.32rem double currentColor;border-radius:.4rem;font-size:2.5rem;color:#1b7a5e;transform:rotate(-12deg);animation:stampDown .3s .8s steps(6) both}
+.failed .verdict-stamp{color:#c0281f}
+.failed .verdict-card{animation:propIn .3s steps(5) both,jolt .35s 1s steps(6)}
+@keyframes stampDown{from{opacity:0;transform:rotate(-12deg) scale(2.6)}}
+@keyframes jolt{25%{margin-left:-.7rem}50%{margin-left:.6rem}75%{margin-left:-.3rem}}
+/* 诊所关门 */
+.closing{background:#0b1122}
+.closing .set.front{transform:translate(-61%,-42%) scale(1.3);filter:saturate(.5) brightness(.72);transition:filter 1s}
+.closing-dark{position:absolute;inset:0;background:#0d1433;opacity:.3;transition:opacity .8s;pointer-events:none}
+.closing.listed:not(.moved) .closing-dark{opacity:.72}
+.closing.dark1 .closing-dark{opacity:.45}.closing.dark2 .closing-dark{opacity:.62}.closing.ended .closing-dark{opacity:.72}
+.lights-off{fill:#0a1026;opacity:0}.dark1 .lights-off{opacity:.5}.dark2 .lights-off{opacity:.85}
+.shut{opacity:0}.dark2 .shut{opacity:1}.shut rect{fill:#f5ecd2;stroke:#4a2416;stroke-width:3}.shut text{font:900 32px ClinicPixel,serif;fill:#b3261e;text-anchor:middle}
+.board{transform-box:fill-box;transform-origin:3% 12%}
+.knock4300 .board{animation:rattle .3s steps(4)}.knock4750 .board{animation:rattle2 .3s steps(4)}.knock5200 .board{animation:rattle .3s steps(4)}
+.loose .board{animation:hang 1.5s steps(14) both}
+.fallen .board{animation:drop .75s steps(12) both}
+.fallen .set.front{animation:quake .5s .55s steps(8)}
+@keyframes rattle{30%{transform:translate(4px,-3px)}70%{transform:translate(-4px,2px)}}
+@keyframes rattle2{30%{transform:translate(-4px,-3px)}70%{transform:translate(4px,2px)}}
+@keyframes hang{from{transform:none}35%{transform:rotate(21deg)}55%{transform:rotate(12deg)}78%{transform:rotate(18deg)}to{transform:rotate(16deg)}}
+@keyframes drop{from{transform:rotate(16deg)}75%{transform:translate(20px,330px) rotate(5deg)}85%{transform:translate(20px,316px) rotate(3deg)}to{transform:translate(20px,330px) rotate(4deg)}}
+@keyframes quake{25%{margin-top:.7rem}50%{margin-top:-.6rem}75%{margin-top:.3rem}}
+.closing-list{position:absolute;z-index:3;left:50%;top:44%;transform:translate(-50%,-50%);width:min(23rem,84vw);padding:1.5rem 2rem;background:#fbf3dc;border:.2rem solid #7b5a2c;box-shadow:.5rem .6rem #0b112299;color:#3b352c;text-align:center;opacity:0}
+.listed .closing-list{opacity:1;animation:propIn .3s steps(5) both}
+.moved .closing-list{opacity:0;animation:none;transition:opacity .4s}
+.closing-list b{display:block;font-size:1.6rem;padding-bottom:.6rem;border-bottom:.14rem solid #a98f62}
+.closing-list p{margin:.55rem auto;padding:.2rem 1.2rem;width:max-content;font-size:1.3rem;border:.2rem solid transparent;border-radius:50%}
+.circled .closing-list .ours{border-color:#c0281f;color:#c0281f;font-weight:bold}
+.closing-list small{display:block;text-align:right;color:#7b5a2c}
+.closing-line{position:absolute;z-index:3;left:50%;bottom:7vh;transform:translateX(-50%);width:min(46rem,90vw);margin:0;text-align:center;font-size:1.35rem;color:#fff6df;text-shadow:0 .12rem .2rem #000,0 0 .6rem #000}
+.closing-end{position:absolute;display:block;z-index:3;left:50%;top:42%;transform:translate(-50%,-50%);width:92vw;margin:0;text-align:center;font-family:ClinicPixel,sans-serif;font-weight:400;font-size:4.2rem;color:#fff3c4;text-shadow:.2rem .24rem #0b1122;opacity:0}
+.ended .closing-end{opacity:1;transition:opacity 1s}
+.closing-skip{position:absolute;z-index:5;right:1.6rem;bottom:1.6rem;color:#dfe7f5}
+.closing.ended .closing-skip{right:auto;left:50%;bottom:16vh;transform:translateX(-50%)}
+.dreaming .scene-art{filter:saturate(.55) brightness(.8)}
+.waking{background:#f4efe0!important;color:#3b352c!important;animation:daybreak 2.6s both}
+.waking p{color:#6a5d47!important}
+@media(max-width:760px),(max-aspect-ratio:9/10){
+  .closing .set.front{transform:translate(-68%,-46%) scale(1)}
+  .closing-end{font-size:2.6rem}.verdict-card{padding:1.3rem 1.3rem}.verdict-stamp{font-size:1.8rem;right:1rem}
+}
 </style>
   <link rel="icon" href="assets/cross.svg?v=42f77bfc49">
 </head>
@@ -3731,6 +3787,8 @@ function handleSchool(op,id){
     case 'home':if(practiceSave)exitPractice();else titleScreen();break;
     case 'begin':if(!state.started)townIntro();else resume();break;
     case 'story':townIntro(n);break;
+    case 'verdictDone':if(state.tale?.card)tellNext(state.tale);break;
+    case 'closingDone':if(state.tale?.key==='main-dream'){state.tale.cut=true;save();showTale();}break;
     case 'letFirst':letFirst();break;
     case 'chatSend':chatSend();break;
     case 'welcome':finishTyping();if(id==='skip')state.skipPre=true;startShift();break;
@@ -4865,6 +4923,7 @@ const pixels={
  drop:['assets/pixel/drop.png?v=cbb0ddbb3f',9,13],
  arrow:['assets/pixel/arrow.png?v=6774af9b1e',17,13],
  chair:['assets/pixel/chair.png?v=1354263b9d',36,46],
+ signBoard:['assets/pixel/signboard.webp?v=ca68f0a564',580,142],signWall:['assets/pixel/signwall.webp?v=23a04b04e2',580,142],
  doorChair:['assets/pixel/doorChair.png?v=94c12dced3',40,56],
  sitter:['assets/pixel/sitter.png?v=fbd3b6dea5',44,62],
  oldPhoto:['assets/pixel/oldPhoto.png?v=c63ff9de95',132,110],
@@ -5038,6 +5097,9 @@ const sounds={
   right:()=>run([0,0,523,659,784,1047],.085,{vol:.4}),
   // 等盖章声过去再响：两声低沉的提示音，接一段往下滑的长音。
   wrong:()=>{for(const at of [.26,.44]){tone(196,.13,{at,vol:.5,wave:.5});tone(185,.13,{at,vol:.35,wave:.5});}tone(233,.62,{at:.66,to:110,vol:.5,wave:.5});tone(117,.62,{at:.66,to:55,vol:.6,wave:'triangle'});},
+  thud:()=>{hiss(.05,{from:1400,to:500,vol:.5});tone(150,.08,{to:80,vol:.7,wave:'triangle'});},
+  crash:()=>{hiss(.4,{from:900,to:120,vol:1});tone(95,.4,{to:38,vol:1,wave:'triangle'});hiss(.18,{at:.28,from:600,to:150,vol:.5});tone(80,.16,{at:.28,to:40,vol:.6,wave:'triangle'});},
+  lights:()=>{hiss(.03,{from:2600,to:1200,vol:.5});tone(240,.05,{to:120,vol:.4,wave:.5});},
   door:()=>{bell(1175,0,.5,.22);bell(932,.16,.7,.22);},
   level:()=>run([523,523,659,784,659,784,1047],.08,{vol:.4,wave:.125}),
   fanfare:()=>{run([523,523,523,698,0,523,698,880],.11,{vol:.42,wave:.25});run([0,0,0,349,0,349,440,523],.11,{vol:.35,wave:'triangle'});[1047,1319,1568,2093].forEach((f,i)=>tone(f,.09,{at:.95+i*.06,vol:.25,wave:.125}));},
@@ -5080,7 +5142,7 @@ const stepSound=(name,lungs)=>lungs?'breath':stepSounds.find(([t])=>t.test(name)
 // 其余按钮按操作分类。检查、签字、救护车在各自的流程里出声。
 const buttonSounds={close:'back',cancel:'back',chart:'back',returnBook:'back',result:'back',archive:'back',home:'back',career:'back',editDx:'back',
   book:'page',examBook:'page',examPage:'page',examBack:'back',ranges:'page',labGuide:'page',guideTab:'page',guidePick:'page',range:'page',read:'page',reread:'page',folk:'page',ledgerTab:'page',shelf:'page',drug:'page',compareDrug:'page',filter:'page',dsm:'page',dsmItem:'page',side:'page',sideList:'back',sidePick:'page',sideFacts:'soft',chapter:'page',handbook:'page',journal:'page',log:'page',past:'page',nextLesson:'page',prevLesson:'page',lesson:'page',refs:'page',sources:'page',turnPage:'soft',story:'page',
-  menu:'open',diagnose:'open',settings:'open',labs:'soft',office:'open',queue:'open',perk:'open',begin:'lock',chatSend:'tick',shift:'lock',welcome:'lock',lockDx:'lock',choose:'lock',scaleDone:'tick',judge:'tick',treat:'tick',probe:'tick',aid:'tick',dsmTick:'tick',buyClear:'coin',buy:'coin',finishLesson:'soft',dial:'dial',ambulance:'startle',sendCar:'siren',
+  menu:'open',diagnose:'open',settings:'open',labs:'soft',office:'open',queue:'open',perk:'open',begin:'lock',chatSend:'tick',verdictDone:'page',closingDone:'page',shift:'lock',welcome:'lock',lockDx:'lock',choose:'lock',scaleDone:'tick',judge:'tick',treat:'tick',probe:'tick',aid:'tick',dsmTick:'tick',buyClear:'coin',buy:'coin',finishLesson:'soft',dial:'dial',ambulance:'startle',sendCar:'siren',
   sensor:'',sign:'',pet:'',getCat:'coin',getNest:'coin',nameCat:'lock',cheered:'lock'};
 document.addEventListener('click',e=>{
   const b=e.target.closest?.('[data-do],[data-dx],[data-group]');if(!b||b.disabled)return;
@@ -5096,7 +5158,7 @@ function speakAs(name,person){
   letters=0;
 }
 function letterSound(ch){
-  if(!audio||audio.ctx.state!=='running'||!loudness('text')||/[\s，。、！？…：；“”‘’（）,.!?—·]/.test(ch)||letters++%2)return;
+  if(!ch||!audio||audio.ctx.state!=='running'||!loudness('text')||/[\s，。、！？…：；“”‘’（）,.!?—·]/.test(ch)||letters++%2)return;
   tone(voicePitch*(1+(ch.charCodeAt(0)%5-2)*.035),.032,{vol:.42,wave:.5,out:'text'});
 }
 
@@ -5662,6 +5724,11 @@ function storyAction(id){
     save();return showTale();
   }
   if(block)return showTale();
+  // 考核说完话，先看结果。
+  if(/^main-exam\d$/.test(r.key)&&!r.card){r.card=true;save();return reviewCard();}
+  tellNext(r);
+}
+function tellNext(r){
   if(devTaleDone(r))return;
   // 没通过的考核是一场梦，不记进手记。
   const next=mainAfter(r.key);
@@ -7101,7 +7168,18 @@ function mainScript(id,beats){
 const addMain=(id,title,beats)=>{stories['main-'+id]=[mainWho,title,mainScript(id,beats)];};
 // 原稿里有几段的标题是写作时的说明，给玩家看的换一个。
 const mainTitles={late:'夜里疼了一宿',letterLate:'沾了泥的信',after:'清明过后',noMoney:'还有五天'};
-for(const [id,s] of Object.entries(mainScenes))if(!['pre','exam','mayday'].includes(id))addMain(id,mainTitles[id]||s.title,s.beats);
+for(const [id,s] of Object.entries(mainScenes))if(!['pre','exam','mayday','dream'].includes(id))addMain(id,mainTitles[id]||s.title,s.beats);
+// 梦的头几句是拆牌子，放进 closingScene 里演。
+const closingTalk=mainScenes.dream.beats[0].split('|');
+addMain('dream',mainScenes.dream.title,mainScenes.dream.beats.slice(1));
+// 梦醒以后还是没到分数线：补助没有了，日子照常往下过。
+addMain('grace','整改通知',[
+ '周岚：何院长，您先别走。这几个月看了多少病人，我都记在本子上了，您看看。|何敏：……看了这么多啊。',
+ '何敏：这样吧，我去跟县里说，先给你们一张整改通知，名单上暂时不写。',
+ {doc:['限期整改通知','猫鱼诊所：','设备配置没有达到这次的分数线，补助取消。','暂不列入撤并名单，请尽快补齐设备。','猫鱼镇卫生院']},
+ '何敏：缺的设备你们得抓紧买，下次我不一定说得动了。|医生：好，谢谢何院长。',
+ '周岚：你掐自己干什么？|医生：我看看这回是不是做梦。|周岚：不是，通知还在你手上呢。'
+]);
 addMain('pre','回诊所的头一天',mainScenes.pre.beats.filter(b=>!b.doc));
 reviews.forEach(([name],n)=>addMain('exam'+(n+1),name,mainScenes.exam.beats.filter(b=>b.when.startsWith(name.slice(0,2)))));
 
@@ -7132,6 +7210,7 @@ function mainDue(){
   if(!mainDone('he1')&&!mainDone('he1b'))return mainState().base>1&&stories['main-he1b']?'he1b':'he1';
   if(!mainDone('wall'))return d>=8?'wall':null;
   // 考核。夏检提到验血，秋检要交答复，前面的段落没演完就先等一等。
+  if(mainDone('exam4'))return 'snow';
   const ready=[true,chapterDone(7),mainDone('autumn'),mainDone('autumn')],n=reviews.findIndex((_,i)=>!mainDone('exam'+(i+1)));
   if(n>=0&&n<3&&d>=reviews[n][1]&&ready[n])return 'exam'+(n+1);
   if(n===3&&d>=60&&ready[3])return reviewPass(3)?'snow':'exam4';
@@ -7181,9 +7260,10 @@ function mainAfter(key){
   if(!isMain(key))return null;
   const id=key.slice(5),m=mainState();
   if(examFailed(key)){
-    const again=m.found===m.base;
-    if(again)rewindDays();
-    return again?'noMoney':'dream';
+    // 一年只做一次梦。第二次没通过，这场考核就算过去了，不再退回五天。
+    if(m.found!==m.base)return 'dream';
+    if(state.tale&&!taleOf(key))(state.diary??=[]).push(state.tale);
+    return 'grace';
   }
   if(id==='dream'){rewindDays();return 'money';}
   if(id==='money'){
@@ -7192,6 +7272,10 @@ function mainAfter(key){
   }
   if(id==='c6'&&flagged('reportNow'))m.few=[calendarDay()+1,calendarDay()+5];
   if(id==='c9'&&flagged('skipZhao'))state.extra={day:state.day,name:'出诊费',note:'南边村里，晚上去的',sum:180};
+  if(id==='grace'){
+    if(m.exam.n===3)return 'snow';
+    return m.exam.n===2&&flagged('half')&&!mainDone('half')?'half':null;
+  }
   const passed=/^exam(\d)$/.exec(id);
   if(passed)payGrant(passed[1]-1);
   if(id==='snow')payGrant(3);
@@ -7237,10 +7321,48 @@ const reviewOn=(month,d)=>{const r=nextReview();return r&&r.date.month===month&&
 const fewer=day=>{const few=state.main?.few,cal=1+day-(state.epoch||0);return few&&cal>=few[0]&&cal<=few[1]?1:0;};
 
 // 接着上一段演的，不再打出标题。
-const joinsOn=key=>/^main-(money|noMoney|letterLate|dongzhi\d)$/.test(key);
+const joinsOn=key=>/^main-(dream|grace|money|noMoney|letterLate|dongzhi\d)$/.test(key);
 
 /* 纸：$ 开头，第一行是标题。 */
 const paperNote=line=>{const [title,...rows]=line.slice(1).split('\n');return `<section class="paper-note"><b>${title}</b>${rows.map(r=>`<p>${r}</p>`).join('')}</section>`;};
+
+/* 考核结果：分数写在表上，盖一个章。 */
+function reviewCard(){
+  const {n,pass}=mainState().exam,[name,,need]=reviews[n],score=gearScore(),again=!pass&&mainState().found===mainState().base;
+  openStage('verdict-stage '+(pass?'passed':'failed'),`${setHtml}<div class="verdict-dim"></div><section class="verdict-card" role="alert"><small>猫鱼镇卫生院　诊点设备考核</small><h2>${name}结果</h2>
+    <div class="verdict-score"><strong>${score}</strong><span>分<br><small>分数线 ${need} 分</small></span></div>
+    <div class="rail"><i style="width:${Math.min(100,score/need*100)}%"></i></div>
+    <p>${pass?`补助 ¥${grantOf(n)}，今晚入账。`:`还差 ${need-score} 分。${again?'这次没有补助。':'猫鱼诊所将列入撤并名单。'}`}</p>
+    <b class="verdict-stamp">${pass?'通过':'未通过'}</b>${btn('verdictDone','继续 ›','primary')}</section>`);
+  drawRoom(stage.querySelector('.room'),1060);
+  const run=stageRun;setTimeout(()=>run===stageRun&&play('stamp'),still()?0:900);
+  setTimeout(()=>run===stageRun&&play(pass?'fanfare':'wrong'),still()?200:1300);
+}
+
+/* 没通过的梦：贴名单、拆牌子、关灯。演完接梦里的对话。 */
+const closingNames=['东头诊点','桥口诊点','猫鱼诊所','后山诊点'];
+function closingScene(){
+  const part=(name,cls)=>`<image class="${cls}" href="${pixels[name][0]}" x="876" y="310" width="580" height="142"/>`;
+  const windows=[[916,490,408,226],[1392,466,176,160],[912,206,140,116],[1112,176,170,130],[1350,146,216,142]].map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`).join('');
+  openStage('closing',`<div class="set front snowy"><svg viewBox="0 0 1672 941" aria-hidden="true">${part('signWall','')}<g class="lights-off">${windows}</g>${part('signBoard','board')}<g class="shut"><rect x="1090" y="556" width="66" height="84" transform="rotate(-3 1123 598)"/><text x="1123" y="592">停</text><text x="1123" y="626">诊</text></g></svg></div><div class="closing-dark"></div>
+    <section class="closing-list"><b>镇诊点撤并名单</b>${closingNames.map(x=>`<p class="${x==='猫鱼诊所'?'ours':''}">${x}</p>`).join('')}<small>猫鱼镇卫生院</small></section>
+    <p class="closing-line" aria-live="polite"></p><h2 class="closing-end">猫鱼诊所关门了</h2>
+    ${btn('closingDone','跳过','text-btn closing-skip')}`);
+  const run=stageRun,line=stage.querySelector('.closing-line'),skip=stage.querySelector('.closing-skip');
+  const step=(at,name,sound,text)=>setTimeout(()=>{
+    if(run!==stageRun)return;
+    stage.classList.add(name);if(sound)play(sound);if(text!=null)line.textContent=text;
+    if(name==='ended'){skip.textContent='继续 ›';skip.className='primary closing-skip';}
+  },still()?0:at);
+  step(300,'listed','page','年底，撤并名单贴出来了。');
+  step(1700,'circled','stamp');
+  step(3600,'moved','',closingTalk[0]);
+  for(const at of [4300,4750,5200])step(at,'knock'+at,'thud');
+  step(5500,'loose','thud',closingTalk[1]);
+  step(7900,'fallen','crash','');
+  step(9100,'dark1','lights');step(9700,'dark2','lights');
+  step(10500,'ended','wrong');
+}
 
 </script>
 <script>
@@ -9845,7 +9967,8 @@ let typing=null;
 function typeInto(el,text,then){
   finishTyping();
   if(!el)return;
-  if(still()){el.textContent=text;return then?.();}
+  // 放信、放通知的时候没有台词。
+  if(still()||!text){el.textContent=text;return then?.();}
   let n=0;el.textContent='';el.classList.add('typing');
   // 第一个字立刻出现，后面每 26 毫秒一个。
   const step=()=>{n+=1;el.textContent=text.slice(0,n);letterSound(text[n-1]);moveLips(text[n-1],n);if(n>=text.length||!el.isConnected)endLine();},timer=setInterval(step,26);
@@ -9921,6 +10044,8 @@ function showTale(archive=-1){
   // 剧情文本改过，旧存档停在半路的从这一段开头重来。
   if(r.script!==3)r=state.tale={key:r.key,day:r.day,pos:0,lines:[],script:3};
   const {key,lines}=r,[who,title,script]=stories[key],[name,arc]=neighbours[who];
+  if(r.card)return reviewCard();
+  if(key==='main-dream'&&!r.cut&&!lines.length)return closingScene();
   settlePos(r);
   let block=script[r.pos];
   if(!r.shown&&block&&!block.answers&&!block.consult){
@@ -9936,6 +10061,9 @@ function showTale(archive=-1){
   const controls=!more&&block?.consult?btn('consult','开始看诊 ›','primary'):!more&&block?.answers?(block.ask?`<b class="tale-ask">${block.ask}${block.need?`<small>${(r.found||[]).filter(i=>i<block.need).length} / ${block.need}</small>`:''}</b>`:'')+block.answers.map(([label,,,,cost],j)=>cost&&state.cash<cost?`<button type="button" class="answer" disabled>${label}<small>　¥${cost}，钱不够</small></button>`:r.found?.includes(j)?`<button type="button" class="answer found" disabled>${label}</button>`:btn('respond:'+j,label+(cost?`<small>　¥${cost}</small>`:''),'answer')).join(''):
     btn('turnPage',more||block?'继续 ›':delivery?'签收货物':phone?'收起手机':r.morning?'开始接诊':look.sitting?'回到诊室':main?'继续 ›':'结束会面','primary');
   storyScene({key,...look,title,sub:arc+' · '+dateOf(r.day).short,actor:phone||look.sitting?'':portrait(key),other:guest,speaking:said,name,line,controls,opening:r.at===0&&!r.consult&&lines.length<=1&&!joinsOn(key),...(main?mainLook(r,view):{})});
+  stage.classList.toggle('dreaming',look.art==='assets/story/clinic-closed-dream.webp?v=a44d8ca855');
+  // 从梦里醒过来。
+  if(key==='main-dream'&&!r.woke&&/^周岚：小新，醒醒/.test(line)){r.woke=true;play('door');passing('<b>原来是一场梦</b><p>离考核还有五天</p>','chapter-card waking',2600);}
   if(r.consult&&!more&&block?.consult)return showConsult(block.consult);
   if(phone){
     const log=stage.querySelector('.phone-log');

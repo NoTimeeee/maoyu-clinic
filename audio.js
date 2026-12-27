@@ -113,6 +113,9 @@ const sounds={
   right:()=>run([0,0,523,659,784,1047],.085,{vol:.4}),
   // 等盖章声过去再响：两声低沉的提示音，接一段往下滑的长音。
   wrong:()=>{for(const at of [.26,.44]){tone(196,.13,{at,vol:.5,wave:.5});tone(185,.13,{at,vol:.35,wave:.5});}tone(233,.62,{at:.66,to:110,vol:.5,wave:.5});tone(117,.62,{at:.66,to:55,vol:.6,wave:'triangle'});},
+  thud:()=>{hiss(.05,{from:1400,to:500,vol:.5});tone(150,.08,{to:80,vol:.7,wave:'triangle'});},
+  crash:()=>{hiss(.4,{from:900,to:120,vol:1});tone(95,.4,{to:38,vol:1,wave:'triangle'});hiss(.18,{at:.28,from:600,to:150,vol:.5});tone(80,.16,{at:.28,to:40,vol:.6,wave:'triangle'});},
+  lights:()=>{hiss(.03,{from:2600,to:1200,vol:.5});tone(240,.05,{to:120,vol:.4,wave:.5});},
   door:()=>{bell(1175,0,.5,.22);bell(932,.16,.7,.22);},
   level:()=>run([523,523,659,784,659,784,1047],.08,{vol:.4,wave:.125}),
   fanfare:()=>{run([523,523,523,698,0,523,698,880],.11,{vol:.42,wave:.25});run([0,0,0,349,0,349,440,523],.11,{vol:.35,wave:'triangle'});[1047,1319,1568,2093].forEach((f,i)=>tone(f,.09,{at:.95+i*.06,vol:.25,wave:.125}));},
@@ -155,7 +158,7 @@ const stepSound=(name,lungs)=>lungs?'breath':stepSounds.find(([t])=>t.test(name)
 // 其余按钮按操作分类。检查、签字、救护车在各自的流程里出声。
 const buttonSounds={close:'back',cancel:'back',chart:'back',returnBook:'back',result:'back',archive:'back',home:'back',career:'back',editDx:'back',
   book:'page',examBook:'page',examPage:'page',examBack:'back',ranges:'page',labGuide:'page',guideTab:'page',guidePick:'page',range:'page',read:'page',reread:'page',folk:'page',ledgerTab:'page',shelf:'page',drug:'page',compareDrug:'page',filter:'page',dsm:'page',dsmItem:'page',side:'page',sideList:'back',sidePick:'page',sideFacts:'soft',chapter:'page',handbook:'page',journal:'page',log:'page',past:'page',nextLesson:'page',prevLesson:'page',lesson:'page',refs:'page',sources:'page',turnPage:'soft',story:'page',
-  menu:'open',diagnose:'open',settings:'open',labs:'soft',office:'open',queue:'open',perk:'open',begin:'lock',chatSend:'tick',shift:'lock',welcome:'lock',lockDx:'lock',choose:'lock',scaleDone:'tick',judge:'tick',treat:'tick',probe:'tick',aid:'tick',dsmTick:'tick',buyClear:'coin',buy:'coin',finishLesson:'soft',dial:'dial',ambulance:'startle',sendCar:'siren',
+  menu:'open',diagnose:'open',settings:'open',labs:'soft',office:'open',queue:'open',perk:'open',begin:'lock',chatSend:'tick',verdictDone:'page',closingDone:'page',shift:'lock',welcome:'lock',lockDx:'lock',choose:'lock',scaleDone:'tick',judge:'tick',treat:'tick',probe:'tick',aid:'tick',dsmTick:'tick',buyClear:'coin',buy:'coin',finishLesson:'soft',dial:'dial',ambulance:'startle',sendCar:'siren',
   sensor:'',sign:'',pet:'',getCat:'coin',getNest:'coin',nameCat:'lock',cheered:'lock'};
 document.addEventListener('click',e=>{
   const b=e.target.closest?.('[data-do],[data-dx],[data-group]');if(!b||b.disabled)return;
@@ -171,7 +174,7 @@ function speakAs(name,person){
   letters=0;
 }
 function letterSound(ch){
-  if(!audio||audio.ctx.state!=='running'||!loudness('text')||/[\s，。、！？…：；“”‘’（）,.!?—·]/.test(ch)||letters++%2)return;
+  if(!ch||!audio||audio.ctx.state!=='running'||!loudness('text')||/[\s，。、！？…：；“”‘’（）,.!?—·]/.test(ch)||letters++%2)return;
   tone(voicePitch*(1+(ch.charCodeAt(0)%5-2)*.035),.032,{vol:.42,wave:.5,out:'text'});
 }
 

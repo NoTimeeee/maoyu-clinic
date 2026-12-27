@@ -69,7 +69,18 @@ function mainScript(id,beats){
 const addMain=(id,title,beats)=>{stories['main-'+id]=[mainWho,title,mainScript(id,beats)];};
 // 原稿里有几段的标题是写作时的说明，给玩家看的换一个。
 const mainTitles={late:'夜里疼了一宿',letterLate:'沾了泥的信',after:'清明过后',noMoney:'还有五天'};
-for(const [id,s] of Object.entries(mainScenes))if(!['pre','exam','mayday'].includes(id))addMain(id,mainTitles[id]||s.title,s.beats);
+for(const [id,s] of Object.entries(mainScenes))if(!['pre','exam','mayday','dream'].includes(id))addMain(id,mainTitles[id]||s.title,s.beats);
+// 梦的头几句是拆牌子，放进 closingScene 里演。
+const closingTalk=mainScenes.dream.beats[0].split('|');
+addMain('dream',mainScenes.dream.title,mainScenes.dream.beats.slice(1));
+// 梦醒以后还是没到分数线：补助没有了，日子照常往下过。
+addMain('grace','整改通知',[
+ '周岚：何院长，您先别走。这几个月看了多少病人，我都记在本子上了，您看看。|何敏：……看了这么多啊。',
+ '何敏：这样吧，我去跟县里说，先给你们一张整改通知，名单上暂时不写。',
+ {doc:['限期整改通知','猫鱼诊所：','设备配置没有达到这次的分数线，补助取消。','暂不列入撤并名单，请尽快补齐设备。','猫鱼镇卫生院']},
+ '何敏：缺的设备你们得抓紧买，下次我不一定说得动了。|医生：好，谢谢何院长。',
+ '周岚：你掐自己干什么？|医生：我看看这回是不是做梦。|周岚：不是，通知还在你手上呢。'
+]);
 addMain('pre','回诊所的头一天',mainScenes.pre.beats.filter(b=>!b.doc));
 reviews.forEach(([name],n)=>addMain('exam'+(n+1),name,mainScenes.exam.beats.filter(b=>b.when.startsWith(name.slice(0,2)))));
 
@@ -100,6 +111,7 @@ function mainDue(){
   if(!mainDone('he1')&&!mainDone('he1b'))return mainState().base>1&&stories['main-he1b']?'he1b':'he1';
   if(!mainDone('wall'))return d>=8?'wall':null;
   // 考核。夏检提到验血，秋检要交答复，前面的段落没演完就先等一等。
+  if(mainDone('exam4'))return 'snow';
   const ready=[true,chapterDone(7),mainDone('autumn'),mainDone('autumn')],n=reviews.findIndex((_,i)=>!mainDone('exam'+(i+1)));
   if(n>=0&&n<3&&d>=reviews[n][1]&&ready[n])return 'exam'+(n+1);
   if(n===3&&d>=60&&ready[3])return reviewPass(3)?'snow':'exam4';
@@ -149,9 +161,10 @@ function mainAfter(key){
   if(!isMain(key))return null;
   const id=key.slice(5),m=mainState();
   if(examFailed(key)){
-    const again=m.found===m.base;
-    if(again)rewindDays();
-    return again?'noMoney':'dream';
+    // 一年只做一次梦。第二次没通过，这场考核就算过去了，不再退回五天。
+    if(m.found!==m.base)return 'dream';
+    if(state.tale&&!taleOf(key))(state.diary??=[]).push(state.tale);
+    return 'grace';
   }
   if(id==='dream'){rewindDays();return 'money';}
   if(id==='money'){
@@ -160,6 +173,10 @@ function mainAfter(key){
   }
   if(id==='c6'&&flagged('reportNow'))m.few=[calendarDay()+1,calendarDay()+5];
   if(id==='c9'&&flagged('skipZhao'))state.extra={day:state.day,name:'出诊费',note:'南边村里，晚上去的',sum:180};
+  if(id==='grace'){
+    if(m.exam.n===3)return 'snow';
+    return m.exam.n===2&&flagged('half')&&!mainDone('half')?'half':null;
+  }
   const passed=/^exam(\d)$/.exec(id);
   if(passed)payGrant(passed[1]-1);
   if(id==='snow')payGrant(3);
@@ -205,7 +222,45 @@ const reviewOn=(month,d)=>{const r=nextReview();return r&&r.date.month===month&&
 const fewer=day=>{const few=state.main?.few,cal=1+day-(state.epoch||0);return few&&cal>=few[0]&&cal<=few[1]?1:0;};
 
 // 接着上一段演的，不再打出标题。
-const joinsOn=key=>/^main-(money|noMoney|letterLate|dongzhi\d)$/.test(key);
+const joinsOn=key=>/^main-(dream|grace|money|noMoney|letterLate|dongzhi\d)$/.test(key);
 
 /* 纸：$ 开头，第一行是标题。 */
 const paperNote=line=>{const [title,...rows]=line.slice(1).split('\n');return `<section class="paper-note"><b>${title}</b>${rows.map(r=>`<p>${r}</p>`).join('')}</section>`;};
+
+/* 考核结果：分数写在表上，盖一个章。 */
+function reviewCard(){
+  const {n,pass}=mainState().exam,[name,,need]=reviews[n],score=gearScore(),again=!pass&&mainState().found===mainState().base;
+  openStage('verdict-stage '+(pass?'passed':'failed'),`${setHtml}<div class="verdict-dim"></div><section class="verdict-card" role="alert"><small>猫鱼镇卫生院　诊点设备考核</small><h2>${name}结果</h2>
+    <div class="verdict-score"><strong>${score}</strong><span>分<br><small>分数线 ${need} 分</small></span></div>
+    <div class="rail"><i style="width:${Math.min(100,score/need*100)}%"></i></div>
+    <p>${pass?`补助 ¥${grantOf(n)}，今晚入账。`:`还差 ${need-score} 分。${again?'这次没有补助。':'猫鱼诊所将列入撤并名单。'}`}</p>
+    <b class="verdict-stamp">${pass?'通过':'未通过'}</b>${btn('verdictDone','继续 ›','primary')}</section>`);
+  drawRoom(stage.querySelector('.room'),1060);
+  const run=stageRun;setTimeout(()=>run===stageRun&&play('stamp'),still()?0:900);
+  setTimeout(()=>run===stageRun&&play(pass?'fanfare':'wrong'),still()?200:1300);
+}
+
+/* 没通过的梦：贴名单、拆牌子、关灯。演完接梦里的对话。 */
+const closingNames=['东头诊点','桥口诊点','猫鱼诊所','后山诊点'];
+function closingScene(){
+  const part=(name,cls)=>`<image class="${cls}" href="${pixels[name][0]}" x="876" y="310" width="580" height="142"/>`;
+  const windows=[[916,490,408,226],[1392,466,176,160],[912,206,140,116],[1112,176,170,130],[1350,146,216,142]].map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`).join('');
+  openStage('closing',`<div class="set front snowy"><svg viewBox="0 0 1672 941" aria-hidden="true">${part('signWall','')}<g class="lights-off">${windows}</g>${part('signBoard','board')}<g class="shut"><rect x="1090" y="556" width="66" height="84" transform="rotate(-3 1123 598)"/><text x="1123" y="592">停</text><text x="1123" y="626">诊</text></g></svg></div><div class="closing-dark"></div>
+    <section class="closing-list"><b>镇诊点撤并名单</b>${closingNames.map(x=>`<p class="${x==='猫鱼诊所'?'ours':''}">${x}</p>`).join('')}<small>猫鱼镇卫生院</small></section>
+    <p class="closing-line" aria-live="polite"></p><h2 class="closing-end">猫鱼诊所关门了</h2>
+    ${btn('closingDone','跳过','text-btn closing-skip')}`);
+  const run=stageRun,line=stage.querySelector('.closing-line'),skip=stage.querySelector('.closing-skip');
+  const step=(at,name,sound,text)=>setTimeout(()=>{
+    if(run!==stageRun)return;
+    stage.classList.add(name);if(sound)play(sound);if(text!=null)line.textContent=text;
+    if(name==='ended'){skip.textContent='继续 ›';skip.className='primary closing-skip';}
+  },still()?0:at);
+  step(300,'listed','page','年底，撤并名单贴出来了。');
+  step(1700,'circled','stamp');
+  step(3600,'moved','',closingTalk[0]);
+  for(const at of [4300,4750,5200])step(at,'knock'+at,'thud');
+  step(5500,'loose','thud',closingTalk[1]);
+  step(7900,'fallen','crash','');
+  step(9100,'dark1','lights');step(9700,'dark2','lights');
+  step(10500,'ended','wrong');
+}

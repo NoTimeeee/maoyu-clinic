@@ -42,6 +42,7 @@ const pixels={
  drop:['assets/pixel/drop.png',9,13],
  arrow:['assets/pixel/arrow.png',17,13],
  chair:['assets/pixel/chair.png',36,46],
+ signBoard:['assets/pixel/signboard.webp',580,142],signWall:['assets/pixel/signwall.webp',580,142],
  doorChair:['assets/pixel/doorChair.png',40,56],
  sitter:['assets/pixel/sitter.png',44,62],
  oldPhoto:['assets/pixel/oldPhoto.png',132,110],

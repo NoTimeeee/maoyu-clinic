@@ -382,6 +382,11 @@ function storyAction(id){
     save();return showTale();
   }
   if(block)return showTale();
+  // 考核说完话，先看结果。
+  if(/^main-exam\d$/.test(r.key)&&!r.card){r.card=true;save();return reviewCard();}
+  tellNext(r);
+}
+function tellNext(r){
   if(devTaleDone(r))return;
   // 没通过的考核是一场梦，不记进手记。
   const next=mainAfter(r.key);
