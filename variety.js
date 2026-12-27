@@ -10,7 +10,7 @@ const vagueTalk={
  25:['头晕 4 天','头晕，老毛病了吧。'],27:['血压又高了','本子给您，您看看吧，又高上去了。'],28:['手脚发麻','手麻脚麻，上了年纪都这样吧。']
 };
 // 患者口里的病名，对应目录里的干扰项。
-const layName={紧张性头痛:'神经性头痛',偏头痛:'偏头痛',过敏性结膜炎:'眼睛过敏',麦粒肿:'针眼',急性中耳炎:'中耳炎',口腔念珠菌病:'真菌感染',流行性感冒:'流感',过敏性鼻炎:'鼻炎',急性细菌性扁桃体炎:'扁桃体发炎',肺炎:'肺炎',广泛性焦虑障碍:'焦虑症',睡眠呼吸暂停:'睡眠呼吸暂停',心力衰竭:'心脏不好',惊恐发作:'心脏病',急性咽炎:'咽炎',普通感冒:'感冒',胃食管反流:'胃病',急性胃肠炎:'吃坏了肚子',低血糖:'低血糖',高血压急症:'血压太高了',甲状腺功能亢进:'甲亢',慢性失眠:'失眠症',尿路感染:'尿路感染',颈椎病:'颈椎病',重性抑郁障碍:'抑郁症',缺铁性贫血:'贫血',湿疹:'湿疹',体癣:'癣',急性荨麻疹:'过敏',接触性皮炎:'皮肤过敏',踝部骨折:'骨折',踝关节扭伤:'扭着了',糖尿病周围神经病变:'糖尿病引起的',肾结石:'肾结石',急性膀胱炎:'尿路感染',子宫内膜异位症:'子宫内膜异位',水痘:'水痘',外耳道炎:'外耳道发炎',创伤后应激障碍:'创伤后应激障碍',惊恐障碍:'惊恐障碍',适应障碍:'心情不好而已',睡眠不足:'没睡够',蜂窝织炎:'皮肤感染'};
+const layName={紧张性头痛:'神经性头痛',偏头痛:'偏头痛',过敏性结膜炎:'眼睛过敏',麦粒肿:'针眼',急性中耳炎:'中耳炎',口腔念珠菌病:'真菌感染',流行性感冒:'流感',过敏性鼻炎:'鼻炎',急性细菌性扁桃体炎:'扁桃体发炎',肺炎:'肺炎',广泛性焦虑障碍:'焦虑症',睡眠呼吸暂停:'睡眠呼吸暂停',心力衰竭:'心脏不好',惊恐发作:'心脏病',急性咽炎:'咽炎',普通感冒:'感冒',胃食管反流:'胃病',急性胃肠炎:'吃坏了肚子',低血糖:'低血糖',高血压急症:'血压太高了',甲状腺功能亢进:'甲亢',慢性失眠:'失眠症',尿路感染:'尿路感染',颈椎病:'颈椎病',重性抑郁障碍:'抑郁症',缺铁性贫血:'贫血',湿疹:'湿疹',体癣:'癣',急性荨麻疹:'过敏',接触性皮炎:'皮肤过敏',踝部骨折:'骨折',踝关节扭伤:'扭着了',糖尿病周围神经病变:'糖尿病引起的',肾结石:'肾结石',急性膀胱炎:'尿路感染',子宫内膜异位症:'子宫内膜异位',水痘:'水痘',外耳道炎:'外耳道发炎',创伤后应激障碍:'创伤后应激障碍',惊恐障碍:'惊恐障碍',适应障碍:'心情不好而已',注意缺陷多动障碍:'多动症',孤独症谱系障碍:'自闭症',抽动秽语综合征:'抽动症',社交焦虑障碍:'社恐',强迫症:'强迫症',神经性厌食:'厌食症',神经性贪食:'暴食症',睡眠不足:'没睡够',蜂窝织炎:'皮肤感染'};
 const trapLines=[n=>`会不会是${n}啊？`,n=>`我自己觉得像${n}，也说不准。`,n=>`我妹妹得过${n}，她说听着差不多。`,n=>`上回在别处看，那边说像${n}。`,n=>`来之前我还跟家里人说，八成是${n}。`,n=>`前几年我有过一回${n}，这次感觉有点像。`,n=>`同事都说是${n}，我就过来看看。`,n=>`我最怕的就是${n}。`];
 // 最近几位说过的句式先不用，免得听着重复。
 const trapHeard=[];
@@ -55,6 +55,7 @@ function caseView(id,mods){
     c.brief=patchList(c.brief,x.brief);
     c.ask=c.ask.map(([q,a],i)=>[q,x.ask?.[i]??a]);
     if(x.more)c.more=c.more.map((m,i)=>x.more[i]?[m[0],m[1],x.more[i][0],x.more[i][1],m[4]]:m);
+    if(x.also&&c.also)c.also=c.also.map((m,i)=>x.also[i]?[m[0],m[1],...x.also[i]]:m);
     if(x.reports)c.reportPatch=x.reports;
     if(x.labs)c.labPatch=x.labs;
     if(x.tests)c.tests=c.tests.map(([n,t],i)=>[n,x.tests[i]??t]);
@@ -72,11 +73,11 @@ function dealMods(id,say,age=baseOf(id)[2]){
   const psychotic=/精神病|精神分裂|躁狂/.test(c.dx[0]);
   // 会改变处置的变体偶尔出现，换个来法的更常见，先挑还没见过的。
   const all=(variants[id]||[]).flatMap((v,i)=>variantLevel(v)<=lv&&inSeason(v)&&(!v.dx||availableDx(v.dx[0]))?[[i,!!v.look]]:[]),open=all.filter(v=>!variants[id][v[0]].probe),deep=all.filter(v=>variants[id][v[0]].probe),met=new Set(state.history.filter(h=>h.id===id).map(h=>h.mods?.variant));
-  // 只差时长的来法，精神科三回里约有一回。
+  // 自带诊断的来法：只差时长、够不上标准，或者其实是另一种病。没见过的更容易遇到。
   const twins=open.filter(v=>variants[id][v[0]].dx);
   // 当季的说法先挑没听过的。
   const timely=open.filter(v=>variants[id][v[0]].when);
-  const pool=devPick?.id===id?devPick.v<0?[]:[[devPick.v]]:timely.length&&Math.random()<(timely.some(v=>!met.has(v[0]))?.65:.25)?timely:deep.length&&Math.random()<(deep.some(v=>!met.has(v[0]))?.5:.2)?deep:twins.length&&Math.random()<.35?twins:Math.random()<.28?open.filter(v=>!v[1]&&!twins.includes(v)):Math.random()<.9?open.filter(v=>v[1]):[],fresh=pool.filter(v=>!met.has(v[0]));
+  const pool=devPick?.id===id?devPick.v<0?[]:[[devPick.v]]:timely.length&&Math.random()<(timely.some(v=>!met.has(v[0]))?.65:.25)?timely:deep.length&&Math.random()<(deep.some(v=>!met.has(v[0]))?.5:.2)?deep:twins.length&&Math.random()<(twins.some(v=>!met.has(v[0]))?.5:.3)?twins:Math.random()<.28?open.filter(v=>!v[1]&&!twins.includes(v)):Math.random()<.9?open.filter(v=>v[1]):[],fresh=pool.filter(v=>!met.has(v[0]));
   if(pool.length){const x=pickOne(fresh.length?fresh:pool)[0];m.variant=x;const v=variants[id][x];if(v.main)m.main=v.main;if(v.say)m.say=v.say;if(v.v)m.v=v.v;}
   const grave=urgent||variants[id]?.[m.variant]?.tx?.[0]==='urgent',vague=c.vague||vagueTalk[id],
     // 自带语气的来法不再插别的闲话。

@@ -49,6 +49,7 @@ state.epoch??=state.day;
 backfillXp();
 migrateXp(state);
 if(state.visit?.label&&dxRename[state.visit.label]){state.visit.label=renameDx(state.visit.label);state.visit.draft=state.visit.label;}
+if(dxRename[state.visit?.draft])state.visit.draft=renameDx(state.visit.draft);
 // 旧存档里还留着一句已经删掉的开场白，读档时去掉。
 for(const c of Object.values(state.cast||{}))if(c?.mods?.say)c.mods.say=c.mods.say.replace(/[^。？！]*您就写[^。]*吧，我单位那边好请假。/g,'')||undefined;
 // 房租已取消：旧存档的欠款清零。
@@ -85,9 +86,9 @@ function save(){
   catch{$('warning').textContent='本次无法保存进度，请在当前窗口继续。';}
 }
 function actions(c){
-  // 0–2 主要问诊，3 病历，4 体征，5 查体，6–7 自带检查，20 起补充问诊，30 起没答清楚的那一问，100 起通用化验，200 起量表。
+  // 0–2 主要问诊，3 病历，4 体征，5 查体，6–7 自带检查，20 起补充问诊（最多 10 条），30 起没答清楚的那一问，40 起是后来加的问诊（also），100 起通用化验，200 起量表。
   const a=[...c.ask,['既往病历',c.history],['测量生命体征',`体温 ${c.v[0]} ℃，心率 ${c.v[1]} 次/分，血压 ${c.v[2]} mmHg，血氧饱和度 ${c.v[3]}%。`],c.exam,...c.tests];
-  (c.more||[]).forEach((m,i)=>a[20+i]=[m[1],m[2]]);
+  (c.more||[]).forEach((m,i)=>a[20+i]=[m[1],m[2]]);(c.also||[]).forEach((m,i)=>a[40+i]=[m[1],m[2]]);
   if(c.dodge){const [i,lead]=c.dodge;a[30+i]=[c.ask[i][0],lead];a[i]=[a[i][0],lead+a[i][1]];}
   // 名称总要给全。签字后病历仍会列出做过的化验和量表。
   labCatalog.forEach((l,i)=>a[100+i]=[l[1],'']);scaleIds.forEach((id,i)=>a[200+i]=[psyScales[id].name+' '+psyScales[id].tag,'']);
@@ -99,7 +100,7 @@ function actions(c){
   }
   return a;
 }
-const isAsk=k=>k<3||k>=20&&k<40;
+const isAsk=k=>k<3||k>=20&&k<60;
 const kindOf=k=>isAsk(k)?'问诊':k===3?'病史':k===4||k===5?'查体':k>=200?'量表':'辅助';
 // 重点标记笔列出的一句话要点。
 function briefOf(c,k){
@@ -107,6 +108,7 @@ function briefOf(c,k){
   if(k<8)return k===6&&hasScale(caseId())?sheetText(fixedSheets[caseId()][0])||c.brief[6]:c.brief[k];
   if(k<30)return c.more[k-20][3];
   if(k<40)return '没有正面回答';
+  if(k<60)return c.also[k-40][3];
   const lab=labFor(k);if(lab){const x=labResult(lab);return x.name+'　'+x.note;}
   const id=scaleIds[k-200];return psyScales[id].name+'　'+sheetText(id);
 }
@@ -159,7 +161,7 @@ function renderSpeech(){
     const [title,defaults]=menus[menu];let options=menu==='ask'&&castOf()?castOf().order:defaults,tabs='';
     if(menu==='ask'&&c.more&&!c.groups)options=[...options,...c.more.map((_,i)=>20+i).filter(k=>askShown(c,k))];
     else if(menu==='ask'&&c.more){
-      const all=[...options.map(i=>[c.groups[i],i]),...c.more.map((m,i)=>[m[0],20+i]).filter(x=>askShown(c,x[1]))],names=talkGroups.filter(g=>all.some(x=>x[0]===g));
+      const all=[...options.map(i=>[c.groups[i],i]),...c.more.map((m,i)=>[m[0],20+i]).filter(x=>askShown(c,x[1])),...(c.also||[]).map((m,i)=>[m[0],40+i])],names=talkGroups.filter(g=>all.some(x=>x[0]===g));
       if(!names.includes(askTab))askTab=names[0];
       options=all.filter(x=>x[0]===askTab).map(x=>x[1]);
       tabs=`<nav class="ask-tabs" aria-label="问诊分类">${names.map(g=>`<button type="button" data-do="askTab:${g}" aria-pressed="${g===askTab}">${g}${all.filter(x=>x[0]===g).every(x=>has(x[1]))?' ✓':''}</button>`).join('')}</nav>`;

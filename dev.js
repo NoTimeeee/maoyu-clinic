@@ -296,7 +296,7 @@ function devRoute(op,id){
     case 'devSee':case 'devAdd':{const at=id.indexOf('-');devSend(+id.slice(0,at),id.slice(at+1),op==='devSee');break;}
     case 'devAsk':if(visiting){
       const c=current(),a=actions(c);
-      devSee([0,1,2,3,4,5,...c.tests.map((_,i)=>6+i),...Object.keys(a).map(Number).filter(k=>k>=20&&k<30),...(c.probes||[]).map(p=>p[0]),...(known(2)?Object.keys(c.psy||{}).filter(x=>scaleIds.includes(x)).map(x=>200+scaleIds.indexOf(x)):[])]);
+      devSee([0,1,2,3,4,5,...c.tests.map((_,i)=>6+i),...Object.keys(a).map(Number).filter(k=>k>=20&&k<30||k>=40&&k<60),...(c.probes||[]).map(p=>p[0]),...(known(2)?Object.keys(c.psy||{}).filter(x=>scaleIds.includes(x)).map(x=>200+scaleIds.indexOf(x)):[])]);
       actorId=-1;save();devReturn();}break;
     case 'devSign':if(visiting){closePanel();devSign(!!+id);}break;
     case 'devAgain':if(visiting){state.visit=newVisit();actorId=-1;save();devReturn();}break;
