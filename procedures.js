@@ -118,8 +118,7 @@ const checksOf=()=>current().examRows||examRows[caseId()];
 function benchKit(k){
   if(k===4&&owns(1))return {title:'多参数监护仪 · 生命体征',icon:'heart',face:'monitor',steps:['血压测量'],help:['袖带、血氧夹和体温探头都接好了，按「血压测量」。']};
   if(k===4&&owns(gearNo.cuff))return {title:'电子血压计 · 生命体征',icon:'heart',face:'cuff',steps:['电源','开始'],help:['袖带绑在上臂，和心脏同高。先按电源。','请患者别说话、别动，按「开始」。']};
-  // 第一天的第一位只按一下，整套体征依次量完，后面的患者再一步步来。
-  if(k===4)return {title:'汞柱血压计 · 生命体征',icon:'heart',auto:firstShift()&&!index()?'开始测量':'',steps:['夹腋下体温计','绑紧袖带','放好听诊器','充气','缓慢放气','数一分钟脉搏','夹上血氧夹'],
+  if(k===4)return {title:'汞柱血压计 · 生命体征',icon:'heart',steps:['夹腋下体温计','绑紧袖带','放好听诊器','充气','缓慢放气','数一分钟脉搏','夹上血氧夹'],
     help:['患者静坐五分钟后，把体温计夹在腋下。','袖带绑在裸露的上臂，和心脏同高。','听诊器放在肘窝内侧，贴住肱动脉。','连按气囊，打到听不见脉搏音以后再高一点。','一点一点放气，记下脉搏音出现和消失的读数。','手指搭在手腕上，看着表数满一分钟。','夹住食指，等数值稳定后记录。']};
   // 电子听诊器：按一下，各处依次查完。
   const auto=k===5&&owns(7)?'开始':'',once=['按「开始」，结果会自动记录。'];
@@ -143,10 +142,9 @@ function workstation(k,fresh){
   if(fresh){clearTimeout(bench?.hit?.timer);bench={k,step:0,pump:0};}
   const kit=benchKit(k),{step}=bench,done=step>=kit.steps.length,rows=benchFindings(k,kit,step),view=scope.viewOf(k,kit,step);
   const pads=()=>kit.steps.map((t,i)=>`<button class="pad ${i<step?'done':''} ${i===step-1?'just':''}" data-do="sensor:${k*10+i}" ${i===step?'':'disabled'}>${(i<step?'✓ ':'')+t}</button>`).join('');
-  const place=!step&&kit.auto&&!bench.hit?{...kit,steps:[kit.auto,...kit.steps.slice(1)]}:kit;
   const list=k>5?`<ol class="findings steps">${kit.steps.map((t,i)=>`<li class="${i<step?'':i===step?'now':'wait'}"><i aria-hidden="true">${i<step?'✓':i+1}</i><b>${t}</b></li>`).join('')}</ol>`:'';
   panel(icon(kit.icon)+kit.title,`<div class="town-strip">${patient()[0]}　用时约 ${minutesOf(k)} 分钟 <b>${Math.min(step+1,kit.steps.length)} / ${kit.steps.length}</b></div>
-  <div class="check-row">${view?scope.html(k,place,view,done):`<div class="device bench">${patientPic()}<div class="pads">${pads()}</div></div>`}${list}
+  <div class="check-row">${view?scope.html(k,kit,view,done):`<div class="device bench">${patientPic()}<div class="pads">${pads()}</div></div>`}${list}
   ${rows.length?`<ul class="findings ${k===4?'pair':''}">${rows.map(([name,text],i)=>`<li class="${text?'':'wait'} ${kit.found&&i===step?'now':''}"><b>${name}</b><span>${text||'—'}</span></li>`).join('')}</ul>`:''}</div>
   <p>${done?(rows.length?'检查做完了，结果也会记进病历。':'检查做完了，报告已经出来。'):kit.help[Math.min(step,kit.help.length-1)]}</p>`,'procedure',
   btn('benchDone',rows.length?'看完了 ›':'查看报告 ›','primary').replace('<button','<button'+(done?'':' disabled')),done?'benchDone':'close');
@@ -159,19 +157,31 @@ function runStep(k){
   bench.step++;
   workstation(k);refreshGuide();
 }
-// 按一下当前这一步，动作做完再到下一步。自动的设备会接着做完。
+// 按一下当前这一步，动作做完再到下一步。
 function pressStep(k){
-  const kit=benchKit(k),view=scope.viewOf(k,kit,bench.step),at=bench;
-  const next=()=>{if(kit.auto&&bench===at&&dialog.open&&bench.step<kit.steps.length)pressStep(k);};
-  if(!view){runStep(k);if(kit.auto)setTimeout(next,document.body.classList.contains('still')?0:380);return;}
+  const kit=benchKit(k),view=scope.viewOf(k,kit,bench.step);
+  if(!view)return runStep(k);
   if(!bench.hit)benchSound(k,kit);
-  scope.press(view,()=>{if(++bench.pump<view.pts.length){workstation(k);if(kit.auto)next();return;}bench.pump=0;bench.step++;workstation(k);refreshGuide();next();});
+  scope.press(view,()=>{if(++bench.pump<view.pts.length)return workstation(k);bench.pump=0;bench.step++;workstation(k);refreshGuide();});
 }
 const benchReady=()=>!!bench&&bench.step>=benchKit(bench.k).steps.length;
 function finishBench(){
   if(!benchReady()||state.phase!=='visit')return;
   const k=bench.k;bench=null;if(dialog.open)closePanel();
   act(k);refreshGuide();
+  if(k===4&&coaching()&&!index())vitalsNote();
+}
+// 带教时，第一位患者量完体征，逐项说一句数字是什么意思。
+function vitalsNote(){
+  const [temp,pulse,bp,oxygen]=current().v,[high,low]=String(bp).split('/').map(Number),t=+temp;
+  const rows=[
+    ['体温',temp+' ℃','36 到 37.2 ℃',t<=37.2,t>=38?'发烧了。':'高了一点，是低热。','没有发烧。'],
+    ['心率',pulse+' 次/分','60 到 100 次/分',pulse>=60&&pulse<=100,'要找找原因。','跳得不快也不慢。'],
+    ['血压',bp+' mmHg','低于 140/90，不低于 90/60',high<140&&low<90&&high>=90&&low>=60,'要再量一次。','血压平稳。'],
+    ['血氧',oxygen+'%','95% 以上',oxygen>=95,'偏低，要小心。','氧气够用，呼吸没有受影响。']
+  ],odd=rows.filter(r=>!r[3]).map(r=>r[0]);
+  panel(icon('heart')+'看看这几个数字',`<div class="vitals-list">${rows.map(([name,value,range,ok,off,fine])=>`<section class="${ok?'':'off'}"><b>${name}</b><strong>${value}</strong><p>${ok?fine:off}<small>正常：${range}</small></p></section>`).join('')}</div>
+    <p>${odd.length?`只有${odd.join('、')}不在正常范围，其他都正常。`:'四项都正常。'}患者情况平稳，今天不用再加检查，可以写诊断了。</p>`,'vitals-note',btn('close','知道了 ›','primary'));
 }
 // 呼叫 120 不需要先写诊断，在接诊的任何时候都能用。
 const callSteps=['报清地址','说明病情','安排陪护'];

@@ -802,8 +802,8 @@ dialog.diagnosis .inner{display:block}
 .glow{animation:twinkle 1.8s steps(3) infinite}
 .far{animation:pan 90s steps(557) infinite}.mid{animation:pan 40s steps(557) infinite}.near{animation:pan 14s steps(557) infinite}.fast{animation:pan 6s steps(557) infinite}
 @keyframes pan{to{transform:translateX(-557px)}}
-.intro .set.front{animation:arriveHome 9s ease-out both}
-@keyframes arriveHome{from{transform:translate(-50%,-50%) scale(1.16);filter:brightness(1.35) saturate(.7)}}
+.intro .set.front{transform:translate(-50%,-62%) scale(1.25);animation:arriveHome 9s ease-out both}
+@keyframes arriveHome{from{transform:translate(-50%,-50%) scale(1.04);filter:brightness(1.35) saturate(.7)}}
 
 /* Overlays between parts of the day */
 .passing{position:fixed;z-index:30;pointer-events:none}
@@ -1082,7 +1082,8 @@ button.chip.drug:hover{background:#d9f0df}
   .consulting .dialogue{min-height:4rem;padding-block:.7rem .6rem}
 }
 .guided dialog::backdrop{background:#11182f3d}
-.set.front.near{scale:1.45;translate:0 22%;transform-origin:42% 100%;animation:none}
+.set.front.snowy{background-image:url('assets/story/clinic-snow-morning.webp?v=ae8d21622d')}
+.set.front.near{transform:translate(-61%,-100%) scale(2.1);animation:none}
 @media(min-width:761px) and (min-aspect-ratio:9/10){
   /* 看诊单放右边，人留在左边 */
   .consulting .insert{left:auto;right:3vw;transform:none;width:min(47vw,46rem)}
@@ -1095,7 +1096,7 @@ button.chip.drug:hover{background:#d9f0df}
 }
 @media(max-width:760px),(max-aspect-ratio:9/10){
   .chapter-card b{font-size:2.7rem;text-wrap:balance}
-  .set.front.near{scale:1.25;translate:14% 11%}
+  .set.front.near{transform:translate(-55%,-85%) scale(1.7)}
 }
 
 /* 四季诊室。夜景叠在白天的图上，随 --night 淡入 */
@@ -1648,6 +1649,32 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
 .chat footer .text-btn{flex:none;color:#44606a}
 #stage .dialogue.thought>p{font-style:italic;color:#b9c6de}
 .bubble.thought p{font-style:italic;color:#6b7690}
+
+/* 右上角的设置：没有自己那颗设置按钮的画面都补上 */
+#cornerGear{display:none;z-index:30;cursor:pointer}
+#stage:not([hidden]):not(.after-hours)~#cornerGear{display:grid}
+.consulting .insert{right:5.2rem}
+@media(max-width:760px),(max-aspect-ratio:9/10){
+  #cornerGear{right:.6rem;top:.6rem;padding:.42rem}
+  .chat{top:3.6rem}
+  .consulting .insert{top:3.6rem;right:auto}
+}
+/* 第一位患者走进来：人先到，话和病历随后 */
+.entering #coach{visibility:hidden}
+.entering .person{animation:firstIn 1.3s steps(16) both}
+.entering :is(#conversation,#tools,#clipboard){animation:settleIn .45s 1.05s ease-out both}
+@keyframes firstIn{from{transform:translateX(-46vw);opacity:0}25%{opacity:1}}
+@keyframes settleIn{from{opacity:0;transform:translateY(.8rem)}}
+
+/* 带教：四项体征怎么看 */
+.vitals-note{width:min(40rem,94vw)}
+.vitals-list{display:grid;gap:.55rem}
+.vitals-list section{display:grid;grid-template-columns:4rem 9.5rem 1fr;align-items:center;gap:.8rem;padding:.6rem .9rem;background:#e6f1e4;border-left:.35rem solid #2f8a6b}
+.vitals-list .off{background:#fdeed2;border-color:#d98a1f}
+.vitals-list strong{font-size:1.15rem}
+.vitals-list p{margin:0}
+.vitals-list small{display:block;color:#5d6b64}
+@media(max-width:560px){.vitals-list section{grid-template-columns:3rem 1fr}.vitals-list p{grid-column:1/-1}}
 </style>
   <link rel="icon" href="assets/cross.svg?v=42f77bfc49">
 </head>
@@ -1668,6 +1695,7 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
     <div id="warning" role="status"></div>
   </div>
   <section id="stage" hidden></section>
+  <button type="button" id="cornerGear" class="title-gear" data-do="settings" aria-label="设置" title="设置"></button>
   <dialog id="modal" aria-labelledby="heading"></dialog>
   <script>
 // 24 × 24 pixel grid. Each pair of entries is one colour and a filled path.
@@ -3646,7 +3674,7 @@ function titleScreen(){
     <div class="title-line"><i></i><strong lang="en">Maoyu Clinic</strong><i></i></div>
     ${btn('begin',`<span>▶</span> ${again?'继续执业':'开始执业'}`,'start-btn')}
     <p>${again?`${dateOf().full}　·　已接诊 ${state.history.length} 人`:'首班从全科基础开始'}</p>
-  </div><div class="title-corner">${btn('handbook',icon('help'),'title-gear','玩法说明')}${again?btn('settings',icon('gear'),'title-gear','设置与重置游戏'):''}</div><footer>虚构医疗模拟游戏　·　仅供学习与娱乐</footer>`;
+  </div><div class="title-corner">${btn('handbook',icon('help'),'title-gear','玩法说明')}${btn('settings',icon('gear'),'title-gear','设置')}</div><footer>虚构医疗模拟游戏　·　仅供学习与娱乐</footer>`;
 }
 function basics(from,step){
   const chapters=tracks[0].lessons;
@@ -3703,6 +3731,7 @@ function handleSchool(op,id){
     case 'home':if(practiceSave)exitPractice();else titleScreen();break;
     case 'begin':if(!state.started)townIntro();else resume();break;
     case 'story':townIntro(n);break;
+    case 'letFirst':letFirst();break;
     case 'chatSend':chatSend();break;
     case 'welcome':finishTyping();if(id==='skip')state.skipPre=true;startShift();break;
     case 'office':career(n);break;
@@ -3737,8 +3766,16 @@ const rounds=[
    [2,'问完剩下的情况','看看还有什么没问到。'],
    [99,'独立完成处置','按需检查，再诊断、处置和签字。']]
 ];
+// 处置写到一半，还差哪一项要回诊室补：开药要问近期用药，没查到的关键线索也要补。
+function coldOwed(){
+  const v=state.visit;
+  if(!coldLesson()||!v.tx)return;
+  if(v.tx==='rx')return current().tx.includes(v.med)&&has(3)&&!has(2)?2:undefined;
+  return v.tx==='care'?current().key.find(k=>!learned(current(),k,v.seen)):undefined;
+}
 function guideStep(){
-  const steps=rounds[index()];
+  const owed=coldOwed(),name=owed!==undefined&&actions(current())[owed][0];
+  const steps=name?[...rounds[0].slice(0,-1),[owed,owed===2?'核对近期用药':'补充线索',`点「${owed<3?'问诊':owed<6?'体格检查':'辅助检查'}」，选「${name}」，再回来签字。`],rounds[0].at(-1)]:rounds[index()];
   const i=steps.findIndex(([k])=>!has(k)),[k,label,detail]=steps[i];
   const tool=k<3?'ask':k<6?'exam':'lab';
   const target=k===99?'diagnose':k===3||menu===tool?'act:'+k:'menu:'+tool;
@@ -3784,7 +3821,7 @@ function coldPlan(v){
     if(!has(3))return ['处方核对','点「查阅既往病历」核实过敏和用药记录。','verify'];
     if(!has(2))return ['核对近期用药','点「继续接诊」，在问诊中确认“这两天吃过什么药？”再签字。','close'];
   }else if(v.tx!=='care')return ['重新考虑','回顾症状和查体，比较「非药物干预与随访」与缓解咽痛的对症药。','tx:care'];
-  const missed=current().key.find(k=>!learned(current(),k,state.visit.seen));
+  const missed=v.tx==='rx'?current().key.find(k=>!learned(current(),k,v.seen)):coldOwed();
   if(missed!==undefined)return ['补充线索','签字前点「继续接诊」，补查「'+actions(current())[missed][0]+'」。','close'];
   return ['签字前核对',v.tx==='care'?'休息、补水，不好再来。':coldFeedback(v.med)+' 确认后签字，提交后不能再改。','sign'];
 }
@@ -4817,7 +4854,7 @@ const pixels={
  steam1:['assets/pixel/steam1.png?v=97c4845873',30,16],
  steam2:['assets/pixel/steam2.png?v=341e07ff2e',30,16],
  clockface:['assets/pixel/clockface.png?v=9b0ccfcb2e',56,56],
- apples:['assets/pixel/apples.png?v=a65189e84b',48,40],chatChair:['assets/pixel/chat-chair.webp?v=26c395d9fa',600,450],meAvatar:['assets/pixel/avatar-me.png?v=26c8fdc070',128,128],zhouAvatar:['assets/pixel/avatar-zhoulan.png?v=12e46c6db7',128,128],
+ apples:['assets/pixel/apples.png?v=a65189e84b',48,40],chatChair:['assets/pixel/chat-chair.webp?v=4af3d6494d',600,450],meAvatar:['assets/pixel/avatar-me.png?v=f71bad7243',160,160],zhouAvatar:['assets/pixel/avatar-zhoulan.png?v=12e46c6db7',128,128],
  slip:['assets/pixel/slip.png?v=444aaf2544',48,40],
  box:['assets/pixel/box.png?v=2efe0c7316',48,40],
  cup:['assets/pixel/cup.png?v=e068bd7c74',48,40],
@@ -4828,6 +4865,7 @@ const pixels={
  drop:['assets/pixel/drop.png?v=cbb0ddbb3f',9,13],
  arrow:['assets/pixel/arrow.png?v=6774af9b1e',17,13],
  chair:['assets/pixel/chair.png?v=1354263b9d',36,46],
+ doorChair:['assets/pixel/doorChair.png?v=94c12dced3',40,56],
  sitter:['assets/pixel/sitter.png?v=fbd3b6dea5',44,62],
  oldPhoto:['assets/pixel/oldPhoto.png?v=c63ff9de95',132,110],
  photoFrame:['assets/pixel/photoFrame.png?v=ac44442339',35,30],
@@ -7004,7 +7042,7 @@ const mainViews={
  c10:[[/./,'assets/story/oldwell-autumn.webp?v=937c22e630']],
  face:[[/./,'assets/story/meng-kitchen.webp?v=9dd49d11db']],
  snow:[[/^急救医生：/,'assets/story/bridge-snow.webp?v=3a4628786c']],
- end:[[/./,'assets/story/clinic-snow-morning.webp?v=e5249e87e6']],
+ end:[[/./,'assets/story/clinic-snow-morning.webp?v=ae8d21622d']],
  dream:[[/./,'assets/story/clinic-closed-dream.webp?v=a44d8ca855'],[/^周岚：小新，醒醒/,'']]
 };
 // 讲到这一句时在哪儿。from 是换到这里的那一句，之前的人不跟过来。
@@ -8559,8 +8597,7 @@ const checksOf=()=>current().examRows||examRows[caseId()];
 function benchKit(k){
   if(k===4&&owns(1))return {title:'多参数监护仪 · 生命体征',icon:'heart',face:'monitor',steps:['血压测量'],help:['袖带、血氧夹和体温探头都接好了，按「血压测量」。']};
   if(k===4&&owns(gearNo.cuff))return {title:'电子血压计 · 生命体征',icon:'heart',face:'cuff',steps:['电源','开始'],help:['袖带绑在上臂，和心脏同高。先按电源。','请患者别说话、别动，按「开始」。']};
-  // 第一天的第一位只按一下，整套体征依次量完，后面的患者再一步步来。
-  if(k===4)return {title:'汞柱血压计 · 生命体征',icon:'heart',auto:firstShift()&&!index()?'开始测量':'',steps:['夹腋下体温计','绑紧袖带','放好听诊器','充气','缓慢放气','数一分钟脉搏','夹上血氧夹'],
+  if(k===4)return {title:'汞柱血压计 · 生命体征',icon:'heart',steps:['夹腋下体温计','绑紧袖带','放好听诊器','充气','缓慢放气','数一分钟脉搏','夹上血氧夹'],
     help:['患者静坐五分钟后，把体温计夹在腋下。','袖带绑在裸露的上臂，和心脏同高。','听诊器放在肘窝内侧，贴住肱动脉。','连按气囊，打到听不见脉搏音以后再高一点。','一点一点放气，记下脉搏音出现和消失的读数。','手指搭在手腕上，看着表数满一分钟。','夹住食指，等数值稳定后记录。']};
   // 电子听诊器：按一下，各处依次查完。
   const auto=k===5&&owns(7)?'开始':'',once=['按「开始」，结果会自动记录。'];
@@ -8584,10 +8621,9 @@ function workstation(k,fresh){
   if(fresh){clearTimeout(bench?.hit?.timer);bench={k,step:0,pump:0};}
   const kit=benchKit(k),{step}=bench,done=step>=kit.steps.length,rows=benchFindings(k,kit,step),view=scope.viewOf(k,kit,step);
   const pads=()=>kit.steps.map((t,i)=>`<button class="pad ${i<step?'done':''} ${i===step-1?'just':''}" data-do="sensor:${k*10+i}" ${i===step?'':'disabled'}>${(i<step?'✓ ':'')+t}</button>`).join('');
-  const place=!step&&kit.auto&&!bench.hit?{...kit,steps:[kit.auto,...kit.steps.slice(1)]}:kit;
   const list=k>5?`<ol class="findings steps">${kit.steps.map((t,i)=>`<li class="${i<step?'':i===step?'now':'wait'}"><i aria-hidden="true">${i<step?'✓':i+1}</i><b>${t}</b></li>`).join('')}</ol>`:'';
   panel(icon(kit.icon)+kit.title,`<div class="town-strip">${patient()[0]}　用时约 ${minutesOf(k)} 分钟 <b>${Math.min(step+1,kit.steps.length)} / ${kit.steps.length}</b></div>
-  <div class="check-row">${view?scope.html(k,place,view,done):`<div class="device bench">${patientPic()}<div class="pads">${pads()}</div></div>`}${list}
+  <div class="check-row">${view?scope.html(k,kit,view,done):`<div class="device bench">${patientPic()}<div class="pads">${pads()}</div></div>`}${list}
   ${rows.length?`<ul class="findings ${k===4?'pair':''}">${rows.map(([name,text],i)=>`<li class="${text?'':'wait'} ${kit.found&&i===step?'now':''}"><b>${name}</b><span>${text||'—'}</span></li>`).join('')}</ul>`:''}</div>
   <p>${done?(rows.length?'检查做完了，结果也会记进病历。':'检查做完了，报告已经出来。'):kit.help[Math.min(step,kit.help.length-1)]}</p>`,'procedure',
   btn('benchDone',rows.length?'看完了 ›':'查看报告 ›','primary').replace('<button','<button'+(done?'':' disabled')),done?'benchDone':'close');
@@ -8600,19 +8636,31 @@ function runStep(k){
   bench.step++;
   workstation(k);refreshGuide();
 }
-// 按一下当前这一步，动作做完再到下一步。自动的设备会接着做完。
+// 按一下当前这一步，动作做完再到下一步。
 function pressStep(k){
-  const kit=benchKit(k),view=scope.viewOf(k,kit,bench.step),at=bench;
-  const next=()=>{if(kit.auto&&bench===at&&dialog.open&&bench.step<kit.steps.length)pressStep(k);};
-  if(!view){runStep(k);if(kit.auto)setTimeout(next,document.body.classList.contains('still')?0:380);return;}
+  const kit=benchKit(k),view=scope.viewOf(k,kit,bench.step);
+  if(!view)return runStep(k);
   if(!bench.hit)benchSound(k,kit);
-  scope.press(view,()=>{if(++bench.pump<view.pts.length){workstation(k);if(kit.auto)next();return;}bench.pump=0;bench.step++;workstation(k);refreshGuide();next();});
+  scope.press(view,()=>{if(++bench.pump<view.pts.length)return workstation(k);bench.pump=0;bench.step++;workstation(k);refreshGuide();});
 }
 const benchReady=()=>!!bench&&bench.step>=benchKit(bench.k).steps.length;
 function finishBench(){
   if(!benchReady()||state.phase!=='visit')return;
   const k=bench.k;bench=null;if(dialog.open)closePanel();
   act(k);refreshGuide();
+  if(k===4&&coaching()&&!index())vitalsNote();
+}
+// 带教时，第一位患者量完体征，逐项说一句数字是什么意思。
+function vitalsNote(){
+  const [temp,pulse,bp,oxygen]=current().v,[high,low]=String(bp).split('/').map(Number),t=+temp;
+  const rows=[
+    ['体温',temp+' ℃','36 到 37.2 ℃',t<=37.2,t>=38?'发烧了。':'高了一点，是低热。','没有发烧。'],
+    ['心率',pulse+' 次/分','60 到 100 次/分',pulse>=60&&pulse<=100,'要找找原因。','跳得不快也不慢。'],
+    ['血压',bp+' mmHg','低于 140/90，不低于 90/60',high<140&&low<90&&high>=90&&low>=60,'要再量一次。','血压平稳。'],
+    ['血氧',oxygen+'%','95% 以上',oxygen>=95,'偏低，要小心。','氧气够用，呼吸没有受影响。']
+  ],odd=rows.filter(r=>!r[3]).map(r=>r[0]);
+  panel(icon('heart')+'看看这几个数字',`<div class="vitals-list">${rows.map(([name,value,range,ok,off,fine])=>`<section class="${ok?'':'off'}"><b>${name}</b><strong>${value}</strong><p>${ok?fine:off}<small>正常：${range}</small></p></section>`).join('')}</div>
+    <p>${odd.length?`只有${odd.join('、')}不在正常范围，其他都正常。`:'四项都正常。'}患者情况平稳，今天不用再加检查，可以写诊断了。</p>`,'vitals-note',btn('close','知道了 ›','primary'));
 }
 // 呼叫 120 不需要先写诊断，在接诊的任何时候都能用。
 const callSteps=['报清地址','说明病情','安排陪护'];
@@ -9695,8 +9743,9 @@ function openStage(mode,html){
   stage.hidden=false;stage.className=mode;stage.innerHTML=html;delete stage.dataset.tab;
 }
 function closeStage(){stageRun++;stage.hidden=true;stage.innerHTML='';stage.className='';}
-// 门口的场景。旧椅子没拆就在台阶旁边，偶尔有人坐在上面。
-const frontSet=(sitting=false,tints='')=>`<div class="set front${sitting?' near':''}"><svg viewBox="0 0 1672 941" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sitting?sprite('sitter',650,574):state.chair===false?'':sprite('chair',662,622)}</svg>${tints}</div>`;
+// 门口的场景。旧椅子没拆就在门边的平台上，偶尔有人坐在上面。冬天换雪后的门口。
+const small=(name,x,y)=>{const [src,w,h]=pixels[name];return `<image href="${src}" x="${x}" y="${y}" width="${w*2}" height="${h*2}"/>`;};
+const frontSet=(sitting=false,tints='')=>`<div class="set front${sitting?' near':dateOf().season==='冬'?' snowy':''}"><svg viewBox="0 0 1672 941" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sitting?small('sitter',842,594):state.chair===false?'':small('doorChair',838,610)}</svg>${tints}</div>`;
 const setHtml='<div class="set"><div class="room"></div></div>';
 
 // 对话框有高有矮，人物的下沿始终藏在对话框后面，不会悬在半空。
@@ -9922,15 +9971,16 @@ function introArt(step){
 let introFrom='title';
 function townIntro(step=0){
   if(!stage.classList.contains('intro'))introFrom=!$('game').hidden?'game':stageOpen()?'office':'title';
-  if(step===1)return introChat();
+  if(step===2)return introChat();
   const pages=[
-    ['22:47　写字楼','又一个星期六',['我叫李立新，原本是医学生。毕业后做过全科医生，后来却阴差阳错进了互联网公司，成了程序员。刚开始还算有挑战性，但是后来公司没什么新项目了，现在每天做着维护数据库这种枯燥的工作，偶尔还得奉承领导。','明天又要维护数据库，我感觉这样的生活不能再继续下去了。这时候手机亮了，周岚医生发来一张照片。我看到了门口的那张老木椅，小时候在镇子里生活，看爷爷出诊的回忆又再次袭来。'],'读周医生的消息'],
+    ['22:47　写字楼','又一个星期六',['我叫李立新，原本是医学生。毕业后做过全科医生，后来却阴差阳错进了互联网公司，成了程序员。','刚开始还算有挑战性，但是后来公司没什么新项目了，现在每天做着维护数据库这种枯燥的工作，偶尔还得奉承领导。'],'继续 ›'],
+    ['22:47　写字楼','又一个星期六',['明天又要维护数据库，我感觉这样的生活不能再继续下去了。','这时候手机亮了，周岚医生发来一张照片。我看到了门口的那张老木椅，小时候在镇子里生活，看爷爷出诊的回忆又再次袭来。'],'读周医生的消息'],
     null,
     ['次日　返乡列车','一把黄铜钥匙',['我辞了职，补完返岗培训和执业手续，把白大褂装进了行李。窗外的高架慢慢变成稻田，爷爷留的那把钥匙就在我口袋里。'],'推开诊所的门'],
-    ['11:40　猫鱼镇','爷爷的门诊簿',['“你可算到了。”周岚把门诊簿递给我，扉页上还写着爷爷的名字。“这支钢笔也是他的，你接着用吧。”','“今天挂了三个号，头两位我陪着你看，后面就靠你自己了。”'],'叫第一位患者']
+    ['08:15　猫鱼镇','爷爷的门诊簿',['“你可算到了。”周岚把门诊簿递给我，扉页上还写着爷爷的名字。“这支钢笔也是他的，你接着用吧。”','“今天挂了三个号，头两位我陪着你看，后面就靠你自己了。”'],'叫第一位患者']
   ];
-  const [time,title,paragraphs,action]=pages[step],again=state.started,last=step===3;
-  openStage('intro',`${last?frontSet():introArt(step)}<div class="intro-title"><small>${time}</small><h2>${title}</h2></div>
+  const [time,title,paragraphs,action]=pages[step],again=state.started,last=step===4;
+  openStage('intro',`${last?frontSet():introArt(step>1?1:0)}<div class="intro-title"><small>${time}</small><h2>${title}</h2></div>
     <section class="dialogue narration"><p></p><p></p><div class="tale-actions">${introSkip()}${last&&again?'':btn(last?'welcome':'story:'+(step+1),action,'primary')}</div></section>`);
   const [first,second]=stage.querySelectorAll('.dialogue>p');
   speakAs('医生');typeInto(first,paragraphs[0],()=>paragraphs[1]&&typeInto(second,paragraphs[1]));
@@ -9957,7 +10007,7 @@ function introChat(){
 function chatSend(){
   const log=stage.querySelector('.chat-log'),button=stage.querySelector('[data-do=chatSend]');if(!log||button.disabled)return;
   button.disabled=true;log.insertAdjacentHTML('beforeend',chatRow(true,`<p>${chatReply}</p>`));log.scrollTop=log.scrollHeight;
-  const run=stageRun;setTimeout(()=>run===stageRun&&townIntro(2),still()?500:1100);
+  const run=stageRun;setTimeout(()=>run===stageRun&&townIntro(3),still()?500:1100);
 }
 function leaveIntro(){
   if(introFrom==='office')career();
@@ -9966,9 +10016,23 @@ function leaveIntro(){
   if(state.started)settings();
 }
 
+/* 第一天开门：周岚先去叫人，第一位患者再走进来。 */
+const doorDue=()=>!practiceSave&&!state.legacy&&!state.called&&state.day===0&&index()===0&&state.phase==='visit'&&!state.visit.seen.length;
+function openDoor(){
+  storyScene({key:'openDoor',hour:start,actor:mainFace('周岚'),speaking:'周岚',name:'周岚',line:'周岚：十二点了，该开门了。外面已经有人在等，我去叫第一位进来。',controls:btn('letFirst','好，请进来吧','primary')});
+}
+function letFirst(){
+  if(finishTyping()||!doorDue())return;
+  state.called=true;play('door');
+  const game=$('game');
+  game.classList.add('entering');actorId='';$('actor').innerHTML='';
+  resume();
+  setTimeout(()=>{game.classList.remove('entering');refreshGuide();},still()?0:1500);
+}
+
 /* First-shift guide. A ring, an arrow and a note point at the current step; nothing is dimmed or blocked. */
 let guideStop='',allowed=[];
-const guiding=()=>coaching()&&state.phase==='visit'&&index()<2&&!stageOpen()&&!$('game').hidden;
+const guiding=()=>!$('game').classList.contains('entering')&&coaching()&&state.phase==='visit'&&index()<2&&!stageOpen()&&!$('game').hidden;
 function clearGuide(){
   document.querySelectorAll('#guideBubble,#guideRing,#guideArrow').forEach(el=>el.remove());
   $('coach').classList.remove('floating');$('coach').style.cssText='';allowed=[];
@@ -9983,7 +10047,7 @@ function guideTarget(){
   if(dialog.classList.contains('procedure')){
     const el=q('.spot')||q('.pad:enabled'),done=q('[data-do="benchDone"].primary:enabled');
     if(done)return {el:done,open:[done],title:'看结果',tip:'看清楚结果，再点这个按钮离开。'};
-    return el&&!dialog.classList.contains('ambulance-panel')&&{el,open:[q('.device')],title:'动手检查',tip:benchKit(bench.k).auto?'点标出来的位置，会依次量完。':'点标出来的位置，做完每一步。'};
+    return el&&!dialog.classList.contains('ambulance-panel')&&{el,open:[q('.device')],title:'动手检查',tip:'点标出来的位置，做完每一步。'};
   }
   if(dialog.classList.contains('book-modal')){
     if(bookFrom!=='diagnose')return null;
@@ -10749,12 +10813,12 @@ function queue(){
 function settings(){
   const office=stageOpen()&&stage.classList.contains('after-hours')||closed();
   panel(icon('gear')+'设置',`<h3>${dateOf().full}</h3>
-    ${practiceSave?'':btn('journal','翻阅镇民手记','text-btn')}
+    ${practiceSave||!state.started?'':btn('journal','翻阅镇民手记','text-btn')}
     ${volumeMenu()}
     <p>快捷键　1–4 接诊工具　D 诊断　B 手册　Esc 返回</p>
     <div class="caution">虚构病例，仅供游戏学习。选项和检查步骤经简化。请勿据此诊断、调药或停药。急症请联系当地急救服务。</div>
     <p>${practiceSave?'练习不会保存。离开后保留原来的执业进度。':'进度自动保存在本浏览器。'}</p>
-    <div class="settings-row">${btn('story:0','回看序章','option')+(firstShift()&&!office?btn('toggleCoach','随诊提示　'+(state.coach?'开':'关'),'option'):'')+btn('motion','动态效果　'+(state.motion?'开':'关'),'option')+btn('sources','资料来源','option')+(practiceSave?btn('exitPractice','退出练习','option'):btn('home','回到首页','option')+btn(devOn()?'dev':'devLogin','开发者模式','option')+btn('reset','重置游戏 · 从头开始','option danger'))}</div>`,'settings');
+    <div class="settings-row">${btn('story:0','回看序章','option')+(firstShift()&&!office&&!stageOpen()&&$('title').hidden?btn('toggleCoach','随诊提示　'+(state.coach?'开':'关'),'option'):'')+btn('motion','动态效果　'+(state.motion?'开':'关'),'option')+btn('sources','资料来源','option')+(practiceSave?btn('exitPractice','退出练习','option'):btn('home','回到首页','option')+btn(devOn()?'dev':'devLogin','开发者模式','option')+btn('reset','重置游戏 · 从头开始','option danger'))}</div>`,'settings');
 }
 function sources(from){
   panel(icon('book')+'资料来源',`<p>各地的适应证和监管要求可能不同。</p><div class="references">${references.map(([name,url])=>link(url,name)).join('')}</div>`,'source','',''+from);
@@ -10829,6 +10893,7 @@ function resume(){
   window.scrollTo(0,0);
   if(state.greet&&!state.tale?.first)return showGreeting();
   if(state.tale)return showTale();
+  if(doorDue())return openDoor();
   if(state.phase==='result')route('result');
   if(state.phase==='summary')endDay();
   if(state.phase==='lunch')lunch();
@@ -10863,6 +10928,7 @@ function attempt(cmd){
     $('warning').textContent='刚才这一步没有成功，已回到操作之前。';setTimeout(()=>$('warning').textContent='',5000);
   }
 }
+$('cornerGear').innerHTML=icon('gear');
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-do]');
   if(b&&!b.disabled)attempt(b.dataset.do);

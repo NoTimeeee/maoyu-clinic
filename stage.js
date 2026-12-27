@@ -91,8 +91,9 @@ function openStage(mode,html){
   stage.hidden=false;stage.className=mode;stage.innerHTML=html;delete stage.dataset.tab;
 }
 function closeStage(){stageRun++;stage.hidden=true;stage.innerHTML='';stage.className='';}
-// 门口的场景。旧椅子没拆就在台阶旁边，偶尔有人坐在上面。
-const frontSet=(sitting=false,tints='')=>`<div class="set front${sitting?' near':''}"><svg viewBox="0 0 1672 941" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sitting?sprite('sitter',650,574):state.chair===false?'':sprite('chair',662,622)}</svg>${tints}</div>`;
+// 门口的场景。旧椅子没拆就在门边的平台上，偶尔有人坐在上面。冬天换雪后的门口。
+const small=(name,x,y)=>{const [src,w,h]=pixels[name];return `<image href="${src}" x="${x}" y="${y}" width="${w*2}" height="${h*2}"/>`;};
+const frontSet=(sitting=false,tints='')=>`<div class="set front${sitting?' near':dateOf().season==='冬'?' snowy':''}"><svg viewBox="0 0 1672 941" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sitting?small('sitter',842,594):state.chair===false?'':small('doorChair',838,610)}</svg>${tints}</div>`;
 const setHtml='<div class="set"><div class="room"></div></div>';
 
 // 对话框有高有矮，人物的下沿始终藏在对话框后面，不会悬在半空。
@@ -318,15 +319,16 @@ function introArt(step){
 let introFrom='title';
 function townIntro(step=0){
   if(!stage.classList.contains('intro'))introFrom=!$('game').hidden?'game':stageOpen()?'office':'title';
-  if(step===1)return introChat();
+  if(step===2)return introChat();
   const pages=[
-    ['22:47　写字楼','又一个星期六',['我叫李立新，原本是医学生。毕业后做过全科医生，后来却阴差阳错进了互联网公司，成了程序员。刚开始还算有挑战性，但是后来公司没什么新项目了，现在每天做着维护数据库这种枯燥的工作，偶尔还得奉承领导。','明天又要维护数据库，我感觉这样的生活不能再继续下去了。这时候手机亮了，周岚医生发来一张照片。我看到了门口的那张老木椅，小时候在镇子里生活，看爷爷出诊的回忆又再次袭来。'],'读周医生的消息'],
+    ['22:47　写字楼','又一个星期六',['我叫李立新，原本是医学生。毕业后做过全科医生，后来却阴差阳错进了互联网公司，成了程序员。','刚开始还算有挑战性，但是后来公司没什么新项目了，现在每天做着维护数据库这种枯燥的工作，偶尔还得奉承领导。'],'继续 ›'],
+    ['22:47　写字楼','又一个星期六',['明天又要维护数据库，我感觉这样的生活不能再继续下去了。','这时候手机亮了，周岚医生发来一张照片。我看到了门口的那张老木椅，小时候在镇子里生活，看爷爷出诊的回忆又再次袭来。'],'读周医生的消息'],
     null,
     ['次日　返乡列车','一把黄铜钥匙',['我辞了职，补完返岗培训和执业手续，把白大褂装进了行李。窗外的高架慢慢变成稻田，爷爷留的那把钥匙就在我口袋里。'],'推开诊所的门'],
-    ['11:40　猫鱼镇','爷爷的门诊簿',['“你可算到了。”周岚把门诊簿递给我，扉页上还写着爷爷的名字。“这支钢笔也是他的，你接着用吧。”','“今天挂了三个号，头两位我陪着你看，后面就靠你自己了。”'],'叫第一位患者']
+    ['08:15　猫鱼镇','爷爷的门诊簿',['“你可算到了。”周岚把门诊簿递给我，扉页上还写着爷爷的名字。“这支钢笔也是他的，你接着用吧。”','“今天挂了三个号，头两位我陪着你看，后面就靠你自己了。”'],'叫第一位患者']
   ];
-  const [time,title,paragraphs,action]=pages[step],again=state.started,last=step===3;
-  openStage('intro',`${last?frontSet():introArt(step)}<div class="intro-title"><small>${time}</small><h2>${title}</h2></div>
+  const [time,title,paragraphs,action]=pages[step],again=state.started,last=step===4;
+  openStage('intro',`${last?frontSet():introArt(step>1?1:0)}<div class="intro-title"><small>${time}</small><h2>${title}</h2></div>
     <section class="dialogue narration"><p></p><p></p><div class="tale-actions">${introSkip()}${last&&again?'':btn(last?'welcome':'story:'+(step+1),action,'primary')}</div></section>`);
   const [first,second]=stage.querySelectorAll('.dialogue>p');
   speakAs('医生');typeInto(first,paragraphs[0],()=>paragraphs[1]&&typeInto(second,paragraphs[1]));
@@ -353,7 +355,7 @@ function introChat(){
 function chatSend(){
   const log=stage.querySelector('.chat-log'),button=stage.querySelector('[data-do=chatSend]');if(!log||button.disabled)return;
   button.disabled=true;log.insertAdjacentHTML('beforeend',chatRow(true,`<p>${chatReply}</p>`));log.scrollTop=log.scrollHeight;
-  const run=stageRun;setTimeout(()=>run===stageRun&&townIntro(2),still()?500:1100);
+  const run=stageRun;setTimeout(()=>run===stageRun&&townIntro(3),still()?500:1100);
 }
 function leaveIntro(){
   if(introFrom==='office')career();
@@ -362,9 +364,23 @@ function leaveIntro(){
   if(state.started)settings();
 }
 
+/* 第一天开门：周岚先去叫人，第一位患者再走进来。 */
+const doorDue=()=>!practiceSave&&!state.legacy&&!state.called&&state.day===0&&index()===0&&state.phase==='visit'&&!state.visit.seen.length;
+function openDoor(){
+  storyScene({key:'openDoor',hour:start,actor:mainFace('周岚'),speaking:'周岚',name:'周岚',line:'周岚：十二点了，该开门了。外面已经有人在等，我去叫第一位进来。',controls:btn('letFirst','好，请进来吧','primary')});
+}
+function letFirst(){
+  if(finishTyping()||!doorDue())return;
+  state.called=true;play('door');
+  const game=$('game');
+  game.classList.add('entering');actorId='';$('actor').innerHTML='';
+  resume();
+  setTimeout(()=>{game.classList.remove('entering');refreshGuide();},still()?0:1500);
+}
+
 /* First-shift guide. A ring, an arrow and a note point at the current step; nothing is dimmed or blocked. */
 let guideStop='',allowed=[];
-const guiding=()=>coaching()&&state.phase==='visit'&&index()<2&&!stageOpen()&&!$('game').hidden;
+const guiding=()=>!$('game').classList.contains('entering')&&coaching()&&state.phase==='visit'&&index()<2&&!stageOpen()&&!$('game').hidden;
 function clearGuide(){
   document.querySelectorAll('#guideBubble,#guideRing,#guideArrow').forEach(el=>el.remove());
   $('coach').classList.remove('floating');$('coach').style.cssText='';allowed=[];
@@ -379,7 +395,7 @@ function guideTarget(){
   if(dialog.classList.contains('procedure')){
     const el=q('.spot')||q('.pad:enabled'),done=q('[data-do="benchDone"].primary:enabled');
     if(done)return {el:done,open:[done],title:'看结果',tip:'看清楚结果，再点这个按钮离开。'};
-    return el&&!dialog.classList.contains('ambulance-panel')&&{el,open:[q('.device')],title:'动手检查',tip:benchKit(bench.k).auto?'点标出来的位置，会依次量完。':'点标出来的位置，做完每一步。'};
+    return el&&!dialog.classList.contains('ambulance-panel')&&{el,open:[q('.device')],title:'动手检查',tip:'点标出来的位置，做完每一步。'};
   }
   if(dialog.classList.contains('book-modal')){
     if(bookFrom!=='diagnose')return null;

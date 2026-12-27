@@ -356,12 +356,12 @@ function queue(){
 function settings(){
   const office=stageOpen()&&stage.classList.contains('after-hours')||closed();
   panel(icon('gear')+'设置',`<h3>${dateOf().full}</h3>
-    ${practiceSave?'':btn('journal','翻阅镇民手记','text-btn')}
+    ${practiceSave||!state.started?'':btn('journal','翻阅镇民手记','text-btn')}
     ${volumeMenu()}
     <p>快捷键　1–4 接诊工具　D 诊断　B 手册　Esc 返回</p>
     <div class="caution">虚构病例，仅供游戏学习。选项和检查步骤经简化。请勿据此诊断、调药或停药。急症请联系当地急救服务。</div>
     <p>${practiceSave?'练习不会保存。离开后保留原来的执业进度。':'进度自动保存在本浏览器。'}</p>
-    <div class="settings-row">${btn('story:0','回看序章','option')+(firstShift()&&!office?btn('toggleCoach','随诊提示　'+(state.coach?'开':'关'),'option'):'')+btn('motion','动态效果　'+(state.motion?'开':'关'),'option')+btn('sources','资料来源','option')+(practiceSave?btn('exitPractice','退出练习','option'):btn('home','回到首页','option')+btn(devOn()?'dev':'devLogin','开发者模式','option')+btn('reset','重置游戏 · 从头开始','option danger'))}</div>`,'settings');
+    <div class="settings-row">${btn('story:0','回看序章','option')+(firstShift()&&!office&&!stageOpen()&&$('title').hidden?btn('toggleCoach','随诊提示　'+(state.coach?'开':'关'),'option'):'')+btn('motion','动态效果　'+(state.motion?'开':'关'),'option')+btn('sources','资料来源','option')+(practiceSave?btn('exitPractice','退出练习','option'):btn('home','回到首页','option')+btn(devOn()?'dev':'devLogin','开发者模式','option')+btn('reset','重置游戏 · 从头开始','option danger'))}</div>`,'settings');
 }
 function sources(from){
   panel(icon('book')+'资料来源',`<p>各地的适应证和监管要求可能不同。</p><div class="references">${references.map(([name,url])=>link(url,name)).join('')}</div>`,'source','',''+from);
@@ -436,6 +436,7 @@ function resume(){
   window.scrollTo(0,0);
   if(state.greet&&!state.tale?.first)return showGreeting();
   if(state.tale)return showTale();
+  if(doorDue())return openDoor();
   if(state.phase==='result')route('result');
   if(state.phase==='summary')endDay();
   if(state.phase==='lunch')lunch();
@@ -470,6 +471,7 @@ function attempt(cmd){
     $('warning').textContent='刚才这一步没有成功，已回到操作之前。';setTimeout(()=>$('warning').textContent='',5000);
   }
 }
+$('cornerGear').innerHTML=icon('gear');
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-do]');
   if(b&&!b.disabled)attempt(b.dataset.do);

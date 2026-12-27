@@ -189,8 +189,8 @@
 .glow{animation:twinkle 1.8s steps(3) infinite}
 .far{animation:pan 90s steps(557) infinite}.mid{animation:pan 40s steps(557) infinite}.near{animation:pan 14s steps(557) infinite}.fast{animation:pan 6s steps(557) infinite}
 @keyframes pan{to{transform:translateX(-557px)}}
-.intro .set.front{animation:arriveHome 9s ease-out both}
-@keyframes arriveHome{from{transform:translate(-50%,-50%) scale(1.16);filter:brightness(1.35) saturate(.7)}}
+.intro .set.front{transform:translate(-50%,-62%) scale(1.25);animation:arriveHome 9s ease-out both}
+@keyframes arriveHome{from{transform:translate(-50%,-50%) scale(1.04);filter:brightness(1.35) saturate(.7)}}
 
 /* Overlays between parts of the day */
 .passing{position:fixed;z-index:30;pointer-events:none}
@@ -469,7 +469,8 @@ button.chip.drug:hover{background:#d9f0df}
   .consulting .dialogue{min-height:4rem;padding-block:.7rem .6rem}
 }
 .guided dialog::backdrop{background:#11182f3d}
-.set.front.near{scale:1.45;translate:0 22%;transform-origin:42% 100%;animation:none}
+.set.front.snowy{background-image:url('assets/story/clinic-snow-morning.webp')}
+.set.front.near{transform:translate(-61%,-100%) scale(2.1);animation:none}
 @media(min-width:761px) and (min-aspect-ratio:9/10){
   /* 看诊单放右边，人留在左边 */
   .consulting .insert{left:auto;right:3vw;transform:none;width:min(47vw,46rem)}
@@ -482,7 +483,7 @@ button.chip.drug:hover{background:#d9f0df}
 }
 @media(max-width:760px),(max-aspect-ratio:9/10){
   .chapter-card b{font-size:2.7rem;text-wrap:balance}
-  .set.front.near{scale:1.25;translate:14% 11%}
+  .set.front.near{transform:translate(-55%,-85%) scale(1.7)}
 }
 
 /* 四季诊室。夜景叠在白天的图上，随 --night 淡入 */
@@ -1035,3 +1036,29 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
 .chat footer .text-btn{flex:none;color:#44606a}
 #stage .dialogue.thought>p{font-style:italic;color:#b9c6de}
 .bubble.thought p{font-style:italic;color:#6b7690}
+
+/* 右上角的设置：没有自己那颗设置按钮的画面都补上 */
+#cornerGear{display:none;z-index:30;cursor:pointer}
+#stage:not([hidden]):not(.after-hours)~#cornerGear{display:grid}
+.consulting .insert{right:5.2rem}
+@media(max-width:760px),(max-aspect-ratio:9/10){
+  #cornerGear{right:.6rem;top:.6rem;padding:.42rem}
+  .chat{top:3.6rem}
+  .consulting .insert{top:3.6rem;right:auto}
+}
+/* 第一位患者走进来：人先到，话和病历随后 */
+.entering #coach{visibility:hidden}
+.entering .person{animation:firstIn 1.3s steps(16) both}
+.entering :is(#conversation,#tools,#clipboard){animation:settleIn .45s 1.05s ease-out both}
+@keyframes firstIn{from{transform:translateX(-46vw);opacity:0}25%{opacity:1}}
+@keyframes settleIn{from{opacity:0;transform:translateY(.8rem)}}
+
+/* 带教：四项体征怎么看 */
+.vitals-note{width:min(40rem,94vw)}
+.vitals-list{display:grid;gap:.55rem}
+.vitals-list section{display:grid;grid-template-columns:4rem 9.5rem 1fr;align-items:center;gap:.8rem;padding:.6rem .9rem;background:#e6f1e4;border-left:.35rem solid #2f8a6b}
+.vitals-list .off{background:#fdeed2;border-color:#d98a1f}
+.vitals-list strong{font-size:1.15rem}
+.vitals-list p{margin:0}
+.vitals-list small{display:block;color:#5d6b64}
+@media(max-width:560px){.vitals-list section{grid-template-columns:3rem 1fr}.vitals-list p{grid-column:1/-1}}

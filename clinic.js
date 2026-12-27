@@ -55,7 +55,7 @@ function titleScreen(){
     <div class="title-line"><i></i><strong lang="en">Maoyu Clinic</strong><i></i></div>
     ${btn('begin',`<span>▶</span> ${again?'继续执业':'开始执业'}`,'start-btn')}
     <p>${again?`${dateOf().full}　·　已接诊 ${state.history.length} 人`:'首班从全科基础开始'}</p>
-  </div><div class="title-corner">${btn('handbook',icon('help'),'title-gear','玩法说明')}${again?btn('settings',icon('gear'),'title-gear','设置与重置游戏'):''}</div><footer>虚构医疗模拟游戏　·　仅供学习与娱乐</footer>`;
+  </div><div class="title-corner">${btn('handbook',icon('help'),'title-gear','玩法说明')}${btn('settings',icon('gear'),'title-gear','设置')}</div><footer>虚构医疗模拟游戏　·　仅供学习与娱乐</footer>`;
 }
 function basics(from,step){
   const chapters=tracks[0].lessons;
@@ -112,6 +112,7 @@ function handleSchool(op,id){
     case 'home':if(practiceSave)exitPractice();else titleScreen();break;
     case 'begin':if(!state.started)townIntro();else resume();break;
     case 'story':townIntro(n);break;
+    case 'letFirst':letFirst();break;
     case 'chatSend':chatSend();break;
     case 'welcome':finishTyping();if(id==='skip')state.skipPre=true;startShift();break;
     case 'office':career(n);break;
@@ -146,8 +147,16 @@ const rounds=[
    [2,'问完剩下的情况','看看还有什么没问到。'],
    [99,'独立完成处置','按需检查，再诊断、处置和签字。']]
 ];
+// 处置写到一半，还差哪一项要回诊室补：开药要问近期用药，没查到的关键线索也要补。
+function coldOwed(){
+  const v=state.visit;
+  if(!coldLesson()||!v.tx)return;
+  if(v.tx==='rx')return current().tx.includes(v.med)&&has(3)&&!has(2)?2:undefined;
+  return v.tx==='care'?current().key.find(k=>!learned(current(),k,v.seen)):undefined;
+}
 function guideStep(){
-  const steps=rounds[index()];
+  const owed=coldOwed(),name=owed!==undefined&&actions(current())[owed][0];
+  const steps=name?[...rounds[0].slice(0,-1),[owed,owed===2?'核对近期用药':'补充线索',`点「${owed<3?'问诊':owed<6?'体格检查':'辅助检查'}」，选「${name}」，再回来签字。`],rounds[0].at(-1)]:rounds[index()];
   const i=steps.findIndex(([k])=>!has(k)),[k,label,detail]=steps[i];
   const tool=k<3?'ask':k<6?'exam':'lab';
   const target=k===99?'diagnose':k===3||menu===tool?'act:'+k:'menu:'+tool;
@@ -193,7 +202,7 @@ function coldPlan(v){
     if(!has(3))return ['处方核对','点「查阅既往病历」核实过敏和用药记录。','verify'];
     if(!has(2))return ['核对近期用药','点「继续接诊」，在问诊中确认“这两天吃过什么药？”再签字。','close'];
   }else if(v.tx!=='care')return ['重新考虑','回顾症状和查体，比较「非药物干预与随访」与缓解咽痛的对症药。','tx:care'];
-  const missed=current().key.find(k=>!learned(current(),k,state.visit.seen));
+  const missed=v.tx==='rx'?current().key.find(k=>!learned(current(),k,v.seen)):coldOwed();
   if(missed!==undefined)return ['补充线索','签字前点「继续接诊」，补查「'+actions(current())[missed][0]+'」。','close'];
   return ['签字前核对',v.tx==='care'?'休息、补水，不好再来。':coldFeedback(v.med)+' 确认后签字，提交后不能再改。','sign'];
 }
