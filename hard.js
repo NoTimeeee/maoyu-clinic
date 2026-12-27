@@ -88,6 +88,7 @@ function rowsOf(k){
   const c=current(),lab=labFor(k);
   if(lab)return labResult(lab).rows;
   if(k===5)return c.examRows||examRows[c.source];
+  if(k===6&&hasScale(c.source)){const rows=sheetRows(fixedSheets[c.source][0]);if(rows)return rows;}
   return (c.reportPatch?.[k-6]||reports[c.source][k-6]).slice(1);
 }
 const rowLine=k=>rowsOf(k).map(r=>r.split('|').slice(0,2).join(' ')).join('，');
@@ -102,12 +103,14 @@ function reportNotes(k){
 /* 开药前要看的化验：[检查, 病历里写明也算] */
 const rxLabs={metformin:['renal'],nitrofurantoin:['renal'],colchicine:['renal'],aciclovir:['renal'],furosemide:['renal'],'ibuprofen-for-adults':['renal'],diclofenac:['renal'],olanzapine:['glucose'],naproxen:['renal'],losartan:['renal'],enalapril:['renal'],indapamide:['renal'],valaciclovir:['renal'],'prednisolone-tablets-and-liquid':['glucose']};
 const rxWritten={renal:/肾功能|肌酐|eGFR|肾病/,glucose:/血糖|糖尿病/};
+// 几年前的结果、只写了没有这个病，都不能代替近期化验。
+const writtenLately=(x,history)=>history.split(/[。；]/).some(s=>rxWritten[x].test(s)&&!/[\d一二两三四五六七八九十]+ ?年前/.test(s)&&!/^(无|否认)/.test(s));
 function rxMissing(c,id,v=state.visit,age=patient()[2]){
   if(!hardCase(c)||c.child)return [];
   if(['ibuprofen-for-adults','diclofenac','naproxen'].includes(id)&&age<60)return [];
   return (rxLabs[id]||[]).filter(x=>{
     const l=labCatalog.find(l=>l[0]===x),own=c.tests.findIndex(([n])=>l[5].test(n));
-    return !(v.seen.includes(own>=0?6+own:labKey(x)))&&!(v.seen.includes(3)&&rxWritten[x].test(c.history));
+    return !(v.seen.includes(own>=0?6+own:labKey(x)))&&!(v.seen.includes(3)&&writtenLately(x,c.history));
   });
 }
 // 为了安全用药还差哪些检查，编号形式，供测试和处方核对使用。

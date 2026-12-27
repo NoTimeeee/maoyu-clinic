@@ -17,31 +17,38 @@ function ecgPicture(kind,rate){
   const w=300,h=74;
   return pixelPicture(['ecg',kind,rate].join('-'),w,h,(g,rnd)=>{
     g.fillStyle='#fff3ea';g.fillRect(0,0,w,h);
-    for(let x=0;x<w;x+=2){g.fillStyle=x%10?'#fbdfd2':'#f2b9a6';if(x%10===0||x%2===0&&x%4===0)g.fillRect(x,0,1,h);}
-    for(let y=4;y<h;y+=2)if(y%10===4||y%4===0){g.fillStyle=y%10===4?'#f2b9a6':'#fbdfd2';g.fillRect(0,y,w,1);}
-    const base=48,bump=(t,at,width,size)=>size*Math.exp(-(((t-at)/width)**2)),beats=[];
+    // 细线一小格（1 mm），粗线一大格（5 mm）。
+    for(const main of [false,true]){
+      g.fillStyle=main?'#f2b9a6':'#fce8de';
+      for(let x=0;x<w;x+=2)if(!(x%10)===main)g.fillRect(x,0,1,h);
+      for(let y=0;y<h;y+=2)if((y%10===8)===main)g.fillRect(0,y,w,1);
+    }
+    const base=48,low=kind.startsWith('lowk'),flat=kind==='flat',bump=(t,at,width,size)=>size*Math.exp(-(((t-at)/width)**2)),beats=[];
     for(let t=.18;t<w*.02+1;){beats.push(t);t+=kind==='af'?60/rate*(.62+rnd()*.85):60/rate;}
+    // 室性早搏：第五个波提前出现，前面没有 P 波，QRS 宽大，后面有一段停顿。
+    const early=kind==='lowkpvc'?beats[4]-=60/rate*.32:null;
     // 房室传导阻滞：P 波按自己的节奏走，和 QRS 波无关。
     const waves=[];if(kind==='block')for(let t=.05;t<w*.02+1;t+=60/84)waves.push(t);
     let last=null;g.fillStyle='#2b2433';
-    for(let x=0;x<w;x++){
+    for(let x=16;x<w;x++){
       const t=x*.02;let mv=0;
       for(const r of beats){
         const d=t-r;if(d<-.4||d>.7)continue;
+        if(r===early){mv+=bump(d,.02,.045,1.25)-bump(d,.12,.04,.35)-bump(d,.3,.07,.3);continue;}
         const st=kind==='st',long=Math.min(1,Math.sqrt(60/rate));
         if(!['af','block'].includes(kind))mv+=bump(d,-.16,.026,.14);
         mv+=bump(d,-.03,.012,st?-.2:-.09)+bump(d,0,.013,st?.75:1.05)+bump(d,.035,.013,st?-.05:-.24);
-        mv+=bump(d,.27*long,.05,st?.42:kind==='lowk'?.05:.27);if(kind==='lowk')mv+=bump(d,.4*long,.05,.17)-.05*bump(d,.16,.06,1);
+        mv+=bump(d,.27*long,.05,st?.42:low||flat?.05:.27);if(low)mv+=bump(d,.4*long,.05,.17)-.05*bump(d,.16,.06,1);
         if(st&&d>.03&&d<.3)mv+=.34*Math.min(1,(d-.03)/.03)*Math.min(1,(.3-d)/.08);
       }
       for(const q of waves)if(Math.abs(t-q)<.2)mv+=bump(t-q,0,.026,.14);
       if(kind==='af')mv+=.045*Math.sin(t*38+Math.sin(t*9)*2)+.03*Math.sin(t*61);
       if(kind==='noise')mv+=(rnd()-.5)*.75+.3*Math.sin(t*2.4);
-      const y=Math.max(2,Math.min(h-3,Math.round(base-mv*32)));
+      const y=Math.max(2,Math.min(h-3,Math.round(base-mv*20)));
       const from=last==null?y:last;g.fillRect(x,Math.min(from,y),1,Math.abs(from-y)+2);last=y;
     }
     // 定标方波：1 mV，高 10 小格
-    g.fillStyle='#2b2433';g.fillRect(2,base-20,1,21);g.fillRect(2,base-20,5,1);g.fillRect(6,base-20,1,21);
+    g.fillStyle='#2b2433';g.fillRect(0,base,3,1);g.fillRect(2,base-20,1,21);g.fillRect(2,base-20,11,1);g.fillRect(12,base-20,1,21);g.fillRect(12,base,4,1);
   });
 }
 // 片子、超声、皮疹、口腔、眼耳和镜下视野，用 procedures.js 里登记的六格图。
@@ -64,7 +71,8 @@ const testCells=[
 // 疼痛部位的片子没有异常时，按主诉的部位配。
 const boneCells=[[/踝/,'o5','踝关节正位'],[/肩/,'o4','肩关节正位'],[/手麻|手腕/,'o6','手腕正位']];
 // 按报告文字决定心电图画哪一种、多快。
-const ecgOf=text=>[/抬高/.test(text)&&!/无 ?ST|未见 ?ST/.test(text)?'st':/绝对不齐/.test(text)?'af':/无固定关系/.test(text)?'block':/U 波\|明显/.test(text)?'lowk':'sinus',+(text.match(/(?:^|,)心室?率\|(\d+)/)?.[1]||current().v[1])];
+const stUp=text=>/抬高/.test(text)&&!/(无|未见|没有)[^,，。；|]*抬高/.test(text);
+const ecgOf=text=>[stUp(text)?'st':/绝对不齐|心房颤动|房颤/.test(text)?'af':/无固定关系/.test(text)?'block':/U 波\|明显/.test(text)?(/室性早搏/.test(text)?'lowkpvc':'lowk'):/T 波\|?低平/.test(text)?'flat':'sinus',+(text.match(/(?:^|,)心室?率\|(\d+)/)?.[1]||current().v[1])];
 // 片子和镜下用哪一格：[格子, 说明, 是不是胸片]
 function filmOf(name,text){
   const c=current();
@@ -85,7 +93,7 @@ function chartArt(k,rows){
   }
   if(/心电图/.test(name)&&!/既往|动态/.test(name)){
     const [kind,rate]=ecgOf(text);
-    return artFigure(ecgPicture(kind,rate),'Ⅱ 导联　25 mm/s　10 mm/mV','ecg')+tipOnce('ecg','看心电图','先看快慢，再看间距齐不齐，每个波前面有没有小小的 P 波，最后看 ST 段有没有抬高。');
+    return artFigure(ecgPicture(kind,rate),'Ⅱ 导联示意图　25 mm/s　10 mm/mV','ecg')+tipOnce('ecg','看心电图','先看快慢，再看间距齐不齐，每个波前面有没有小小的 P 波，最后看 ST 段有没有抬高。');
   }
   const film=filmOf(name,text);
   return film?cellFigure(film[0],film[1],'film')+(film[2]?tipOnce('film','看胸片','先看两侧肺野一样不一样黑，再看心影大小和膈肌的位置。片子的左边是患者的右边。'):''):'';
