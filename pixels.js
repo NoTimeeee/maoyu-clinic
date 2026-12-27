@@ -91,10 +91,24 @@ const pixels={
  'cat-ragdoll2':['assets/pixel/cat-ragdoll2.png',46,32],
  'cat-ragdoll3':['assets/pixel/cat-ragdoll3.png',46,32],
  nest:['assets/pixel/nest.png',50,11],
+ 'gear-cuff':['assets/pixel/gear-cuff.png',44,30],
+ 'gear-slit':['assets/pixel/gear-slit.png',56,62],
+ 'gear-recorders':['assets/pixel/gear-recorders.png',44,26],
+ 'gear-ecg':['assets/pixel/gear-ecg.png',48,72],
+ 'gear-echo':['assets/pixel/gear-echo.png',58,92],
+ 'gear-dr':['assets/pixel/gear-dr.png',56,48],
+ 'gear-radio':['assets/pixel/gear-radio.png',34,28],
+ 'gear-cart':['assets/pixel/gear-cart.png',58,74],
+ 'gear-aed':['assets/pixel/gear-aed.png',32,38],
+ 'gear-power':['assets/pixel/gear-power.png',34,34],
+ 'gear-remote':['assets/pixel/gear-remote.png',66,52],
+ 'gear-fridge':['assets/pixel/gear-fridge.png',44,66],
  heart:['assets/pixel/heart.png',11,10]
 };
 // 人物图集：[图集][0 原来的衣服，1、2 换了颜色]。换色由 outfits.py 生成。
 const peopleArt=[
  ['assets/people0.webp','assets/people0-b.webp','assets/people0-c.webp'],['assets/people1.webp','assets/people1-b.webp','assets/people1-c.webp'],['assets/people2.webp','assets/people2-b.webp','assets/people2-c.webp'],
  // 按年龄段分的四张，由 ages.py 切格。儿童的第二张去掉了退烧贴。
- ['assets/faces-young.webp'],['assets/faces-middle.webp'],['assets/faces-elder.webp'],['assets/faces-child.webp','assets/faces-child-b.webp']];
+ ['assets/faces-young.webp'],['assets/faces-middle.webp'],['assets/faces-elder.webp'],['assets/faces-child.webp','assets/faces-child-b.webp'],
+ // 第二轮新画的，前六张没有动作，看什么病都行。最后一张是孩子。
+ ['assets/patients-women-mid.webp'],['assets/patients-women-elder.webp'],['assets/patients-men-mid.webp'],['assets/patients-men-elder.webp'],['assets/patients-women-young.webp'],['assets/patients-men-young.webp'],['assets/patients-ill-women.webp'],['assets/patients-ill-men.webp'],['assets/patients-kids.webp']];

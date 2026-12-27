@@ -18,6 +18,34 @@ function windowCat(){
   const pic=i=>sprite('cat-'+state.cat.kind+i,6,474);
   return bed+`<g class="cat">${[0,1,2].map(i=>`<g class="cat-day cat${i}">${pic(i)}</g>`).join('')}<g class="cat-night">${pic(3)}<text class="pixel" x="50" y="466">z</text><text class="pixel late" x="66" y="450">z</text></g></g>`;
 }
+// 隔一阵子打个哈欠、伸个懒腰、舔舔爪子或看看窗外。每帧 64×44，左下角和平时那张对齐，首尾两帧就是平时的样子。
+const catActs={
+ tabby:[['assets/pixel/cat-tabby-yawn.png',6],['assets/pixel/cat-tabby-stretch.png',8],['assets/pixel/cat-tabby-groom.png',8],['assets/pixel/cat-tabby-look.png',6]],
+ orange:[['assets/pixel/cat-orange-yawn.png',6],['assets/pixel/cat-orange-stretch.png',8],['assets/pixel/cat-orange-groom.png',8],['assets/pixel/cat-orange-look.png',6]],
+ cow:[['assets/pixel/cat-cow-yawn.png',6],['assets/pixel/cat-cow-stretch.png',8],['assets/pixel/cat-cow-groom.png',8],['assets/pixel/cat-cow-look.png',6]],
+ black:[['assets/pixel/cat-black-yawn.png',6],['assets/pixel/cat-black-stretch.png',8],['assets/pixel/cat-black-groom.png',8],['assets/pixel/cat-black-look.png',6]],
+ calico:[['assets/pixel/cat-calico-yawn.png',6],['assets/pixel/cat-calico-stretch.png',8],['assets/pixel/cat-calico-groom.png',8],['assets/pixel/cat-calico-look.png',6]],
+ white:[['assets/pixel/cat-white-yawn.png',6],['assets/pixel/cat-white-stretch.png',8],['assets/pixel/cat-white-groom.png',8],['assets/pixel/cat-white-look.png',6]],
+ blue:[['assets/pixel/cat-blue-yawn.png',6],['assets/pixel/cat-blue-stretch.png',8],['assets/pixel/cat-blue-groom.png',8],['assets/pixel/cat-blue-look.png',6]],
+ ragdoll:[['assets/pixel/cat-ragdoll-yawn.png',6],['assets/pixel/cat-ragdoll-stretch.png',8],['assets/pixel/cat-ragdoll-groom.png',8],['assets/pixel/cat-ragdoll-look.png',6]]
+};
+function catAct(){
+  const cat=[...document.querySelectorAll('.room .cat')].find(el=>el.getBoundingClientRect().width);
+  if(!cat||!state.cat||still()||document.hidden||cat.classList.contains('happy')||cat.closest('.room.deep'))return;
+  const [src,frames]=pickOne(catActs[state.cat.kind]);
+  fetchArt(src).wait.then(()=>{
+    if(!cat.isConnected||cat.querySelector('.cat-act')||cat.closest('.room.deep'))return;
+    cat.insertAdjacentHTML('beforeend',`<svg class="cat-act" x="6" y="438" width="192" height="132" viewBox="0 0 64 44"><image href="${src}" width="${frames*64}" height="44"/></svg>`);
+    const act=cat.lastElementChild,strip=act.firstElementChild;cat.classList.add('acting');
+    let n=0;const timer=setInterval(()=>{
+      // 摸它的时候马上停下来。
+      if(++n>=frames||!cat.isConnected||cat.classList.contains('happy')){clearInterval(timer);act.remove();cat.classList.remove('acting');return;}
+      strip.setAttribute('x',-64*n);
+    },240);
+  });
+}
+setInterval(catAct,11000);
+
 // 画面铺在最底下，点不到，所以在猫的位置上盖一个透明按钮。
 function placeCat(room=[...document.querySelectorAll('.room')].find(r=>r.offsetWidth)){
   const home=room?.closest('#stage')||room?.parentElement,cat=room?.querySelector('.cat');

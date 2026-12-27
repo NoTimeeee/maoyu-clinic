@@ -2,7 +2,8 @@
 // 日子按主线那一年的第几天算，1 到 60。旧存档错过了开头，就从下一个一月开始。
 
 /* 画像和场景。图放在 assets 的 people 和 story 两个目录，用 webp。画像是正方形，场景是横图。没有画像的人只显示名字。 */
-const mainFaces={周岚:'assets/people/zhoulan.webp',何敏:'assets/people/hemin.webp',孟秀芝:'assets/people/mengxiuzhi.webp',钱广发:'assets/people/qianguangfa.webp',赵建平:'assets/people/zhaojianping.webp',宋老板:'assets/people/laosong.webp',沈奶奶:'assets/people/shennainai.webp',唐师傅:'assets/people/tangshifu.webp',乐乐妈妈:'assets/people/leleandmom.webp',老人:'assets/people/chenhuaimin.webp'};
+const mainFaces={周岚:'assets/people/zhoulan.webp',何敏:'assets/people/hemin.webp',孟秀芝:'assets/people/mengxiuzhi.webp',钱广发:'assets/people/qianguangfa.webp',赵建平:'assets/people/zhaojianping.webp',宋老板:'assets/people/laosong.webp',沈奶奶:'assets/people/shennainai.webp',唐师傅:'assets/people/tangshifu.webp',乐乐妈妈:'assets/people/leleandmom.webp',老人:'assets/people/chenhuaimin.webp',
+ 急救医生:'assets/people/jijiuyisheng.webp',小邱:'assets/people/xiaoqiu.webp',宋老板的媳妇:'assets/people/songxifu.webp',患者家属:'assets/people/jiashu.webp',吴婶:'assets/people/wushen.webp',工人:'assets/people/gongren.webp',郑远山:'assets/people/zhengyuanshan.webp',大爷:'assets/people/daye.webp',大娘:'assets/people/daniang.webp',孙子:'assets/people/sunzi.webp',儿媳:'assets/people/erxi.webp',女朋友:'assets/people/nvpengyou.webp',丈夫:'assets/people/zhangfu.webp'};
 // 每一段从哪句话起换到哪个地方：[这句话, 场景图, 是否只看景不看人]。空的是回到诊室。
 const mainViews={
  c4:[[/挖出来好多黑土/,'assets/story/oldwell-summer.webp',true]],
@@ -19,9 +20,9 @@ function mainView(id,lines){
   for(const [test,art,bare=false] of mainViews[id]||[]){const from=lines.findIndex(l=>test.test(l));if(from>=now.from)now={art,from,bare};}
   return now;
 }
-const mainPictures=()=>[...Object.values(mainFaces),...Object.values(mainViews).flatMap(v=>v.map(x=>x[1]))].filter(Boolean);
+const mainPictures=()=>[...Object.values(mainFaces),...Object.values(mienArt).flatMap(Object.values),...Object.values(mainViews).flatMap(v=>v.map(x=>x[1]))].filter(Boolean);
 // 已经有画像的人。
-const knownFaces={刘师傅:()=>portrait('4'),赵德胜:()=>portrait('zhao1'),郑远山:()=>`<div class="town-face" style="${faceStyle(6)}"></div>`};
+const knownFaces={刘师傅:()=>portrait('4'),赵德胜:()=>portrait('zhao1')};
 const soloFace=src=>`<div class="town-face solo" style="background-image:url('${src}')"></div>`;
 const mainFace=name=>mainFaces[name]?soloFace(mainFaces[name]):knownFaces[name]?.()||'';
 
@@ -244,7 +245,7 @@ const closingNames=['东头诊点','桥口诊点','猫鱼诊所','后山诊点']
 function closingScene(){
   const part=(name,cls)=>`<image class="${cls}" href="${pixels[name][0]}" x="876" y="310" width="580" height="142"/>`;
   const windows=[[916,490,408,226],[1392,466,176,160],[912,206,140,116],[1112,176,170,130],[1350,146,216,142]].map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`).join('');
-  openStage('closing',`<div class="set front snowy"><svg viewBox="0 0 1672 941" aria-hidden="true">${part('signWall','')}<g class="lights-off">${windows}</g>${part('signBoard','board')}<g class="shut"><rect x="1090" y="556" width="66" height="84" transform="rotate(-3 1123 598)"/><text x="1123" y="592">停</text><text x="1123" y="626">诊</text></g></svg></div><div class="closing-dark"></div>
+  openStage('closing',`<div class="set front" style="background-image:url('${mainViews.end[0][1]}')"><svg viewBox="0 0 1672 941" aria-hidden="true">${part('signWall','')}<g class="lights-off">${windows}</g>${part('signBoard','board')}<g class="shut"><rect x="1090" y="556" width="66" height="84" transform="rotate(-3 1123 598)"/><text x="1123" y="592">停</text><text x="1123" y="626">诊</text></g></svg></div><div class="closing-dark"></div>
     <section class="closing-list"><b>镇诊点撤并名单</b>${closingNames.map(x=>`<p class="${x==='猫鱼诊所'?'ours':''}">${x}</p>`).join('')}<small>猫鱼镇卫生院</small></section>
     <p class="closing-line" aria-live="polite"></p><h2 class="closing-end">猫鱼诊所关门了</h2>
     ${btn('closingDone','跳过','text-btn closing-skip')}`);

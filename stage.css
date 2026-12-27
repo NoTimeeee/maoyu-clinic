@@ -29,9 +29,10 @@
 .sprite,.figure .town-face{animation:breathe 3.8s ease-in-out infinite;transform-origin:50% 100%}
 /* 眨眼和说话的补丁，跟着底图一起动 */
 .sprite,.figure .town-face{position:relative}
-.lids,.lips{position:absolute;inset:0;background-size:inherit;background-position:inherit;background-repeat:no-repeat;image-rendering:inherit;opacity:0;pointer-events:none}
+.lids,.lips,.mien{position:absolute;inset:0;background-size:inherit;background-position:inherit;background-repeat:no-repeat;image-rendering:inherit;opacity:0;pointer-events:none}
 .lids{animation:blink 4.6s step-end infinite}
-.lips.open{opacity:1}
+.lips.open,.mien{opacity:1}
+.mien.stare~.lids{display:none}
 @keyframes blink{0%{opacity:0}96%{opacity:1}99.4%{opacity:0}}
 @keyframes breathe{50%{transform:scale(1.004,1.013)}}
 #actor[data-mood=pain] .sprite{animation:ache 1.5s steps(5) infinite}
@@ -469,7 +470,6 @@ button.chip.drug:hover{background:#d9f0df}
   .consulting .dialogue{min-height:4rem;padding-block:.7rem .6rem}
 }
 .guided dialog::backdrop{background:#11182f3d}
-.set.front.snowy{background-image:url('assets/story/clinic-snow-morning.webp')}
 .set.front.near{transform:translate(-61%,-100%) scale(2.1);animation:none}
 @media(min-width:761px) and (min-aspect-ratio:9/10){
   /* 看诊单放右边，人留在左边 */
@@ -487,25 +487,18 @@ button.chip.drug:hover{background:#d9f0df}
 }
 
 /* 四季诊室。夜景叠在白天的图上，随 --night 淡入 */
-.room::before{content:"";position:absolute;inset:0;background-size:inherit;background-position:inherit;background-repeat:no-repeat;opacity:var(--night,0)}
-.room.spring{background-image:url('assets/seasons/spring.webp')}
-.room.spring::before{background-image:url('assets/seasons/spring-night.webp')}
-.room.summer{background-image:url('assets/seasons/summer.webp')}
-.room.summer::before{background-image:url('assets/seasons/summer-night.webp')}
-.room.autumn{background-image:url('assets/seasons/autumn.webp')}
-.room.autumn::before{background-image:url('assets/seasons/autumn-night.webp')}
-.room.winter{background-image:url('assets/seasons/winter.webp')}
-.room.winter::before{background-image:url('assets/seasons/winter-night.webp')}
+.room::before{content:"";position:absolute;inset:0;background-size:inherit;background-position:inherit;background-repeat:no-repeat;background-image:var(--late);opacity:var(--night,0)}
+.room.spring{--late:url('assets/seasons/spring-night.webp');background-image:url('assets/seasons/spring.webp')}
+.room.summer{--late:url('assets/seasons/summer-night.webp');background-image:url('assets/seasons/summer.webp')}
+.room.autumn{--late:url('assets/seasons/autumn-night.webp');background-image:url('assets/seasons/autumn.webp')}
+.room.winter{--late:url('assets/seasons/winter-night.webp');background-image:url('assets/seasons/winter.webp')}
 .room .things{filter:brightness(calc(1 - .28*var(--night,0)))}
 .snow{animation:snowfall steps(38) infinite}
 .snow.other{animation-name:snowfallBack}
 .snow0{opacity:.75}
 @keyframes snowfall{0%{transform:translate(0,48px)}25%{transform:translate(12px,162px)}50%{transform:translate(3px,276px)}75%{transform:translate(15px,390px)}100%{transform:translate(6px,504px)}}
 @keyframes snowfallBack{0%{transform:translate(9px,48px)}25%{transform:translate(-6px,162px)}50%{transform:translate(6px,276px)}75%{transform:translate(-9px,390px)}100%{transform:translate(0,504px)}}
-.room.spring.deep{background-image:url('assets/seasons/spring-night.webp')}
-.room.summer.deep{background-image:url('assets/seasons/summer-night.webp')}
-.room.autumn.deep{background-image:url('assets/seasons/autumn-night.webp')}
-.room.winter.deep{background-image:url('assets/seasons/winter-night.webp')}
+.room.deep:is(.spring,.summer,.autumn,.winter){background-image:var(--late)}
 
 /* 检查单、量表、问诊分类、考试、精神诊断 */
 .term{color:var(--term,#1b5e9e);font-weight:600}
@@ -1114,3 +1107,19 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
 .focus-list .pin:hover{background:#f6ebcd}
 .focus-list .off .pin{background:var(--teal);border-color:#164f47;color:#fffdf4}
 @media(max-width:760px),(max-aspect-ratio:9/10){.focus-list>div{grid-template-columns:1fr 5.4rem}.insert .paper-note{width:88vw}.review-row.plain i{grid-column:1/-1}}
+
+/* 小猫的动作、门口的路人和救护车 */
+.cat.acting :is(.cat-day,.cat-night){animation:none;opacity:0}
+.room.deep .cat-act{display:none}
+.walker{--u:max(100vw/1672,100vh/941);position:absolute;z-index:-1;left:0;top:calc(50% + 240*var(--u));width:calc(120*var(--u));height:calc(180*var(--u));background-size:600% 100%;image-rendering:pixelated;pointer-events:none;animation:stride 1s steps(6) infinite,passBy 18s linear both}
+@keyframes stride{to{background-position:120% 0}}
+@keyframes passBy{from{transform:translateX(-100%)}to{transform:translateX(100vw)}}
+.ride{position:fixed;inset:0;z-index:40;overflow:hidden;background:#12203a;cursor:pointer;animation:rideIn .25s steps(4)}
+.ride .van{position:absolute;left:0;bottom:3.5%;width:28.7%;aspect-ratio:160/84;background:url('assets/pixel/ambulance.png') 50% 0/300% 100%;image-rendering:pixelated;animation:lamps .5s step-end infinite,drive 2.9s linear both}
+@keyframes lamps{50%{background-position:100% 0}}
+@keyframes drive{0%{transform:translateX(-100%)}38%,58%{transform:translateX(125%)}100%{transform:translateX(350%)}}
+@keyframes rideIn{from{opacity:0}}
+@media(max-width:760px),(max-aspect-ratio:9/10){.walker{display:none}}
+/* 门口歇脚的人画像靠右，不挡住椅子 */
+.story .near~.cast .main{left:73%}
+@media(max-width:760px),(max-aspect-ratio:9/10){.story .near~.cast .main{left:68%}}

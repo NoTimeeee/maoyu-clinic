@@ -52,12 +52,15 @@ function titleScreen(){
   closeStage();clearGuide();document.querySelectorAll('.passing').forEach(el=>el.remove());
   dialog.close();$('game').hidden=true;$('title').hidden=false;
   const again=state.started;
+  // 门口的样子跟着存档走：到哪个季节，下班了就是夜里。
+  const late=again&&closed();$('title').style.backgroundImage=again?`url('${frontPic(late)}')`:'';
   $('title').innerHTML=`<div class="main-menu">
     <h1>猫鱼诊所</h1>
     <div class="title-line"><i></i><strong lang="en">Maoyu Clinic</strong><i></i></div>
     ${btn('begin',`<span>▶</span> ${again?'继续执业':'开始执业'}`,'start-btn')}
     <p>${again?`${dateOf().full}　·　已接诊 ${state.history.length} 人`:'首班从全科基础开始'}</p>
   </div><div class="title-corner">${btn('handbook',icon('help'),'title-gear','玩法说明')}${btn('settings',icon('gear'),'title-gear','设置')}</div><footer>虚构医疗模拟游戏　·　仅供学习与娱乐</footer>`;
+  if(!late)stroll();
 }
 function basics(from,step){
   const chapters=tracks[0].lessons;

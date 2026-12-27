@@ -101,7 +101,8 @@ function doorNote(text){
 }
 /* 六格图横三竖二，写法是「图名+第几格」。do 开头的是设备介绍里的仪器，其余是报告配图。 */
 const examSheets={v:'assets/exam/do-vitals.webp',l:'assets/exam/do-lab.webp',m:'assets/exam/do-machine.webp',p:'assets/exam/do-special.webp',
- c:'assets/exam/film-chest.webp',o:'assets/exam/film-bone.webp',u:'assets/exam/film-sono.webp',k:'assets/exam/look-skin.webp',t:'assets/exam/look-mouth.webp',e:'assets/exam/look-eye-ear.webp',g:'assets/exam/look-scope.webp'};
+ c:'assets/exam/film-chest.webp',o:'assets/exam/film-bone.webp',u:'assets/exam/film-sono.webp',k:'assets/exam/look-skin.webp',t:'assets/exam/look-mouth.webp',e:'assets/exam/look-eye-ear.webp',g:'assets/exam/look-scope.webp',
+ x:'assets/exam/look-skin2.webp',w:'assets/exam/film-sono2.webp'};
 const gearScenes={1:'v6',2:'l4',8:'p1',9:'p2',10:'p3',11:'m6',12:'v2',13:'m2',14:'m5'};
 const scenePic=(id,cls='')=>{const n=id[1]-1;return `<i class="exam-pic ${cls}" style="background-image:url('${examSheets[id[0]]}');background-position:${n%3*50}% ${n>2?100:0}%"></i>`;};
 function patientPic(){
@@ -216,7 +217,10 @@ function procedureRoute(op,id){
       if(state.phase!=='visit')break;
       const v=state.visit;
       if(!v.locked){v.label='';v.draft='';}
-      state.now+=3;v.tx='urgent';v.med=null;sign();break;
+      ambulanceRide(()=>{
+        if(state.phase!=='visit'||state.visit!==v)return;
+        state.now+=3;v.tx='urgent';v.med=null;sign();
+      });break;
     }
     case 'rebook':rebook();break;
     case 'labs':if(state.phase==='visit'){menu='';showLabs(id===undefined?labTab:n);}break;

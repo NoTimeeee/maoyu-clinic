@@ -293,7 +293,7 @@ dialog .foot{justify-content:flex-end;padding:.78rem 1.58rem 1rem;border-top:1px
 </style>
   <style>[hidden]{display:none!important}
 /* The street view is shared by the title, prologue and deliveries, and embedded once. */
-#title,.set.front{background:url('assets/front.webp?v=bd329b2bdd') center/cover}
+#title,.set.front{background:url('assets/front.webp?v=5e8914a329') center/cover}
 #title{min-height:100vh;min-height:100dvh;isolation:isolate;position:relative;display:flex;align-items:center;color:#fff4d3}
 #title::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0c243abf,#0e243353 36%,transparent 61%);z-index:-1}
 .main-menu{text-align:center;width:34vw;margin:3vh 0 4vh 6vw;filter:drop-shadow(0 .22rem .02rem #14233877)}
@@ -544,8 +544,8 @@ dialog.diagnosis .inner{display:block}
 .tale-body aside small{font-size:.94rem}
 .art-bg{width:92%;aspect-ratio:1;margin-bottom:.65rem;overflow:hidden;background:linear-gradient(#99c8cb 0 48%,#c1dcce 48% 54%,#73988b 54% 57%,#f5deac 57% 89%,#b88257 89%);box-shadow:0 0 0 .17rem #334353,.19rem .28rem #667863}
 .town-face{width:100%;aspect-ratio:1;background-size:200% 200%;image-rendering:pixelated;clip-path:inset(1%);transform:scale(1.025)}
-.sheet0{background-image:url('assets/neighbours0.webp?v=c71329b68a')}
-.sheet1{background-image:url('assets/neighbours1.webp?v=56fe25836e')}
+.sheet0{background-image:url('assets/neighbours0.webp?v=0a34aa30ce')}
+.sheet1{background-image:url('assets/neighbours1.webp?v=93b68b5b43')}
 .tale-body>section{min-height:0;display:flex;flex-direction:column;overflow:hidden}
 .tale-body h3{padding:1rem 1.38rem .86rem;margin:0;color:var(--navy);border-bottom:1px dashed #c9aa79;font-size:1.14rem}
 .thread{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#aa9571 transparent;padding:.34rem 1.28rem 1rem}
@@ -556,7 +556,7 @@ dialog.diagnosis .inner{display:block}
 .thread .narrate{padding:.12rem .76rem;color:#715c40;border-left:.24rem solid #ccaa6e;line-height:1.75;margin:.95rem 0}
 .case-slip{border-radius:0;border:2px solid #bb6f59;background:#fffdf4;color:#853824}
 .case-slip b{display:flex;gap:.4rem;align-items:center;border-bottom:1px dashed;padding-bottom:.38rem;margin-bottom:.5rem}
-.dish-pic{width:min(95%,14rem);aspect-ratio:1;background:url('assets/dish.webp?v=316827f31c') 100% 100%/300% 200% no-repeat;image-rendering:pixelated;border:.37rem solid #fffdf4;box-shadow:0 .15rem .25rem #59412077;margin:.68rem}
+.dish-pic{width:min(95%,14rem);aspect-ratio:1;background:url('assets/dish.webp?v=ba9d1fc320') 100% 100%/300% 200% no-repeat;image-rendering:pixelated;border:.37rem solid #fffdf4;box-shadow:0 .15rem .25rem #59412077;margin:.68rem}
 .tale-actions{display:flex;flex-direction:column;align-items:flex-end;width:100%;gap:.5rem;max-height:38dvh;overflow:auto;padding:.15rem .26rem .28rem}
 .tale-actions .answer{width:100%;padding:.63rem 1rem;border:.14rem solid #315562;box-shadow:0 .17rem #315562;background:#e1f2df;border-radius:.43rem;text-align:left;line-height:1.5;font-size:1.02rem;color:#244e4b;font-weight:700}
 .tale-actions .answer:before{content:'›';margin-right:.62rem}
@@ -642,9 +642,10 @@ dialog.diagnosis .inner{display:block}
 .sprite,.figure .town-face{animation:breathe 3.8s ease-in-out infinite;transform-origin:50% 100%}
 /* 眨眼和说话的补丁，跟着底图一起动 */
 .sprite,.figure .town-face{position:relative}
-.lids,.lips{position:absolute;inset:0;background-size:inherit;background-position:inherit;background-repeat:no-repeat;image-rendering:inherit;opacity:0;pointer-events:none}
+.lids,.lips,.mien{position:absolute;inset:0;background-size:inherit;background-position:inherit;background-repeat:no-repeat;image-rendering:inherit;opacity:0;pointer-events:none}
 .lids{animation:blink 4.6s step-end infinite}
-.lips.open{opacity:1}
+.lips.open,.mien{opacity:1}
+.mien.stare~.lids{display:none}
 @keyframes blink{0%{opacity:0}96%{opacity:1}99.4%{opacity:0}}
 @keyframes breathe{50%{transform:scale(1.004,1.013)}}
 #actor[data-mood=pain] .sprite{animation:ache 1.5s steps(5) infinite}
@@ -1082,7 +1083,6 @@ button.chip.drug:hover{background:#d9f0df}
   .consulting .dialogue{min-height:4rem;padding-block:.7rem .6rem}
 }
 .guided dialog::backdrop{background:#11182f3d}
-.set.front.snowy{background-image:url('assets/story/clinic-snow-morning.webp?v=ae8d21622d')}
 .set.front.near{transform:translate(-61%,-100%) scale(2.1);animation:none}
 @media(min-width:761px) and (min-aspect-ratio:9/10){
   /* 看诊单放右边，人留在左边 */
@@ -1100,25 +1100,18 @@ button.chip.drug:hover{background:#d9f0df}
 }
 
 /* 四季诊室。夜景叠在白天的图上，随 --night 淡入 */
-.room::before{content:"";position:absolute;inset:0;background-size:inherit;background-position:inherit;background-repeat:no-repeat;opacity:var(--night,0)}
-.room.spring{background-image:url('assets/seasons/spring.webp?v=dd46982701')}
-.room.spring::before{background-image:url('assets/seasons/spring-night.webp?v=aa704b1796')}
-.room.summer{background-image:url('assets/seasons/summer.webp?v=28c45c130b')}
-.room.summer::before{background-image:url('assets/seasons/summer-night.webp?v=f2feed57cb')}
-.room.autumn{background-image:url('assets/seasons/autumn.webp?v=6f5a7709f7')}
-.room.autumn::before{background-image:url('assets/seasons/autumn-night.webp?v=3eaecf0700')}
-.room.winter{background-image:url('assets/seasons/winter.webp?v=e93d5fca69')}
-.room.winter::before{background-image:url('assets/seasons/winter-night.webp?v=a53bd34f18')}
+.room::before{content:"";position:absolute;inset:0;background-size:inherit;background-position:inherit;background-repeat:no-repeat;background-image:var(--late);opacity:var(--night,0)}
+.room.spring{--late:url('assets/seasons/spring-night.webp?v=aa704b1796');background-image:url('assets/seasons/spring.webp?v=dd46982701')}
+.room.summer{--late:url('assets/seasons/summer-night.webp?v=f2feed57cb');background-image:url('assets/seasons/summer.webp?v=28c45c130b')}
+.room.autumn{--late:url('assets/seasons/autumn-night.webp?v=3eaecf0700');background-image:url('assets/seasons/autumn.webp?v=6f5a7709f7')}
+.room.winter{--late:url('assets/seasons/winter-night.webp?v=a53bd34f18');background-image:url('assets/seasons/winter.webp?v=e93d5fca69')}
 .room .things{filter:brightness(calc(1 - .28*var(--night,0)))}
 .snow{animation:snowfall steps(38) infinite}
 .snow.other{animation-name:snowfallBack}
 .snow0{opacity:.75}
 @keyframes snowfall{0%{transform:translate(0,48px)}25%{transform:translate(12px,162px)}50%{transform:translate(3px,276px)}75%{transform:translate(15px,390px)}100%{transform:translate(6px,504px)}}
 @keyframes snowfallBack{0%{transform:translate(9px,48px)}25%{transform:translate(-6px,162px)}50%{transform:translate(6px,276px)}75%{transform:translate(-9px,390px)}100%{transform:translate(0,504px)}}
-.room.spring.deep{background-image:url('assets/seasons/spring-night.webp?v=aa704b1796')}
-.room.summer.deep{background-image:url('assets/seasons/summer-night.webp?v=f2feed57cb')}
-.room.autumn.deep{background-image:url('assets/seasons/autumn-night.webp?v=3eaecf0700')}
-.room.winter.deep{background-image:url('assets/seasons/winter-night.webp?v=a53bd34f18')}
+.room.deep:is(.spring,.summer,.autumn,.winter){background-image:var(--late)}
 
 /* 检查单、量表、问诊分类、考试、精神诊断 */
 .term{color:var(--term,#1b5e9e);font-weight:600}
@@ -1727,6 +1720,22 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
 .focus-list .pin:hover{background:#f6ebcd}
 .focus-list .off .pin{background:var(--teal);border-color:#164f47;color:#fffdf4}
 @media(max-width:760px),(max-aspect-ratio:9/10){.focus-list>div{grid-template-columns:1fr 5.4rem}.insert .paper-note{width:88vw}.review-row.plain i{grid-column:1/-1}}
+
+/* 小猫的动作、门口的路人和救护车 */
+.cat.acting :is(.cat-day,.cat-night){animation:none;opacity:0}
+.room.deep .cat-act{display:none}
+.walker{--u:max(100vw/1672,100vh/941);position:absolute;z-index:-1;left:0;top:calc(50% + 240*var(--u));width:calc(120*var(--u));height:calc(180*var(--u));background-size:600% 100%;image-rendering:pixelated;pointer-events:none;animation:stride 1s steps(6) infinite,passBy 18s linear both}
+@keyframes stride{to{background-position:120% 0}}
+@keyframes passBy{from{transform:translateX(-100%)}to{transform:translateX(100vw)}}
+.ride{position:fixed;inset:0;z-index:40;overflow:hidden;background:#12203a;cursor:pointer;animation:rideIn .25s steps(4)}
+.ride .van{position:absolute;left:0;bottom:3.5%;width:28.7%;aspect-ratio:160/84;background:url('assets/pixel/ambulance.png?v=16f4de0503') 50% 0/300% 100%;image-rendering:pixelated;animation:lamps .5s step-end infinite,drive 2.9s linear both}
+@keyframes lamps{50%{background-position:100% 0}}
+@keyframes drive{0%{transform:translateX(-100%)}38%,58%{transform:translateX(125%)}100%{transform:translateX(350%)}}
+@keyframes rideIn{from{opacity:0}}
+@media(max-width:760px),(max-aspect-ratio:9/10){.walker{display:none}}
+/* 门口歇脚的人画像靠右，不挡住椅子 */
+.story .near~.cast .main{left:73%}
+@media(max-width:760px),(max-aspect-ratio:9/10){.story .near~.cast .main{left:68%}}
 </style>
   <link rel="icon" href="assets/cross.svg?v=42f77bfc49">
 </head>
@@ -3883,12 +3892,15 @@ function titleScreen(){
   closeStage();clearGuide();document.querySelectorAll('.passing').forEach(el=>el.remove());
   dialog.close();$('game').hidden=true;$('title').hidden=false;
   const again=state.started;
+  // 门口的样子跟着存档走：到哪个季节，下班了就是夜里。
+  const late=again&&closed();$('title').style.backgroundImage=again?`url('${frontPic(late)}')`:'';
   $('title').innerHTML=`<div class="main-menu">
     <h1>猫鱼诊所</h1>
     <div class="title-line"><i></i><strong lang="en">Maoyu Clinic</strong><i></i></div>
     ${btn('begin',`<span>▶</span> ${again?'继续执业':'开始执业'}`,'start-btn')}
     <p>${again?`${dateOf().full}　·　已接诊 ${state.history.length} 人`:'首班从全科基础开始'}</p>
   </div><div class="title-corner">${btn('handbook',icon('help'),'title-gear','玩法说明')}${btn('settings',icon('gear'),'title-gear','设置')}</div><footer>虚构医疗模拟游戏　·　仅供学习与娱乐</footer>`;
+  if(!late)stroll();
 }
 function basics(from,step){
   const chapters=tracks[0].lessons;
@@ -4543,16 +4555,29 @@ const faceBook=[
  ['女',18,33],['男',30,47],['女',54,72],['男',18,30],['男',47,66],['女',24,42],['男',36,54],['女',16,29],['女',38,56],['男',62,82],['女',26,43],['男',18,35],
  ['男',17,29],['女',19,36,/头|晕|睡|失眠|乏力|没精神|低落|心慌|发热|高热|焦|紧张|恶心/],['男',18,35,/咳|咽|嗓|喷嚏|流涕|发热|高热/],['女',17,33],
  ['男',34,52],['女',34,53],['男',37,59],['女',32,51],
- ['女',56,78,/腰|背|腹|便|尿|膝|腿|站|走|摔/],['男',66,90],['女',63,90,/胸|心|气短|闷|咳|胃|反酸|哭|头晕|乏力/],['男',53,74,/肩|颈|背|臂|手|酸痛/]
+ ['女',56,78,/腰|背|腹|便|尿|膝|腿|站|走|摔/],['男',66,90],['女',63,90,/胸|心|气短|闷|咳|胃|反酸|哭|头晕|乏力/],['男',53,74,/肩|颈|背|臂|手|酸痛/],
+ // 24 到 27 是孩子，另外挑。
+ ,,,,
+ ['女',42,60],['女',42,58],['女',42,59],['女',40,58],
+ ['女',60,86],['女',62,90],['女',62,90],['女',55,76],
+ ['男',42,59],['男',44,64],['男',36,55],['男',46,64],
+ ['男',60,82],['男',62,88],['男',66,90],['男',60,84],
+ ['女',20,40],['女',18,33],['女',22,40],['女',18,36],
+ ['男',18,34],['男',18,36],['男',22,44],['男',22,45],
+ ['女',18,34,/腹|肚|胃|恶心|吐|泻|经/],['女',28,48,/发热|高热|寒战|发冷|怕冷/],['女',42,60,/头痛|头疼|头晕|偏头痛/],['女',54,76,/胸|心慌|气短|喘|闷/],
+ ['男',18,34,/腹|肚|胃|恶心|吐|泻/],['男',32,50,/手麻|手腕|腕/],['男',44,62,/咳/],['男',58,78,/胸|心慌|气短|喘|闷/]
 ];
 const poseFits=(f,c)=>!faceBook[f][3]||faceBook[f][3].test(c.main+' '+c.dx[0]);
 // 年龄、性别、病情都对得上的画像。
-const facesFor=(sex,age,c,taken=new Set())=>faceBook.flatMap((x,i)=>x[0]===sex&&age>=x[1]&&age<=x[2]&&!taken.has(i)&&poseFits(i,c)?[i]:[]);
+const facesFor=(sex,age,c,taken=new Set())=>faceBook.flatMap((x,i)=>x&&x[0]===sex&&age>=x[1]&&age<=x[2]&&!taken.has(i)&&poseFits(i,c)?[i]:[]);
 // 儿科：孩子的画像按年龄和性别定，三岁以内用上排。退烧贴只给发热的孩子，其余用去掉退烧贴的那张。
-const kidSheet=6;
+const kidSheet=6,kidExtra=15;
 function kidFace(c,id){
   if(!c.child)return null;
-  const [,sex,age]=baseOf(id),q=(age>3?2:0)+Number(sex==='男');
+  const [,sex,age]=baseOf(id),boy=sex==='男',q=(age>3?2:0)+Number(boy);
+  // 神情和动作正好对得上的孩子。
+  const fit=boy?(age<3&&/哭/.test(c.main)?0:age>3&&/咳/.test(c.main)?3:-1):age<5&&/热|烧/.test(c.main)?1:age>3&&/右耳/.test(c.main)?2:-1;
+  if(fit>=0)return [kidExtra*4+fit,0];
   return [kidSheet*4+q,q===3&&!/热|烧/.test(c.main)?1:0];
 }
 
@@ -5133,13 +5158,27 @@ const pixels={
  'cat-ragdoll2':['assets/pixel/cat-ragdoll2.png?v=e32cd771c0',46,32],
  'cat-ragdoll3':['assets/pixel/cat-ragdoll3.png?v=3aa64a9f7b',46,32],
  nest:['assets/pixel/nest.png?v=c7f01097a5',50,11],
+ 'gear-cuff':['assets/pixel/gear-cuff.png?v=fc703490b3',44,30],
+ 'gear-slit':['assets/pixel/gear-slit.png?v=e42691d167',56,62],
+ 'gear-recorders':['assets/pixel/gear-recorders.png?v=1ffe1d194f',44,26],
+ 'gear-ecg':['assets/pixel/gear-ecg.png?v=57d1bc2f5f',48,72],
+ 'gear-echo':['assets/pixel/gear-echo.png?v=bdbc8941e7',58,92],
+ 'gear-dr':['assets/pixel/gear-dr.png?v=942b402e94',56,48],
+ 'gear-radio':['assets/pixel/gear-radio.png?v=43da551546',34,28],
+ 'gear-cart':['assets/pixel/gear-cart.png?v=f0ece4e9a3',58,74],
+ 'gear-aed':['assets/pixel/gear-aed.png?v=0c50b8db8e',32,38],
+ 'gear-power':['assets/pixel/gear-power.png?v=1f5e8b2a4b',34,34],
+ 'gear-remote':['assets/pixel/gear-remote.png?v=ab8c53bd96',66,52],
+ 'gear-fridge':['assets/pixel/gear-fridge.png?v=d0a9464be4',44,66],
  heart:['assets/pixel/heart.png?v=cd04b61e62',11,10]
 };
 // 人物图集：[图集][0 原来的衣服，1、2 换了颜色]。换色由 outfits.py 生成。
 const peopleArt=[
- ['assets/people0.webp?v=b4ba048805','assets/people0-b.webp?v=6086c6073c','assets/people0-c.webp?v=06d4f984dc'],['assets/people1.webp?v=4c48a8d9ca','assets/people1-b.webp?v=7fd179c482','assets/people1-c.webp?v=ebb83cf668'],['assets/people2.webp?v=d282decbff','assets/people2-b.webp?v=5867ec81ae','assets/people2-c.webp?v=d7001c20ab'],
+ ['assets/people0.webp?v=45a01b8add','assets/people0-b.webp?v=6086c6073c','assets/people0-c.webp?v=06d4f984dc'],['assets/people1.webp?v=add68f5b59','assets/people1-b.webp?v=7fd179c482','assets/people1-c.webp?v=ebb83cf668'],['assets/people2.webp?v=d4f3bd198d','assets/people2-b.webp?v=5867ec81ae','assets/people2-c.webp?v=d7001c20ab'],
  // 按年龄段分的四张，由 ages.py 切格。儿童的第二张去掉了退烧贴。
- ['assets/faces-young.webp?v=1d4eac168f'],['assets/faces-middle.webp?v=6b02e09696'],['assets/faces-elder.webp?v=71e86322c0'],['assets/faces-child.webp?v=95948603f9','assets/faces-child-b.webp?v=0eb985b48a']];
+ ['assets/faces-young.webp?v=1d4eac168f'],['assets/faces-middle.webp?v=6b02e09696'],['assets/faces-elder.webp?v=71e86322c0'],['assets/faces-child.webp?v=95948603f9','assets/faces-child-b.webp?v=0eb985b48a'],
+ // 第二轮新画的，前六张没有动作，看什么病都行。最后一张是孩子。
+ ['assets/patients-women-mid.webp?v=25f0c538a4'],['assets/patients-women-elder.webp?v=04a438cfd4'],['assets/patients-men-mid.webp?v=fe4f061e61'],['assets/patients-men-elder.webp?v=66dd132780'],['assets/patients-women-young.webp?v=d4c2260b75'],['assets/patients-men-young.webp?v=29a21f203c'],['assets/patients-ill-women.webp?v=3b9de2b0ec'],['assets/patients-ill-men.webp?v=b96e7755de'],['assets/patients-kids.webp?v=5a819db8b4']];
 
 </script>
 <script>
@@ -7316,15 +7355,16 @@ const mainScenes={
 // 日子按主线那一年的第几天算，1 到 60。旧存档错过了开头，就从下一个一月开始。
 
 /* 画像和场景。图放在 assets 的 people 和 story 两个目录，用 webp。画像是正方形，场景是横图。没有画像的人只显示名字。 */
-const mainFaces={周岚:'assets/people/zhoulan.webp?v=4e6c90a610',何敏:'assets/people/hemin.webp?v=a1fbeaad44',孟秀芝:'assets/people/mengxiuzhi.webp?v=08d6d593c1',钱广发:'assets/people/qianguangfa.webp?v=dc68630906',赵建平:'assets/people/zhaojianping.webp?v=42aaa583f8',宋老板:'assets/people/laosong.webp?v=0435f9551c',沈奶奶:'assets/people/shennainai.webp?v=403ff38d06',唐师傅:'assets/people/tangshifu.webp?v=8f1d7b835a',乐乐妈妈:'assets/people/leleandmom.webp?v=ba2726915a',老人:'assets/people/chenhuaimin.webp?v=9f52aaa64e'};
+const mainFaces={周岚:'assets/people/zhoulan.webp?v=4e6c90a610',何敏:'assets/people/hemin.webp?v=a1fbeaad44',孟秀芝:'assets/people/mengxiuzhi.webp?v=08d6d593c1',钱广发:'assets/people/qianguangfa.webp?v=dc68630906',赵建平:'assets/people/zhaojianping.webp?v=42aaa583f8',宋老板:'assets/people/laosong.webp?v=0435f9551c',沈奶奶:'assets/people/shennainai.webp?v=403ff38d06',唐师傅:'assets/people/tangshifu.webp?v=8f1d7b835a',乐乐妈妈:'assets/people/leleandmom.webp?v=ba2726915a',老人:'assets/people/chenhuaimin.webp?v=9f52aaa64e',
+ 急救医生:'assets/people/jijiuyisheng.webp?v=a95e92f458',小邱:'assets/people/xiaoqiu.webp?v=b6c514a54d',宋老板的媳妇:'assets/people/songxifu.webp?v=7410b6e8dd',患者家属:'assets/people/jiashu.webp?v=27a0613f5e',吴婶:'assets/people/wushen.webp?v=ab773ad0e0',工人:'assets/people/gongren.webp?v=deffea13b7',郑远山:'assets/people/zhengyuanshan.webp?v=e7db074e21',大爷:'assets/people/daye.webp?v=45397a827c',大娘:'assets/people/daniang.webp?v=0098a8e4b4',孙子:'assets/people/sunzi.webp?v=fb26b8647d',儿媳:'assets/people/erxi.webp?v=77398d53e2',女朋友:'assets/people/nvpengyou.webp?v=67833895df',丈夫:'assets/people/zhangfu.webp?v=2586ef1438'};
 // 每一段从哪句话起换到哪个地方：[这句话, 场景图, 是否只看景不看人]。空的是回到诊室。
 const mainViews={
- c4:[[/挖出来好多黑土/,'assets/story/oldwell-summer.webp?v=484846c532',true]],
- c9:[[/^赵德胜：/,'assets/story/zhao-yard.webp?v=b6a81d43d7'],[/^患者家属：/,'']],
- c10:[[/./,'assets/story/oldwell-autumn.webp?v=937c22e630']],
- face:[[/./,'assets/story/meng-kitchen.webp?v=9dd49d11db']],
- snow:[[/^急救医生：/,'assets/story/bridge-snow.webp?v=3a4628786c']],
- end:[[/./,'assets/story/clinic-snow-morning.webp?v=ae8d21622d']],
+ c4:[[/挖出来好多黑土/,'assets/story/oldwell-summer.webp?v=5dadf92986',true]],
+ c9:[[/^赵德胜：/,'assets/story/zhao-yard.webp?v=219cbe331b'],[/^患者家属：/,'']],
+ c10:[[/./,'assets/story/oldwell-autumn.webp?v=24cd3525f7']],
+ face:[[/./,'assets/story/meng-kitchen.webp?v=67a1cee6e1']],
+ snow:[[/^急救医生：/,'assets/story/bridge-snow.webp?v=497d47c9e1']],
+ end:[[/./,'assets/story/clinic-snow-morning.webp?v=89041c0a1f']],
  dream:[[/./,'assets/story/clinic-closed-dream.webp?v=a44d8ca855'],[/^周岚：小新，醒醒/,'']]
 };
 // 讲到这一句时在哪儿。from 是换到这里的那一句，之前的人不跟过来。
@@ -7333,9 +7373,9 @@ function mainView(id,lines){
   for(const [test,art,bare=false] of mainViews[id]||[]){const from=lines.findIndex(l=>test.test(l));if(from>=now.from)now={art,from,bare};}
   return now;
 }
-const mainPictures=()=>[...Object.values(mainFaces),...Object.values(mainViews).flatMap(v=>v.map(x=>x[1]))].filter(Boolean);
+const mainPictures=()=>[...Object.values(mainFaces),...Object.values(mienArt).flatMap(Object.values),...Object.values(mainViews).flatMap(v=>v.map(x=>x[1]))].filter(Boolean);
 // 已经有画像的人。
-const knownFaces={刘师傅:()=>portrait('4'),赵德胜:()=>portrait('zhao1'),郑远山:()=>`<div class="town-face" style="${faceStyle(6)}"></div>`};
+const knownFaces={刘师傅:()=>portrait('4'),赵德胜:()=>portrait('zhao1')};
 const soloFace=src=>`<div class="town-face solo" style="background-image:url('${src}')"></div>`;
 const mainFace=name=>mainFaces[name]?soloFace(mainFaces[name]):knownFaces[name]?.()||'';
 
@@ -7558,7 +7598,7 @@ const closingNames=['东头诊点','桥口诊点','猫鱼诊所','后山诊点']
 function closingScene(){
   const part=(name,cls)=>`<image class="${cls}" href="${pixels[name][0]}" x="876" y="310" width="580" height="142"/>`;
   const windows=[[916,490,408,226],[1392,466,176,160],[912,206,140,116],[1112,176,170,130],[1350,146,216,142]].map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`).join('');
-  openStage('closing',`<div class="set front snowy"><svg viewBox="0 0 1672 941" aria-hidden="true">${part('signWall','')}<g class="lights-off">${windows}</g>${part('signBoard','board')}<g class="shut"><rect x="1090" y="556" width="66" height="84" transform="rotate(-3 1123 598)"/><text x="1123" y="592">停</text><text x="1123" y="626">诊</text></g></svg></div><div class="closing-dark"></div>
+  openStage('closing',`<div class="set front" style="background-image:url('${mainViews.end[0][1]}')"><svg viewBox="0 0 1672 941" aria-hidden="true">${part('signWall','')}<g class="lights-off">${windows}</g>${part('signBoard','board')}<g class="shut"><rect x="1090" y="556" width="66" height="84" transform="rotate(-3 1123 598)"/><text x="1123" y="592">停</text><text x="1123" y="626">诊</text></g></svg></div><div class="closing-dark"></div>
     <section class="closing-list"><b>镇诊点撤并名单</b>${closingNames.map(x=>`<p class="${x==='猫鱼诊所'?'ours':''}">${x}</p>`).join('')}<small>猫鱼镇卫生院</small></section>
     <p class="closing-line" aria-live="polite"></p><h2 class="closing-end">猫鱼诊所关门了</h2>
     ${btn('closingDone','跳过','text-btn closing-skip')}`);
@@ -8725,11 +8765,13 @@ function ecgPicture(kind,rate){
 const cellFigure=(id,name,cls='')=>`<figure class="chart-art cell ${cls}">${scenePic(id)}<figcaption>${name}</figcaption></figure>`;
 // 查体结果写得和画面一致才配图。
 const lookCells=[
+ [/银白色厚鳞屑/,'x1','肘部皮肤'],[/丘疹、水疱、结痂/,'x2','躯干皮肤'],[/玫瑰红色斑丘疹/,'x3','躯干皮肤'],[/弥漫细小红疹/,'x4','躯干皮肤'],[/双下肢\|对称紫红色丘疹/,'x5','双侧小腿与脚踝'],[/手背与手指\|暗红色肿胀斑/,'x6','手背与手指'],
  [/风团/,'k1','躯干皮肤'],[/双手背、肘窝/,'k2','手背皮肤'],[/环形，边缘隆起/,'k3','皮损特写'],[/右侧带状/,'k4','右侧躯干皮肤'],[/细线状隧道/,'k5','指缝皮肤'],[/领圈状鳞屑/,'k6','躯干皮肤'],
  [/灰白色膜/,'t3','咽部'],[/脓性渗出/,'t2','咽部'],[/咽部\|充血/,'t1','咽部'],[/溃疡\|2 处/,'t4','下唇内侧那一处'],[/草莓舌/,'t5','口唇与舌'],[/手足臀\|/,'t6','手掌'],
  [/分泌物\|黄色、黏稠/,'e1','右眼'],[/上睑缘\|红肿/,'e2','左眼上睑'],[/右侧鼓膜\|充血/,'e5','耳镜　右耳'],[/右外耳道\|.*耵聍/,'e6','耳镜　右耳']
 ];
 const testCells=[
+ [/超声/,/输尿管上段\|强回声/,'w1','右肾与上段输尿管'],[/超声/,/细密光点/,'w2','左侧卵巢'],[/超声/,/蒂部增粗/,'w3','左侧附件区'],
  [/裂隙灯/,/右眼角膜\|.*颗粒/,'e3','裂隙灯　右眼'],[/裂隙灯/,/右眼角膜\|雾状/,'e4','裂隙灯　右眼'],
  [/皮屑/,/菌丝\|阳性/,'g1','镜下视野'],[/皮屑/,/虫卵\|阳性/,'g2','镜下视野'],[/分泌物/,/假菌丝\|阳性/,'g3','镜下视野'],[/尿常规/,/白细胞\|3\+/,'g4','尿沉渣　镜下视野'],[/血涂片/,/异型淋巴细胞\|.*↑/,'g6','血涂片　镜下视野'],
  [/超声/,/前列腺体积/,'u2','经腹部　膀胱与前列腺'],[/超声/,/同心圆/,'u3','右上腹'],[/超声/,/腘静脉\|.*压不瘪/,'u4','左腘窝　横切面'],[/超声/,/右冈上肌腱\|连续性中断/,'u5','右肩　冈上肌腱'],
@@ -8744,6 +8786,8 @@ const ecgOf=text=>[/抬高/.test(text)&&!/无 ?ST|未见 ?ST/.test(text)?'st':/�
 function filmOf(name,text){
   const c=current();
   if(/胸部 X/.test(name))return ['c'+(/气胸线/.test(text)?4:/右上肺\|斑片/.test(text)?3:/斑片/.test(text)?2:/透亮|过度充气/.test(text)?5:c.child?6:1),'后前位　R 为患者右侧',true];
+  // 妇产与泌尿的患者做常规超声，画面给到盆腔或肾脏。
+  if(/腹部与盆腔超声/.test(name)&&c.track===7&&!c.tests.some(t=>/超声/.test(t[0]))&&!/(妊娠|怀孕|孕) ?\d+ ?周/.test(JSON.stringify(c))&&/双肾\|无积水,腹盆腔\|未见游离液体/.test(text))return patient()[1]==='女'?['w4','盆腔　膀胱、子宫与卵巢']:['w5','右肾　长轴'];
   const shot=testCells.find(([test,want])=>test.test(name)&&want.test(text));
   if(shot)return [shot[2],shot[3]];
   const bone=/疼痛部位/.test(name)&&/骨皮质\|连续/.test(text)&&!/肿胀|变窄/.test(text)&&boneCells.find(([test])=>test.test(c.main));
@@ -8972,7 +9016,8 @@ function doorNote(text){
 }
 /* 六格图横三竖二，写法是「图名+第几格」。do 开头的是设备介绍里的仪器，其余是报告配图。 */
 const examSheets={v:'assets/exam/do-vitals.webp?v=88e64f4533',l:'assets/exam/do-lab.webp?v=1e311b4139',m:'assets/exam/do-machine.webp?v=daa7b6b569',p:'assets/exam/do-special.webp?v=883e3c7e33',
- c:'assets/exam/film-chest.webp?v=7edc33adc3',o:'assets/exam/film-bone.webp?v=4b247c35d6',u:'assets/exam/film-sono.webp?v=aaa4b1b992',k:'assets/exam/look-skin.webp?v=e79cb9e1ec',t:'assets/exam/look-mouth.webp?v=bacb6169f5',e:'assets/exam/look-eye-ear.webp?v=7d9754687a',g:'assets/exam/look-scope.webp?v=5a418463ce'};
+ c:'assets/exam/film-chest.webp?v=7edc33adc3',o:'assets/exam/film-bone.webp?v=4b247c35d6',u:'assets/exam/film-sono.webp?v=aaa4b1b992',k:'assets/exam/look-skin.webp?v=e79cb9e1ec',t:'assets/exam/look-mouth.webp?v=bacb6169f5',e:'assets/exam/look-eye-ear.webp?v=7d9754687a',g:'assets/exam/look-scope.webp?v=5a418463ce',
+ x:'assets/exam/look-skin2.webp?v=8d7ebf6539',w:'assets/exam/film-sono2.webp?v=fa248688a8'};
 const gearScenes={1:'v6',2:'l4',8:'p1',9:'p2',10:'p3',11:'m6',12:'v2',13:'m2',14:'m5'};
 const scenePic=(id,cls='')=>{const n=id[1]-1;return `<i class="exam-pic ${cls}" style="background-image:url('${examSheets[id[0]]}');background-position:${n%3*50}% ${n>2?100:0}%"></i>`;};
 function patientPic(){
@@ -9087,7 +9132,10 @@ function procedureRoute(op,id){
       if(state.phase!=='visit')break;
       const v=state.visit;
       if(!v.locked){v.label='';v.draft='';}
-      state.now+=3;v.tx='urgent';v.med=null;sign();break;
+      ambulanceRide(()=>{
+        if(state.phase!=='visit'||state.visit!==v)return;
+        state.now+=3;v.tx='urgent';v.med=null;sign();
+      });break;
     }
     case 'rebook':rebook();break;
     case 'labs':if(state.phase==='visit'){menu='';showLabs(id===undefined?labTab:n);}break;
@@ -10440,6 +10488,34 @@ function windowCat(){
   const pic=i=>sprite('cat-'+state.cat.kind+i,6,474);
   return bed+`<g class="cat">${[0,1,2].map(i=>`<g class="cat-day cat${i}">${pic(i)}</g>`).join('')}<g class="cat-night">${pic(3)}<text class="pixel" x="50" y="466">z</text><text class="pixel late" x="66" y="450">z</text></g></g>`;
 }
+// 隔一阵子打个哈欠、伸个懒腰、舔舔爪子或看看窗外。每帧 64×44，左下角和平时那张对齐，首尾两帧就是平时的样子。
+const catActs={
+ tabby:[['assets/pixel/cat-tabby-yawn.png?v=d1e8137be7',6],['assets/pixel/cat-tabby-stretch.png?v=090a4ab57e',8],['assets/pixel/cat-tabby-groom.png?v=2832368a95',8],['assets/pixel/cat-tabby-look.png?v=36197b0773',6]],
+ orange:[['assets/pixel/cat-orange-yawn.png?v=611724c877',6],['assets/pixel/cat-orange-stretch.png?v=6d6d52a4e7',8],['assets/pixel/cat-orange-groom.png?v=e00c32aa23',8],['assets/pixel/cat-orange-look.png?v=cadb43bc63',6]],
+ cow:[['assets/pixel/cat-cow-yawn.png?v=116ecb0575',6],['assets/pixel/cat-cow-stretch.png?v=0d320ae7f2',8],['assets/pixel/cat-cow-groom.png?v=d49a804860',8],['assets/pixel/cat-cow-look.png?v=7cfb695309',6]],
+ black:[['assets/pixel/cat-black-yawn.png?v=a6b837856a',6],['assets/pixel/cat-black-stretch.png?v=8130295913',8],['assets/pixel/cat-black-groom.png?v=152038899f',8],['assets/pixel/cat-black-look.png?v=fcfb89fa56',6]],
+ calico:[['assets/pixel/cat-calico-yawn.png?v=64bedf6fed',6],['assets/pixel/cat-calico-stretch.png?v=ad5928d603',8],['assets/pixel/cat-calico-groom.png?v=d22c43d9eb',8],['assets/pixel/cat-calico-look.png?v=624be4edfc',6]],
+ white:[['assets/pixel/cat-white-yawn.png?v=644f71721d',6],['assets/pixel/cat-white-stretch.png?v=e78d6788b0',8],['assets/pixel/cat-white-groom.png?v=3148e4511e',8],['assets/pixel/cat-white-look.png?v=4100b64976',6]],
+ blue:[['assets/pixel/cat-blue-yawn.png?v=00eb1a1014',6],['assets/pixel/cat-blue-stretch.png?v=5d5eddaedc',8],['assets/pixel/cat-blue-groom.png?v=d080aaf916',8],['assets/pixel/cat-blue-look.png?v=63a6d536d2',6]],
+ ragdoll:[['assets/pixel/cat-ragdoll-yawn.png?v=3b42fddba9',6],['assets/pixel/cat-ragdoll-stretch.png?v=e48d8bdbd9',8],['assets/pixel/cat-ragdoll-groom.png?v=a0c530336d',8],['assets/pixel/cat-ragdoll-look.png?v=1b57e3e3c2',6]]
+};
+function catAct(){
+  const cat=[...document.querySelectorAll('.room .cat')].find(el=>el.getBoundingClientRect().width);
+  if(!cat||!state.cat||still()||document.hidden||cat.classList.contains('happy')||cat.closest('.room.deep'))return;
+  const [src,frames]=pickOne(catActs[state.cat.kind]);
+  fetchArt(src).wait.then(()=>{
+    if(!cat.isConnected||cat.querySelector('.cat-act')||cat.closest('.room.deep'))return;
+    cat.insertAdjacentHTML('beforeend',`<svg class="cat-act" x="6" y="438" width="192" height="132" viewBox="0 0 64 44"><image href="${src}" width="${frames*64}" height="44"/></svg>`);
+    const act=cat.lastElementChild,strip=act.firstElementChild;cat.classList.add('acting');
+    let n=0;const timer=setInterval(()=>{
+      // 摸它的时候马上停下来。
+      if(++n>=frames||!cat.isConnected||cat.classList.contains('happy')){clearInterval(timer);act.remove();cat.classList.remove('acting');return;}
+      strip.setAttribute('x',-64*n);
+    },240);
+  });
+}
+setInterval(catAct,11000);
+
 // 画面铺在最底下，点不到，所以在猫的位置上盖一个透明按钮。
 function placeCat(room=[...document.querySelectorAll('.room')].find(r=>r.offsetWidth)){
   const home=room?.closest('#stage')||room?.parentElement,cat=room?.querySelector('.cat');
@@ -10565,10 +10641,12 @@ const faceLayers={
  people0:['assets/face/blink-people0.webp?v=220ad9f41d','assets/face/talk-people0.webp?v=86bbb02c87'],people1:['assets/face/blink-people1.webp?v=949379e9d8','assets/face/talk-people1.webp?v=d7c256fd85'],people2:['assets/face/blink-people2.webp?v=a473ae79de','assets/face/talk-people2.webp?v=a69ec8a6ef'],
  young:['assets/face/blink-faces-young.webp?v=57cd960452','assets/face/talk-faces-young.webp?v=740738d2db'],middle:['assets/face/blink-faces-middle.webp?v=bb794d23f6','assets/face/talk-faces-middle.webp?v=8111c76ce0'],elder:['assets/face/blink-faces-elder.webp?v=f8c78c6209','assets/face/talk-faces-elder.webp?v=cce3943002'],child:['assets/face/blink-faces-child.webp?v=767768f60d','assets/face/talk-faces-child.webp?v=6a867c9c77'],
  sheet0:['assets/face/blink-neighbours0.webp?v=e1a4631384','assets/face/talk-neighbours0.webp?v=304fb79ae9'],sheet1:['assets/face/blink-neighbours1.webp?v=627923292a','assets/face/talk-neighbours1.webp?v=8ea1a817cb'],zhao:['assets/face/blink-zhao.webp?v=ee78fdc78a','assets/face/talk-zhao.webp?v=dd707a7cc2'],
- 周岚:['assets/face/blink-zhoulan.webp?v=fb9acab8f9','assets/face/talk-zhoulan.webp?v=d664e0590e'],何敏:['assets/face/blink-hemin.webp?v=713829984d','assets/face/talk-hemin.webp?v=37170e297b'],孟秀芝:['assets/face/blink-mengxiuzhi.webp?v=62d9467e96','assets/face/talk-mengxiuzhi.webp?v=49a83392bf'],钱广发:['assets/face/blink-qianguangfa.webp?v=c2cf52246a','assets/face/talk-qianguangfa.webp?v=d1c4e09eb2'],赵建平:['assets/face/blink-zhaojianping.webp?v=f166d79800','assets/face/talk-zhaojianping.webp?v=82009bd7af'],宋老板:['assets/face/blink-laosong.webp?v=237a0d117e','assets/face/talk-laosong.webp?v=29b21ca555'],沈奶奶:['assets/face/blink-shennainai.webp?v=fdc95b2e9e','assets/face/talk-shennainai.webp?v=d45f606498'],唐师傅:['assets/face/blink-tangshifu.webp?v=a8ff74a98f','assets/face/talk-tangshifu.webp?v=11aaad4577'],乐乐妈妈:['assets/face/blink-leleandmom.webp?v=f6638d17d7','assets/face/talk-leleandmom.webp?v=bce7cffe7c'],老人:['assets/face/blink-chenhuaimin.webp?v=633e9046ad','assets/face/talk-chenhuaimin.webp?v=8a590c146d']
+ 周岚:['assets/face/blink-zhoulan.webp?v=fb9acab8f9','assets/face/talk-zhoulan.webp?v=d664e0590e'],何敏:['assets/face/blink-hemin.webp?v=713829984d','assets/face/talk-hemin.webp?v=37170e297b'],孟秀芝:['assets/face/blink-mengxiuzhi.webp?v=62d9467e96','assets/face/talk-mengxiuzhi.webp?v=49a83392bf'],钱广发:['assets/face/blink-qianguangfa.webp?v=c2cf52246a','assets/face/talk-qianguangfa.webp?v=d1c4e09eb2'],赵建平:['assets/face/blink-zhaojianping.webp?v=f166d79800','assets/face/talk-zhaojianping.webp?v=82009bd7af'],宋老板:['assets/face/blink-laosong.webp?v=237a0d117e','assets/face/talk-laosong.webp?v=29b21ca555'],沈奶奶:['assets/face/blink-shennainai.webp?v=fdc95b2e9e','assets/face/talk-shennainai.webp?v=d45f606498'],唐师傅:['assets/face/blink-tangshifu.webp?v=a8ff74a98f','assets/face/talk-tangshifu.webp?v=11aaad4577'],乐乐妈妈:['assets/face/blink-leleandmom.webp?v=f6638d17d7','assets/face/talk-leleandmom.webp?v=bce7cffe7c'],老人:['assets/face/blink-chenhuaimin.webp?v=633e9046ad','assets/face/talk-chenhuaimin.webp?v=8a590c146d'],
+ womenMid:['assets/face/blink-patients-women-mid.webp?v=edff5047b7','assets/face/talk-patients-women-mid.webp?v=4590807d93'],womenElder:['assets/face/blink-patients-women-elder.webp?v=273c52eedb','assets/face/talk-patients-women-elder.webp?v=548d463afc'],menMid:['assets/face/blink-patients-men-mid.webp?v=02b75289ad','assets/face/talk-patients-men-mid.webp?v=fe441045cf'],menElder:['assets/face/blink-patients-men-elder.webp?v=2771171d00','assets/face/talk-patients-men-elder.webp?v=a54d21c84c'],womenYoung:['assets/face/blink-patients-women-young.webp?v=41ed641d42','assets/face/talk-patients-women-young.webp?v=6fa1b52a88'],menYoung:['assets/face/blink-patients-men-young.webp?v=0b94834379','assets/face/talk-patients-men-young.webp?v=02ec85a39c'],illWomen:['assets/face/blink-patients-ill-women.webp?v=ab6e3ee76f','assets/face/talk-patients-ill-women.webp?v=d58d0a6260'],illMen:['assets/face/blink-patients-ill-men.webp?v=3ccaef6315','assets/face/talk-patients-ill-men.webp?v=41891e961c'],kids:['assets/face/blink-patients-kids.webp?v=ead0a8b624','assets/face/talk-patients-kids.webp?v=fcb48049a3'],
+ 急救医生:['assets/face/blink-jijiuyisheng.webp?v=baa7eb1885','assets/face/talk-jijiuyisheng.webp?v=84fd31a25c'],小邱:['assets/face/blink-xiaoqiu.webp?v=1a9792372d','assets/face/talk-xiaoqiu.webp?v=098729aea9'],宋老板的媳妇:['assets/face/blink-songxifu.webp?v=75d7355090','assets/face/talk-songxifu.webp?v=14c5070dcc'],患者家属:['assets/face/blink-jiashu.webp?v=4fc92f8f10','assets/face/talk-jiashu.webp?v=a8a5266c23'],吴婶:['assets/face/blink-wushen.webp?v=3fb186543d','assets/face/talk-wushen.webp?v=115a91b997'],工人:['assets/face/blink-gongren.webp?v=802643a26b','assets/face/talk-gongren.webp?v=7e05050496'],郑远山:['assets/face/blink-zhengyuanshan.webp?v=22a36faa47','assets/face/talk-zhengyuanshan.webp?v=9b6c52d511'],大爷:['assets/face/blink-daye.webp?v=b115df24fa','assets/face/talk-daye.webp?v=e585987abd'],大娘:['assets/face/blink-daniang.webp?v=8bb647746c','assets/face/talk-daniang.webp?v=f2308607cd'],孙子:['assets/face/blink-sunzi.webp?v=83c4f5e5c7','assets/face/talk-sunzi.webp?v=9f5cbcc2b8'],儿媳:['assets/face/blink-erxi.webp?v=182c5effd8','assets/face/talk-erxi.webp?v=9ed170c2db'],女朋友:['assets/face/blink-nvpengyou.webp?v=3dabff4c61','assets/face/talk-nvpengyou.webp?v=996731ca45'],丈夫:['assets/face/blink-zhangfu.webp?v=a29805c20e','assets/face/talk-zhangfu.webp?v=5c12aa1b75']
 };
 // 和 peopleArt 的图集顺序对应。
-const sheetNames=['people0','people1','people2','young','middle','elder','child'];
+const sheetNames=['people0','people1','people2','young','middle','elder','child','womenMid','womenElder','menMid','menElder','womenYoung','menYoung','illWomen','illMen','kids'];
 function layersOf(el){
   const own=['zhao','sheet0','sheet1'].find(k=>el.classList.contains(k));if(own)return faceLayers[own];
   const src=el.style.backgroundImage,sheet=peopleArt.findIndex(a=>a.some(x=>src.includes(x)));
@@ -10584,6 +10662,37 @@ function bringAlive(root){
 function moveLips(char,n){
   const on=!!char&&!/[，。！？、；：…\s]/.test(char)&&n%8<4;
   document.querySelectorAll('#actor .person:not(.leaving)>.sprite>.lips,.figure.talks .lips').forEach(el=>el.classList.toggle('open',on&&(!el.closest('#actor')||!!$('words')&&!document.querySelector('.speech .result-tag'))));
+}
+
+// 几位主要人物的其他表情：只有脸上改过的地方，盖在原画像上。没有写到的台词用原来的神情。
+const mienArt={
+ 周岚:{worry:'assets/face/zhoulan-worry.webp?v=c1bfb7cad0',serious:'assets/face/zhoulan-serious.webp?v=03fb4a7d78'},何敏:{smile:'assets/face/hemin-smile.webp?v=b2409f35eb',sorry:'assets/face/hemin-sorry.webp?v=205cd239f9'},
+ 孟秀芝:{tears:'assets/face/mengxiuzhi-tears.webp?v=3e1e04b34d',ease:'assets/face/mengxiuzhi-ease.webp?v=88d0d6222a'},钱广发:{fake:'assets/face/qianguangfa-fake.webp?v=cfcf4b399e',panic:'assets/face/qianguangfa-panic.webp?v=46b579e7d5'},
+ 郑远山:{low:'assets/face/zhengyuanshan-low.webp?v=9c9dc480bb',thanks:'assets/face/zhengyuanshan-thanks.webp?v=cf99a3c69a'},赵德胜:{smile:'assets/face/zhaodesheng-smile.webp?v=e7cae5d230',tired:'assets/face/zhaodesheng-tired.webp?v=b74b13224a'}
+};
+const mienWhen={
+ 周岚:{serious:/怀疑就可以报|不能私下处理|照实写|有件事你得知道|你想好了吗|得想好怎么说|放一起看看吧|都住东头啊|这句话是什么意思|是什么病|别突然跑过去/,
+  worry:/是不是看死过人|后来别人跟我讲|怕你听到这种话|水泡坏了|从来没提过|手没劲|都堆了两个月|还天天在上面玩|都没去他那儿吃过饭|他们家里人怎么都没事|提不动，挺不方便|在犹豫要不要验|问我查得怎么样|身体不太好|路上小心|鞋都湿了|一晚上都没睡着|昨天还担心|屋顶漏水|一点办法都没有|想留着|太重了|今天没有人来|小新，醒醒|小心！|有没有摔到|小心着凉|梦到没通过|太累了|可惜她后来|认错书是怎么回事|孟阿姨怎么样/},
+ 何敏:{smile:/这个秤还在|小时候生病都是来这儿|够三十分了|六十分够了|九十五分够了|一百三十分够|没事儿，先送人要紧|你们辛苦了|能留到现在，真不容易|答应报销了|报得很及时/,
+  sorry:/在待定的名单里|改不了|不想弄得太难看|投诉你们诊所|不能单独给你们延|对不起|还是不够三十分|没有时间管设备|我问过了，不行|还是没到九十五分|不行的。我给你们通融|没有到，明天名单|县里没同意|你们做得挺好的，真的|药柜要搬走|把灯关了|雪太深，开不进来|没有那么快|没那么快/},
+ 孟秀芝:{tears:/他是给过大川一张条子|歇了钱怎么办|拿水泼过他|骂了他三十多年|就能骂人家三十多年|为什么要赔我钱|那么多年|我是难过|……孟|……大……川|……小李|……李大夫|四千块钱，是谁给的/,
+  ease:/对不住|他心好|自己家的鸡蛋|家里还有|好，你量吧|你爷爷以前也这么说|韭菜鸡蛋|不耽误看病|去给你爷爷烧纸|对对，你吃|我来开药|给扶正了|来拿血压药|诊所的名字|谢谢你们|上过坟/},
+ 钱广发:{fake:/这点水果你拿着吃|我身体还行|没听说有谁生病|我跟你商量一下|没必要弄得那么大|我就是来看看/,
+  panic:/听别人说的|你从哪儿找到的|让会计写的|怕|一直过不去|以为他要去告我|会恨我这种人|别告诉秀芝|怎么受得了|铲掉吧/},
+ 郑远山:{low:/才八岁|人又回不来|肚子疼，疼了好些天|好几天睡不着|连筷子都拿不住|也是铅中毒|是二十六号走的|一直以为是你爷爷看错|有点乱|恨了他三十多年|谁也不知道会这样|就没说过话|先让她知道的|不愿意出门|劝了她好几天|突然说不出话|抓着你的袖子|瞒她一辈子|这是你爷爷写的/,
+  thanks:/谢谢|是你说对了|那太好了|去催一催|好不容易高兴|我不怪你|能说几个字了|是谁送她来的|让他先吃吧|放半天假|给你们送点饺子|还热着/},
+ 赵德胜:{smile:/都长这么大了|尿了我一身|睡我上铺|自己种的花生|日历上了|我走着来的|不会骑车|去看稻子|会了。下坡|自己也不认得|就你桌上那支|笔尖都换过|快进来坐|早就该有人写了|可以啊，你写吧/,
+  tired:/先喘口气|没那么邪乎|鞋都快穿不进|躺不下|联系不上了|不知道该打给谁|难受了很久|生意怎么样|也没几个人|晾着衣服|还有……被单|别忘了|后来人就没了|拆了啊|眼睛不行了|他是不想让你操心/}
+};
+const mienOf=(name,line)=>{const kind=Object.keys(mienWhen[name]||{}).find(k=>mienWhen[name][k].test(line));return kind?mienArt[name][kind]:'';};
+// 换表情只换这一层，人不重新出场。这三位改过眼睛的大小，原来的眨眼对不上，换了表情就不眨。
+function wearMien(el,name,line){
+  const face=el?.querySelector('.town-face');if(!face)return;
+  const src=mienOf(name,line);let layer=face.querySelector('.mien');
+  if(!src)return layer?.remove();
+  if(!layer){layer=document.createElement('i');layer.className='mien';face.prepend(layer);}
+  layer.classList.toggle('stare',['周岚','孟秀芝','钱广发'].includes(name));
+  layer.style.backgroundImage=`url('${src}')`;
 }
 
 </script>
@@ -10617,7 +10726,7 @@ function styleArt(cls,pseudo){
 }
 async function prepareArt(){
   const now=seasonClass[dateOf().season],room=s=>[styleArt('room '+s),styleArt('room '+s,'::before')];
-  const queue=[...room(now),...peopleArt.map(a=>a[0]),...Object.entries(pixels).filter(([k])=>!k.startsWith('cat-')||k.slice(4,-1)===state.cat?.kind).map(([,p])=>p[0]),styleArt('town-face sheet0'),styleArt('town-face sheet1'),...peopleArt.flatMap(a=>a.slice(1)),...Object.values(seasonClass).flatMap(room),styleArt('dish-pic'),styleArt('morning'),...Object.values(examSheets),...mainPictures()].filter(Boolean);
+  const queue=[...room(now),...peopleArt.map(a=>a[0]),...Object.entries(pixels).filter(([k])=>!k.startsWith('cat-')||k.slice(4,-1)===state.cat?.kind).map(([,p])=>p[0]),styleArt('town-face sheet0'),styleArt('town-face sheet1'),...peopleArt.flatMap(a=>a.slice(1)),...Object.values(seasonClass).flatMap(room),frontPic(),frontPic(true),styleArt('dish-pic'),styleArt('morning'),...Object.values(examSheets),...mainPictures()].filter(Boolean);
   // 四张四张地下载，先要用的排前面。
   for(let i=0;i<queue.length;i+=4)await Promise.all(queue.slice(i,i+4).map(src=>fetchArt(src).wait));
 }
@@ -10625,8 +10734,15 @@ async function prepareArt(){
 /* The clinic room */
 const gearArt=[
  ()=>sprite('computer',330,606),()=>sprite('monitor',783,474),()=>sprite('microscope',1122,618),()=>sprite('markers',318,798),
- ()=>sprite('board',450,372),()=>sprite('observe',609,396),()=>sprite('certificate',639,255),()=>sprite('stethoscope',1074,249)
+ ()=>sprite('board',450,372),()=>sprite('observe',609,396),()=>sprite('certificate',639,255),()=>sprite('stethoscope',1074,249),
+ // 后买的设备。先画靠墙和地上的，地上的大件下半截被桌子挡住。
+ ()=>sprite('gear-slit',952,629),()=>sprite('gear-recorders',806,806),()=>'',()=>behindDesk('gear-echo',1240,512),()=>sprite('gear-cuff',624,782),
+ ()=>behindDesk('gear-ecg',1408,572),()=>sprite('gear-dr',532,640),()=>sprite('gear-radio',783,54),()=>behindDesk('gear-cart',812,574),
+ ()=>sprite('gear-aed',768,302),()=>sprite('gear-power',1236,742),()=>sprite('gear-remote',428,204),()=>behindDesk('gear-fridge',1540,566)
 ];
+// 动态血压和动态心电的两个小盒子画在一张图里，买了哪个都放出来。
+const gearOrder=[0,1,2,3,4,5,6,7,19,15,17,16,11,13,20,14,8,12,9,18];
+const deskEdge=753,behindDesk=(name,x,y)=>{const [src,w,h]=pixels[name];return `<svg x="${x}" y="${y}" width="${w*3}" height="${deskEdge-y}" viewBox="0 0 ${w*3} ${deskEdge-y}"><image href="${src}" width="${w*3}" height="${h*3}"/></svg>`;};
 function wallCalendar(){
   const t=dateOf(),label=(x,y,size,fill,text)=>`<text class="pixel" x="${x}" y="${y}" font-size="${size}" fill="${fill}">${text}</text>`;
   const cells=[1,2,3,4,5].map(d=>{
@@ -10645,7 +10761,7 @@ function roomArt(min,{calendar=false,rain=rainy()}={}){
   return `<svg class="room-art" ${frame}>${windowClip}<g clip-path="url(#outdoors)"><path class="sky-dusk" d="M0 0h340v520H0z"/>
       ${big?`<g class="night-only">${sprite('moonFull',240,150)}</g>`:''}${windowArt()}
       ${rain?`<path class="haze" d="M0 0h340v520H0z"/>${Array.from({length:48},(_,i)=>`<rect class="rain" x="${(i*61)%340-(i*61)%340%3}" y="${(i*12)%90}" width="3" height="24" style="animation-delay:-${((i*.382%1)*.75).toFixed(2)}s"/>`).join('')}`:''}</g></svg>
-    ${sunDust()}<svg class="room-art things" ${frame}>${calendar?wallCalendar():wallArt()}${gearArt.map((draw,i)=>owns(i)?draw():'').join('')}${state.photo&&!/mugwort|balloons/.test(festival()?.decor)?sprite('photoFrame',750,258):''}${decor()}${windowCat()}
+    ${sunDust()}<svg class="room-art things" ${frame}>${calendar?wallCalendar():wallArt()}${gearOrder.map(i=>owns(i)||i===9&&owns(10)?gearArt[i]():'').join('')}${state.photo&&!/mugwort|balloons/.test(festival()?.decor)?sprite('photoFrame',750,258):''}${decor()}${windowCat()}
     <g transform="translate(697 151)" stroke="#2e211b"><circle r="66" fill="#f6e6cc" stroke="none"/>${marks}<path class="hour" d="M0 6V-36" stroke-width="7" transform="rotate(${min/2})"/><path class="minute" d="M0 5V-52" stroke-width="4" transform="rotate(${min*6})"/><circle r="5" fill="#cf482d" stroke-width="2"/></g>
     </svg><i class="tint dusk"></i>`
     // The room behind a hidden screen keeps its own window outline, so ids must differ.
@@ -10683,7 +10799,10 @@ function openStage(mode,html){
 function closeStage(){stageRun++;stage.hidden=true;stage.innerHTML='';stage.className='';}
 // 门口的场景。旧椅子没拆就在门边的平台上，偶尔有人坐在上面。冬天换雪后的门口。
 const small=(name,x,y)=>{const [src,w,h]=pixels[name];return `<image href="${src}" x="${x}" y="${y}" width="${w*2}" height="${h*2}"/>`;};
-const frontSet=(sitting=false,tints='')=>`<div class="set front${sitting?' near':dateOf().season==='冬'?' snowy':''}"><svg viewBox="0 0 1672 941" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sitting?small('sitter',842,594):state.chair===false?'':small('doorChair',838,610)}</svg>${tints}</div>`;
+// 门口的四季。夏天白天用最早的那张。
+const frontArt={春:['assets/seasons/front-spring.webp?v=c2368a7aea','assets/seasons/front-spring-night.webp?v=468a2ad7f8'],夏:['assets/front.webp?v=5e8914a329','assets/seasons/front-summer-night.webp?v=bb84ecb7bf'],秋:['assets/seasons/front-autumn.webp?v=8db103b2b0','assets/seasons/front-autumn-night.webp?v=b68a2eca5c'],冬:['assets/seasons/front-winter.webp?v=1cc22b5ac7','assets/seasons/front-winter-night.webp?v=813fe7d45d']};
+const frontPic=(night=false)=>frontArt[dateOf().season][+night];
+const frontSet=(sitting=false,tints='')=>`<div class="set front${sitting?' near':''}" style="background-image:url('${frontPic()}')"><svg viewBox="0 0 1672 941" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sitting?small('sitter',842,594):state.chair===false?'':small('doorChair',838,610)}</svg>${tints}</div>`;
 const setHtml='<div class="set"><div class="room"></div></div>';
 
 // 对话框有高有矮，人物的下沿始终藏在对话框后面，不会悬在半空。
@@ -10760,7 +10879,9 @@ function officeScene(tab,body=''){
 }
 
 /* Story scenes */
-const speakers={邻居:4,朋友:10,奶奶:2,儿媳:8,孙子:1,女朋友:7,丈夫:11};
+// 陪着来的人。写编号的借用患者画像，写名字的有自己的画像。
+const speakers={邻居:4,朋友:10,奶奶:2,儿媳:'儿媳',孙子:'孙子',女朋友:'女朋友',丈夫:'丈夫'};
+const guestFace=who=>typeof who==='string'?mainFace(who):`<div class="town-face" style="${faceStyle(who)}"></div>`;
 const sceneLooks={63:{hour:1215,rain:true},65:{bg:'phone',hour:1230},73:{bg:'phone',hour:1230},76:{bg:'phone',hour:1230},79:{bg:'phone',hour:1230},10:{hour:1200},29:{hour:1130,rain:true},55:{hour:1110},18:{hour:1020},89:{hour:900},49:{hour:1010},firstBox:{bg:'front',hour:1060},nextBox:{bg:'front',hour:1060},zhao1:{hour:1000},zhao2:{hour:1030},zhao3:{hour:1000},zhao4:{hour:1190},zhao5:{hour:960},rest1:{bg:'front',hour:760,sitting:true},rest2:{bg:'front',hour:960,sitting:true},rest3:{bg:'front',hour:700,sitting:true}};
 // 主线各段的画面：地点和时刻。
 const mainLooks={c9:{hour:1130},c9b:{hour:1090},face:{hour:1190},post:{bg:'front',hour:560},snow:{hour:1100},dream:{hour:1290},money:{hour:1290},noMoney:{hour:1290},half:{hour:1080}};
@@ -10802,7 +10923,7 @@ function finishTyping(){
   while(typing){const t=typing;endLine();if(typing===t)break;}
   return true;
 }
-function storyScene({key,bg='room',art='',sitting=false,hour=1040,rain,title='',sub='',actor='',other=null,speaking='',line,name,controls,opening}){
+function storyScene({key,bg='room',art='',sitting=false,hour=1040,rain,title='',sub='',actor='',own='',other=null,speaking='',line,name,controls,opening}){
   const id=key+'/'+bg+art;
   if(stage.dataset.scene!==id||!stage.classList.contains('story')){
     openStage('story',(art?`<div class="scene-art" style="background-image:url('${art}')"></div>`:bg==='front'?frontSet(sitting,'<i class="tint dusk"></i><i class="tint dark"></i>'):setHtml)+'<div class="cast"></div><div class="insert"></div><section class="dialogue" aria-live="polite"></section>');
@@ -10813,16 +10934,19 @@ function storyScene({key,bg='room',art='',sitting=false,hour=1040,rain,title='',
   }
   stage.classList.remove('consulting');
   const kind=line[0]==='@'?'narration':line[0]==='!'?'result':/[%&]/.test(line[0])?'photo':line[0]==='$'?'sealed-note':'speech';
-  const mood=kind==='speech'&&speaking!=='医生'||kind==='narration'?feeling(line):'';
+  let mood=kind==='speech'&&speaking!=='医生'||kind==='narration'?feeling(line):'';
+  // 难过的话里带一个「笑」字，不能当成高兴。
+  if(mood==='bright'&&/worry|sorry|tears|panic|low|tired/.test(mienOf(name,line)))mood='';
   const cast=stage.querySelector('.cast'),phone=bg==='phone';
   if(phone)cast.innerHTML='<div class="phone"><i></i><div class="phone-log"></div></div>';
   else{
     const id=actor+(other??'');
     if(cast.dataset.id!==id){
       cast.dataset.id=id;
-      cast.innerHTML=(actor?`<div class="figure main">${actor}<em></em></div>`:'')+(other!=null?`<div class="figure guest"><div class="town-face" style="${faceStyle(other)}"></div><em></em></div>`:'');
+      cast.innerHTML=(actor?`<div class="figure main">${actor}<em></em></div>`:'')+(other!=null?`<div class="figure guest">${guestFace(other)}<em></em></div>`:'');
       bringAlive(cast);
     }
+    wearMien(cast.querySelector('.figure.main'),name,own||line);
     const guest=other!=null&&speakers[speaking]===other&&speaking!==name;
     cast.querySelectorAll('.figure').forEach(el=>{
       const on=kind==='speech'&&(el.classList.contains('guest')?!!guest:speaking===name);
@@ -10852,7 +10976,7 @@ function settlePos(r){
 function mainLook(r,view){
   const people=r.lines.slice(view.from,r.at+1).map(l=>l.match(/^([^：]{1,6})：/)?.[1]).filter(n=>n&&n!=='医生');
   const shown=view.bare?null:people.findLast(n=>mainFace(n));
-  return {actor:shown?mainFace(shown):'',name:shown||people.at(-1)||'周岚'};
+  return {actor:shown?mainFace(shown):'',name:shown||people.at(-1)||'周岚',own:r.lines.slice(view.from,r.at+1).findLast(l=>l.startsWith(shown+'：'))||''};
 }
 function showTale(archive=-1){
   if(archive>=0)return readTale(archive);
@@ -10876,7 +11000,11 @@ function showTale(archive=-1){
   const guest=phone||main?null:lines.slice(0,r.at+1).map(l=>speakers[l.match(/^([^：]{1,6})：/)?.[1]]).filter(x=>x!=null).at(-1)??null;
   const controls=!more&&block?.consult?btn('consult','开始看诊 ›','primary'):!more&&block?.answers?(block.ask?`<b class="tale-ask">${block.ask}${block.need?`<small>${(r.found||[]).filter(i=>i<block.need).length} / ${block.need}</small>`:''}</b>`:'')+block.answers.map(([label,,,,cost],j)=>cost&&state.cash<cost?`<button type="button" class="answer" disabled>${label}<small>　¥${cost}，钱不够</small></button>`:r.found?.includes(j)?`<button type="button" class="answer found" disabled>${label}</button>`:btn('respond:'+j,label+(cost?`<small>　¥${cost}</small>`:''),'answer')).join(''):
     btn('turnPage',more||block?'继续 ›':delivery?'签收货物':phone?'收起手机':r.morning?'开始接诊':look.sitting?'回到诊室':main?'继续 ›':'结束会面','primary');
-  storyScene({key,...look,title,sub:arc+' · '+dateOf(r.day).short,actor:phone||look.sitting?'':portrait(key),other:guest,speaking:said,name,line,controls,opening:r.at===0&&!r.consult&&lines.length<=1&&!joinsOn(key),...(main?mainLook(r,view):{})});
+  // 别人说话时，这位还留着刚才的神情。
+  const own=lines.slice(0,r.at+1).findLast(l=>!/^[@!%&$]/.test(l)&&(l.match(/^([^：]{1,6})：/)?.[1]||name)===name)||'';
+  // 坐在门口歇脚的人，医生说话时还是刚才那位。
+  const sitter=lines.slice(0,r.at+1).map(l=>l.match(/^([^：]{1,6})：/)?.[1]).findLast(n=>n&&n!=='医生')||'';
+  storyScene({key,...look,title,own,sub:arc+' · '+dateOf(r.day).short,actor:phone?'':look.sitting?mainFace(sitter):portrait(key),other:guest,speaking:said,name:look.sitting?sitter:name,line,controls,opening:r.at===0&&!r.consult&&lines.length<=1&&!joinsOn(key),...(main?mainLook(r,view):{})});
   stage.classList.toggle('dreaming',look.art==='assets/story/clinic-closed-dream.webp?v=a44d8ca855');
   // 从梦里醒过来。
   if(key==='main-dream'&&!r.woke&&/^周岚：小新，醒醒/.test(line)){r.woke=true;play('door');passing('<b>原来是一场梦</b><p>离考核还有五天</p>','chapter-card waking',2600);}
@@ -10892,7 +11020,7 @@ function showGreeting(){
   const script=[...(dateOf().year>1&&f.on[0]===1?['又翻过一年了。你瞧瞧，墙上还挂着去年那本呢。']:[]),...f.lines,...(r.reply||[])],line=script[Math.min(r.at,script.length-1)];
   const last=r.at>=script.length-1,ask=last&&!r.reply;
   const controls=ask?f.choices.map(([label],i)=>btn('greet:'+i,label,'answer')).join(''):btn('greet',last?'开始接诊':'继续 ›','primary');
-  storyScene({key:'festival'+r.day,hour:500,rain:rainy(),title:f.name,sub:dateOf().full,actor:`<div class="town-face" style="${faceStyle(f.face)}"></div>`,speaking:line[0]==='@'?'':line.startsWith('医生：')?'医生':f.who,name:f.who,line,controls,opening:r.at===0});
+  storyScene({key:'festival'+r.day,hour:500,rain:rainy(),title:f.name,sub:dateOf().full,actor:mainFace(f.who)||guestFace(f.face),speaking:line[0]==='@'?'':line.startsWith('医生：')?'医生':f.who,name:f.who,line,controls,opening:r.at===0});
 }
 function greet(id){
   const r=state.greet,f=r&&festivalGuest();if(!f)return;
@@ -11067,6 +11195,31 @@ document.addEventListener('input',refreshGuide);
 document.addEventListener('scroll',()=>{if($('guideRing'))drawGuide();},true);
 window.addEventListener('resize',()=>refreshGuide());
 stage.addEventListener('click',e=>{if(!e.target.closest('button')&&e.target.closest('.dialogue'))finishTyping();});
+
+/* 门口的街上：路过的人和救护车。 */
+const strollers=[['assets/pixel/walk-dama.png?v=f0275311d3',19,.95],['assets/pixel/walk-laoye.png?v=666ece0396',30,1.5],['assets/pixel/walk-student.png?v=5e82b15e1a',17,.9],['assets/pixel/walk-worker.png?v=73038bfb56',18,.9],['assets/pixel/walk-kid.png?v=198b8640a4',13,.7]];
+let strollTimer=0,lastStroller=-1;
+function stroll(){
+  clearTimeout(strollTimer);
+  strollTimer=setTimeout(async()=>{
+    if($('title').hidden||still())return;
+    const i=pickOne([...strollers.keys()].filter(n=>n!==lastStroller)),[src,cross,step]=strollers[i];lastStroller=i;
+    await fetchArt(src).wait;
+    if($('title').hidden||$('title').querySelector('.walker'))return;
+    const el=document.createElement('i');el.className='walker';el.style.cssText=`background-image:url('${src}');animation-duration:${step}s,${cross}s`;
+    el.onanimationend=()=>{el.remove();stroll();};$('title').append(el);
+  },1500+Math.random()*4000);
+}
+// 救护车从门口开走，再出结果。点一下就跳过。
+function ambulanceRide(done){
+  if(still())return done();
+  closePanel();
+  const night=state.now>=1110,el=document.createElement('div');
+  el.className='ride';el.innerHTML=`<div class="set front" style="background-image:url('${frontPic(night)}')"><i class="van"></i></div>`;
+  document.body.append(el);
+  let over=false;const end=()=>{if(over)return;over=true;el.remove();done();};
+  el.onclick=end;setTimeout(end,2900);
+}
 
 </script>
 <script>
