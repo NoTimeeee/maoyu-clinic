@@ -245,7 +245,7 @@ const at=(map,pts,tool='press',o={})=>({map,pts,tool,o});
 const quad=[[92,52],[148,52],[148,106],[92,106]],lungF=[[92,54],[148,54],[88,92],[152,92]],valves=[[106,50],[134,50],[126,82],[144,92]];
 function rowView(title,name,text=''){
   const has=re=>re.test(name),sore=/痛/.test(name+text)&&!/^无|不痛|无压痛|均无|无疼痛|阴性/.test(text)&&/痛|阳性/.test(text);
-  if(/外阴|直肠/.test(title)&&!/耻骨/.test(name)||has(/肛周/))return null;
+  if(/外阴|直肠|妇科|阴囊/.test(title)&&!/耻骨|腹/.test(name)||has(/肛周/))return null;
   const heart={heart:1,sound:'heart',beat:1.4,uneven:/不齐|不等|提前/.test(text),slow:/3\d 次/.test(text),murmur:/杂音/.test(text)&&!/无杂音|未闻/.test(text)};
   const lung={sound:'breath',wheeze:/哮鸣/.test(text)&&!/无哮/.test(text),crackle:/湿啰/.test(text)&&!/未闻/.test(text),weak:/低|减弱/.test(text)};
   // 腹部
@@ -334,7 +334,7 @@ function rowView(title,name,text=''){
   if(has(/跖趾/))return at('leg',[[143,121]],'press',{toe:1,sore:1});
   if(/足部/.test(title))return at('leg',[has(/皮肤/)?[132,116]:[112,108]],has(/皮肤/)?'lens':'press');
   if(/膝/.test(title))return has(/活动/)?{...at('leg',[[118,90]],'none',{flex:1}),dur:1.4}:at('leg',[has(/间隙/)?[112,52]:has(/浮髌/)?[112,38]:[112,42]],has(/外观/)?'lens':'press',{sore});
-  if(has(/步态|直线行走|负重/))return {...at('walk',[[36,72]],'none',{}),dur:2};
+  if(has(/步态|直线行走|负重|坐姿观察/))return {...at('walk',[[36,72]],'none',{}),dur:2};
   if(has(/闭眼站立/))return {...at('stand',[[120,16]],'none',{sway:1}),dur:1.5};
   if(has(/直腿抬高/))return {...at('lie',[[212,90]],'none',{leg:1.15}),dur:1.5};
   // 肩、背、手
@@ -357,7 +357,7 @@ function rowView(title,name,text=''){
   if(has(/远端肌力/))return at('hand',[[150,76]],'press',{curl:1});
   if(has(/脱水/))return at('hand',[[70,72]],'pinch');
   if(has(/震颤|双手平举|^双手/))return at('hand',[[150,76]],/干裂|皮肤完好/.test(text)?'lens':'none',{shake});
-  if(has(/手足|指缝|手背|掌/))return at('hand',[[has(/指缝/)?178:150,76]],'lens');
+  if(has(/手足|指缝|手背|掌|指甲/))return at('hand',[[has(/指缝/)?178:150,76]],'lens');
   if(has(/四肢肌力|言语与肌力|肌张力|近端肌肉|局灶|神经系统|^关节/))return at('stand',[[94,64],[146,64],[112,108],[128,108]],'press',{lift:1,sore});
   if(has(/触碰/))return at('hand',[[62,74]],'swab');
   if(has(/皮肤|分布|边界|形态|中央|皮损|渗出|脓疱|腕屈侧/))return at('hand',[[has(/中央|边界|皮损/)?84:58,74]],'lens');

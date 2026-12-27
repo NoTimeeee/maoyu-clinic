@@ -31,18 +31,18 @@ const levelPay=[0,0,5,10,20,30],levelBonus=h=>levelPay[h.lv??levelOf(trackOf(h.i
 const subsidy=()=>15*owns(5)+20*owns(6);
 // 收入只看诊断是否正确，疑难病例另加。
 const income=h=>h.income??(isRight(h)?tierFee[tierOf(h.id)-1]+subsidy()+levelBonus(h)+deepBonus(h.id):missFee)+feeSum(h,1)+feeSum(h,2);
-const newDrugs={aciclovir:[5],'hydrocortisone-for-skin':[5],clotrimazole:[5,7],colchicine:[6],nitrofurantoin:[7],'salbutamol-inhaler':[8],'paracetamol-for-children':[8],
+const newDrugs={lithium:[2,3],lamotrigine:[2,3],quetiapine:[2,3],risperidone:[2,3],olanzapine:[2,3,4],aripiprazole:[2,3],aciclovir:[5],'hydrocortisone-for-skin':[5],clotrimazole:[5,7],colchicine:[6],nitrofurantoin:[7],'salbutamol-inhaler':[8],'paracetamol-for-children':[8],
  losartan:[1],enalapril:[1],indapamide:[1],atorvastatin:[1],levothyroxine:[1],tiotropium:[1],hydroxocobalamin:[1,4],'ferrous-fumarate':[1],
  cefalexin:[0],azithromycin:[0],oseltamivir:[0],loratadine:[0,4,5],'budesonide-nasal':[0],famotidine:[0],antacids:[0],'hp-quadruple':[0],macrogol:[0],lactulose:[0],ors:[0],
  'triamcinolone-oral':[0],chlorhexidine:[0],'levofloxacin-eye':[0],'tobramycin-eye':[0],'olopatadine-eye':[0],'bicarbonate-ear':[0],naproxen:[0,6,7],
  valaciclovir:[5],'mometasone-for-skin':[5],terbinafine:[5],calamine:[5],'sulfur-ointment':[5],'prednisolone-tablets-and-liquid':[6],fosfomycin:[7],fluconazole:[7],tamsulosin:[7],'budesonide-inhalers':[8],'ibuprofen-for-children':[8]};
 const drugTracks=d=>newDrugs[d.id]||[drugTrack(d)];
 const drugTrack=d=>newDrugs[d.id]?newDrugs[d.id][0]:d.group>=5?(['amlodipine','metformin','ferrous-sulfate','furosemide'].includes(d.id)?1:0):
-  ['olanzapine','lorazepam'].includes(d.id)?4:d.group<=1?2:3;
+  ['lorazepam'].includes(d.id)?4:d.group<=1?2:3;
 const availableDrug=d=>!!d&&drugTracks(d).some(known);
 const dxCourse=[
- [0,0,0,0,0,0],[1,1,1,1,1],[0,0,0,1,1],
- [2,3,3,3,2,2,2,2,2],[2,4,2,2,2,2,2,2,3],[3,3,4,3,4,4,1,3],[],[],[],[],[],[],[],[]
+ [0,0,0,0,0,0],[1,1,1,1,1],[0,0,1,1],
+ [2,2,2,2,2,2,2,2],[2,4,2,2,2,3],[3,3,4,3,4,4,1,3],[],[],[],[],[],[],[],[]
 ];
 for(const [g,,course] of extraDx)dxCourse[g].push(course);
 const dxTrack=new Map(dxGroups.flatMap((g,i)=>g[2].map((n,j)=>[n,dxCourse[i][j]])));
@@ -56,19 +56,19 @@ cases.forEach((c,i)=>{c.tier=tierPlan[1].includes(i)?3:tierPlan[0].includes(i)?2
 // 病例在科目几级出现，下标是等级，1 到 5。没列出的都是 1 级：症状直接，最多做一项简单检查。
 // 要做几项检查筛选、容易混淆或要紧的往后放。5 级时这一科的病全部开放。
 const levelPlan=[,,
- [8,57,59,61, 19,20,69,88, 5,46,83, 7, 27, 70,102, 72,73, 74, 43],
- [17,64,78,84,101, 86,87,89,96,98, 22,23, 9,54, 14, 32, 34,90, 76],
- [18,62,85, 6,66,92,95,97,99,100, 24,49, 26,53, 77, 94, 75],
- [63,91, 21,67,103, 47,50,51, 52, 28, 71, 36, 40, 44]
+ [8,57,59,61, 19,20,69,88, 5,46,83, 7, 27, 70,102, 72,73, 74, 43, 24, 118, 104, 113,114],
+ [17,64,78,84,101, 86,87,89,96,98, 22,23, 9,54, 14, 32, 34,90, 76, 105,106, 115],
+ [18,62,85, 6,66,92,95,97,99,100, 49, 26,53, 77, 94, 75, 107,108,109, 110, 116],
+ [63,91, 21,67,103, 47,50,51, 52, 28, 71, 36, 40, 44, 117, 119]
 ];
 const planLv=(plan,x)=>Math.max(1,plan.findIndex(list=>list?.includes(x)));
 const caseLevel=cases.map((_,i)=>planLv(levelPlan,i)),levelAt=id=>caseLevel[id]||1;
 // 诊费和声望跟得上等级：1 级都按基础算，3 级至少算复杂，4 级起算疑难。
 cases.forEach((c,i)=>{const lv=levelAt(i);c.tier=lv===1?1:lv===2?Math.min(2,c.tier):lv===3?Math.max(2,c.tier):3;});
 // 有对应病例的病名跟着病例开放，其余写在这里。
-const dxPlan=[,,'过敏性结膜炎、霰粒肿、口腔念珠菌病、细菌性鼻窦炎、尿路感染、场所恐怖症、睡眠呼吸暂停、药物戒断、神经性厌食、脓疱疮、细菌性阴道病、急性支气管炎',
- '突发性耳聋、眼眶蜂窝织炎、肠梗阻、高血压急症、心力衰竭、惊恐发作、单次惊恐发作、严重慢性失眠、躁狂复发、蜂窝织炎、跟腱断裂、化脓性关节炎、肾结石、急性肾盂肾炎、子宫内膜异位症',
- '颈椎病、急性应激障碍、短暂精神病性障碍、精神分裂症、银屑病、腰椎间盘突出、急性阑尾炎、猩红热','产后情绪低落、妄想障碍、糖尿病周围神经病变、单纯性热性惊厥'].map(s=>s.split('、'));
+const dxPlan=[,,'过敏性结膜炎、霰粒肿、口腔念珠菌病、细菌性鼻窦炎、尿路感染、场所恐怖症、睡眠呼吸暂停、药物戒断、躁狂复发、神经性厌食、脓疱疮、细菌性阴道病',
+ '突发性耳聋、眼眶蜂窝织炎、肠梗阻、高血压急症、心力衰竭、惊恐发作、单次惊恐发作、蜂窝织炎、跟腱断裂、化脓性关节炎',
+ '颈椎病、急性应激障碍、短暂精神病性障碍、精神分裂症、腰椎间盘突出、急性阑尾炎','产后情绪低落、妄想障碍、糖尿病周围神经病变'].map(s=>s.split('、'));
 const dxLevel=new Map(diagnoses.map(n=>{const own=cases.flatMap((c,i)=>(lookup(c.dx[0])||c.dx[0])===n?[levelAt(i)]:[]);return [n,own.length?Math.min(...own):planLv(dxPlan,n)];}));
 // 两种诊断只差病程，要放在一起看，按较早的一级同时开放。对应的病例不提前。
 for(const pair of [['精神分裂症','精神分裂症样障碍']]){const lv=Math.min(...pair.map(n=>dxLevel.get(n)));pair.forEach(n=>dxLevel.set(n,lv));}
@@ -78,9 +78,9 @@ const visibleDrug=d=>availableDrug(d)||(['result','archive'].includes(bookFrom)&
 const details=[
  ['流涕、咽痛、轻咳常一起出现。','以咽痛为主，询问发热与吞咽情况。','关注发热、扁桃体渗出和颈部压痛。仅凭外观难确定病原。','发热、咳嗽伴气促时需要考虑肺部感染。','鼻眼痒、阵发喷嚏、清涕常与接触诱因有关。','鼻塞、面部压痛，需要了解病程是否迁延或先好转又加重。'],
  ['对照多次家庭及诊室血压，核对服药与耐受情况。','血压明显升高伴急性器官损害时需紧急评估。','持续胸部压迫感、放射痛、冷汗都是警报。','活动后气促、平卧困难及下肢水肿值得关注。','疼痛可随局部活动或按压变化，仍须先排查急症。'],
- ['餐后和平卧时反酸、烧心较典型。','突发呕吐、腹泻，询问饮食接触史和脱水情况。','以胃肠症状为主，若有言语含糊或步态异常应另查原因。','出汗、心悸、手抖或意识变化时需及时核实血糖。','心悸、多汗、体重下降可能与甲状腺功能异常有关。'],
- ['持续低落或兴趣减退，伴睡眠、精力及日常功能改变。','对照既往发作与缓解过程，区分近期漏药反应。','睡眠需求减少，精力异常旺盛，伴夸大、冲动或危险行为。','既往有发作史，近期再现情绪高涨、易激惹或冲动。','长期对多个方面过度担心，难以控制，影响日常功能。','了解具体诱因、持续时间和对日常生活的影响。','突发强烈恐惧伴心悸、胸闷等，先排查躯体急症。','一次突发恐惧不能直接判定为惊恐障碍。了解是否反复。','症状与近期压力事件紧密相关，需要了解持续时间和功能。'],
- ['近期难以入睡、容易醒，白天疲倦，常有明确诱因。','对比睡眠日记、入睡时间和白天功能是否恢复。','睡眠困难反复持续，影响白天功能，核实睡眠机会。','长期睡眠困难并明显损害功能，评估共病和安全风险。','近期睡眠困难，需排查明显情绪改变或物质影响。','以入睡或维持睡眠困难为主，关注白天状态。','作息压缩了可睡时间，需区分有机会却睡不着。','响亮打鼾、睡眠中呼吸暂停及白天困倦是重要线索。','细微手抖可能受紧张或咖啡因影响，需排除药物影响。'],
+ ['餐后和平卧时反酸、烧心较典型。','突发呕吐、腹泻，询问饮食接触史和脱水情况。','出汗、心悸、手抖或意识变化时需及时核实血糖。','心悸、多汗、体重下降可能与甲状腺功能异常有关。'],
+ ['持续低落或兴趣减退，伴睡眠、精力及日常功能改变。','对照既往发作与缓解过程，区分近期漏药反应。','睡眠需求减少，精力异常旺盛，伴夸大、冲动或危险行为。','既往有发作史，近期再现情绪高涨、易激惹或冲动。','长期对多个方面过度担心，难以控制，影响日常功能。','突发强烈恐惧伴心悸、胸闷等，先排查躯体急症。','一次突发恐惧不能直接判定为惊恐障碍。了解是否反复。','症状与近期压力事件紧密相关，需要了解持续时间和功能。'],
+ ['近期难以入睡、容易醒，白天疲倦，常有明确诱因。','对比睡眠日记、入睡时间和白天功能是否恢复。','睡眠困难反复持续，影响白天功能，核实睡眠机会。','作息压缩了可睡时间，需区分有机会却睡不着。','响亮打鼾、睡眠中呼吸暂停及白天困倦是重要线索。','细微手抖可能受紧张或咖啡因影响，需排除药物影响。'],
  ['用锂期间出现粗大震颤、步态不稳或言语含糊需紧急评估。','减量或漏药后短时间内出现眩晕、恶心或触电感。','开始服药后出现恶心等不适，询问耐受性与情绪变化。','对照用药时间与食欲下降、失眠、心率和体重变化。','跟踪体重、腰围、血糖和血脂的变化。','服药后困倦，特别关注骑车、驾驶与操作机器。','用药后头晕、站起不适，核对药物和血压变化。','突然减量或停药后出现新症状，须核对用药时间线。'],[],[],[],[],[],[],[],[]
 ];
 for(const [g,,,,text] of extraDx)details[g].push(text);
