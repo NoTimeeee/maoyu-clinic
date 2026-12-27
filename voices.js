@@ -83,7 +83,7 @@ const voices=[
 function mannerFor(id,person,avoid=[]){
   const [,,age,job]=person,options=Object.keys(voices[id]);
   const likes=[...(age>=55?['chat','chat','polite','terse']:age<=32?['joke','joke','quick','terse']:['quick','polite','chat','joke']),
-    ...(/工|仓|司机|配送|维修|包工头|苗圃/.test(job)?['terse','quick']:/教师|老师|会计|文员|出纳|行政|编辑|前台/.test(job)?['polite','polite']:/店|商户|业务|客服/.test(job)?['chat','joke']:[])];
+    ...(/教师|老师|会计|文员|出纳|行政|编辑|前台|干部|柜员|办事员/.test(job)?['polite','polite']:/配送|送货|外卖|快递员|司机|师傅|装卸|匠|务农|户$|农$|(?<!职|员|理)工(?!作)|仓/.test(job)?['terse','quick']:/店|老板|摊|贩|业务|客服|销售|中介|主播/.test(job)?['chat','joke']:[])];
   if(options.includes('third'))likes.push('plain','alt','third');
   const pool=likes.filter(k=>options.includes(k)&&!avoid.includes(k));
   const rest=options.filter(k=>!avoid.includes(k));

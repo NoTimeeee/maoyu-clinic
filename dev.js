@@ -146,7 +146,7 @@ function devCast(id,v){
   devPick=v==='x'?null:{id,v:+v};
   try{
     const c=cases[id],m=state.day?null:dealMods(id,c.say);
-    return castFor(id)||{person:variants[id]?.[m.variant]?.job?[...baseOf(id).slice(0,3),variants[id][m.variant].job]:baseOf(id),face:c.p,ask:c.ask,order:shuffle([0,1,2]),mods:m};
+    return castFor(id)||{person:variants[id]?.[m.variant]?.job?[...baseOf(id).slice(0,3),jobFrom(variants[id][m.variant].job,baseOf(id)[2])]:baseOf(id),face:c.p,ask:c.ask,order:shuffle([0,1,2]),mods:m};
   }finally{devPick=null;}
 }
 function devSend(id,v,now){

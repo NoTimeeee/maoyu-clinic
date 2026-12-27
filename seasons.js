@@ -499,25 +499,9 @@ function localRoute(op,id){
 }
 
 // The medical record and scoring keys stay fixed. Each repeat visit gets a saved cast with its own manner of speaking, from voices.js.
-const jobPool=[
- '书店店员/托班老师/前台接待',
- '备考生/研究生/实习生',
- '退休出纳/社区志愿者/裁缝',
- '会计/小学老师/校对员',
- '园艺师/花艺助理/苗圃工',
- '工程师/店长/采购员',
- '仓管员/饭馆老板/维修工',
- '业务员/包工头/店主',
- '夜班编辑/酒店前台/网店客服',
- '退休司机/退休工人/退休电工',
- '店员/文员/仓库管理员',
- '设计助理/视频剪辑师/录音师',
- '行政助理/文员/教师',
- '研究生/实习生/备考生',
- '管理人员/商户/维修工',
- '花店员工/配送员/生鲜店员'
-];
-jobPool.push(...extraCases.map(c=>c.job));voices.push(...extraCases.map(c=>c.voices));comments.push(...extraCases.map(c=>c.comment));
+// 职业表在 folk.js → localJobs，没列到的用病例自己的 job。
+const jobPool=cases.map(c=>c.job||'');
+voices.push(...extraCases.map(c=>c.voices));comments.push(...extraCases.map(c=>c.comment));
 const castOf=(i=index())=>state.cast?.[i];
 const recordPatient=h=>h.person||baseOf(h.id);
 function prepareCast(){
@@ -526,7 +510,7 @@ function prepareCast(){
 }
 function castFor(id){
   // 有的来法连身份也不同，例如产后天数。
-  const dressed=x=>{const job=variants[id]?.[x.mods.variant]?.job;return job?{...x,person:[...x.person.slice(0,3),job]}:x;};
+  const dressed=x=>({...x,person:[...x.person.slice(0,3),jobFor(id,x.mods.variant,x.person[2],x.person[3])]});
   const portraits=new Set(state.cast.map(c=>c?.face));
   const names=new Set(state.history.slice(-60).map(h=>recordPatient(h)[0]));
   const pick=a=>a[Math.floor(Math.random()*a.length)],manners=state.cast.map(c=>c?.manner).filter(Boolean);
@@ -541,7 +525,9 @@ function castFor(id){
     // 剧情里露过脸的人用自己的画像，其他人按年龄和性别抽。
     if(!prior.length){
       const face=base[0]==='陈宇航'?c.p:base[0]==='蒋国强'?jiangFaces.find(i=>!portraits.has(i))??jiangFaces[0]:faceFor(base[1],base[2],c,id,portraits)??c.p;portraits.add(face);
-      return dressed({person:base,face,ask:c.ask,order:shuffle([0,1,2]),mods:dealMods(id,c.say)});
+      // 剧情里会再见到的几位（前 16 例）职业固定，其他人第一次来也抽职业。
+      const person=id<16?base:[...base.slice(0,3),jobFrom(jobPool[id],base[2])];
+      return dressed({person,face,ask:c.ask,order:shuffle([0,1,2]),mods:dealMods(id,c.say)});
     }
     const previous=prior.at(-1).face??c.p;
     const age=Math.max(Math.min(18,base[2]),base[2]+Math.floor(Math.random()*13)-6);
@@ -552,7 +538,7 @@ function castFor(id){
       name=freshName(base[1],age);
     }while(names.has(name));
     names.add(name);
-    const person=[name,base[1],age,pick(jobPool[id].split('/'))];
+    const person=[name,base[1],age,jobFrom(jobPool[id],age)];
     const options=Object.keys(voices[id]).length;
     // Avoid the voices last heard for this case, then the ones already in today's queue.
     const recent=prior.map(h=>h.manner).filter(Boolean).slice(1-options);
