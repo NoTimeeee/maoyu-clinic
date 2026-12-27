@@ -204,7 +204,7 @@ const psyBase={phq9:2,gad7:2,pcl5:4,audit:1,epds:4,asrs:5,bprs:20};
 const fixedSheets={3:['phq9',[3,3,3,2,2,2,1,1,0]],5:['gad7',[3,3,3,2,1,2,1]],24:['phq9',[3,3,3,2,2,2,2,1,0]]};
 // 产后量表只给孕期和产后的患者。
 // 量表跟着它对应的诊断一起开放。
-const scaleFor={phq9:'重性抑郁障碍',gad7:'广泛性焦虑障碍',pcl5:'创伤后应激障碍',audit:'酒精使用障碍',epds:'产后情绪低落',asrs:'注意缺陷多动障碍',bprs:'精神分裂症样障碍'};
+const scaleFor={phq9:'重性抑郁障碍',gad7:'社交焦虑障碍',pcl5:'创伤后应激障碍',audit:'酒精使用障碍',epds:'产后情绪低落',asrs:'注意缺陷多动障碍',bprs:'精神分裂症样障碍'};
 const scaleOpen=id=>availableDx(scaleFor[id])||fixedSheets[caseId()]?.[0]===id;
 const scaleFits=id=>scaleOpen(id)&&scaleSuits(id);
 const scaleSuits=id=>id!=='epds'||!!current().psy?.epds||/产后|怀孕|孕 ?\d/.test(patient()[3]+current().main);
