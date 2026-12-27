@@ -73,14 +73,12 @@ function migrateHours(s){
 }
 const elapsed=()=>state.now-(state.visit.began??state.now);
 /* 患者按时间陆续到诊，没有预约。开诊时抽好当天每位的到达时间存在 state.drops，第一位开门就在。 */
-const lastDrop=closing-35,dropHours=[[725,790,.3],[790,860,.35],[860,930,.25],[930,lastDrop,.25]];
-// 当天的基本人数均匀散在下午，另外几段时间里各有机会多来一位。宣传栏、村广播、声望和进修的科目都会让人更多。
+const firstDrop=728,lastDrop=closing-35;
+// 平常分散在整个下午，高发的日子有一多半人挤在同一段时间里来。
 function rollDrops(){
   if(!state.day)return [];
-  const n=capacity()-1,step=(955-728)/Math.max(1,n);
-  const base=Array.from({length:n},(_,i)=>Math.floor(728+step*(i+Math.random())));
-  const more=dropHours.flatMap(([a,b,p])=>Math.random()<Math.min(.85,p*fameCrowd()*deedCrowd()*(1+.5*owns(4)+.5*owns(gearNo.radio)))?[a+Math.floor(Math.random()*(b-a))]:[]);
-  return [...base,...more].sort((a,b)=>a-b);
+  const {n,busy}=crowdToday(),rest=n-1,span=lastDrop-firstDrop,rush=firstDrop+Math.random()*(span-75);
+  return Array.from({length:rest},(_,i)=>Math.floor(busy&&i%5<3?rush+Math.random()*75:firstDrop+span*(i+Math.random())/rest)).sort((a,b)=>a-b);
 }
 const moreToday=()=>!!state.drops?.length&&!!state.day&&!practiceSave&&!state.legacy;
 // 时钟走过谁的到达时间，谁就排进队伍。wait 为真时没人在等，直接等到下一位来。返回这次来了几位。
@@ -189,7 +187,7 @@ const hasScale=id=>!!fixedSheets[id];
 const checkupIds=[78,79];
 function dropIn(){
   const last=id=>state.history.findLast(h=>h.id===id)?.day??-99;
-  const ready=checkupIds.filter(id=>known(trackOf(id))&&state.day-last(id)>5&&!state.line.some(x=>cases[x].p===cases[id].p)).sort((a,b)=>last(a)-last(b));
+  const ready=checkupIds.filter(id=>known(trackOf(id))&&takes(trackOf(id))&&state.day-last(id)>5&&!state.line.some(x=>cases[x].p===cases[id].p)).sort((a,b)=>last(a)-last(b));
   return ready.length&&Math.random()<.3?ready[0]:drawCase(state.line);
 }
 function procedureRoute(op,id){

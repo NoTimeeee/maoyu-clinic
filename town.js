@@ -25,8 +25,8 @@ const equipment=[
 ];
 const owns=i=>state.perks.includes(i);
 // 每天的基本人数 2 到 4 人：每三天里 2、3、4 各出现一次，顺序打乱。第一天固定 3 人。到达时间在 procedures.js 的 rollDrops。由天数和声望决定，读档不会变。
-const bookings=[[2,3,4],[3,4,2],[4,2,3],[2,4,3],[3,2,4],[4,3,2]];
-const capacity=(day=state.day)=>(day?fameSeats(bookings[Math.floor((day-1)/3)*7%11%6][(day-1)%3],day):3)+Number(owns(5))-fewer(day);
+
+
 const known=i=>state.unlocked.includes(i);
 const money=n=>'¥'+n;
 const subsidy=()=>15*owns(5)+20*owns(6);
@@ -124,7 +124,7 @@ function career(tab=null){
       const needs=needsOf(i);
       const unlock=known(i)?'已学习':needs.length?'需要'+needs.map(([p,n])=>tracks[p].name+'经验 '+xpOf(p)+'/'+n).join('、'):state.cash<fees[i]?'还差 ¥'+(fees[i]-state.cash):'学费 ¥'+fees[i];
       return `<article class="${known(i)?'read':needs.length?'shut':''}">${icon(t.icon)}<div><b>${t.name}</b>　<small>${unlock}</small><p>${t.topic}</p>${known(i)?xpBar(i):''}<small>${t.ids.length} 种病例 · ${diagnoses.filter(n=>dxTrack.get(n)===i).length} 项诊断 · ${drugs.filter(d=>drugTracks(d).includes(i)).length} 种药</small></div>
-        ${known(i)?deepBtn(i)+btn('lesson:'+i,'复习','option'):canStudy(i)?btn('learn:'+i,'上课并考试','option'):''}</article>`;
+        ${known(i)?riseBtn(i)+deepBtn(i)+btn('lesson:'+i,'复习','option'):canStudy(i)?btn('learn:'+i,'上课并考试','option'):''}</article>`;
     }).join('')+'</div>';
   }else if(tab===2){
     body=shelfPage();
@@ -167,7 +167,7 @@ function review(h,archived){
   const bars=h.points.map((p,i)=>i===0?`<div class="${right?'hit':'miss'}"><small>诊断</small><b>${right?'✓ 正确':'✗ 有出入'}</b></div>`:`<div><small>${labels[i]}</small><b>${p} / ${max[i]}</b><progress max="${max[i]}" value="${p}"></progress></div>`).join('')+(free&&(h.fast&&!c.probes||c.key.length)?`<div class="${h.full?'hit':''}"><small>${labels[2]}</small><b>${h.fast&&!c.probes?(h.delay?'延误':'及时'):c.key.length-gaps.length+' / '+c.key.length}${h.extra?`　经验 +${h.extra}`:''}</b></div>`:'');
   const notes=[h.danger?(c.probes?'有需要立即转急诊的情况，没有处理，经验大幅减少。':'这是急症，需要立即呼叫 120。处置延误，经验大幅减少。'):'',h.delay?`从坐下到叫救护车用了 ${h.took??'较长'} 分钟。急症超过 ${urgentLimit()} 分钟，或者先做了不必要的检查，都算延误。`:'',h.unsafe?'处方核对遗漏了'+[...[3,...needAsk(c)].filter(k=>!v.seen.includes(k)).map(k=>actions(c)[k][0]),h.needLabs].filter(Boolean).join('、'):'',!h.points[0]?'对照下方依据，重新判断病名。':'',!h.points[1]?'处置不符合本例，复习可选方案。':''].filter(Boolean);
   panel(icon('folder')+(archived?'病历回顾':'接诊复盘'),`<div class="receipt"><div><b>${recordPatient(h)[0]}　·　${c.dx[0]}</b><p>声望 ${addSign(h.delta)}　${h.income!=null?'本例收入 ¥'+h.income:''}</p></div>${h.xp!=null?`<strong>+${h.xp} <small>经验</small></strong>`:`<strong>${h.score} <small>/ 100</small></strong>`}</div>
-  ${h.xp!=null&&!archived?`<div class="xp-list">${xpBar(track)}</div>${h.up?`<div class="level-up">${icon('star')}<b>${tracks[track].name}升到 ${h.up} 级${state.ups?.at(-1)?.fame?`　声望 +${state.ups.at(-1).fame}`:''}</b></div>`:''}`:''}
+  ${h.xp!=null&&!archived?`<div class="xp-list">${xpBar(track)}</div>${riseDue(track)?`<div class="level-up">${icon('star')}<b>${tracks[track].name}经验满了，今晚可以去专科研修</b></div>`:''}`:''}
   <div class="scores">${bars}</div>
   <div class="compare-record"><section><small>你的记录</small><h3>${renameDx(v.label)||c.dx[v.dx]||'诊断待查'}</h3>${applied==='urgent'?'呼叫 120':planName(applied)||'待查'}</section><section><small>参考判断 · 可选方案</small><h3>${c.dx[0]}</h3>${c.tx.map(planName).join(' / ')}</section></div>
   ${h.gear?.length||h.idle?`<p class="fee-note"><b>检测收入　</b>${(h.gear||[]).map(([g,a,b])=>equipment[g][0]+[a&&' ¥'+a,b&&' 奖励 ¥'+b].filter(Boolean).join(' +')).join('，')}${h.idle?`${h.gear?.length?'。':''}有 ${h.idle} 项检查和病情无关，不收费`:''}</p>`:''}

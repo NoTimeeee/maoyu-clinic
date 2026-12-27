@@ -973,8 +973,8 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
 .focus-list button{display:grid;grid-template-columns:1fr 5.6rem;align-items:center;gap:.7rem;width:100%;padding:.18rem .5rem;text-align:left;background:none;border:.13rem solid transparent}
 .focus-list button:hover{background:#f6ebcd;border-color:#d9c08a}
 .focus-list [aria-pressed="true"]{background:#d9f0df;border-color:var(--teal)}
-.focus-list .pin{display:flex;align-items:center;justify-content:center;gap:.3rem;padding:.12rem .3rem;border:.12rem solid #cdb27a;background:#fffdf4;color:#7a6440;font-size:.88rem;font-weight:bold}
-.focus-list [aria-pressed="true"] .pin{background:var(--teal);border-color:#164f47;color:#fffdf4}
+.focus-head .pin,.focus-list .pin{display:flex;align-items:center;justify-content:center;gap:.3rem;padding:.12rem .3rem;border:.12rem solid #cdb27a;background:#fffdf4;color:#7a6440;font-size:.88rem;font-weight:bold}
+.focus-head .pin[aria-pressed="true"],.focus-list [aria-pressed="true"] .pin{background:var(--teal);border-color:#164f47;color:#fffdf4}
 .focus-list .pin .ico{width:1.1rem;height:1.1rem}
 /* 季节检查：撕页日历加一条进度条 */
 .review-bar{display:flex;align-items:center;gap:1rem;margin:.6rem 0 .9rem}
@@ -1000,4 +1000,17 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
  .page0 .review-bar{margin:.4rem 0 .5rem}
  .page0 .focus-head{margin:.3rem 0 .15rem}
  .page0 .focus-list{gap:.1rem;margin-bottom:.4rem}
+}
+.focus-head .pin{margin-left:auto;align-self:center;padding:.12rem .7rem;white-space:nowrap}
+.focus-list.some [aria-pressed="false"] .xp{opacity:.5}
+.due-dot span{position:relative}
+.due-dot span:after{content:"";position:absolute;top:-.35rem;right:-.75rem;width:.6rem;height:.6rem;background:#e4556a;border:.12rem solid #fff4cf}
+.focus-head h3{white-space:nowrap}
+@media(min-width:701px){.page0 .page-body{padding-top:.2rem;padding-bottom:.5rem}.page0 .focus-head .pin{padding-top:0;padding-bottom:0}}
+@media(max-width:700px){
+ .books article{flex-wrap:wrap}
+ .books article>div{flex:1 1 75%;min-width:0}
+ .books article>button{margin-left:auto}
+ .books article>button~button{margin-left:0}
+ .books article .primary{min-height:0;padding:.4rem .8rem}
 }

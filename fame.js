@@ -16,14 +16,16 @@ const fameOf=(right,tier,delay,danger)=>right?Math.max(1,tier-Number(!!delay)-Nu
 const fameUp=[0,0,2,3];
 // 晚间结算：最近十例里诊断对了八例以上，再加 1 点。
 const fameStreak=()=>{const last=state.history.slice(-10);return last.length===10&&last.filter(isRight).length>=8?1:0;};
-// 每天的基本人数在 2 到 4 人上增减，另外多来的机会也随声望变。
-// 开业到第一次春检（第 24 天）之前每天至少 3 人，好攒下启动资金。
-const startDays=24;
-// 进修过的科目越多，能看的病越多：每进修四科，每天多来 1 人；另外多来的机会每科多半成。
+// 每天来的人数：平均数随声望、进修科目、宣传和活动增加，当天再随机清闲、平常或高发。
+// 平均数按一位患者连看带写 35 到 50 分钟、每天五小时来定。开业到第一次春检（第 24 天）之前每天 3 到 5 人。
+const startDays=24,dayMost=12;
 const courseCount=()=>Math.max(0,state.unlocked.length-1);
-const courseSeats=(n=courseCount())=>Math.floor(n/4);
-const fameSeats=(base,day,n=state.points)=>Math.max(day<startDays||n>=70?3:2,n<20?Math.min(3,base):base)+courseSeats();
-const fameCrowd=(n=state.points)=>(.6+n/100*.8)*(1+.05*courseCount());
+const crowdMean=()=>(2.8+state.points*.032+courseCount()*.15+.4*owns(4)+.4*owns(gearNo.radio)+Number(owns(5))-fewer(state.day))*takeShare()**.4;
+function crowdToday(){
+  const early=state.day<startDays,r=Math.random(),busy=state.day>4&&r>.86,mood=busy?1.5:r<.2?.75:1;
+  const n=Math.floor(crowdMean()*mood*deedCrowd()+Math.random()),least=picksOf().length?1:early?3:2;
+  return {n:Math.max(least,Math.min(early?5:dayMost,n)),busy};
+}
 // 病例难度的比例：基础的随声望减少，复杂和疑难的随声望增加。
 const famePull=(tier,n=state.points)=>{const r=n/100;return [1.5-.95*r,.35+1.15*r,.08+1.9*r][tier-1]??1;};
 // 诊费：按病的难度算，误诊只收基本的。

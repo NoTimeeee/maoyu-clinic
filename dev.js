@@ -46,15 +46,16 @@ function devValues(){
   return devRow('资金与声望',num('devCash','资金',state.cash)+num('devPoints','声望',state.points)+devBtn('devSet','改成这个数')+devBtn('devRich','资金加 10000'))
    +devRow(`声望档位<small>${fameRanks[fameRank()][1]}</small>`,fameRanks.map(([n,name])=>devBtn('devFame:'+n,`${n} ${name}`,fameRanks[fameRank()][0]===n)).join('')+devBtn('devFame:100','100'))
    +devRow('全部科目',devBtn('devAll:0','都没学')+devBtn('devAll:1','全部 1 级')+devBtn('devAll:2','全部 2 级')+devBtn('devAll:3','全部 3 级'))
-   +tracks.map((t,i)=>devRow(`${t.name}<small>经验 ${xpOf(i)}</small>`,(i?devBtn(`devLv:${i}-0`,'没学',!known(i)):'')+[1,2,3].map(n=>devBtn(`devLv:${i}-${n}`,n+' 级',known(i)&&levelOf(i)===n)).join('')+(known(i)&&levelOf(i)<3?devBtn('devNear:'+i,'差 1 点升级'):''))).join('')
+   +tracks.map((t,i)=>devRow(`${t.name}<small>经验 ${xpOf(i)}</small>`,(i?devBtn(`devLv:${i}-0`,'没学',!known(i)):'')+[1,2,3].map(n=>devBtn(`devLv:${i}-${n}`,n+' 级',known(i)&&levelOf(i)===n)).join('')+(known(i)&&levelOf(i)<3?devBtn('devNear:'+i,'差 1 点满'):''))).join('')
    +devRow(`器材<small>配置分 ${gearScore()} / ${gearFull}</small>`,devBtn('devGear:all','全部置办')+devBtn('devGear:none','全部清空'))
    +shelfTabs.slice(0,5).map(([name,,ids])=>devRow(name,ids.map(i=>devBtn('devGear:'+i,equipment[i][0],owns(i))).join(''))).join('')
    +devRow('小猫',devBtn('devCat',state.nest?'收走猫窝和小猫':'放好猫窝',!!state.nest));
 }
+const devCap=(i,lv)=>{capOf(i);state.caps[i]=lv;};
 function devLevel(i,lv){
   if(!lv){if(i)state.unlocked=state.unlocked.filter(x=>x!==i);state.xp[i]=0;return;}
   if(!known(i))state.unlocked.push(i);
-  state.xp[i]=xpSteps(i)[lv-1];
+  state.xp[i]=xpSteps(i)[lv-1];devCap(i,lv);
 }
 function devGear(i,on){
   const need=equipment[i][4];
@@ -81,7 +82,7 @@ function devStart(day){
   delete state.extra;delete state.spent;if(state.main){if(state.main.found&&day<=state.main.base+59)delete state.main.found;state.main.feasts=(state.main.feasts||[]).filter(d=>d<day);delete state.main.few;}
   state.day=at-1;state.phase='summary';actorId=-1;bench=null;
   if(at)startShift();
-  else{state.day=0;state.phase='visit';state.now=start;state.line=firstLine().slice(0,capacity());prepareCast();state.visit=newVisit();resume();}
+  else{state.day=0;state.phase='visit';state.now=start;state.line=firstLine().slice(0,3);prepareCast();state.visit=newVisit();resume();}
 }
 // 按病例答案自动写好这一位。right 为假时诊断和处置都选错。
 function devSign(right){
@@ -134,11 +135,11 @@ function devOpen(id,c=cases[id],lv=1){
   const i=trackOf(id),g=gearCases[id];
   if(!known(i))state.unlocked.push(i);
   if(g!=null&&!owns(g))devGear(g,true);
-  if(levelOf(i)<lv)state.xp[i]=xpSteps(i)[lv-1];
+  if(levelOf(i)<lv){state.xp[i]=Math.max(xpOf(i),xpSteps(i)[lv-1]);devCap(i,lv);}
   const name=lookup(c.dx[0])||c.dx[0],t=dxTrack.get(name);
   if(t==null||availableDx(name))return;
   if(!known(t))state.unlocked.push(t);
-  while(!availableDx(name)&&levelOf(t)<3)state.xp[t]=xpSteps(t)[levelOf(t)];
+  while(!availableDx(name)&&levelOf(t)<3){const lv=levelOf(t)+1;state.xp[t]=Math.max(xpOf(t),xpSteps(t)[lv-1]);devCap(t,lv);}
 }
 function devCast(id,v){
   devOpen(id,variants[id]?.[v]?.dx?variants[id][v]:cases[id],variants[id]?.[v]?.lv||1);
@@ -266,7 +267,7 @@ function devRoute(op,id){
     case 'devRich':state.cash+=10000;done();break;
     case 'devAll':tracks.forEach((_,i)=>devLevel(i,+id||(i?0:1)));state.ups=[];done();break;
     case 'devLv':devLevel(+a,+b);state.ups=[];done();break;
-    case 'devNear':state.xp[+id]=xpSteps(+id)[levelOf(+id)]-1;done();break;
+    case 'devNear':{const lv=levelOf(+id);devCap(+id,lv);state.xp[+id]=xpSteps(+id)[lv]-1;}done();break;
     case 'devGear':
       if(id==='all')equipment.forEach((_,i)=>devGear(i,true));
       else if(id==='none'){state.perks=[];state.gearDue=[];}

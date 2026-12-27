@@ -304,7 +304,7 @@ function sign(){
   const h={id:caseId(),person:patient(),face:castOf()?.face,reply:castOf()?.mods?.reply||castOf()?.reply,intro:castOf()?.intro,mods:modsOf(castOf()),manner:castOf()?.manner,v,day:state.day,...result,right,delta,took:elapsed(),over:(v.began||0)>=closing};
   if(v.tx==='rx')h.needLabs=rxNames(rxMissing(c,v.med,v));
   const fees=gearFees(c,v,right);h.gear=fees.list;h.idle=fees.idle;
-  h.income=income(h);h.extra=result.full?Math.max(2,Math.round(xpBase[tier-1]*.1)):0;h.xp=Math.round(xpBase[tier-1]*result.score/100)+h.extra+bonusOf(v,c);h.up=gainXp(track,h.xp);
+  h.income=income(h);h.extra=result.full?Math.max(2,Math.round(xpBase[tier-1]*.1)):0;h.xp=Math.round(xpBase[tier-1]*result.score/100)+h.extra+bonusOf(v,c);const had=xpOf(track);gainXp(track,h.xp);h.xp=xpOf(track)-had;
   state.history.push(h);state.phase='result';state.now+=recordTime();letIn();
   render();resultPanel(h);
   play('stamp');play(right?'right':'wrong');

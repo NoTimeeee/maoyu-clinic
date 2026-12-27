@@ -1,4 +1,4 @@
-// 经营上的钱：连续全对的奖金、考核达标补助、专科研修和镇上的活动。
+// 经营上的钱：连续全对的奖金、考核达标补助、专科研修、专科诊牌和镇上的活动。
 // 学费、器材价格和诊费在 town.js 与 fame.js。模拟脚本在项目共享目录的 剧情/经济模拟.cjs。
 
 /* 当天全部诊断正确有奖金，连着几天都全对，奖金逐日增加。 */
@@ -13,13 +13,16 @@ const grants=[300,400,500,600],grantOver=15;
 const grantOf=n=>grants[n]*(gearScore()>=Math.min(gearFull,reviews[n][2]+grantOver)?2:1);
 const payGrant=n=>{state.extra={day:state.day,name:reviews[n][0]+'达标补助',note:'镇卫生院',sum:grantOf(n)};};
 
-/* 专科研修：科目满级以后可以再读一次，以后这一科诊断正确，每例多收专科诊费。 */
+/* 专科研修：经验满一级以后，花一点钱研修才能升级。下标是要升到的等级。 */
+const riseFees=[0,0,120,260];
+function riseBtn(i){return riseDue(i)?btn('rise:'+i,`专科研修 ¥${riseFees[levelOf(i)+1]}`,'primary'):'';}
+/* 专科诊牌：科目满级以后可以挂，以后这一科诊断正确，每例多收专科诊费。 */
 const deepFees=[800,1000,1000,1000,900,900,1000,1000,1000],deepPay=30;
 const deepDone=i=>!!state.deep?.includes(i);
 const deepBonus=id=>deepDone(trackOf(id))?deepPay:0;
 function deepBtn(i){
   if(!known(i)||!mastered(i)||practiceSave)return '';
-  return deepDone(i)?'<small class="deep">✓ 专科研修</small>':btn('deep:'+i,'专科研修 ¥'+deepFees[i],'option');
+  return deepDone(i)?'<small class="deep">✓ 专科诊牌</small>':btn('deep:'+i,'专科诊牌 ¥'+deepFees[i],'option');
 }
 
 /* 镇上的活动：每年每项办一次，每晚最多定一项，第二天办。[名称, 图标, 花费, 科目, 说明] */
@@ -42,22 +45,32 @@ function deedList(){
     const done=deedsNow().includes(i),lock=done?'✓ 今年办过了':!known(track)?'先学'+tracks[track].name:deedToday()?'今晚已经定了一项':state.cash<cost?'¥'+cost:'';
     return `<article class="${done?'read':lock?'shut':''}">${icon(img)}<div><b>${name}</b><p>${text}</p><p class="gear-worth"><span>${tracks[track].name}经验 +${deedXp}</span><span>声望 +${deedFame}</span></p></div>${lock?`<small>${lock}</small>`:btn('deed:'+i,'举办 ¥'+cost,'option')}</article>`;}).join('')}</div>`;
 }
-/* 接诊重心：选一科，这一科的患者会多一些。学了两科以后，每科经验条都能点。抽取规则在 growth.js 的 drawCase。 */
+/* 明天接哪些科：学了两科以后，点经验条选科，可以多选，都不选就是全接。抽取规则在 growth.js 的 drawCase。 */
 function focusRows(){
-  const open=tracks.map((_,i)=>i).filter(known),now=focusOf();
+  const open=tracks.map((_,i)=>i).filter(known),picks=picksOf();
   if(practiceSave||open.length<2)return `<div class="xp-list">${open.map(i=>xpBar(i)).join('')}</div>`;
-  return `<div class="focus-head"><h3>接诊重心</h3><small>选中的科目，患者会多一些</small></div><div class="focus-list">${open.map(i=>`<button type="button" data-do="focus:${i}" aria-pressed="${now===i}">${xpBar(i)}<span class="pin">${now===i?icon('star')+'重心':'设为重心'}</span></button>`).join('')}</div>`;
+  return `<div class="focus-head"><h3>明天接诊</h3><small>选中的科患者变多，总人数会少一些</small><button type="button" class="pin" data-do="takeAll" aria-pressed="${!picks.length}">全部接诊</button></div><div class="focus-list ${picks.length?'some':''}">${open.map(i=>`<button type="button" data-do="take:${i}" aria-pressed="${picks.includes(i)}">${xpBar(i)}<span class="pin">${picks.includes(i)?'✓ 接诊':picks.length?'加上':'只接这科'}</span></button>`).join('')}</div>`;
 }
 function handleEconomy(op,id){
   const i=+id;if(!closed()||practiceSave)return false;
   switch(op){
-    case 'focus':{
-      if(!known(i))return true;
-      const top=stage.querySelector('.page-body')?.scrollTop||0;state.focus=focusOf()===i?null:i;save();career(0);stage.querySelector('.page-body').scrollTop=top;return true;
+    case 'take':case 'takeAll':{
+      const picks=picksOf(),next=op==='takeAll'?[]:picks.includes(i)?picks.filter(x=>x!==i):known(i)?[...picks,i]:picks;
+      // 每一科都选上，就等于全部接诊。
+      state.picks=next.length===tracks.filter((_,x)=>known(x)).length?[]:next;
+      const top=stage.querySelector('.page-body')?.scrollTop||0;save();career(0);stage.querySelector('.page-body').scrollTop=top;return true;
+    }
+    case 'riseEnd':career(1);return true;
+    case 'rise':case 'riseGo':{
+      if(!riseDue(i))return true;
+      const lv=levelOf(i)+1,fee=riseFees[lv],name=icon(tracks[i].icon)+tracks[i].name+' · 专科研修';
+      if(state.cash<fee){panel(name,`<p>研修要 ¥${fee}，还差 ¥${fee-state.cash}。</p>`,'fund','','office:1');return true;}
+      if(op==='rise'){panel(name,`<p>去县医院跟诊几个晚上，回来升到 ${lv} 级，可以接诊更难的病。</p>${payNote(fee)}`,'fund',btn('riseGo:'+i,'报名','primary'),'office:1');return true;}
+      state.cash-=fee;riseUp(i);save();closePanel();career(1);showLevelUp('riseEnd');return true;
     }
     case 'deep':case 'deepGo':{
-      if(!mastered(i)||deepDone(i)||state.cash<deepFees[i])return op==='deep'&&mastered(i)&&!deepDone(i)?(panel(icon(tracks[i].icon)+'专科研修',`<p>${tracks[i].name}的研修要 ¥${deepFees[i]}，还差 ¥${deepFees[i]-state.cash}。</p>`,'fund','','office:1'),true):true;
-      if(op==='deep'){panel(icon(tracks[i].icon)+tracks[i].name+' · 专科研修',`<p>去县医院跟诊几个晚上，结业后挂专科诊牌。以后这一科诊断正确，每例多收 ¥${deepPay} 专科诊费。</p>${payNote(deepFees[i])}`,'fund',btn('deepGo:'+i,'报名','primary'),'office:1');return true;}
+      if(!mastered(i)||deepDone(i)||state.cash<deepFees[i])return op==='deep'&&mastered(i)&&!deepDone(i)?(panel(icon(tracks[i].icon)+'专科诊牌',`<p>${tracks[i].name}的诊牌要 ¥${deepFees[i]}，还差 ¥${deepFees[i]-state.cash}。</p>`,'fund','','office:1'),true):true;
+      if(op==='deep'){panel(icon(tracks[i].icon)+tracks[i].name+' · 专科诊牌',`<p>请卫生院核过接诊记录，在门口挂一块专科诊牌。以后这一科诊断正确，每例多收 ¥${deepPay} 专科诊费。</p>${payNote(deepFees[i])}`,'fund',btn('deepGo:'+i,'挂牌','primary'),'office:1');return true;}
       state.cash-=deepFees[i];(state.deep??=[]).push(i);save();play('fanfare');career(1);return true;
     }
     case 'deed':case 'deedGo':{
