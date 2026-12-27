@@ -88,7 +88,7 @@ for(const [id,g] of Object.entries(gearCases))if(['角膜异物','白大衣高�
 const gearReady=id=>gearCases[id]==null||owns(gearCases[id]);
 const gearList=g=>Object.keys(gearCases).filter(id=>gearCases[id]===g).map(Number);
 // 学过对应科目、等级也够，这类患者才会找上门。
-const gearFits=g=>gearList(g).filter(id=>tierOpen(trackOf(id),tierOf(id)));
+const gearFits=g=>gearList(g).filter(id=>levelOpen(trackOf(id),levelAt(id)));
 // 每项检查由哪台设备做：升级后按按钮就能做。
 const toolOf=name=>/心电图/.test(name)?gearNo.ecg:/超声/.test(name)?gearNo.colorEcho:/X 线/.test(name)?gearNo.dr:2;
 // 某项检查用的是哪台器材。只看病历和旧报告的不算。

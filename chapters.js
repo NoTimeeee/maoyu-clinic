@@ -89,7 +89,7 @@ function mainState(s=state){
 }
 const mainDay=(day=calendarDay())=>day-mainState().base+1;
 const mainDate=d=>mainState().base+d-1;
-const levelUps=()=>tracks.reduce((s,_,i)=>s+levelOf(i)-1,0);
+const levelUps=()=>tracks.reduce((s,_,i)=>s+stageOf(i)-1,0);
 const reviewPass=n=>gearScore()>=reviews[n][2];
 const chapterId=n=>n===9&&taleOf('zhao4')&&stories['main-c9b']?'c9b':'c'+n;
 const chapterDone=n=>mainDone('c'+n)||n===9&&mainDone('c9b');

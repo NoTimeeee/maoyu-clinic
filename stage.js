@@ -353,7 +353,7 @@ function guideTarget(){
   if(dialog.classList.contains('procedure')){
     const el=q('.spot')||q('.pad:enabled'),done=q('[data-do="benchDone"].primary:enabled');
     if(done)return {el:done,open:[done],title:'看结果',tip:'看清楚结果，再点这个按钮离开。'};
-    return el&&!dialog.classList.contains('ambulance-panel')&&{el,open:[q('.device')],title:'动手检查',tip:'点标出来的位置，做完每一步。'};
+    return el&&!dialog.classList.contains('ambulance-panel')&&{el,open:[q('.device')],title:'动手检查',tip:benchKit(bench.k).auto?'点标出来的位置，会依次量完。':'点标出来的位置，做完每一步。'};
   }
   if(dialog.classList.contains('book-modal')){
     if(bookFrom!=='diagnose')return null;

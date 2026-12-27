@@ -77,7 +77,7 @@ function showLabs(tab=labTab){
   const rows=tab===3?
     (c.child?['<p>没有适合孩子的量表。</p>']:[...scaleIds.filter(scaleFits).map(id=>{const s=psyScales[id],r=state.visit.sheets?.[id];
       return `<button type="button" class="lab-row ${r?.total!=null?'done':''}" data-do="scale:${id}"><span><b>${s.name}</b>${s.tag}</span><small>${r?.total!=null?`✓ ${r.total} 分`:s.items.length+' 项 · '+minutesOf(scaleKey(id))+' 分钟 ›'}</small></button>`;})]):
-    // 2 级以后按名称排，不把本例要做的检查摆在最前面。
+    // 3 级以后按名称排，不把本例要做的检查摆在最前面。
     [...c.tests.flatMap(([name],i)=>tabOf(name)===tab?[[6+i,name]]:[]),...labCatalog.flatMap((l,i)=>l[2]===tab&&labOffered(l)?[[100+i,l[1]]]:[])]
       .sort((a,b)=>hardCase(c)?a[1].localeCompare(b[1],'zh-CN'):0).map(x=>row(...x));
   panel(icon('lab')+'辅助检查',`<div class="town-strip">现在 ${clock(state.now)}　17:00 关门<b>候诊 ${state.line.length-1-index()} 人</b></div><nav class="range-tabs" aria-label="检查分类">${labTabs.map(([n,img],i)=>!labTabOpen(i)?'':`<button type="button" data-do="labs:${i}" aria-pressed="${i===tab}">${icon(img)}${n}</button>`).join('')}</nav>

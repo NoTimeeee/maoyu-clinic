@@ -400,7 +400,7 @@ button.chip.drug:hover{background:#d9f0df}
 .xp span{display:flex;align-items:center;gap:.4rem;font-weight:bold;white-space:nowrap}
 .xp .ico{width:1.3rem;height:1.3rem}
 .xp em{font-style:normal;font-size:.85rem;padding:.05rem .4rem;background:#e3d6b2;color:#5c4a2c}
-.xp em.lv2{background:#cfe6d4;color:#1b5a4a}.xp em.lv3{background:#f3c04c;color:#4a2b10}
+.xp em.lv2{background:#dcead2;color:#2f5a35}.xp em.lv3{background:#b9dfcf;color:#1b5a4a}.xp em.lv4{background:#f6dc9a;color:#5c3a12}.xp em.lv5{background:#f3c04c;color:#4a2b10}
 .xp i{height:.85rem;background:#d9cba6;border:.13rem solid #3a2f38;display:block}
 .xp i b{display:block;height:100%;background:repeating-linear-gradient(90deg,#3ba088 0 .5rem,#2f8a76 .5rem .6rem)}
 .xp small{white-space:nowrap;color:#6b5f4c}
@@ -1014,3 +1014,4 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
  .books article>button~button{margin-left:0}
  .books article .primary{min-height:0;padding:.4rem .8rem}
 }
+.xp em{white-space:nowrap}

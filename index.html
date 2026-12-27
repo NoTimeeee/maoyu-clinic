@@ -1013,7 +1013,7 @@ button.chip.drug:hover{background:#d9f0df}
 .xp span{display:flex;align-items:center;gap:.4rem;font-weight:bold;white-space:nowrap}
 .xp .ico{width:1.3rem;height:1.3rem}
 .xp em{font-style:normal;font-size:.85rem;padding:.05rem .4rem;background:#e3d6b2;color:#5c4a2c}
-.xp em.lv2{background:#cfe6d4;color:#1b5a4a}.xp em.lv3{background:#f3c04c;color:#4a2b10}
+.xp em.lv2{background:#dcead2;color:#2f5a35}.xp em.lv3{background:#b9dfcf;color:#1b5a4a}.xp em.lv4{background:#f6dc9a;color:#5c3a12}.xp em.lv5{background:#f3c04c;color:#4a2b10}
 .xp i{height:.85rem;background:#d9cba6;border:.13rem solid #3a2f38;display:block}
 .xp i b{display:block;height:100%;background:repeating-linear-gradient(90deg,#3ba088 0 .5rem,#2f8a76 .5rem .6rem)}
 .xp small{white-space:nowrap;color:#6b5f4c}
@@ -1627,6 +1627,7 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
  .books article>button~button{margin-left:0}
  .books article .primary{min-height:0;padding:.4rem .8rem}
 }
+.xp em{white-space:nowrap}
 </style>
   <link rel="icon" href="assets/cross.svg?v=42f77bfc49">
 </head>
@@ -1931,10 +1932,10 @@ const cases = [
  p:0,main:'咽痛、流涕，伴低热 2 天',say:'医生，我这两天嗓子疼，鼻涕也止不住。\n明天还要交稿，能给我开点抗生素吗？',v:['37.6',84,'112/72',99],
  ask:[['症状是怎么开始的？','先是嗓子发干，后来流清鼻涕，偶尔咳两声。室友上周也感冒了。'],['有没有胸痛、气短或吞咽困难？','都没有，就是咽口水时有点疼。吃饭喝水都没问题。'],['这两天吃过什么药？','只喝了热水，没用过药。以前也没听说我对什么药过敏。']],
  history:'平素健康，无已知药物过敏，无长期用药。近期无妊娠。',exam:['咽部与肺部检查','咽部轻度充血，未见脓性分泌物。双肺呼吸音清晰。'],
- tests:[['血常规','白细胞总数和分类在参考范围内。单次结果不能区分所有病毒与细菌感染。'],['流感与新冠抗原','两项抗原均阴性。阴性不能完全排除感染。']],key:[1,4,5],
+ tests:[['血常规','白细胞总数和分类在参考范围内。单次结果不能区分所有病毒与细菌感染。'],['流感与新冠抗原','两项抗原均阴性。阴性不能完全排除感染。']],key:[1,4],
  dx:['普通感冒','过敏性鼻炎','急性细菌性扁桃体炎','肺炎'],tx:['care','paracetamol-for-adults','ibuprofen-for-adults'],
  advice:'休息补水，出现气促或明显加重及时就医',
- why:'流涕、咳嗽和轻度咽痛更符合普通感冒。没有明确细菌感染证据，阿莫西林无益。症状轻可先休息、补水。咽痛明显时可评估使用对乙酰氨基酚或布洛芬缓解疼痛。',drug:'paracetamol-for-adults'
+ why:'咽痛、流涕、低热才两天，没有胸痛和气短，吃饭喝水都正常，符合普通感冒。不必化验，阿莫西林无益。症状轻可先休息、补水。咽痛明显时可评估使用对乙酰氨基酚或布洛芬缓解疼痛。',drug:'paracetamol-for-adults'
  },
  {
  p:3,main:'入睡困难、白天困倦 10 天',say:'我最近一躺下就开始想论文，天快亮了才睡着。室友说有种安眠药特别管用……',v:['36.6',82,'118/76',98],
@@ -3338,7 +3339,7 @@ for(const [id,g] of Object.entries(gearCases))if(['角膜异物','白大衣高�
 const gearReady=id=>gearCases[id]==null||owns(gearCases[id]);
 const gearList=g=>Object.keys(gearCases).filter(id=>gearCases[id]===g).map(Number);
 // 学过对应科目、等级也够，这类患者才会找上门。
-const gearFits=g=>gearList(g).filter(id=>tierOpen(trackOf(id),tierOf(id)));
+const gearFits=g=>gearList(g).filter(id=>levelOpen(trackOf(id),levelAt(id)));
 // 每项检查由哪台设备做：升级后按按钮就能做。
 const toolOf=name=>/心电图/.test(name)?gearNo.ecg:/超声/.test(name)?gearNo.colorEcho:/X 线/.test(name)?gearNo.dr:2;
 // 某项检查用的是哪台器材。只看病历和旧报告的不算。
@@ -3575,9 +3576,9 @@ const tracks=[
  ['从患者的话里找线索','ask','问诊','先读患者的话，再对照病历里的「主诉」。','点「问诊」选一个问题。回答会出现在对话框，再点「问诊」可以接着问。','先了解起病经过，再排查危险信号。点「既往病历」核对过敏、用药和既往情况。','点「跳过」可以关掉首班提示。'],
  ['做检查，读报告','exam','检查','根据要解决的问题选择检查。','体征和查体在「体格检查」。化验、心电、影像和心理量表在「辅助检查」。','数值范围在「手册」的「指标范围」里。点诊疗记录可以重看报告。','刚开始设备老，要一步步手动做。晚上去设备柜换新的，按一下就出结果。'],
  ['从线索到初步诊断','pen','诊断','先看一遍病历里的问诊和检查记录，再点「诊断与处置」。','从目录点病名，或输入关键词，看过说明再点「确认诊断」。','点「修改」可重选。想补充线索就点「继续接诊」。','简称也能搜到，例如“感冒”。'],
- ['选择处置，核对处方','pill','处置','第一例练习缓解咽痛。症状轻时也可选「非药物干预与随访」。','点「开具或续用药物」，再点「查手册并选药」。先看对乙酰氨基酚，再对比布洛芬和阿莫西林。','看完用途和注意事项，点「选用此药」。回到处置单核对病史、过敏和已用药物，再签字。','急症点病历下方红色的「呼叫 120」，45 分钟内叫车。'],
+ ['选择处置，核对处方','pill','处置','症状轻时选「非药物干预与随访」，休息和补水也是治疗。','点「开具或续用药物」，再点「查手册并选药」。翻看药名，对比用途和注意事项。','看完用途和注意事项，点「选用此药」。回到处置单核对病史、过敏和已用药物，再签字。','急症点病历下方红色的「呼叫 120」，45 分钟内叫车。'],
  ['签字后怎么看得分','folder','复盘','「签字盖章」后不能再改。','诊断决定声望和收入，病越难，加得越多。误诊扣声望，漏掉急症扣得最多。急症及时呼叫 120 算正确。','声望越高，来的人越多，病也越难，诊费更高。科目升级和近期诊断准确也会加声望。','处置影响这一科的经验，关键线索问全了还能多得一点。','看复盘中的参考线索、可选方案和随访建议，再接诊下一位。'],
- ['下班后，经营诊所','star','进修','最后一例看完是晚间结算，再点「经营诊所」。','每科单独累积经验。满一级后，去「进修书架」花一点钱专科研修才能升级，最高 3 级。经验够了还可以进修新科目。','课后考一道题，可以翻书，答对就能入科，没过可以重考。','收入用来交学费和添置设备。买了设备，和病情有关的检查会收检测费。']]},
+ ['下班后，经营诊所','star','进修','最后一例看完是晚间结算，再点「经营诊所」。','每科单独累积经验。等级越高，这一科的患者越多，诊费也越高，最高 5 级。3 级以后，要去「进修书架」花一点钱专科研修才能再升。经验够了还可以进修新科目。','课后考一道题，可以翻书，答对就能入科，没过可以重考。','收入用来交学费和添置设备。买了设备，和病情有关的检查会收检测费。']]},
  {name:'慢病与急症',icon:'heart',ids:[2,6,19,20,21],pre:[0],topic:'分清常规复诊和紧急转运',lessons:[
  ['稳定期复诊','比对家庭记录和诊室血压，了解依从性、用药和水肿等不良反应。控制良好可能正是治疗有效。'],
  ['识别胸痛警报','持续压榨样胸痛、冷汗、放射痛要高度警惕。怀疑急性冠脉综合征时立即联系急救，不为等待检查延误转运。'],
@@ -3615,7 +3616,7 @@ const tracks=[
 // 新病例自带科目编号，在这里归入各科。
 cases.forEach((c,i)=>{if(c.track!=null&&!tracks[c.track].ids.includes(i))tracks[c.track].ids.push(i);});;
 const trackOf=id=>tracks.findIndex(t=>t.ids.includes(id));
-const mastered=i=>levelOf(i)>=3;
+const mastered=i=>levelOf(i)>=topLevel;
 function titleScreen(){
   closeStage();clearGuide();document.querySelectorAll('.passing').forEach(el=>el.remove());
   dialog.close();$('game').hidden=true;$('title').hidden=false;
@@ -3702,17 +3703,12 @@ function handleSchool(op,id){
   }return true;
 }
 const rounds=[
-  [[0,'听起病经过','点「问诊」，了解症状是怎么开始的。'],
-   [1,'排查危险信号','追问胸痛、气短和吞咽困难。'],
-   [2,'先问用过什么药','问她吃过什么药，选药时要避免重复使用同一成分。'],
+  [[1,'问一句要紧的','点「问诊」，问她有没有胸痛、气短和吞咽困难。'],
    [4,'测量生命体征','点「体格检查」，再选「测量生命体征」。'],
-   [5,'读报告，做查体','体征已记录。再查咽部和肺部，读报告提示。'],
-   [3,'核对病史','点「既往病历」看过敏史和用药。辅助检查按需选择。'],
-   [99,'练习选药','点「诊断与处置」。这次用对乙酰氨基酚示范如何缓解咽痛。']],
-  [[0,'寻找诱因','这一例练习选药。先问什么时候症状最明显。'],
+   [99,'写诊断','都问清楚了。点「诊断与处置」。']],
+  [[0,'寻找诱因','先问什么时候症状最明显。'],
    [1,'追问伴随症状','问清有无发热、喘息或咽部肿胀。'],
-   [2,'听听患者的想法','问她之前尝试过什么，了解用药意愿。'],
-   [5,'对照检查结果','做鼻腔及眼部检查，对照症状和接触史。'],
+   [5,'做查体','做鼻腔及眼部检查，对照症状和接触史。'],
    [3,'用药前核对','从病历查看过敏和用药情况，稍后试用选药手册。'],
    [99,'练习查手册','先判断病名，再在处置计划里选择是否用药。']],
   [[0,'独立接诊','先问是怎么开始的。'],
@@ -3760,16 +3756,16 @@ function coldBookGuide(d){
   </div>`;
 }
 function coldPlan(v){
-  if(!v.tx)return ['选药示范','咽痛明显时可选对乙酰氨基酚。点「开具或续用药物」跟着练习，症状轻也可不开药。','tx:rx'];
+  if(!v.tx)return ['选择处置','她症状轻，休息、补水就能好。选「非药物干预与随访」。','tx:care'];
   if(v.tx==='rx'){
     if(!v.med)return ['查药','点「查手册并选药」，先看对乙酰氨基酚，再比较布洛芬和阿莫西林。','pick'];
     if(!current().tx.includes(v.med))return ['重新选药',coldFeedback(v.med)+' 点药名改选，或改用非药物方案。','pick'];
     if(!has(3))return ['处方核对','点「查阅既往病历」核实过敏和用药记录。','verify'];
     if(!has(2))return ['核对近期用药','点「继续接诊」，在问诊中确认“这两天吃过什么药？”再签字。','close'];
-  }else if(v.tx!=='care')return ['重新考虑','回顾症状和查体，比较「非药物干预与随访」与缓解咽痛的对症药。','tx:rx'];
+  }else if(v.tx!=='care')return ['重新考虑','回顾症状和查体，比较「非药物干预与随访」与缓解咽痛的对症药。','tx:care'];
   const missed=current().key.find(k=>!learned(current(),k,state.visit.seen));
   if(missed!==undefined)return ['补充线索','签字前点「继续接诊」，补查「'+actions(current())[missed][0]+'」。','close'];
-  return ['签字前核对',v.tx==='care'?'症状轻可以先休息、补水。想练习缓解咽痛，改选「开具或续用药物」查看对乙酰氨基酚。':coldFeedback(v.med)+' 确认后签字，提交后不能再改。','sign'];
+  return ['签字前核对',v.tx==='care'?'休息、补水，不好再来。':coldFeedback(v.med)+' 确认后签字，提交后不能再改。','sign'];
 }
 function guidePlan(){
   if(!coaching())return;
@@ -3784,7 +3780,7 @@ function guidePlan(){
     tip=v.draft.trim()?'从搜索结果点选病名，或换个短关键词。确认病名后就可以选处置。':
       ['在「呼吸与五官」的「感冒与咽喉」里找“普通感冒”，或直接输入“感冒”。','试试搜索“鼻炎”，结合诱因和眼部检查选择病名。','回想问诊和检查，选出最能解释主诉的诊断。'][n];
   }else if(coldLesson()){
-    title='再想想线索';tip='对照流涕、咽痛和查体，试着在目录里找「普通感冒」，再练习选药。';
+    title='再想想线索';tip='对照流涕、咽痛和体温，试着在目录里找「普通感冒」。';
   }else if(!v.tx){
     title='选择处置';
     tip=n===1?'要练习查药，请选「开具或续用药物」。也可以选择非药物方案。':'判断是否需要用药或转诊，再选择一项处置。';
@@ -4053,14 +4049,13 @@ const equipment=[
  ['医用冷藏柜','pill',1200,'疫苗、胰岛素和试剂恒温保存，温度自动记录。']
 ];
 const owns=i=>state.perks.includes(i);
-// 每天的基本人数 2 到 4 人：每三天里 2、3、4 各出现一次，顺序打乱。第一天固定 3 人。到达时间在 procedures.js 的 rollDrops。由天数和声望决定，读档不会变。
-
-
 const known=i=>state.unlocked.includes(i);
 const money=n=>'¥'+n;
+// 科目等级越高，这一科诊断正确的诊费越高。下标是等级，每例按接诊时的等级算。
+const levelPay=[0,0,5,10,20,30],levelBonus=h=>levelPay[h.lv??levelOf(trackOf(h.id))];
 const subsidy=()=>15*owns(5)+20*owns(6);
 // 收入只看诊断是否正确，疑难病例另加。
-const income=h=>h.income??(isRight(h)?tierFee[tierOf(h.id)-1]+subsidy()+deepBonus(h.id):missFee)+feeSum(h,1)+feeSum(h,2);
+const income=h=>h.income??(isRight(h)?tierFee[tierOf(h.id)-1]+subsidy()+levelBonus(h)+deepBonus(h.id):missFee)+feeSum(h,1)+feeSum(h,2);
 const newDrugs={aciclovir:[5],'hydrocortisone-for-skin':[5],clotrimazole:[5,7],colchicine:[6],nitrofurantoin:[7],'salbutamol-inhaler':[8],'paracetamol-for-children':[8],
  losartan:[1],enalapril:[1],indapamide:[1],atorvastatin:[1],levothyroxine:[1],tiotropium:[1],hydroxocobalamin:[1,4],'ferrous-fumarate':[1],
  cefalexin:[0],azithromycin:[0],oseltamivir:[0],loratadine:[0,4,5],'budesonide-nasal':[0],famotidine:[0],antacids:[0],'hp-quadruple':[0],macrogol:[0],lactulose:[0],ors:[0],
@@ -4077,17 +4072,31 @@ const dxCourse=[
 for(const [g,,course] of extraDx)dxCourse[g].push(course);
 const dxTrack=new Map(dxGroups.flatMap((g,i)=>g[2].map((n,j)=>[n,dxCourse[i][j]])));
 // 病名要等对应科目学过、经验够到那一档才出现。已经排进今天候诊的病例除外，免得旧存档写不出诊断。
-// 病例和病名在科目几级出现。没列出的都是 1 级。
+// 病的难度，1 基础、2 复杂、3 疑难，决定诊费、声望和经验。没列出的都是 1。
 const tierPlan=[
  [57,59,61,8,17,64,85, 5,22,46,48,82,83,23, 65,97,98,99,100,68,69,87,89,96, 7,53,54, 14,27, 32,70, 34,35,73,90, 74, 43,76],
  [18,62,63,91, 47,49,24,50,51, 6,21,66,67,92,95,103, 9,26,52, 28,77, 71, 36,94, 40, 44,75]
 ];
 cases.forEach((c,i)=>{c.tier=tierPlan[1].includes(i)?3:tierPlan[0].includes(i)?2:1;});
-const dxPlan={2:'细菌性鼻窦炎、口腔念珠菌病、突发性耳聋、眼眶蜂窝织炎、肠梗阻、高血压急症、心力衰竭、尿路感染、睡眠呼吸暂停、场所恐怖症、惊恐发作、单次惊恐发作、严重慢性失眠、躁狂复发、神经性厌食、蜂窝织炎、跟腱断裂、化脓性关节炎、肾结石、急性肾盂肾炎、子宫内膜异位症、急性支气管炎',3:'颈椎病、急性应激障碍、产后情绪低落、短暂精神病性障碍、精神分裂症、妄想障碍、糖尿病周围神经病变、银屑病、腰椎间盘突出、急性阑尾炎、猩红热、单纯性热性惊厥'};
-const dxAt=n=>dxPlan[3].split('、').includes(n)?3:dxPlan[2].split('、').includes(n)?2:1;
-const dxTier=new Map(diagnoses.map(n=>{const own=cases.filter(c=>(lookup(c.dx[0])||c.dx[0])===n).map(c=>c.tier);return [n,own.length?Math.min(...own):dxAt(n)];}));
-const tierOpen=(i,tier)=>known(i)&&tier<=levelOf(i);
-const availableDx=n=>(gearDx[n]==null||owns(gearDx[n]))&&tierOpen(dxTrack.get(n),dxTier.get(n))||(state.line||[]).some(id=>(lookup(cases[id].dx[0])||cases[id].dx[0])===n);
+// 病例在科目几级出现，下标是等级，1 到 5。没列出的都是 1 级：症状直接，最多做一项简单检查。
+// 要做几项检查筛选、容易混淆或要紧的往后放。5 级时这一科的病全部开放。
+const levelPlan=[,,
+ [8,57,59,61, 19,20,69,88, 3,48,83, 7, 27, 70,102, 72,73, 74, 43],
+ [17,64,78,84,101, 86,87,89,96,98, 5,23,46, 9,54, 14, 32, 34,90, 76],
+ [18,62,85, 6,66,92,95,97,99,100, 22,24,49, 26,53, 77, 94, 75],
+ [63,91, 21,67,103, 47,50,51, 52, 28, 71, 36, 40, 44]
+];
+const planLv=(plan,x)=>Math.max(1,plan.findIndex(list=>list?.includes(x)));
+const caseLevel=cases.map((_,i)=>planLv(levelPlan,i)),levelAt=id=>caseLevel[id]||1;
+// 诊费和声望跟得上等级：1 级都按基础算，3 级至少算复杂，4 级起算疑难。
+cases.forEach((c,i)=>{const lv=levelAt(i);c.tier=lv===1?1:lv===2?Math.min(2,c.tier):lv===3?Math.max(2,c.tier):3;});
+// 有对应病例的病名跟着病例开放，其余写在这里。
+const dxPlan=[,,'过敏性结膜炎、霰粒肿、口腔念珠菌病、细菌性鼻窦炎、尿路感染、场所恐怖症、睡眠呼吸暂停、药物戒断、神经性厌食、脓疱疮、细菌性阴道病、急性支气管炎',
+ '突发性耳聋、眼眶蜂窝织炎、肠梗阻、高血压急症、心力衰竭、惊恐发作、单次惊恐发作、严重慢性失眠、躁狂复发、蜂窝织炎、跟腱断裂、化脓性关节炎、肾结石、急性肾盂肾炎、子宫内膜异位症',
+ '颈椎病、急性应激障碍、短暂精神病性障碍、精神分裂症、银屑病、腰椎间盘突出、急性阑尾炎、猩红热','产后情绪低落、妄想障碍、糖尿病周围神经病变、单纯性热性惊厥'].map(s=>s.split('、'));
+const dxLevel=new Map(diagnoses.map(n=>{const own=cases.flatMap((c,i)=>(lookup(c.dx[0])||c.dx[0])===n?[levelAt(i)]:[]);return [n,own.length?Math.min(...own):planLv(dxPlan,n)];}));
+const levelOpen=(i,lv)=>known(i)&&lv<=levelOf(i);
+const availableDx=n=>(gearDx[n]==null||owns(gearDx[n]))&&levelOpen(dxTrack.get(n),dxLevel.get(n))||(state.line||[]).some(id=>(lookup(cases[id].dx[0])||cases[id].dx[0])===n);
 const visibleDrug=d=>availableDrug(d)||(['result','archive'].includes(bookFrom)&&selected===d.id);
 const details=[
  ['流涕、咽痛、轻咳常一起出现。','以咽痛为主，询问发热与吞咽情况。','关注发热、扁桃体渗出和颈部压痛。仅凭外观难确定病原。','发热、咳嗽伴气促时需要考虑肺部感染。','鼻眼痒、阵发喷嚏、清涕常与接触诱因有关。','鼻塞、面部压痛，需要了解病程是否迁延或先好转又加重。'],
@@ -4196,7 +4205,7 @@ function review(h,archived){
   const bars=h.points.map((p,i)=>i===0?`<div class="${right?'hit':'miss'}"><small>诊断</small><b>${right?'✓ 正确':'✗ 有出入'}</b></div>`:`<div><small>${labels[i]}</small><b>${p} / ${max[i]}</b><progress max="${max[i]}" value="${p}"></progress></div>`).join('')+(free&&(h.fast&&!c.probes||c.key.length)?`<div class="${h.full?'hit':''}"><small>${labels[2]}</small><b>${h.fast&&!c.probes?(h.delay?'延误':'及时'):c.key.length-gaps.length+' / '+c.key.length}${h.extra?`　经验 +${h.extra}`:''}</b></div>`:'');
   const notes=[h.danger?(c.probes?'有需要立即转急诊的情况，没有处理，经验大幅减少。':'这是急症，需要立即呼叫 120。处置延误，经验大幅减少。'):'',h.delay?`从坐下到叫救护车用了 ${h.took??'较长'} 分钟。急症超过 ${urgentLimit()} 分钟，或者先做了不必要的检查，都算延误。`:'',h.unsafe?'处方核对遗漏了'+[...[3,...needAsk(c)].filter(k=>!v.seen.includes(k)).map(k=>actions(c)[k][0]),h.needLabs].filter(Boolean).join('、'):'',!h.points[0]?'对照下方依据，重新判断病名。':'',!h.points[1]?'处置不符合本例，复习可选方案。':''].filter(Boolean);
   panel(icon('folder')+(archived?'病历回顾':'接诊复盘'),`<div class="receipt"><div><b>${recordPatient(h)[0]}　·　${c.dx[0]}</b><p>声望 ${addSign(h.delta)}　${h.income!=null?'本例收入 ¥'+h.income:''}</p></div>${h.xp!=null?`<strong>+${h.xp} <small>经验</small></strong>`:`<strong>${h.score} <small>/ 100</small></strong>`}</div>
-  ${h.xp!=null&&!archived?`<div class="xp-list">${xpBar(track)}</div>${riseDue(track)?`<div class="level-up">${icon('star')}<b>${tracks[track].name}经验满了，今晚可以去专科研修</b></div>`:''}`:''}
+  ${h.xp!=null&&!archived?`<div class="xp-list">${xpBar(track)}</div>${h.up?`<div class="level-up">${icon('star')}<b>${tracks[track].name}升到 ${h.up} 级${state.ups?.at(-1)?.fame?`　声望 +${state.ups.at(-1).fame}`:''}</b></div>`:''}${riseDue(track)?`<div class="level-up">${icon('star')}<b>${tracks[track].name}经验满了，今晚可以去专科研修</b></div>`:''}`:''}
   <div class="scores">${bars}</div>
   <div class="compare-record"><section><small>你的记录</small><h3>${renameDx(v.label)||c.dx[v.dx]||'诊断待查'}</h3>${applied==='urgent'?'呼叫 120':planName(applied)||'待查'}</section><section><small>参考判断 · 可选方案</small><h3>${c.dx[0]}</h3>${c.tx.map(planName).join(' / ')}</section></div>
   ${h.gear?.length||h.idle?`<p class="fee-note"><b>检测收入　</b>${(h.gear||[]).map(([g,a,b])=>equipment[g][0]+[a&&' ¥'+a,b&&' 奖励 ¥'+b].filter(Boolean).join(' +')).join('，')}${h.idle?`${h.gear?.length?'。':''}有 ${h.idle} 项检查和病情无关，不收费`:''}</p>`:''}
@@ -4226,14 +4235,15 @@ const addFame=n=>{const before=state.points;state.points=Math.max(0,Math.min(100
 const fameLoss=(tier,danger)=>{const n=danger?6:tier;return state.points<20?Math.ceil(n/2):n;};
 // 名气大了以后，治好常见病涨得慢一些。
 const fameOf=(right,tier,delay,danger)=>right?Math.max(1,tier-Number(!!delay)-Number(state.points>=60)):-fameLoss(tier,danger);
-const fameUp=[0,0,2,3];
+const fameUp=[0,0,1,1,1,2];
 // 晚间结算：最近十例里诊断对了八例以上，再加 1 点。
 const fameStreak=()=>{const last=state.history.slice(-10);return last.length===10&&last.filter(isRight).length>=8?1:0;};
 // 每天来的人数：平均数随声望、进修科目、宣传和活动增加，当天再随机清闲、平常或高发。
 // 平均数按一位患者连看带写 35 到 50 分钟、每天五小时来定。开业到第一次春检（第 24 天）之前每天 3 到 5 人。
 const startDays=24,dayMost=12;
 const courseCount=()=>Math.max(0,state.unlocked.length-1);
-const crowdMean=()=>(2.8+state.points*.032+courseCount()*.15+.4*owns(4)+.4*owns(gearNo.radio)+Number(owns(5))-fewer(state.day))*takeShare()**.4;
+const levelSteps=()=>tracks.reduce((s,_,i)=>s+(known(i)?levelOf(i)-1:0),0);
+const crowdMean=()=>(2.8+state.points*.032+courseCount()*.07+levelSteps()*.02+.4*owns(4)+.4*owns(gearNo.radio)+Number(owns(5))-fewer(state.day))*takeShare()**.4;
 function crowdToday(){
   const early=state.day<startDays,r=Math.random(),busy=state.day>4&&r>.86,mood=busy?1.5:r<.2?.75:1;
   const n=Math.floor(crowdMean()*mood*deedCrowd()+Math.random()),least=picksOf().length?1:early?3:2;
@@ -4245,7 +4255,7 @@ const famePull=(tier,n=state.points)=>{const r=n/100;return [1.5-.95*r,.35+1.15*
 const tierFee=[85,110,150],missFee=40;
 function fameBar(){
   const at=fameRank(),[from,name,text]=fameRanks[at],next=fameRanks[at+1];
-  return `<div class="fame" title="${text}${next?`到 ${next[0]} 是「${next[1]}」。`:''}"><div class="xp"><span>${icon('star')}声望</span><em class="lv${Math.min(3,1+(at>1)+(at>2))}">${name}</em><i class="ticks"><b style="width:${state.points}%"></b>${fameRanks.slice(1).map(r=>`<s style="left:${r[0]}%"></s>`).join('')}</i><small>${state.points} / 100</small></div></div>`;
+  return `<div class="fame" title="${text}${next?`到 ${next[0]} 是「${next[1]}」。`:''}"><div class="xp"><span>${icon('star')}声望</span><em class="lv${[1,1,2,4,5][at]}">${name}</em><i class="ticks"><b style="width:${state.points}%"></b>${fameRanks.slice(1).map(r=>`<s style="left:${r[0]}%"></s>`).join('')}</i><small>${state.points} / 100</small></div></div>`;
 }
 
 </script>
@@ -4286,8 +4296,8 @@ const grants=[300,400,500,600],grantOver=15;
 const grantOf=n=>grants[n]*(gearScore()>=Math.min(gearFull,reviews[n][2]+grantOver)?2:1);
 const payGrant=n=>{state.extra={day:state.day,name:reviews[n][0]+'达标补助',note:'镇卫生院',sum:grantOf(n)};};
 
-/* 专科研修：经验满一级以后，花一点钱研修才能升级。下标是要升到的等级。 */
-const riseFees=[0,0,120,260];
+/* 专科研修：3 级、4 级经验满了以后，花一点钱研修才能升级。下标是要升到的等级。 */
+const riseFees=[0,0,0,0,120,260];
 function riseBtn(i){return riseDue(i)?btn('rise:'+i,`专科研修 ¥${riseFees[levelOf(i)+1]}`,'primary'):'';}
 /* 专科诊牌：科目满级以后可以挂，以后这一科诊断正确，每例多收专科诊费。 */
 const deepFees=[800,1000,1000,1000,900,900,1000,1000,1000],deepPay=30;
@@ -4338,7 +4348,7 @@ function handleEconomy(op,id){
       if(!riseDue(i))return true;
       const lv=levelOf(i)+1,fee=riseFees[lv],name=icon(tracks[i].icon)+tracks[i].name+' · 专科研修';
       if(state.cash<fee){panel(name,`<p>研修要 ¥${fee}，还差 ¥${fee-state.cash}。</p>`,'fund','','office:1');return true;}
-      if(op==='rise'){panel(name,`<p>去县医院跟诊几个晚上，回来升到 ${lv} 级，可以接诊更难的病。</p>${payNote(fee)}`,'fund',btn('riseGo:'+i,'报名','primary'),'office:1');return true;}
+      if(op==='rise'){panel(name,`<p>去县医院跟诊几个晚上，回来升到 ${lv} 级，可以接诊更难的病，每例诊费再高 ¥${levelPay[lv]-levelPay[lv-1]}。</p>${payNote(fee)}`,'fund',btn('riseGo:'+i,'报名','primary'),'office:1');return true;}
       state.cash-=fee;riseUp(i);save();closePanel();career(1);showLevelUp('riseEnd');return true;
     }
     case 'deep':case 'deepGo':{
@@ -4361,33 +4371,43 @@ function handleEconomy(op,id){
 // 诊断决定声望和收入（声望的算法在 fame.js）；处置影响经验；线索不齐不扣，问全了略有加成。
 // 首班三位：普通感冒、过敏性鼻炎、急性胃肠炎。
 const firstLine=()=>[0,4,16];
-// 每科升到 1、2、3 级要的经验。全科、慢病、精神心理的病例多，要的经验也多，其余科目少一些。
-const xpSteps=i=>i?i<3?[0,140,390]:[0,95,270]:[0,170,480];
+// 每科升到 1 至 5 级要的经验。全科、慢病、精神心理的病例多，要的经验也多，其余科目少一些。
+const xpSteps=i=>i?i<3?[0,55,140,250,390]:[0,40,95,175,270]:[0,70,170,310,480];
 const xpBase=[20,30,40];
 // 进修新科目要先在这些科目里攒够经验：[科目, 经验]
 const courseNeeds=[[],[[0,60]],[[0,60]],[[2,80]],[[1,80],[3,80]],[[0,60]],[[0,60]],[[0,60]],[[0,80]]];
 const xpOf=i=>state.xp?.[i]||0;
-// 经验攒满一级就停，付费专科研修以后才升级、继续累积，最高 3 级。state.caps 记每科已经研修到几级。
+// 升到 3 级是自动的。3 级和 4 级经验攒满以后会停住，付费专科研修才能升 4 级、5 级。state.caps 记每科最高能到几级。
+const freeLevel=3,topLevel=5;
 const rawLevel=i=>xpSteps(i).filter(n=>xpOf(i)>=n).length;
 function capOf(i){
-  // 旧存档没有这一项，按现有经验算，等级不变。
-  if(!state.caps)state.caps=tracks.map((_,k)=>rawLevel(k));
-  return state.caps[i]||1;
+  // 旧存档按现有经验算，已经攒够的不用补交研修费。
+  if(!state.caps||state.capV!==5){state.caps=tracks.map((_,k)=>Math.max(freeLevel,rawLevel(k)));state.capV=5;}
+  return state.caps[i]||freeLevel;
 }
 const levelOf=i=>Math.min(rawLevel(i),capOf(i));
-const riseDue=i=>known(i)&&!practiceSave&&levelOf(i)<3&&xpOf(i)>=xpSteps(i)[levelOf(i)];
+const riseDue=i=>known(i)&&!practiceSave&&levelOf(i)>=freeLevel&&levelOf(i)<topLevel&&xpOf(i)>=xpSteps(i)[levelOf(i)];
+// 看诊的变化和主线的进度分三段：1、2 级是入门，3、4 级是熟练，5 级是精通。
+const stageOf=i=>[1,1,1,2,2,3][levelOf(i)];
+// 同一种病的各种来法几级出现：换个说法的 1 级就有，用药要避开或病名不同的 2 级，禁忌更隐蔽的 3 级，藏着隐情的 4 级，最难的 5 级。
+const variantLevel=v=>v?.lv===3?5:v?.lv===2?(v.probe?4:3):!v||v.look&&!v.dx?1:2;
 const tierOf=id=>cases[id].tier;
 const needAsk=c=>c.need||(mustAsk(c.source??cases.indexOf(c))?[1,2]:[]);
 const isRight=h=>h.right??!!(h.points[0]||h.fast);
 function gainXp(i,n){
-  const top=xpSteps(i)[levelOf(i)]??Infinity;
+  const open=openNow(),before=levelOf(i),top=xpSteps(i)[capOf(i)]??Infinity;
   state.xp??=[];state.xp[i]=Math.max(xpOf(i),Math.min(top,xpOf(i)+n));
+  const now=levelOf(i);
+  for(let lv=before+1;lv<=now;lv++)noteUp(i,lv,open);
+  return now>before?now:0;
+}
+function noteUp(i,lv,open){
+  const fame=addFame(fameUp[lv]||0);
+  (state.ups??=[]).push({track:i,lv,fame,...levelNews(i,lv,open)});
 }
 function riseUp(i){
   const open=openNow(),lv=levelOf(i)+1;
-  capOf(i);state.caps[i]=lv;
-  const fame=addFame(fameUp[lv]||0);
-  (state.ups??=[]).push({track:i,lv,fame,...levelNews(i,lv,open)});
+  capOf(i);state.caps[i]=lv;noteUp(i,lv,open);
 }
 // 旧存档没有经验，按以往接诊折算一次。
 function backfillXp(){
@@ -4400,15 +4420,15 @@ function backfillXp(){
 // 旧存档按老的 80、220 点升级。换成新的经验条时，等级和这一级里的进度都不变。
 function migrateXp(s){
   if(!s||s.xpV===2)return;
-  s.xpV=2;const old=[0,80,220];
+  s.xpV=2;const old=[0,80,220],steps=i=>i?i<3?[0,140,390]:[0,95,270]:[0,170,480];
   s.xp=(s.xp||[]).map((n,i)=>{
-    n=n||0;const to=xpSteps(i),lv=old.filter(x=>n>=x).length;
+    n=n||0;const to=steps(i),lv=old.filter(x=>n>=x).length;
     return lv===3?to[2]+n-old[2]:Math.min(to[lv]-1,Math.round(to[lv-1]+(n-old[lv-1])/(old[lv]-old[lv-1])*(to[lv]-to[lv-1])));
   });
 }
 function xpBar(i,extra=''){
   const n=xpOf(i),lv=levelOf(i),to=xpSteps(i)[lv];
-  return `<div class="xp" title="${tracks[i].name}经验 ${n}"><span>${icon(tracks[i].icon)}${tracks[i].name}</span><em class="lv${lv}">${lv} 级</em><i><b style="width:${to?Math.min(100,Math.round(100*n/to)):100}%"></b></i><small>${riseDue(i)?'已满，待研修':to?n+' / '+to:n+' · 已满级'}${extra}</small></div>`;
+  return `<div class="xp" title="${tracks[i].name}经验 ${n}"><span>${icon(tracks[i].icon)}${tracks[i].name}</span><em class="lv${lv}">${lv} 级</em><i><b style="width:${to?Math.min(100,Math.round(100*n/to)):100}%"></b></i><small>${riseDue(i)?'已满，待研修':to?n+' / '+to:n+' · 已精通'}${extra}</small></div>`;
 }
 const needsOf=i=>courseNeeds[i].filter(([t,n])=>xpOf(t)<n);
 
@@ -4416,25 +4436,27 @@ const needsOf=i=>courseNeeds[i].filter(([t,n])=>xpOf(t)<n);
 const shownBy={29:{1:[5]},30:{1:[5]},32:{1:[5]},33:{1:[5],2:[5]},35:{1:[5],2:[5]},37:{1:[5]},39:{0:[5]},41:{0:[5],1:[5]},43:{1:[5]},56:{0:[5]},57:{0:[5],1:[5,6]},58:{0:[5],1:[5]},62:{1:[5]},64:{1:[5]},69:{1:[5]},70:{0:[5]},71:{0:[5],1:[5]},73:{0:[5],2:[5]},75:{0:[5],1:[5]},84:{1:[5],2:[5]},85:{1:[5],2:[5]},87:{0:[6],1:[6]},89:{0:[5]},90:{1:[5]},92:{1:[5]},93:{1:[5]},94:{1:[5]},102:{1:[5]},31:{0:[5]}};
 const learned=(c,k,seen)=>seen.includes(k)||(shownBy[c.source??cases.indexOf(c)]?.[k]||[]).some(x=>seen.includes(x));
 
-// 抽一位患者：已学科目的病例都可能来。没见过、很久没见的更容易抽到，偶尔会来一个超出当前水平的。
+// 抽一位患者：已学科目的病例都可能来。没见过、很久没见的更容易抽到。
 // 基础病症来得多一些。精神心理和精神科用药算作一类，同一天不扎堆。
 const mindCase=id=>[2,3].includes(trackOf(id))||[12,13,14].includes(id);
 // 明天接哪些科：state.picks 为空时都接。只接几科时，这几科的患者变多，但总人数会少，
 // 总人数按选中科目所占比例的 0.4 次方减少（fame.js 的 crowdMean）。这两天刚看过的病不来，免得天天遇到同一种。
+// 等级越高的科目，上门的患者越多。
+const levelPull=i=>1+.15*(levelOf(i)-1);
 const picksOf=()=>(state.picks||[]).filter(known);
 const takes=i=>!picksOf().length||picksOf().includes(i);
 function takeShare(){
   if(!picksOf().length)return 1;
-  const pull=i=>tracks[i].ids.filter(id=>tierOpen(i,tierOf(id))&&gearReady(id)).length*(i===0?1.4:[2,3].includes(i)?.75:1),open=tracks.map((_,i)=>i).filter(known),sum=list=>list.reduce((s,i)=>s+pull(i),0);
+  const pull=i=>tracks[i].ids.filter(id=>levelOpen(i,levelAt(id))&&gearReady(id)).length*(i===0?1.4:[2,3].includes(i)?.75:1)*levelPull(i),open=tracks.map((_,i)=>i).filter(known),sum=list=>list.reduce((s,i)=>s+pull(i),0);
   return Math.max(.05,Math.min(1,sum(open.filter(takes))/Math.max(1,sum(open))));
 }
 function drawCase(line){
   const last=new Map(),faces=new Set(line.map(id=>cases[id].p));state.history.forEach(h=>last.set(h.id,h.day));
   const all=tracks.flatMap((t,i)=>known(i)?t.ids.map(id=>{
-    const over=tierOf(id)-levelOf(i),gap=last.has(id)?state.day-last.get(id):99,fresh=gap>=99?6:Math.min(4,.02+gap*gap/12);
+    const gap=last.has(id)?state.day-last.get(id):99,fresh=gap>=99?6:Math.min(4,.02+gap*gap/12);
     // 不让同一天挤满同一科。全科基础刚开始只来容易分辨的病。
     const same=line.filter(x=>trackOf(x)===i||mindCase(x)&&mindCase(id)).length;
-    return [id,(!tierOpen(i,tierOf(id))||!gearReady(id)?0:over===1?fresh*.3:fresh)*(i===0?1.4:mindCase(id)?.75:1)*gearPull(id)*seasonPull(id)*famePull(tierOf(id))/(1+(i===0?1.4:2)*same)];
+    return [id,(levelOpen(i,levelAt(id))&&gearReady(id)?fresh:0)*levelPull(i)*(i===0?1.4:mindCase(id)?.75:1)*gearPull(id)*seasonPull(id)*famePull(tierOf(id))/(1+(i===0?1.4:2)*same)];
   }):[]).filter(([id,w])=>w>0&&!line.includes(id));
   const own=all.filter(([id])=>takes(trackOf(id))),rested=picksOf().length?own.filter(([id])=>!(state.day-last.get(id)<2)):own;
   // 选中的科目今天没有新的病可来时，不再来人。开门的第一位总要有。
@@ -7015,7 +7037,7 @@ function mainState(s=state){
 }
 const mainDay=(day=calendarDay())=>day-mainState().base+1;
 const mainDate=d=>mainState().base+d-1;
-const levelUps=()=>tracks.reduce((s,_,i)=>s+levelOf(i)-1,0);
+const levelUps=()=>tracks.reduce((s,_,i)=>s+stageOf(i)-1,0);
 const reviewPass=n=>gearScore()>=reviews[n][2];
 const chapterId=n=>n===9&&taleOf('zhao4')&&stories['main-c9b']?'c9b':'c'+n;
 const chapterDone=n=>mainDone('c'+n)||n===9&&mainDone('c9b');
@@ -7217,7 +7239,7 @@ function showLabs(tab=labTab){
   const rows=tab===3?
     (c.child?['<p>没有适合孩子的量表。</p>']:[...scaleIds.filter(scaleFits).map(id=>{const s=psyScales[id],r=state.visit.sheets?.[id];
       return `<button type="button" class="lab-row ${r?.total!=null?'done':''}" data-do="scale:${id}"><span><b>${s.name}</b>${s.tag}</span><small>${r?.total!=null?`✓ ${r.total} 分`:s.items.length+' 项 · '+minutesOf(scaleKey(id))+' 分钟 ›'}</small></button>`;})]):
-    // 2 级以后按名称排，不把本例要做的检查摆在最前面。
+    // 3 级以后按名称排，不把本例要做的检查摆在最前面。
     [...c.tests.flatMap(([name],i)=>tabOf(name)===tab?[[6+i,name]]:[]),...labCatalog.flatMap((l,i)=>l[2]===tab&&labOffered(l)?[[100+i,l[1]]]:[])]
       .sort((a,b)=>hardCase(c)?a[1].localeCompare(b[1],'zh-CN'):0).map(x=>row(...x));
   panel(icon('lab')+'辅助检查',`<div class="town-strip">现在 ${clock(state.now)}　17:00 关门<b>候诊 ${state.line.length-1-index()} 人</b></div><nav class="range-tabs" aria-label="检查分类">${labTabs.map(([n,img],i)=>!labTabOpen(i)?'':`<button type="button" data-do="labs:${i}" aria-pressed="${i===tab}">${icon(img)}${n}</button>`).join('')}</nav>
@@ -7255,7 +7277,7 @@ const parentDodges=['这个我得想想……','平时不是我一个人带，�
 
 // 同一种病里会改变处置的情况。字段会盖在原病例上，ask / brief / more 按下标替换。
 const variants={
- 0:[{lv:1,ask:{2:'今天早上喝了一包复方感冒药，成分没看，药袋子还在兜里。以前没有过敏。'},brief:{2:'早上服过复方感冒药，含对乙酰氨基酚'},tx:['care','ibuprofen-for-adults'],why:'病程短，有接触史，咽部轻度充血，抗原和血象正常，支持普通感冒。复方感冒药里常含对乙酰氨基酚，再单独开一份会重复用药。'}],
+ 0:[{lv:1,ask:{2:'今天早上喝了一包复方感冒药，成分没看，药袋子还在兜里。以前没有过敏。'},brief:{2:'早上服过复方感冒药，含对乙酰氨基酚'},tx:['care','ibuprofen-for-adults'],why:'病程短，有接触史，只有低热，支持普通感冒。复方感冒药里常含对乙酰氨基酚，再单独开一份会重复用药。'}],
  3:[{lv:2,ask:{1:'……想过。也想过要怎么做。这两天晚上最难熬。姐姐在外面等我，她还不知道。'},brief:{1:'有自杀想法和具体打算，近两晚加重',6:'PHQ-9 17 分，第 9 项 2 分'},more:{7:['有时候觉得，我不在了大家都轻松。……您能帮我跟姐姐说吗？','有自杀想法和打算，同意告诉姐姐']},
   sheet:[3,3,2,2,2,2,1,0,2],reports:{0:['PHQ-9 · 近两周','症状总分|17 / 27','第 9 项|2 / 3 ↑']},tests:{0:'总分 17 分，第 9 项不为 0，要立即当面追问安全。'},tx:['urgent'],quick:[6],advice:'不让患者独处，联系姐姐陪同，立即转急诊精神科评估',
   why:'症状符合重性抑郁障碍，更要紧的是已经有自杀想法和具体打算。此时先保证安全：有人陪着，告诉能帮忙的家人，立即转急诊，不是开了药约下周再来。'}],
@@ -7299,7 +7321,7 @@ function dealMods(id,say,age=baseOf(id)[2]){
   const c=cases[id],lv=levelOf(trackOf(id)),m={say},urgent=c.tx[0]==='urgent';
   const psychotic=/精神病|精神分裂|躁狂/.test(c.dx[0]);
   // 会改变处置的变体偶尔出现，换个来法的更常见，先挑还没见过的。
-  const all=(variants[id]||[]).flatMap((v,i)=>v.lv<=lv&&inSeason(v)&&(!v.dx||availableDx(v.dx[0]))?[[i,!!v.look]]:[]),open=all.filter(v=>!variants[id][v[0]].probe),deep=all.filter(v=>variants[id][v[0]].probe),met=new Set(state.history.filter(h=>h.id===id).map(h=>h.mods?.variant));
+  const all=(variants[id]||[]).flatMap((v,i)=>variantLevel(v)<=lv&&inSeason(v)&&(!v.dx||availableDx(v.dx[0]))?[[i,!!v.look]]:[]),open=all.filter(v=>!variants[id][v[0]].probe),deep=all.filter(v=>variants[id][v[0]].probe),met=new Set(state.history.filter(h=>h.id===id).map(h=>h.mods?.variant));
   // 只差时长的来法，精神科三回里约有一回。
   const twins=open.filter(v=>variants[id][v[0]].dx);
   // 当季的说法先挑没听过的。
@@ -7313,7 +7335,7 @@ function dealMods(id,say,age=baseOf(id)[2]){
   const bag=shuffle([vague&&!m.main&&'vague',!grave&&!psychotic&&names.length&&!/网上|上网|手机上|测试|会不会|是不是/.test(m.say)&&Math.random()<.4&&'trap',!grave&&!toned&&'dodge',!grave&&!toned&&!psychotic&&c.mood!=='low'&&!c.child&&'chat'].filter(Boolean));
   if(variants[id]?.[m.variant]?.dx||variants[id]?.[m.variant]?.probe)m.reply=variants[id][m.variant].reply;
   else if(variants[id]?.[m.variant]?.look)m.reply=variants[id][m.variant].reply||(c.child?null:pickOne(plainThanks));
-  const count=[[0,1,1],[1,2,2],[2,2,3]][lv-1];
+  const count=[[0],[0,1,1],[1,1,2],[1,2,2],[2,2,3]][lv-1];
   const take=bag.slice(0,pickOne(count));
   if(take.includes('vague'))[m.main,m.say]=vague;
   if(take.includes('trap'))m.say+=trapSay(pickOne(names),c.child);
@@ -7328,7 +7350,7 @@ function dealMods(id,say,age=baseOf(id)[2]){
 
 </script>
 <script>
-// 科目升到 2 级以后的看诊：报告只写结果，体检常带出无关的小异常，开药前要看肝肾功能。
+// 科目升到 3 级以后的看诊：报告只写结果，体检常带出无关的小异常，开药前要看肝肾功能。
 // 新情况第一次出现时，周岚提醒一句，以后不再重复。状态：state.tips。每项检查做一次就有结果，没有需要重做的步骤。
 const hardCase=c=>!!c.hard;
 function tipOnce(key,title,text){
@@ -7355,7 +7377,7 @@ labCatalog.push(
  ['iop','眼压测量',1,'非接触眼压计',()=>['右眼|15 mmHg|10–21','左眼|14 mmHg|10–21'],/眼压/,'eye'],
  ['ebv','EB 病毒抗体',0,'血清',()=>['VCA-IgM|阴性|阴性','VCA-IgG|阳性','EBNA-IgG|阳性'],/EB 病毒/,'gland']
 );
-// 检查跟着科目开放，数字是需要学过的科目，任意一科即可。2 级才出现的写在 labLate。
+// 检查跟着科目开放，数字是需要学过的科目，任意一科即可。全科 2 级才出现的写在 labLate。
 Object.assign(labNeeds,{glucose:[1,4],lipid:[1,4],thyroid:[1,2],ferritin:[1],b12:[1,4],uric:[6],hcg:[7],stand:[1,3],sono:[1,7],bone:[6],troponin:[1],bnp:[1],ddimer:[1],ck:[1,4],spiro:[1],psa:[7],koh:[5]});
 const labLate=new Set(['strep','hp','fob','turn','vision']);
 // 有设备才能做的检查。
@@ -7389,7 +7411,7 @@ const strays=[
  ['crp',c=>({'超敏 C 反应蛋白':'4.2 mg/L ↑'}),'C 反应蛋白略高，没有特异性'],
  ['thyroid',c=>({TSH:'6.3 mIU/L ↑'}),'TSH 略高、FT4 正常，两三个月后复查，不急着用药']
 ];
-// 同一种病里新增的变体，2 级起出现。
+// 同一种病里新增的变体，出现的等级见 growth.js 的 variantLevel。
 (variants[60]??=[]).push({lv:2,ask:{0:'今天中午才开始的，突然发冷，一量三十九度。浑身酸，头疼，走路都飘。'},brief:{0:'突发高热、全身酸痛，起病约 5 小时',6:'甲流、乙流、新冠抗原均阴性'},
  reports:{0:['抗原检测 · 鼻拭子','甲型流感|阴性|阴性','乙型流感|阴性|阴性','新冠病毒|阴性|阴性']},tests:{0:'均为阴性。起病时间短，阴性不能排除。'},
  why:'突发高热、全身酸痛，同事两天前确诊流感，临床上仍首先考虑流感。起病才几个小时，病毒量低，抗原可能是假阴性，不能单凭一次阴性就排除，症状持续可以次日复测。退热补液为主，抗生素无效。'});
@@ -7401,7 +7423,7 @@ const strays=[
 /* 抽取：在 dealMods 之后加上去，存进 cast.mods */
 function hardenMods(id,m){
   const c=cases[id],track=trackOf(id);
-  if(!state.day||levelOf(track)<2)return m;
+  if(!state.day||stageOf(track)<2)return m;
   m.hard=true;
   const x=variants[id]?.[m.variant],urgent=(x?.tx||c.tx)[0]==='urgent';
   if(c.child)return m;
@@ -8001,7 +8023,7 @@ Object.assign(layName,{传染性单核细胞增多症:'接吻病',消化性溃�
 
 </script>
 <script>
-// 带隐情的来法：开场平常，要紧的事只在回答里露个头，接着追问才说出来。科目 2 级起出现。
+// 带隐情的来法：开场平常，要紧的事只在回答里露个头，接着追问才说出来。科目 4 级起出现。
 // probe：[问过哪一条才出现, 问诊分类, 问题, 回答, 要点]，编号接在原有补充问诊之后，后一条可以接在前一条上。
 // miss 是漏问时复盘里的说明，later 是漏问时晚间账单上的后续。涉及自伤只写有没有想法和打算，以及怎么保证安全，不写方式。
 // 只能往变体末尾追加，这个文件要排在其他追加变体的文件之后。
@@ -8491,7 +8513,8 @@ const checksOf=()=>current().examRows||examRows[caseId()];
 function benchKit(k){
   if(k===4&&owns(1))return {title:'多参数监护仪 · 生命体征',icon:'heart',face:'monitor',steps:['血压测量'],help:['袖带、血氧夹和体温探头都接好了，按「血压测量」。']};
   if(k===4&&owns(gearNo.cuff))return {title:'电子血压计 · 生命体征',icon:'heart',face:'cuff',steps:['电源','开始'],help:['袖带绑在上臂，和心脏同高。先按电源。','请患者别说话、别动，按「开始」。']};
-  if(k===4)return {title:'汞柱血压计 · 生命体征',icon:'heart',steps:['夹腋下体温计','绑紧袖带','放好听诊器','充气','缓慢放气','数一分钟脉搏','夹上血氧夹'],
+  // 第一天的第一位只按一下，整套体征依次量完，后面的患者再一步步来。
+  if(k===4)return {title:'汞柱血压计 · 生命体征',icon:'heart',auto:firstShift()&&!index()?'开始测量':'',steps:['夹腋下体温计','绑紧袖带','放好听诊器','充气','缓慢放气','数一分钟脉搏','夹上血氧夹'],
     help:['患者静坐五分钟后，把体温计夹在腋下。','袖带绑在裸露的上臂，和心脏同高。','听诊器放在肘窝内侧，贴住肱动脉。','连按气囊，打到听不见脉搏音以后再高一点。','一点一点放气，记下脉搏音出现和消失的读数。','手指搭在手腕上，看着表数满一分钟。','夹住食指，等数值稳定后记录。']};
   // 电子听诊器：按一下，各处依次查完。
   const auto=k===5&&owns(7)?'开始':'',once=['按「开始」，结果会自动记录。'];
@@ -8560,7 +8583,7 @@ const hasScale=id=>!!fixedSheets[id];
 const checkupIds=[78,79];
 function dropIn(){
   const last=id=>state.history.findLast(h=>h.id===id)?.day??-99;
-  const ready=checkupIds.filter(id=>known(trackOf(id))&&takes(trackOf(id))&&state.day-last(id)>5&&!state.line.some(x=>cases[x].p===cases[id].p)).sort((a,b)=>last(a)-last(b));
+  const ready=checkupIds.filter(id=>levelOpen(trackOf(id),levelAt(id))&&takes(trackOf(id))&&state.day-last(id)>5&&!state.line.some(x=>cases[x].p===cases[id].p)).sort((a,b)=>last(a)-last(b));
   return ready.length&&Math.random()<.3?ready[0]:drawCase(state.line);
 }
 function procedureRoute(op,id){
@@ -9476,10 +9499,10 @@ function catRoute(op,id){
 </script>
 <script>
 // 升级画面：科目升级时记进 state.ups，看完复盘点「下一位」或结算后点「经营诊所」时放出来。考试通过也用同一个彩头。
-// 每科这一级新开放的内容，按病例和诊断的难度算，不受当天候诊名单影响。
+// 每科这一级新开放的内容，按病例和诊断开放的等级算，不受当天候诊名单影响。
 function levelNews(i,lv,before){
   const now=openNow(),fresh=k=>now[k].filter(x=>!before[k].includes(x));
-  return {dx:diagnoses.filter(n=>dxTrack.get(n)===i&&dxTier.get(n)===lv&&(gearDx[n]==null||owns(gearDx[n]))),lab:fresh(1),scale:fresh(2)};
+  return {dx:diagnoses.filter(n=>dxTrack.get(n)===i&&dxLevel.get(n)===lv&&(gearDx[n]==null||owns(gearDx[n]))),lab:fresh(1),scale:fresh(2)};
 }
 const news=(img,name,list)=>list.length?`<section class="news-row">${icon(img)}<div><b>${name}</b><p>${list.map(x=>`<span>${x}</span>`).join('')}</p></div></section>`:'';
 // 光芒、彩纸和徽章。彩纸的位置按编号排，不用随机数，重画时不会跳。
@@ -9490,12 +9513,11 @@ function cheerTop(img,title,sub){
 }
 function showLevelUp(next){
   const {track:i,lv,dx,lab,scale,fame}=state.ups[0],t=tracks[i],to=xpSteps(i)[lv];
-  const hides=lv===2&&Object.keys(hidden).some(id=>trackOf(+id)===i);
-  const changes=lv===2?['检查报告只写结果，要自己判断',...(hides?['有的患者不会一次说全，要顺着话追问']:[])]:[];
+  const hides=lv===4&&Object.keys(hidden).some(id=>trackOf(+id)===i);
+  const changes=[`这一科每例诊费 +¥${levelPay[lv]-levelPay[lv-1]}`,'这一科的患者更多',...(lv===3?['检查报告只写结果，要自己判断']:[]),...(hides?['有的患者不会一次说全，要顺着话追问']:[])];
   panel(icon('star')+'科目升级',`${cheerTop(t.icon,t.name,`<span class="lv-old">${lv-1} 级</span><i>›</i><span class="lv-new">${lv} 级</span>`)}
-    <div class="xp cheer-xp"><i><b style="width:${to?Math.round(100*xpOf(i)/to):100}%"></b></i><small>${to?`经验 ${xpOf(i)} / ${to}`:`经验 ${xpOf(i)}，已满级`}${fame?`　声望 +${fame}`:''}</small></div>
-    <div class="news">${news('folder','新诊断',dx)}${news('lab','新检查',lab)}${news('ask','新量表',scale)}${news('people','患者的变化',changes)}
-    ${dx.length||lab.length||scale.length||changes.length?'':news('heart','这一科',['诊断和检查已经全部开放'])}</div>
+    <div class="xp cheer-xp"><i><b style="width:${to?Math.round(100*xpOf(i)/to):100}%"></b></i><small>${to?`经验 ${xpOf(i)} / ${to}`:`经验 ${xpOf(i)}，已精通`}${fame?`　声望 +${fame}`:''}</small></div>
+    <div class="news">${news('folder','新诊断',dx)}${news('lab','新检查',lab)}${news('ask','新量表',scale)}${news('people','看诊的变化',changes)}${lv===topLevel?news('heart','已经精通',['这一科的病症全部开放']):''}</div>
     ${state.cat&&!practiceSave?`<div class="cheer-cat">${catPic(state.cat.kind,1)}<span>${state.cat.name}也替你高兴。</span></div>`:''}`,'cheer','<span></span>'+btn('cheered:'+next,'继续 ›','primary'));
   dialog.querySelector('.exit')?.remove();
   play('fanfare');
@@ -9889,7 +9911,7 @@ function guideTarget(){
   if(dialog.classList.contains('procedure')){
     const el=q('.spot')||q('.pad:enabled'),done=q('[data-do="benchDone"].primary:enabled');
     if(done)return {el:done,open:[done],title:'看结果',tip:'看清楚结果，再点这个按钮离开。'};
-    return el&&!dialog.classList.contains('ambulance-panel')&&{el,open:[q('.device')],title:'动手检查',tip:'点标出来的位置，做完每一步。'};
+    return el&&!dialog.classList.contains('ambulance-panel')&&{el,open:[q('.device')],title:'动手检查',tip:benchKit(bench.k).auto?'点标出来的位置，会依次量完。':'点标出来的位置，做完每一步。'};
   }
   if(dialog.classList.contains('book-modal')){
     if(bookFrom!=='diagnose')return null;
@@ -10015,13 +10037,13 @@ function devValues(){
   const num=(id,name,value)=>`<label>${name}<input id="${id}" type="number" inputmode="numeric" min="0" value="${value}"></label>`;
   return devRow('资金与声望',num('devCash','资金',state.cash)+num('devPoints','声望',state.points)+devBtn('devSet','改成这个数')+devBtn('devRich','资金加 10000'))
    +devRow(`声望档位<small>${fameRanks[fameRank()][1]}</small>`,fameRanks.map(([n,name])=>devBtn('devFame:'+n,`${n} ${name}`,fameRanks[fameRank()][0]===n)).join('')+devBtn('devFame:100','100'))
-   +devRow('全部科目',devBtn('devAll:0','都没学')+devBtn('devAll:1','全部 1 级')+devBtn('devAll:2','全部 2 级')+devBtn('devAll:3','全部 3 级'))
-   +tracks.map((t,i)=>devRow(`${t.name}<small>经验 ${xpOf(i)}</small>`,(i?devBtn(`devLv:${i}-0`,'没学',!known(i)):'')+[1,2,3].map(n=>devBtn(`devLv:${i}-${n}`,n+' 级',known(i)&&levelOf(i)===n)).join('')+(known(i)&&levelOf(i)<3?devBtn('devNear:'+i,'差 1 点满'):''))).join('')
+   +devRow('全部科目',devBtn('devAll:0','都没学')+[1,2,3,4,5].map(n=>devBtn('devAll:'+n,'全部 '+n+' 级')).join(''))
+   +tracks.map((t,i)=>devRow(`${t.name}<small>经验 ${xpOf(i)}</small>`,(i?devBtn(`devLv:${i}-0`,'没学',!known(i)):'')+[1,2,3,4,5].map(n=>devBtn(`devLv:${i}-${n}`,n+' 级',known(i)&&levelOf(i)===n)).join('')+(known(i)&&levelOf(i)<topLevel?devBtn('devNear:'+i,'差 1 点满'):''))).join('')
    +devRow(`器材<small>配置分 ${gearScore()} / ${gearFull}</small>`,devBtn('devGear:all','全部置办')+devBtn('devGear:none','全部清空'))
    +shelfTabs.slice(0,5).map(([name,,ids])=>devRow(name,ids.map(i=>devBtn('devGear:'+i,equipment[i][0],owns(i))).join(''))).join('')
    +devRow('小猫',devBtn('devCat',state.nest?'收走猫窝和小猫':'放好猫窝',!!state.nest));
 }
-const devCap=(i,lv)=>{capOf(i);state.caps[i]=lv;};
+const devCap=(i,lv)=>{capOf(i);state.caps[i]=Math.max(freeLevel,lv);};
 function devLevel(i,lv){
   if(!lv){if(i)state.unlocked=state.unlocked.filter(x=>x!==i);state.xp[i]=0;return;}
   if(!known(i))state.unlocked.push(i);
@@ -10096,9 +10118,9 @@ function devPatients(){
   const c=cases[devCase],list=variants[devCase]||[];
   const row=(v,name,tags,text)=>`<article class="dev-way"><div><b>${name}</b>${tags.map(t=>`<em>${t}</em>`).join('')}<p>${text}</p></div>${devBtn(`devSee:${devCase}-${v}`,'马上看')}${devBtn(`devAdd:${devCase}-${v}`,'排到最后')}</article>`;
   return `<div class="dev-cases"><section><input id="devFind" type="search" maxlength="20" placeholder="搜索编号、病名、主诉、隐情" value="${devFind.replace(/[&"<]/g,'')}" aria-label="搜索病例"><div id="devList" data-keep>${devCaseList()}</div></section>
-   <section data-keep><h3>${devCase+1}　${c.dx[0]}</h3><p class="dev-tip">${tracks[trackOf(devCase)].name}，${tierOf(devCase)} 级病例。选中后会自动开放需要的科目和器材。</p>
+   <section data-keep><h3>${devCase+1}　${c.dx[0]}</h3><p class="dev-tip">${tracks[trackOf(devCase)].name}，${levelAt(devCase)} 级开放。选中后会自动开放需要的科目和器材。</p>
    ${row('x','随机',[],'和平时一样抽')}${row(-1,'原本的来法',c.tx[0]==='urgent'?['急症']:[],c.main)}
-   ${list.map((v,i)=>row(i,'来法 '+(i+1),[v.probe?'隐情':'',v.tx?.[0]==='urgent'?'急症':v.tx?'处置不同':'',v.dx&&v.dx[0]!==c.dx[0]?v.dx[0]:''].filter(Boolean),`${v.main||c.main}<small>平时 ${v.lv||1} 级起出现</small>`)).join('')}</section></div>`;
+   ${list.map((v,i)=>row(i,'来法 '+(i+1),[v.probe?'隐情':'',v.tx?.[0]==='urgent'?'急症':v.tx?'处置不同':'',v.dx&&v.dx[0]!==c.dx[0]?v.dx[0]:''].filter(Boolean),`${v.main||c.main}<small>平时 ${Math.max(levelAt(devCase),variantLevel(v))} 级起出现</small>`)).join('')}</section></div>`;
 }
 // 开放这位患者用得上的科目、等级和器材。
 function devOpen(id,c=cases[id],lv=1){
@@ -10109,10 +10131,10 @@ function devOpen(id,c=cases[id],lv=1){
   const name=lookup(c.dx[0])||c.dx[0],t=dxTrack.get(name);
   if(t==null||availableDx(name))return;
   if(!known(t))state.unlocked.push(t);
-  while(!availableDx(name)&&levelOf(t)<3){const lv=levelOf(t)+1;state.xp[t]=Math.max(xpOf(t),xpSteps(t)[lv-1]);devCap(t,lv);}
+  while(!availableDx(name)&&levelOf(t)<topLevel){const lv=levelOf(t)+1;state.xp[t]=Math.max(xpOf(t),xpSteps(t)[lv-1]);devCap(t,lv);}
 }
 function devCast(id,v){
-  devOpen(id,variants[id]?.[v]?.dx?variants[id][v]:cases[id],variants[id]?.[v]?.lv||1);
+  devOpen(id,variants[id]?.[v]?.dx?variants[id][v]:cases[id],Math.max(levelAt(id),variantLevel(variants[id]?.[v])));
   devPick=v==='x'?null:{id,v:+v};
   try{
     const c=cases[id],m=state.day?null:dealMods(id,c.say);
@@ -10173,7 +10195,7 @@ function devStories(){
    +'<p class="dev-tip">下面各段看完会回到现在的画面。选过的话和来访记录会留在开发存档里。</p>'
    +by.map(([n,list])=>devRow(`${n[0]}<small>${n[1]}</small>`,list.map(k=>devBtn('devTale:'+k,`${/^\d+$/.test(k)?`第 ${k} 天　`:''}${stories[k][1]}`,!!taleOf(k)||!!taleOf(+k))).join(''))).join('')
    +devRow('节日<small>跳到当天早上</small>',festivals.map((f,i)=>devBtn('devFest:'+i,f.name)).join(''))
-   +devRow('升级画面<small>会真的升到这一级</small>',tracks.map((t,i)=>[2,3].map(n=>devBtn(`devUp:${i}-${n}`,`${t.name} ${n} 级`)).join('')).join(''))
+   +devRow('升级画面<small>会真的升到这一级</small>',tracks.map((t,i)=>[2,3,4,5].map(n=>devBtn(`devUp:${i}-${n}`,`${t.name} ${n} 级`)).join('')).join(''))
    +devRow('新设备画面<small>会先看完今天的患者</small>',Object.keys(gearAway).map(i=>devBtn('devShow:'+i,equipment[i][0])).join(''))
    +devRow('入科考试<small>会先看完今天的患者</small>',tracks.map((t,i)=>i?devBtn('devExam:'+i,t.name):'').join(''));
 }
@@ -10382,7 +10404,7 @@ function actions(c){
   if(c.source===caseId()&&state.visit){
     state.visit.seen.forEach(k=>{const lab=labFor(k);if(lab){const x=labResult(lab);a[k]=[x.name,x.rows.map(r=>r.split('|').slice(0,2).join(' ')).join('，')+'。'+x.note];}});
     scaleIds.forEach((id,i)=>{const text=sheetText(id);if(!text)return;if(fixedSheets[caseId()]?.[0]===id)a[6]=[a[6][0],text];else a[200+i]=[psyScales[id].name+' '+psyScales[id].tag,text];});
-    // 2 级以后只写结果，不附解释。
+    // 3 级以后只写结果，不附解释。
     state.visit.seen.forEach(k=>{if(k>=5&&k<200&&a[k]&&!isAsk(k)&&c.hard&&!(k===6&&hasScale(caseId())))a[k]=[a[k][0],rowLine(k)+'。'];});
   }
   return a;
@@ -10571,7 +10593,7 @@ function planStep(v){
     <section class="order-row"><h3>诊断</h3><div><div class="locked-label"><b>${v.label}</b>${btn('editDx','修改','text-btn')}</div>${specPicker(v)}</div></section>
     ${timePicker(v)}
     <section class="order-row"><h3>处置</h3><div><div class="grid">${Object.keys(planHints).map(key=>btn('tx:'+key,`<b>${plans[key]}</b><small>${planHints[key]}</small>`,'option '+(v.tx===key?'picked':''))).join('')}</div>
-    ${coldLesson()?`<div class="plan-tip cold-tip">${v.tx==='rx'&&d?(c.tx.includes(d.id)?coldFeedback(d.id):'点药名可返回手册比较。'):v.tx==='rx'?'点下方按钮查看对乙酰氨基酚，比较三种药后再决定。':'咽痛轻可先休息、补水。想练习选药，点「开具或续用药物」查看对乙酰氨基酚。'}</div>`:''}</div></section>
+    ${coldLesson()?`<div class="plan-tip cold-tip">${v.tx==='rx'&&d?(c.tx.includes(d.id)?coldFeedback(d.id):'点药名可返回手册比较。'):v.tx==='rx'?'点下方按钮查看对乙酰氨基酚，比较三种药后再决定。':'咽痛轻，先休息、补水就好。'}</div>`:''}</div></section>
     ${v.tx==='rx'?`<section class="order-row"><h3>用药</h3><div>${btn('pick',`<span>${icon('pill')}${d?`<b>${d.cn}</b>${saleTag(d)}<small>${d.en}</small>`:'<b>查手册并选药</b>'}</span><i>${d?'换药':'打开'} ›</i>`,'drug-pick')}${rxCheck(d)}</div></section>`:''}
   </div>`;
 }
@@ -10603,7 +10625,7 @@ function sign(){
   const h={id:caseId(),person:patient(),face:castOf()?.face,reply:castOf()?.mods?.reply||castOf()?.reply,intro:castOf()?.intro,mods:modsOf(castOf()),manner:castOf()?.manner,v,day:state.day,...result,right,delta,took:elapsed(),over:(v.began||0)>=closing};
   if(v.tx==='rx')h.needLabs=rxNames(rxMissing(c,v.med,v));
   const fees=gearFees(c,v,right);h.gear=fees.list;h.idle=fees.idle;
-  h.income=income(h);h.extra=result.full?Math.max(2,Math.round(xpBase[tier-1]*.1)):0;h.xp=Math.round(xpBase[tier-1]*result.score/100)+h.extra+bonusOf(v,c);const had=xpOf(track);gainXp(track,h.xp);h.xp=xpOf(track)-had;
+  h.income=income(h);h.extra=result.full?Math.max(2,Math.round(xpBase[tier-1]*.1)):0;h.xp=Math.round(xpBase[tier-1]*result.score/100)+h.extra+bonusOf(v,c);const had=xpOf(track);h.lv=levelOf(track);h.up=gainXp(track,h.xp);h.xp=xpOf(track)-had;
   state.history.push(h);state.phase='result';state.now+=recordTime();letIn();
   render();resultPanel(h);
   play('stamp');play(right?'right':'wrong');

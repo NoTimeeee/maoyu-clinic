@@ -83,7 +83,7 @@ function actions(c){
   if(c.source===caseId()&&state.visit){
     state.visit.seen.forEach(k=>{const lab=labFor(k);if(lab){const x=labResult(lab);a[k]=[x.name,x.rows.map(r=>r.split('|').slice(0,2).join(' ')).join('，')+'。'+x.note];}});
     scaleIds.forEach((id,i)=>{const text=sheetText(id);if(!text)return;if(fixedSheets[caseId()]?.[0]===id)a[6]=[a[6][0],text];else a[200+i]=[psyScales[id].name+' '+psyScales[id].tag,text];});
-    // 2 级以后只写结果，不附解释。
+    // 3 级以后只写结果，不附解释。
     state.visit.seen.forEach(k=>{if(k>=5&&k<200&&a[k]&&!isAsk(k)&&c.hard&&!(k===6&&hasScale(caseId())))a[k]=[a[k][0],rowLine(k)+'。'];});
   }
   return a;
@@ -272,7 +272,7 @@ function planStep(v){
     <section class="order-row"><h3>诊断</h3><div><div class="locked-label"><b>${v.label}</b>${btn('editDx','修改','text-btn')}</div>${specPicker(v)}</div></section>
     ${timePicker(v)}
     <section class="order-row"><h3>处置</h3><div><div class="grid">${Object.keys(planHints).map(key=>btn('tx:'+key,`<b>${plans[key]}</b><small>${planHints[key]}</small>`,'option '+(v.tx===key?'picked':''))).join('')}</div>
-    ${coldLesson()?`<div class="plan-tip cold-tip">${v.tx==='rx'&&d?(c.tx.includes(d.id)?coldFeedback(d.id):'点药名可返回手册比较。'):v.tx==='rx'?'点下方按钮查看对乙酰氨基酚，比较三种药后再决定。':'咽痛轻可先休息、补水。想练习选药，点「开具或续用药物」查看对乙酰氨基酚。'}</div>`:''}</div></section>
+    ${coldLesson()?`<div class="plan-tip cold-tip">${v.tx==='rx'&&d?(c.tx.includes(d.id)?coldFeedback(d.id):'点药名可返回手册比较。'):v.tx==='rx'?'点下方按钮查看对乙酰氨基酚，比较三种药后再决定。':'咽痛轻，先休息、补水就好。'}</div>`:''}</div></section>
     ${v.tx==='rx'?`<section class="order-row"><h3>用药</h3><div>${btn('pick',`<span>${icon('pill')}${d?`<b>${d.cn}</b>${saleTag(d)}<small>${d.en}</small>`:'<b>查手册并选药</b>'}</span><i>${d?'换药':'打开'} ›</i>`,'drug-pick')}${rxCheck(d)}</div></section>`:''}
   </div>`;
 }
@@ -304,7 +304,7 @@ function sign(){
   const h={id:caseId(),person:patient(),face:castOf()?.face,reply:castOf()?.mods?.reply||castOf()?.reply,intro:castOf()?.intro,mods:modsOf(castOf()),manner:castOf()?.manner,v,day:state.day,...result,right,delta,took:elapsed(),over:(v.began||0)>=closing};
   if(v.tx==='rx')h.needLabs=rxNames(rxMissing(c,v.med,v));
   const fees=gearFees(c,v,right);h.gear=fees.list;h.idle=fees.idle;
-  h.income=income(h);h.extra=result.full?Math.max(2,Math.round(xpBase[tier-1]*.1)):0;h.xp=Math.round(xpBase[tier-1]*result.score/100)+h.extra+bonusOf(v,c);const had=xpOf(track);gainXp(track,h.xp);h.xp=xpOf(track)-had;
+  h.income=income(h);h.extra=result.full?Math.max(2,Math.round(xpBase[tier-1]*.1)):0;h.xp=Math.round(xpBase[tier-1]*result.score/100)+h.extra+bonusOf(v,c);const had=xpOf(track);h.lv=levelOf(track);h.up=gainXp(track,h.xp);h.xp=xpOf(track)-had;
   state.history.push(h);state.phase='result';state.now+=recordTime();letIn();
   render();resultPanel(h);
   play('stamp');play(right?'right':'wrong');

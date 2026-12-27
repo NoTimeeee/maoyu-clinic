@@ -24,14 +24,13 @@ const equipment=[
  ['医用冷藏柜','pill',1200,'疫苗、胰岛素和试剂恒温保存，温度自动记录。']
 ];
 const owns=i=>state.perks.includes(i);
-// 每天的基本人数 2 到 4 人：每三天里 2、3、4 各出现一次，顺序打乱。第一天固定 3 人。到达时间在 procedures.js 的 rollDrops。由天数和声望决定，读档不会变。
-
-
 const known=i=>state.unlocked.includes(i);
 const money=n=>'¥'+n;
+// 科目等级越高，这一科诊断正确的诊费越高。下标是等级，每例按接诊时的等级算。
+const levelPay=[0,0,5,10,20,30],levelBonus=h=>levelPay[h.lv??levelOf(trackOf(h.id))];
 const subsidy=()=>15*owns(5)+20*owns(6);
 // 收入只看诊断是否正确，疑难病例另加。
-const income=h=>h.income??(isRight(h)?tierFee[tierOf(h.id)-1]+subsidy()+deepBonus(h.id):missFee)+feeSum(h,1)+feeSum(h,2);
+const income=h=>h.income??(isRight(h)?tierFee[tierOf(h.id)-1]+subsidy()+levelBonus(h)+deepBonus(h.id):missFee)+feeSum(h,1)+feeSum(h,2);
 const newDrugs={aciclovir:[5],'hydrocortisone-for-skin':[5],clotrimazole:[5,7],colchicine:[6],nitrofurantoin:[7],'salbutamol-inhaler':[8],'paracetamol-for-children':[8],
  losartan:[1],enalapril:[1],indapamide:[1],atorvastatin:[1],levothyroxine:[1],tiotropium:[1],hydroxocobalamin:[1,4],'ferrous-fumarate':[1],
  cefalexin:[0],azithromycin:[0],oseltamivir:[0],loratadine:[0,4,5],'budesonide-nasal':[0],famotidine:[0],antacids:[0],'hp-quadruple':[0],macrogol:[0],lactulose:[0],ors:[0],
@@ -48,17 +47,31 @@ const dxCourse=[
 for(const [g,,course] of extraDx)dxCourse[g].push(course);
 const dxTrack=new Map(dxGroups.flatMap((g,i)=>g[2].map((n,j)=>[n,dxCourse[i][j]])));
 // 病名要等对应科目学过、经验够到那一档才出现。已经排进今天候诊的病例除外，免得旧存档写不出诊断。
-// 病例和病名在科目几级出现。没列出的都是 1 级。
+// 病的难度，1 基础、2 复杂、3 疑难，决定诊费、声望和经验。没列出的都是 1。
 const tierPlan=[
  [57,59,61,8,17,64,85, 5,22,46,48,82,83,23, 65,97,98,99,100,68,69,87,89,96, 7,53,54, 14,27, 32,70, 34,35,73,90, 74, 43,76],
  [18,62,63,91, 47,49,24,50,51, 6,21,66,67,92,95,103, 9,26,52, 28,77, 71, 36,94, 40, 44,75]
 ];
 cases.forEach((c,i)=>{c.tier=tierPlan[1].includes(i)?3:tierPlan[0].includes(i)?2:1;});
-const dxPlan={2:'细菌性鼻窦炎、口腔念珠菌病、突发性耳聋、眼眶蜂窝织炎、肠梗阻、高血压急症、心力衰竭、尿路感染、睡眠呼吸暂停、场所恐怖症、惊恐发作、单次惊恐发作、严重慢性失眠、躁狂复发、神经性厌食、蜂窝织炎、跟腱断裂、化脓性关节炎、肾结石、急性肾盂肾炎、子宫内膜异位症、急性支气管炎',3:'颈椎病、急性应激障碍、产后情绪低落、短暂精神病性障碍、精神分裂症、妄想障碍、糖尿病周围神经病变、银屑病、腰椎间盘突出、急性阑尾炎、猩红热、单纯性热性惊厥'};
-const dxAt=n=>dxPlan[3].split('、').includes(n)?3:dxPlan[2].split('、').includes(n)?2:1;
-const dxTier=new Map(diagnoses.map(n=>{const own=cases.filter(c=>(lookup(c.dx[0])||c.dx[0])===n).map(c=>c.tier);return [n,own.length?Math.min(...own):dxAt(n)];}));
-const tierOpen=(i,tier)=>known(i)&&tier<=levelOf(i);
-const availableDx=n=>(gearDx[n]==null||owns(gearDx[n]))&&tierOpen(dxTrack.get(n),dxTier.get(n))||(state.line||[]).some(id=>(lookup(cases[id].dx[0])||cases[id].dx[0])===n);
+// 病例在科目几级出现，下标是等级，1 到 5。没列出的都是 1 级：症状直接，最多做一项简单检查。
+// 要做几项检查筛选、容易混淆或要紧的往后放。5 级时这一科的病全部开放。
+const levelPlan=[,,
+ [8,57,59,61, 19,20,69,88, 3,48,83, 7, 27, 70,102, 72,73, 74, 43],
+ [17,64,78,84,101, 86,87,89,96,98, 5,23,46, 9,54, 14, 32, 34,90, 76],
+ [18,62,85, 6,66,92,95,97,99,100, 22,24,49, 26,53, 77, 94, 75],
+ [63,91, 21,67,103, 47,50,51, 52, 28, 71, 36, 40, 44]
+];
+const planLv=(plan,x)=>Math.max(1,plan.findIndex(list=>list?.includes(x)));
+const caseLevel=cases.map((_,i)=>planLv(levelPlan,i)),levelAt=id=>caseLevel[id]||1;
+// 诊费和声望跟得上等级：1 级都按基础算，3 级至少算复杂，4 级起算疑难。
+cases.forEach((c,i)=>{const lv=levelAt(i);c.tier=lv===1?1:lv===2?Math.min(2,c.tier):lv===3?Math.max(2,c.tier):3;});
+// 有对应病例的病名跟着病例开放，其余写在这里。
+const dxPlan=[,,'过敏性结膜炎、霰粒肿、口腔念珠菌病、细菌性鼻窦炎、尿路感染、场所恐怖症、睡眠呼吸暂停、药物戒断、神经性厌食、脓疱疮、细菌性阴道病、急性支气管炎',
+ '突发性耳聋、眼眶蜂窝织炎、肠梗阻、高血压急症、心力衰竭、惊恐发作、单次惊恐发作、严重慢性失眠、躁狂复发、蜂窝织炎、跟腱断裂、化脓性关节炎、肾结石、急性肾盂肾炎、子宫内膜异位症',
+ '颈椎病、急性应激障碍、短暂精神病性障碍、精神分裂症、银屑病、腰椎间盘突出、急性阑尾炎、猩红热','产后情绪低落、妄想障碍、糖尿病周围神经病变、单纯性热性惊厥'].map(s=>s.split('、'));
+const dxLevel=new Map(diagnoses.map(n=>{const own=cases.flatMap((c,i)=>(lookup(c.dx[0])||c.dx[0])===n?[levelAt(i)]:[]);return [n,own.length?Math.min(...own):planLv(dxPlan,n)];}));
+const levelOpen=(i,lv)=>known(i)&&lv<=levelOf(i);
+const availableDx=n=>(gearDx[n]==null||owns(gearDx[n]))&&levelOpen(dxTrack.get(n),dxLevel.get(n))||(state.line||[]).some(id=>(lookup(cases[id].dx[0])||cases[id].dx[0])===n);
 const visibleDrug=d=>availableDrug(d)||(['result','archive'].includes(bookFrom)&&selected===d.id);
 const details=[
  ['流涕、咽痛、轻咳常一起出现。','以咽痛为主，询问发热与吞咽情况。','关注发热、扁桃体渗出和颈部压痛。仅凭外观难确定病原。','发热、咳嗽伴气促时需要考虑肺部感染。','鼻眼痒、阵发喷嚏、清涕常与接触诱因有关。','鼻塞、面部压痛，需要了解病程是否迁延或先好转又加重。'],
@@ -167,7 +180,7 @@ function review(h,archived){
   const bars=h.points.map((p,i)=>i===0?`<div class="${right?'hit':'miss'}"><small>诊断</small><b>${right?'✓ 正确':'✗ 有出入'}</b></div>`:`<div><small>${labels[i]}</small><b>${p} / ${max[i]}</b><progress max="${max[i]}" value="${p}"></progress></div>`).join('')+(free&&(h.fast&&!c.probes||c.key.length)?`<div class="${h.full?'hit':''}"><small>${labels[2]}</small><b>${h.fast&&!c.probes?(h.delay?'延误':'及时'):c.key.length-gaps.length+' / '+c.key.length}${h.extra?`　经验 +${h.extra}`:''}</b></div>`:'');
   const notes=[h.danger?(c.probes?'有需要立即转急诊的情况，没有处理，经验大幅减少。':'这是急症，需要立即呼叫 120。处置延误，经验大幅减少。'):'',h.delay?`从坐下到叫救护车用了 ${h.took??'较长'} 分钟。急症超过 ${urgentLimit()} 分钟，或者先做了不必要的检查，都算延误。`:'',h.unsafe?'处方核对遗漏了'+[...[3,...needAsk(c)].filter(k=>!v.seen.includes(k)).map(k=>actions(c)[k][0]),h.needLabs].filter(Boolean).join('、'):'',!h.points[0]?'对照下方依据，重新判断病名。':'',!h.points[1]?'处置不符合本例，复习可选方案。':''].filter(Boolean);
   panel(icon('folder')+(archived?'病历回顾':'接诊复盘'),`<div class="receipt"><div><b>${recordPatient(h)[0]}　·　${c.dx[0]}</b><p>声望 ${addSign(h.delta)}　${h.income!=null?'本例收入 ¥'+h.income:''}</p></div>${h.xp!=null?`<strong>+${h.xp} <small>经验</small></strong>`:`<strong>${h.score} <small>/ 100</small></strong>`}</div>
-  ${h.xp!=null&&!archived?`<div class="xp-list">${xpBar(track)}</div>${riseDue(track)?`<div class="level-up">${icon('star')}<b>${tracks[track].name}经验满了，今晚可以去专科研修</b></div>`:''}`:''}
+  ${h.xp!=null&&!archived?`<div class="xp-list">${xpBar(track)}</div>${h.up?`<div class="level-up">${icon('star')}<b>${tracks[track].name}升到 ${h.up} 级${state.ups?.at(-1)?.fame?`　声望 +${state.ups.at(-1).fame}`:''}</b></div>`:''}${riseDue(track)?`<div class="level-up">${icon('star')}<b>${tracks[track].name}经验满了，今晚可以去专科研修</b></div>`:''}`:''}
   <div class="scores">${bars}</div>
   <div class="compare-record"><section><small>你的记录</small><h3>${renameDx(v.label)||c.dx[v.dx]||'诊断待查'}</h3>${applied==='urgent'?'呼叫 120':planName(applied)||'待查'}</section><section><small>参考判断 · 可选方案</small><h3>${c.dx[0]}</h3>${c.tx.map(planName).join(' / ')}</section></div>
   ${h.gear?.length||h.idle?`<p class="fee-note"><b>检测收入　</b>${(h.gear||[]).map(([g,a,b])=>equipment[g][0]+[a&&' ¥'+a,b&&' 奖励 ¥'+b].filter(Boolean).join(' +')).join('，')}${h.idle?`${h.gear?.length?'。':''}有 ${h.idle} 项检查和病情无关，不收费`:''}</p>`:''}

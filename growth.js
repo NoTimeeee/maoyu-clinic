@@ -2,33 +2,43 @@
 // 诊断决定声望和收入（声望的算法在 fame.js）；处置影响经验；线索不齐不扣，问全了略有加成。
 // 首班三位：普通感冒、过敏性鼻炎、急性胃肠炎。
 const firstLine=()=>[0,4,16];
-// 每科升到 1、2、3 级要的经验。全科、慢病、精神心理的病例多，要的经验也多，其余科目少一些。
-const xpSteps=i=>i?i<3?[0,140,390]:[0,95,270]:[0,170,480];
+// 每科升到 1 至 5 级要的经验。全科、慢病、精神心理的病例多，要的经验也多，其余科目少一些。
+const xpSteps=i=>i?i<3?[0,55,140,250,390]:[0,40,95,175,270]:[0,70,170,310,480];
 const xpBase=[20,30,40];
 // 进修新科目要先在这些科目里攒够经验：[科目, 经验]
 const courseNeeds=[[],[[0,60]],[[0,60]],[[2,80]],[[1,80],[3,80]],[[0,60]],[[0,60]],[[0,60]],[[0,80]]];
 const xpOf=i=>state.xp?.[i]||0;
-// 经验攒满一级就停，付费专科研修以后才升级、继续累积，最高 3 级。state.caps 记每科已经研修到几级。
+// 升到 3 级是自动的。3 级和 4 级经验攒满以后会停住，付费专科研修才能升 4 级、5 级。state.caps 记每科最高能到几级。
+const freeLevel=3,topLevel=5;
 const rawLevel=i=>xpSteps(i).filter(n=>xpOf(i)>=n).length;
 function capOf(i){
-  // 旧存档没有这一项，按现有经验算，等级不变。
-  if(!state.caps)state.caps=tracks.map((_,k)=>rawLevel(k));
-  return state.caps[i]||1;
+  // 旧存档按现有经验算，已经攒够的不用补交研修费。
+  if(!state.caps||state.capV!==5){state.caps=tracks.map((_,k)=>Math.max(freeLevel,rawLevel(k)));state.capV=5;}
+  return state.caps[i]||freeLevel;
 }
 const levelOf=i=>Math.min(rawLevel(i),capOf(i));
-const riseDue=i=>known(i)&&!practiceSave&&levelOf(i)<3&&xpOf(i)>=xpSteps(i)[levelOf(i)];
+const riseDue=i=>known(i)&&!practiceSave&&levelOf(i)>=freeLevel&&levelOf(i)<topLevel&&xpOf(i)>=xpSteps(i)[levelOf(i)];
+// 看诊的变化和主线的进度分三段：1、2 级是入门，3、4 级是熟练，5 级是精通。
+const stageOf=i=>[1,1,1,2,2,3][levelOf(i)];
+// 同一种病的各种来法几级出现：换个说法的 1 级就有，用药要避开或病名不同的 2 级，禁忌更隐蔽的 3 级，藏着隐情的 4 级，最难的 5 级。
+const variantLevel=v=>v?.lv===3?5:v?.lv===2?(v.probe?4:3):!v||v.look&&!v.dx?1:2;
 const tierOf=id=>cases[id].tier;
 const needAsk=c=>c.need||(mustAsk(c.source??cases.indexOf(c))?[1,2]:[]);
 const isRight=h=>h.right??!!(h.points[0]||h.fast);
 function gainXp(i,n){
-  const top=xpSteps(i)[levelOf(i)]??Infinity;
+  const open=openNow(),before=levelOf(i),top=xpSteps(i)[capOf(i)]??Infinity;
   state.xp??=[];state.xp[i]=Math.max(xpOf(i),Math.min(top,xpOf(i)+n));
+  const now=levelOf(i);
+  for(let lv=before+1;lv<=now;lv++)noteUp(i,lv,open);
+  return now>before?now:0;
+}
+function noteUp(i,lv,open){
+  const fame=addFame(fameUp[lv]||0);
+  (state.ups??=[]).push({track:i,lv,fame,...levelNews(i,lv,open)});
 }
 function riseUp(i){
   const open=openNow(),lv=levelOf(i)+1;
-  capOf(i);state.caps[i]=lv;
-  const fame=addFame(fameUp[lv]||0);
-  (state.ups??=[]).push({track:i,lv,fame,...levelNews(i,lv,open)});
+  capOf(i);state.caps[i]=lv;noteUp(i,lv,open);
 }
 // 旧存档没有经验，按以往接诊折算一次。
 function backfillXp(){
@@ -41,15 +51,15 @@ function backfillXp(){
 // 旧存档按老的 80、220 点升级。换成新的经验条时，等级和这一级里的进度都不变。
 function migrateXp(s){
   if(!s||s.xpV===2)return;
-  s.xpV=2;const old=[0,80,220];
+  s.xpV=2;const old=[0,80,220],steps=i=>i?i<3?[0,140,390]:[0,95,270]:[0,170,480];
   s.xp=(s.xp||[]).map((n,i)=>{
-    n=n||0;const to=xpSteps(i),lv=old.filter(x=>n>=x).length;
+    n=n||0;const to=steps(i),lv=old.filter(x=>n>=x).length;
     return lv===3?to[2]+n-old[2]:Math.min(to[lv]-1,Math.round(to[lv-1]+(n-old[lv-1])/(old[lv]-old[lv-1])*(to[lv]-to[lv-1])));
   });
 }
 function xpBar(i,extra=''){
   const n=xpOf(i),lv=levelOf(i),to=xpSteps(i)[lv];
-  return `<div class="xp" title="${tracks[i].name}经验 ${n}"><span>${icon(tracks[i].icon)}${tracks[i].name}</span><em class="lv${lv}">${lv} 级</em><i><b style="width:${to?Math.min(100,Math.round(100*n/to)):100}%"></b></i><small>${riseDue(i)?'已满，待研修':to?n+' / '+to:n+' · 已满级'}${extra}</small></div>`;
+  return `<div class="xp" title="${tracks[i].name}经验 ${n}"><span>${icon(tracks[i].icon)}${tracks[i].name}</span><em class="lv${lv}">${lv} 级</em><i><b style="width:${to?Math.min(100,Math.round(100*n/to)):100}%"></b></i><small>${riseDue(i)?'已满，待研修':to?n+' / '+to:n+' · 已精通'}${extra}</small></div>`;
 }
 const needsOf=i=>courseNeeds[i].filter(([t,n])=>xpOf(t)<n);
 
@@ -57,25 +67,27 @@ const needsOf=i=>courseNeeds[i].filter(([t,n])=>xpOf(t)<n);
 const shownBy={29:{1:[5]},30:{1:[5]},32:{1:[5]},33:{1:[5],2:[5]},35:{1:[5],2:[5]},37:{1:[5]},39:{0:[5]},41:{0:[5],1:[5]},43:{1:[5]},56:{0:[5]},57:{0:[5],1:[5,6]},58:{0:[5],1:[5]},62:{1:[5]},64:{1:[5]},69:{1:[5]},70:{0:[5]},71:{0:[5],1:[5]},73:{0:[5],2:[5]},75:{0:[5],1:[5]},84:{1:[5],2:[5]},85:{1:[5],2:[5]},87:{0:[6],1:[6]},89:{0:[5]},90:{1:[5]},92:{1:[5]},93:{1:[5]},94:{1:[5]},102:{1:[5]},31:{0:[5]}};
 const learned=(c,k,seen)=>seen.includes(k)||(shownBy[c.source??cases.indexOf(c)]?.[k]||[]).some(x=>seen.includes(x));
 
-// 抽一位患者：已学科目的病例都可能来。没见过、很久没见的更容易抽到，偶尔会来一个超出当前水平的。
+// 抽一位患者：已学科目的病例都可能来。没见过、很久没见的更容易抽到。
 // 基础病症来得多一些。精神心理和精神科用药算作一类，同一天不扎堆。
 const mindCase=id=>[2,3].includes(trackOf(id))||[12,13,14].includes(id);
 // 明天接哪些科：state.picks 为空时都接。只接几科时，这几科的患者变多，但总人数会少，
 // 总人数按选中科目所占比例的 0.4 次方减少（fame.js 的 crowdMean）。这两天刚看过的病不来，免得天天遇到同一种。
+// 等级越高的科目，上门的患者越多。
+const levelPull=i=>1+.15*(levelOf(i)-1);
 const picksOf=()=>(state.picks||[]).filter(known);
 const takes=i=>!picksOf().length||picksOf().includes(i);
 function takeShare(){
   if(!picksOf().length)return 1;
-  const pull=i=>tracks[i].ids.filter(id=>tierOpen(i,tierOf(id))&&gearReady(id)).length*(i===0?1.4:[2,3].includes(i)?.75:1),open=tracks.map((_,i)=>i).filter(known),sum=list=>list.reduce((s,i)=>s+pull(i),0);
+  const pull=i=>tracks[i].ids.filter(id=>levelOpen(i,levelAt(id))&&gearReady(id)).length*(i===0?1.4:[2,3].includes(i)?.75:1)*levelPull(i),open=tracks.map((_,i)=>i).filter(known),sum=list=>list.reduce((s,i)=>s+pull(i),0);
   return Math.max(.05,Math.min(1,sum(open.filter(takes))/Math.max(1,sum(open))));
 }
 function drawCase(line){
   const last=new Map(),faces=new Set(line.map(id=>cases[id].p));state.history.forEach(h=>last.set(h.id,h.day));
   const all=tracks.flatMap((t,i)=>known(i)?t.ids.map(id=>{
-    const over=tierOf(id)-levelOf(i),gap=last.has(id)?state.day-last.get(id):99,fresh=gap>=99?6:Math.min(4,.02+gap*gap/12);
+    const gap=last.has(id)?state.day-last.get(id):99,fresh=gap>=99?6:Math.min(4,.02+gap*gap/12);
     // 不让同一天挤满同一科。全科基础刚开始只来容易分辨的病。
     const same=line.filter(x=>trackOf(x)===i||mindCase(x)&&mindCase(id)).length;
-    return [id,(!tierOpen(i,tierOf(id))||!gearReady(id)?0:over===1?fresh*.3:fresh)*(i===0?1.4:mindCase(id)?.75:1)*gearPull(id)*seasonPull(id)*famePull(tierOf(id))/(1+(i===0?1.4:2)*same)];
+    return [id,(levelOpen(i,levelAt(id))&&gearReady(id)?fresh:0)*levelPull(i)*(i===0?1.4:mindCase(id)?.75:1)*gearPull(id)*seasonPull(id)*famePull(tierOf(id))/(1+(i===0?1.4:2)*same)];
   }):[]).filter(([id,w])=>w>0&&!line.includes(id));
   const own=all.filter(([id])=>takes(trackOf(id))),rested=picksOf().length?own.filter(([id])=>!(state.day-last.get(id)<2)):own;
   // 选中的科目今天没有新的病可来时，不再来人。开门的第一位总要有。

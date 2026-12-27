@@ -13,14 +13,15 @@ const addFame=n=>{const before=state.points;state.points=Math.max(0,Math.min(100
 const fameLoss=(tier,danger)=>{const n=danger?6:tier;return state.points<20?Math.ceil(n/2):n;};
 // 名气大了以后，治好常见病涨得慢一些。
 const fameOf=(right,tier,delay,danger)=>right?Math.max(1,tier-Number(!!delay)-Number(state.points>=60)):-fameLoss(tier,danger);
-const fameUp=[0,0,2,3];
+const fameUp=[0,0,1,1,1,2];
 // 晚间结算：最近十例里诊断对了八例以上，再加 1 点。
 const fameStreak=()=>{const last=state.history.slice(-10);return last.length===10&&last.filter(isRight).length>=8?1:0;};
 // 每天来的人数：平均数随声望、进修科目、宣传和活动增加，当天再随机清闲、平常或高发。
 // 平均数按一位患者连看带写 35 到 50 分钟、每天五小时来定。开业到第一次春检（第 24 天）之前每天 3 到 5 人。
 const startDays=24,dayMost=12;
 const courseCount=()=>Math.max(0,state.unlocked.length-1);
-const crowdMean=()=>(2.8+state.points*.032+courseCount()*.15+.4*owns(4)+.4*owns(gearNo.radio)+Number(owns(5))-fewer(state.day))*takeShare()**.4;
+const levelSteps=()=>tracks.reduce((s,_,i)=>s+(known(i)?levelOf(i)-1:0),0);
+const crowdMean=()=>(2.8+state.points*.032+courseCount()*.07+levelSteps()*.02+.4*owns(4)+.4*owns(gearNo.radio)+Number(owns(5))-fewer(state.day))*takeShare()**.4;
 function crowdToday(){
   const early=state.day<startDays,r=Math.random(),busy=state.day>4&&r>.86,mood=busy?1.5:r<.2?.75:1;
   const n=Math.floor(crowdMean()*mood*deedCrowd()+Math.random()),least=picksOf().length?1:early?3:2;
@@ -32,5 +33,5 @@ const famePull=(tier,n=state.points)=>{const r=n/100;return [1.5-.95*r,.35+1.15*
 const tierFee=[85,110,150],missFee=40;
 function fameBar(){
   const at=fameRank(),[from,name,text]=fameRanks[at],next=fameRanks[at+1];
-  return `<div class="fame" title="${text}${next?`到 ${next[0]} 是「${next[1]}」。`:''}"><div class="xp"><span>${icon('star')}声望</span><em class="lv${Math.min(3,1+(at>1)+(at>2))}">${name}</em><i class="ticks"><b style="width:${state.points}%"></b>${fameRanks.slice(1).map(r=>`<s style="left:${r[0]}%"></s>`).join('')}</i><small>${state.points} / 100</small></div></div>`;
+  return `<div class="fame" title="${text}${next?`到 ${next[0]} 是「${next[1]}」。`:''}"><div class="xp"><span>${icon('star')}声望</span><em class="lv${[1,1,2,4,5][at]}">${name}</em><i class="ticks"><b style="width:${state.points}%"></b>${fameRanks.slice(1).map(r=>`<s style="left:${r[0]}%"></s>`).join('')}</i><small>${state.points} / 100</small></div></div>`;
 }

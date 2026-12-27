@@ -1,4 +1,4 @@
-// 科目升到 2 级以后的看诊：报告只写结果，体检常带出无关的小异常，开药前要看肝肾功能。
+// 科目升到 3 级以后的看诊：报告只写结果，体检常带出无关的小异常，开药前要看肝肾功能。
 // 新情况第一次出现时，周岚提醒一句，以后不再重复。状态：state.tips。每项检查做一次就有结果，没有需要重做的步骤。
 const hardCase=c=>!!c.hard;
 function tipOnce(key,title,text){
@@ -25,7 +25,7 @@ labCatalog.push(
  ['iop','眼压测量',1,'非接触眼压计',()=>['右眼|15 mmHg|10–21','左眼|14 mmHg|10–21'],/眼压/,'eye'],
  ['ebv','EB 病毒抗体',0,'血清',()=>['VCA-IgM|阴性|阴性','VCA-IgG|阳性','EBNA-IgG|阳性'],/EB 病毒/,'gland']
 );
-// 检查跟着科目开放，数字是需要学过的科目，任意一科即可。2 级才出现的写在 labLate。
+// 检查跟着科目开放，数字是需要学过的科目，任意一科即可。全科 2 级才出现的写在 labLate。
 Object.assign(labNeeds,{glucose:[1,4],lipid:[1,4],thyroid:[1,2],ferritin:[1],b12:[1,4],uric:[6],hcg:[7],stand:[1,3],sono:[1,7],bone:[6],troponin:[1],bnp:[1],ddimer:[1],ck:[1,4],spiro:[1],psa:[7],koh:[5]});
 const labLate=new Set(['strep','hp','fob','turn','vision']);
 // 有设备才能做的检查。
@@ -59,7 +59,7 @@ const strays=[
  ['crp',c=>({'超敏 C 反应蛋白':'4.2 mg/L ↑'}),'C 反应蛋白略高，没有特异性'],
  ['thyroid',c=>({TSH:'6.3 mIU/L ↑'}),'TSH 略高、FT4 正常，两三个月后复查，不急着用药']
 ];
-// 同一种病里新增的变体，2 级起出现。
+// 同一种病里新增的变体，出现的等级见 growth.js 的 variantLevel。
 (variants[60]??=[]).push({lv:2,ask:{0:'今天中午才开始的，突然发冷，一量三十九度。浑身酸，头疼，走路都飘。'},brief:{0:'突发高热、全身酸痛，起病约 5 小时',6:'甲流、乙流、新冠抗原均阴性'},
  reports:{0:['抗原检测 · 鼻拭子','甲型流感|阴性|阴性','乙型流感|阴性|阴性','新冠病毒|阴性|阴性']},tests:{0:'均为阴性。起病时间短，阴性不能排除。'},
  why:'突发高热、全身酸痛，同事两天前确诊流感，临床上仍首先考虑流感。起病才几个小时，病毒量低，抗原可能是假阴性，不能单凭一次阴性就排除，症状持续可以次日复测。退热补液为主，抗生素无效。'});
@@ -71,7 +71,7 @@ const strays=[
 /* 抽取：在 dealMods 之后加上去，存进 cast.mods */
 function hardenMods(id,m){
   const c=cases[id],track=trackOf(id);
-  if(!state.day||levelOf(track)<2)return m;
+  if(!state.day||stageOf(track)<2)return m;
   m.hard=true;
   const x=variants[id]?.[m.variant],urgent=(x?.tx||c.tx)[0]==='urgent';
   if(c.child)return m;

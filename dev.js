@@ -45,13 +45,13 @@ function devValues(){
   const num=(id,name,value)=>`<label>${name}<input id="${id}" type="number" inputmode="numeric" min="0" value="${value}"></label>`;
   return devRow('资金与声望',num('devCash','资金',state.cash)+num('devPoints','声望',state.points)+devBtn('devSet','改成这个数')+devBtn('devRich','资金加 10000'))
    +devRow(`声望档位<small>${fameRanks[fameRank()][1]}</small>`,fameRanks.map(([n,name])=>devBtn('devFame:'+n,`${n} ${name}`,fameRanks[fameRank()][0]===n)).join('')+devBtn('devFame:100','100'))
-   +devRow('全部科目',devBtn('devAll:0','都没学')+devBtn('devAll:1','全部 1 级')+devBtn('devAll:2','全部 2 级')+devBtn('devAll:3','全部 3 级'))
-   +tracks.map((t,i)=>devRow(`${t.name}<small>经验 ${xpOf(i)}</small>`,(i?devBtn(`devLv:${i}-0`,'没学',!known(i)):'')+[1,2,3].map(n=>devBtn(`devLv:${i}-${n}`,n+' 级',known(i)&&levelOf(i)===n)).join('')+(known(i)&&levelOf(i)<3?devBtn('devNear:'+i,'差 1 点满'):''))).join('')
+   +devRow('全部科目',devBtn('devAll:0','都没学')+[1,2,3,4,5].map(n=>devBtn('devAll:'+n,'全部 '+n+' 级')).join(''))
+   +tracks.map((t,i)=>devRow(`${t.name}<small>经验 ${xpOf(i)}</small>`,(i?devBtn(`devLv:${i}-0`,'没学',!known(i)):'')+[1,2,3,4,5].map(n=>devBtn(`devLv:${i}-${n}`,n+' 级',known(i)&&levelOf(i)===n)).join('')+(known(i)&&levelOf(i)<topLevel?devBtn('devNear:'+i,'差 1 点满'):''))).join('')
    +devRow(`器材<small>配置分 ${gearScore()} / ${gearFull}</small>`,devBtn('devGear:all','全部置办')+devBtn('devGear:none','全部清空'))
    +shelfTabs.slice(0,5).map(([name,,ids])=>devRow(name,ids.map(i=>devBtn('devGear:'+i,equipment[i][0],owns(i))).join(''))).join('')
    +devRow('小猫',devBtn('devCat',state.nest?'收走猫窝和小猫':'放好猫窝',!!state.nest));
 }
-const devCap=(i,lv)=>{capOf(i);state.caps[i]=lv;};
+const devCap=(i,lv)=>{capOf(i);state.caps[i]=Math.max(freeLevel,lv);};
 function devLevel(i,lv){
   if(!lv){if(i)state.unlocked=state.unlocked.filter(x=>x!==i);state.xp[i]=0;return;}
   if(!known(i))state.unlocked.push(i);
@@ -126,9 +126,9 @@ function devPatients(){
   const c=cases[devCase],list=variants[devCase]||[];
   const row=(v,name,tags,text)=>`<article class="dev-way"><div><b>${name}</b>${tags.map(t=>`<em>${t}</em>`).join('')}<p>${text}</p></div>${devBtn(`devSee:${devCase}-${v}`,'马上看')}${devBtn(`devAdd:${devCase}-${v}`,'排到最后')}</article>`;
   return `<div class="dev-cases"><section><input id="devFind" type="search" maxlength="20" placeholder="搜索编号、病名、主诉、隐情" value="${devFind.replace(/[&"<]/g,'')}" aria-label="搜索病例"><div id="devList" data-keep>${devCaseList()}</div></section>
-   <section data-keep><h3>${devCase+1}　${c.dx[0]}</h3><p class="dev-tip">${tracks[trackOf(devCase)].name}，${tierOf(devCase)} 级病例。选中后会自动开放需要的科目和器材。</p>
+   <section data-keep><h3>${devCase+1}　${c.dx[0]}</h3><p class="dev-tip">${tracks[trackOf(devCase)].name}，${levelAt(devCase)} 级开放。选中后会自动开放需要的科目和器材。</p>
    ${row('x','随机',[],'和平时一样抽')}${row(-1,'原本的来法',c.tx[0]==='urgent'?['急症']:[],c.main)}
-   ${list.map((v,i)=>row(i,'来法 '+(i+1),[v.probe?'隐情':'',v.tx?.[0]==='urgent'?'急症':v.tx?'处置不同':'',v.dx&&v.dx[0]!==c.dx[0]?v.dx[0]:''].filter(Boolean),`${v.main||c.main}<small>平时 ${v.lv||1} 级起出现</small>`)).join('')}</section></div>`;
+   ${list.map((v,i)=>row(i,'来法 '+(i+1),[v.probe?'隐情':'',v.tx?.[0]==='urgent'?'急症':v.tx?'处置不同':'',v.dx&&v.dx[0]!==c.dx[0]?v.dx[0]:''].filter(Boolean),`${v.main||c.main}<small>平时 ${Math.max(levelAt(devCase),variantLevel(v))} 级起出现</small>`)).join('')}</section></div>`;
 }
 // 开放这位患者用得上的科目、等级和器材。
 function devOpen(id,c=cases[id],lv=1){
@@ -139,10 +139,10 @@ function devOpen(id,c=cases[id],lv=1){
   const name=lookup(c.dx[0])||c.dx[0],t=dxTrack.get(name);
   if(t==null||availableDx(name))return;
   if(!known(t))state.unlocked.push(t);
-  while(!availableDx(name)&&levelOf(t)<3){const lv=levelOf(t)+1;state.xp[t]=Math.max(xpOf(t),xpSteps(t)[lv-1]);devCap(t,lv);}
+  while(!availableDx(name)&&levelOf(t)<topLevel){const lv=levelOf(t)+1;state.xp[t]=Math.max(xpOf(t),xpSteps(t)[lv-1]);devCap(t,lv);}
 }
 function devCast(id,v){
-  devOpen(id,variants[id]?.[v]?.dx?variants[id][v]:cases[id],variants[id]?.[v]?.lv||1);
+  devOpen(id,variants[id]?.[v]?.dx?variants[id][v]:cases[id],Math.max(levelAt(id),variantLevel(variants[id]?.[v])));
   devPick=v==='x'?null:{id,v:+v};
   try{
     const c=cases[id],m=state.day?null:dealMods(id,c.say);
@@ -203,7 +203,7 @@ function devStories(){
    +'<p class="dev-tip">下面各段看完会回到现在的画面。选过的话和来访记录会留在开发存档里。</p>'
    +by.map(([n,list])=>devRow(`${n[0]}<small>${n[1]}</small>`,list.map(k=>devBtn('devTale:'+k,`${/^\d+$/.test(k)?`第 ${k} 天　`:''}${stories[k][1]}`,!!taleOf(k)||!!taleOf(+k))).join(''))).join('')
    +devRow('节日<small>跳到当天早上</small>',festivals.map((f,i)=>devBtn('devFest:'+i,f.name)).join(''))
-   +devRow('升级画面<small>会真的升到这一级</small>',tracks.map((t,i)=>[2,3].map(n=>devBtn(`devUp:${i}-${n}`,`${t.name} ${n} 级`)).join('')).join(''))
+   +devRow('升级画面<small>会真的升到这一级</small>',tracks.map((t,i)=>[2,3,4,5].map(n=>devBtn(`devUp:${i}-${n}`,`${t.name} ${n} 级`)).join('')).join(''))
    +devRow('新设备画面<small>会先看完今天的患者</small>',Object.keys(gearAway).map(i=>devBtn('devShow:'+i,equipment[i][0])).join(''))
    +devRow('入科考试<small>会先看完今天的患者</small>',tracks.map((t,i)=>i?devBtn('devExam:'+i,t.name):'').join(''));
 }

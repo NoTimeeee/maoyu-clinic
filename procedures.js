@@ -118,7 +118,8 @@ const checksOf=()=>current().examRows||examRows[caseId()];
 function benchKit(k){
   if(k===4&&owns(1))return {title:'多参数监护仪 · 生命体征',icon:'heart',face:'monitor',steps:['血压测量'],help:['袖带、血氧夹和体温探头都接好了，按「血压测量」。']};
   if(k===4&&owns(gearNo.cuff))return {title:'电子血压计 · 生命体征',icon:'heart',face:'cuff',steps:['电源','开始'],help:['袖带绑在上臂，和心脏同高。先按电源。','请患者别说话、别动，按「开始」。']};
-  if(k===4)return {title:'汞柱血压计 · 生命体征',icon:'heart',steps:['夹腋下体温计','绑紧袖带','放好听诊器','充气','缓慢放气','数一分钟脉搏','夹上血氧夹'],
+  // 第一天的第一位只按一下，整套体征依次量完，后面的患者再一步步来。
+  if(k===4)return {title:'汞柱血压计 · 生命体征',icon:'heart',auto:firstShift()&&!index()?'开始测量':'',steps:['夹腋下体温计','绑紧袖带','放好听诊器','充气','缓慢放气','数一分钟脉搏','夹上血氧夹'],
     help:['患者静坐五分钟后，把体温计夹在腋下。','袖带绑在裸露的上臂，和心脏同高。','听诊器放在肘窝内侧，贴住肱动脉。','连按气囊，打到听不见脉搏音以后再高一点。','一点一点放气，记下脉搏音出现和消失的读数。','手指搭在手腕上，看着表数满一分钟。','夹住食指，等数值稳定后记录。']};
   // 电子听诊器：按一下，各处依次查完。
   const auto=k===5&&owns(7)?'开始':'',once=['按「开始」，结果会自动记录。'];
@@ -187,7 +188,7 @@ const hasScale=id=>!!fixedSheets[id];
 const checkupIds=[78,79];
 function dropIn(){
   const last=id=>state.history.findLast(h=>h.id===id)?.day??-99;
-  const ready=checkupIds.filter(id=>known(trackOf(id))&&takes(trackOf(id))&&state.day-last(id)>5&&!state.line.some(x=>cases[x].p===cases[id].p)).sort((a,b)=>last(a)-last(b));
+  const ready=checkupIds.filter(id=>levelOpen(trackOf(id),levelAt(id))&&takes(trackOf(id))&&state.day-last(id)>5&&!state.line.some(x=>cases[x].p===cases[id].p)).sort((a,b)=>last(a)-last(b));
   return ready.length&&Math.random()<.3?ready[0]:drawCase(state.line);
 }
 function procedureRoute(op,id){

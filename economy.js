@@ -13,8 +13,8 @@ const grants=[300,400,500,600],grantOver=15;
 const grantOf=n=>grants[n]*(gearScore()>=Math.min(gearFull,reviews[n][2]+grantOver)?2:1);
 const payGrant=n=>{state.extra={day:state.day,name:reviews[n][0]+'达标补助',note:'镇卫生院',sum:grantOf(n)};};
 
-/* 专科研修：经验满一级以后，花一点钱研修才能升级。下标是要升到的等级。 */
-const riseFees=[0,0,120,260];
+/* 专科研修：3 级、4 级经验满了以后，花一点钱研修才能升级。下标是要升到的等级。 */
+const riseFees=[0,0,0,0,120,260];
 function riseBtn(i){return riseDue(i)?btn('rise:'+i,`专科研修 ¥${riseFees[levelOf(i)+1]}`,'primary'):'';}
 /* 专科诊牌：科目满级以后可以挂，以后这一科诊断正确，每例多收专科诊费。 */
 const deepFees=[800,1000,1000,1000,900,900,1000,1000,1000],deepPay=30;
@@ -65,7 +65,7 @@ function handleEconomy(op,id){
       if(!riseDue(i))return true;
       const lv=levelOf(i)+1,fee=riseFees[lv],name=icon(tracks[i].icon)+tracks[i].name+' · 专科研修';
       if(state.cash<fee){panel(name,`<p>研修要 ¥${fee}，还差 ¥${fee-state.cash}。</p>`,'fund','','office:1');return true;}
-      if(op==='rise'){panel(name,`<p>去县医院跟诊几个晚上，回来升到 ${lv} 级，可以接诊更难的病。</p>${payNote(fee)}`,'fund',btn('riseGo:'+i,'报名','primary'),'office:1');return true;}
+      if(op==='rise'){panel(name,`<p>去县医院跟诊几个晚上，回来升到 ${lv} 级，可以接诊更难的病，每例诊费再高 ¥${levelPay[lv]-levelPay[lv-1]}。</p>${payNote(fee)}`,'fund',btn('riseGo:'+i,'报名','primary'),'office:1');return true;}
       state.cash-=fee;riseUp(i);save();closePanel();career(1);showLevelUp('riseEnd');return true;
     }
     case 'deep':case 'deepGo':{

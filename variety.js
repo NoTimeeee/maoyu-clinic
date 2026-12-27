@@ -27,7 +27,7 @@ const parentDodges=['这个我得想想……','平时不是我一个人带，�
 
 // 同一种病里会改变处置的情况。字段会盖在原病例上，ask / brief / more 按下标替换。
 const variants={
- 0:[{lv:1,ask:{2:'今天早上喝了一包复方感冒药，成分没看，药袋子还在兜里。以前没有过敏。'},brief:{2:'早上服过复方感冒药，含对乙酰氨基酚'},tx:['care','ibuprofen-for-adults'],why:'病程短，有接触史，咽部轻度充血，抗原和血象正常，支持普通感冒。复方感冒药里常含对乙酰氨基酚，再单独开一份会重复用药。'}],
+ 0:[{lv:1,ask:{2:'今天早上喝了一包复方感冒药，成分没看，药袋子还在兜里。以前没有过敏。'},brief:{2:'早上服过复方感冒药，含对乙酰氨基酚'},tx:['care','ibuprofen-for-adults'],why:'病程短，有接触史，只有低热，支持普通感冒。复方感冒药里常含对乙酰氨基酚，再单独开一份会重复用药。'}],
  3:[{lv:2,ask:{1:'……想过。也想过要怎么做。这两天晚上最难熬。姐姐在外面等我，她还不知道。'},brief:{1:'有自杀想法和具体打算，近两晚加重',6:'PHQ-9 17 分，第 9 项 2 分'},more:{7:['有时候觉得，我不在了大家都轻松。……您能帮我跟姐姐说吗？','有自杀想法和打算，同意告诉姐姐']},
   sheet:[3,3,2,2,2,2,1,0,2],reports:{0:['PHQ-9 · 近两周','症状总分|17 / 27','第 9 项|2 / 3 ↑']},tests:{0:'总分 17 分，第 9 项不为 0，要立即当面追问安全。'},tx:['urgent'],quick:[6],advice:'不让患者独处，联系姐姐陪同，立即转急诊精神科评估',
   why:'症状符合重性抑郁障碍，更要紧的是已经有自杀想法和具体打算。此时先保证安全：有人陪着，告诉能帮忙的家人，立即转急诊，不是开了药约下周再来。'}],
@@ -71,7 +71,7 @@ function dealMods(id,say,age=baseOf(id)[2]){
   const c=cases[id],lv=levelOf(trackOf(id)),m={say},urgent=c.tx[0]==='urgent';
   const psychotic=/精神病|精神分裂|躁狂/.test(c.dx[0]);
   // 会改变处置的变体偶尔出现，换个来法的更常见，先挑还没见过的。
-  const all=(variants[id]||[]).flatMap((v,i)=>v.lv<=lv&&inSeason(v)&&(!v.dx||availableDx(v.dx[0]))?[[i,!!v.look]]:[]),open=all.filter(v=>!variants[id][v[0]].probe),deep=all.filter(v=>variants[id][v[0]].probe),met=new Set(state.history.filter(h=>h.id===id).map(h=>h.mods?.variant));
+  const all=(variants[id]||[]).flatMap((v,i)=>variantLevel(v)<=lv&&inSeason(v)&&(!v.dx||availableDx(v.dx[0]))?[[i,!!v.look]]:[]),open=all.filter(v=>!variants[id][v[0]].probe),deep=all.filter(v=>variants[id][v[0]].probe),met=new Set(state.history.filter(h=>h.id===id).map(h=>h.mods?.variant));
   // 只差时长的来法，精神科三回里约有一回。
   const twins=open.filter(v=>variants[id][v[0]].dx);
   // 当季的说法先挑没听过的。
@@ -85,7 +85,7 @@ function dealMods(id,say,age=baseOf(id)[2]){
   const bag=shuffle([vague&&!m.main&&'vague',!grave&&!psychotic&&names.length&&!/网上|上网|手机上|测试|会不会|是不是/.test(m.say)&&Math.random()<.4&&'trap',!grave&&!toned&&'dodge',!grave&&!toned&&!psychotic&&c.mood!=='low'&&!c.child&&'chat'].filter(Boolean));
   if(variants[id]?.[m.variant]?.dx||variants[id]?.[m.variant]?.probe)m.reply=variants[id][m.variant].reply;
   else if(variants[id]?.[m.variant]?.look)m.reply=variants[id][m.variant].reply||(c.child?null:pickOne(plainThanks));
-  const count=[[0,1,1],[1,2,2],[2,2,3]][lv-1];
+  const count=[[0],[0,1,1],[1,1,2],[1,2,2],[2,2,3]][lv-1];
   const take=bag.slice(0,pickOne(count));
   if(take.includes('vague'))[m.main,m.say]=vague;
   if(take.includes('trap'))m.say+=trapSay(pickOne(names),c.child);
