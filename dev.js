@@ -201,7 +201,7 @@ function devStories(){
    +devRow('结局<small>接下来按哪个算</small>',['当面说','贴在门口','不提那笔钱'].map((t,i)=>devBtn('devEnding:'+i,t,ending()===i+1)).join(''))
    +devRow('主线单看<small>看完回到现在</small>',shown.map(id=>devBtn('devTale:main-'+id,name(id),mainDone(id))).join(''))
    +'<p class="dev-tip">下面各段看完会回到现在的画面。选过的话和来访记录会留在开发存档里。</p>'
-   +by.map(([n,list])=>devRow(`${n[0]}<small>${n[1]}</small>`,list.map(k=>devBtn('devTale:'+k,`${/^\d+$/.test(k)?`第 ${k} 天　`:''}${stories[k][1]}`,!!taleOf(k)||!!taleOf(+k))).join(''))).join('')
+   +by.map(([n,list])=>devRow(`${n[0]}<small>${n[1]}</small>`,list.map(k=>devBtn('devTale:'+k,stories[k][1]+(storyNeed(k)?`<small>　${tracks[storyNeed(k)].name}</small>`:''),!!taleOf(k)||!!taleOf(+k))).join(''))).join('')
    +devRow('节日<small>跳到当天早上</small>',festivals.map((f,i)=>devBtn('devFest:'+i,f.name)).join(''))
    +devRow('升级画面<small>会真的升到这一级</small>',tracks.map((t,i)=>[2,3,4,5].map(n=>devBtn(`devUp:${i}-${n}`,`${t.name} ${n} 级`)).join('')).join(''))
    +devRow('新设备画面<small>会先看完今天的患者</small>',Object.keys(gearAway).map(i=>devBtn('devShow:'+i,equipment[i][0])).join(''))

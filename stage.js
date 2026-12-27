@@ -174,7 +174,7 @@ const sceneLooks={63:{hour:1215,rain:true},65:{bg:'phone',hour:1230},73:{bg:'pho
 // 主线各段的画面：地点和时刻。
 const mainLooks={c9:{hour:1130},c9b:{hour:1090},face:{hour:1190},post:{bg:'front',hour:560},snow:{hour:1100},dream:{hour:1290},money:{hour:1290},noMoney:{hour:1290},half:{hour:1080}};
 const propFor=line=>{
-  for(const [test,name] of [[/橘子/,'oranges'],[/旧椅子/,'chair'],[/药盒/,'pills'],[/转诊单|诊断单|单子/,'slip'],[/纸箱|箱子/,'box'],[/咖啡/,'cup'],[/单词书|背一遍/,'words'],[/塑料袋/,'bag'],[/药盒|止痛药|那种药/,'pills'],[/设计图/,'design']])if(test.test(line))return name;
+  for(const [test,name] of [[/苹果/,'apples'],[/旧椅子/,'chair'],[/药盒/,'pills'],[/转诊单|诊断单|单子/,'slip'],[/纸箱|箱子/,'box'],[/咖啡/,'cup'],[/单词书|背一遍/,'words'],[/塑料袋/,'bag'],[/药盒|止痛药|那种药/,'pills'],[/设计图/,'design']])if(test.test(line))return name;
   return '';
 };
 const drawProp=name=>name?`<div class="prop"><img src="${pixels[name][0]}" alt=""></div>`:'';
@@ -243,7 +243,7 @@ function storyScene({key,bg='room',art='',sitting=false,hour=1040,rain,title='',
   stage.querySelector('.insert').innerHTML=line[0]==='&'?bubble('&',key):kind==='sealed-note'?paperNote(line):kind==='photo'?'<div class="dish-pic" role="img" aria-label="周小川在餐馆做的一盘糖醋排骨"></div>':kind==='result'?`<section class="case-slip"><b>${icon('folder')} 检查记录</b><p>${text}</p></section>`:phone||sitting?'':drawProp(propFor(line));
   // 检查结果和照片由在场的人说一句。
   const caption=kind==='result'?'检查结果和接下来的安排，我都写在病历上了。':line[0]==='&'?'您看，就是这张。边都黄了，背面也没写字。':kind==='photo'?'就是这盘。':'',teller=kind==='result'?'医生':caption?name:speaking;
-  const box=stage.querySelector('.dialogue');box.className='dialogue '+(caption||kind==='speech'?'said':kind);
+  const box=stage.querySelector('.dialogue');box.className='dialogue '+(caption||kind==='speech'?'said':kind)+(text[0]==='（'?' thought':'');
   box.innerHTML=`${(caption||kind==='speech')&&teller?`<div class="tag ${teller==='医生'?'result-tag':''}">${teller}</div>`:''}<p></p><div class="tale-actions">${controls}</div>`;
   speakAs(teller||name);typeInto(box.querySelector('p'),caption||text);
 }
@@ -317,17 +317,43 @@ function introArt(step){
 }
 let introFrom='title';
 function townIntro(step=0){
-  const pages=[
-    ['22:47　写字楼','又一个星期六',['我原本是医学生。毕业后做过全科医生，后来阴差阳错进了互联网公司，成了程序员。每天维护数据库，早九晚九，一周六天。','明天又要维护数据库。手机亮了，周岚医生发来一张照片。爷爷诊所门口的猫，还是喜欢趴在那只旧药箱上。'],'读周医生的消息'],
-    ['次日　返乡列车','一把黄铜钥匙',[`周岚在消息里说：“我是周岚，以前在诊所跟你爷爷一起看病。老爷子留给你的那间诊所，屋顶修好了。镇上的人还常来问，什么时候能再开门？${mainScenes.pre.beats.find(b=>b.doc).doc.slice(1).join('')}”`,'我辞了职，补完返岗培训和执业手续，把白大褂装进了行李。窗外的高架慢慢变成稻田，爷爷留的那把钥匙就在我口袋里。'],'推开诊所的门'],
-    ['11:40　猫鱼镇','爷爷的门诊簿',['“你可算到了。”周岚把门诊簿递给我，扉页上是爷爷的字：先问问人家，今天最难受的是什么。“这支钢笔也是他的，你接着用。”','“今天挂了三个号，头两位我陪着你看，后面就靠你自己了。街坊听说你回来，傍晚说不定还会来串门。”'],'叫第一位患者']
-  ];
-  const [time,title,paragraphs,action]=pages[step],again=state.started;
   if(!stage.classList.contains('intro'))introFrom=!$('game').hidden?'game':stageOpen()?'office':'title';
-  openStage('intro',`${step===2?frontSet():introArt(step)}<div class="intro-title"><small>${time}</small><h2>${title}</h2></div>
-    <section class="dialogue narration"><p></p><p></p><div class="tale-actions">${btn(again?'leaveIntro':'welcome:skip',again?'结束回顾':'跳过剧情','text-btn')}${step===2&&again?'':btn(step===2?'welcome':'story:'+(step+1),action,'primary')}</div></section>`);
+  if(step===1)return introChat();
+  const pages=[
+    ['22:47　写字楼','又一个星期六',['我叫李立新，原本是医学生。毕业后做过全科医生，后来却阴差阳错进了互联网公司，成了程序员。刚开始还算有挑战性，但是后来公司没什么新项目了，现在每天做着维护数据库这种枯燥的工作，偶尔还得奉承领导。','明天又要维护数据库，我感觉这样的生活不能再继续下去了。这时候手机亮了，周岚医生发来一张照片。我看到了门口的那张老木椅，小时候在镇子里生活，看爷爷出诊的回忆又再次袭来。'],'读周医生的消息'],
+    null,
+    ['次日　返乡列车','一把黄铜钥匙',['我辞了职，补完返岗培训和执业手续，把白大褂装进了行李。窗外的高架慢慢变成稻田，爷爷留的那把钥匙就在我口袋里。'],'推开诊所的门'],
+    ['11:40　猫鱼镇','爷爷的门诊簿',['“你可算到了。”周岚把门诊簿递给我，扉页上还写着爷爷的名字。“这支钢笔也是他的，你接着用吧。”','“今天挂了三个号，头两位我陪着你看，后面就靠你自己了。”'],'叫第一位患者']
+  ];
+  const [time,title,paragraphs,action]=pages[step],again=state.started,last=step===3;
+  openStage('intro',`${last?frontSet():introArt(step)}<div class="intro-title"><small>${time}</small><h2>${title}</h2></div>
+    <section class="dialogue narration"><p></p><p></p><div class="tale-actions">${introSkip()}${last&&again?'':btn(last?'welcome':'story:'+(step+1),action,'primary')}</div></section>`);
   const [first,second]=stage.querySelectorAll('.dialogue>p');
-  speakAs('医生');typeInto(first,paragraphs[0],()=>typeInto(second,paragraphs[1]));
+  speakAs('医生');typeInto(first,paragraphs[0],()=>paragraphs[1]&&typeInto(second,paragraphs[1]));
+}
+const introSkip=()=>btn(state.started?'leaveIntro':'welcome:skip',state.started?'结束回顾':'跳过剧情','text-btn');
+// 周岚的消息，一条一条跳出来。回复发出去以后再上火车。
+const chatReply='那还说什么了，马上收拾行李！';
+const chatRow=(mine,html)=>`<div class="chat-row ${mine?'mine':''}"><span class="chat-face ${mine?'':'lotus'}"><img src="${pixels[mine?'meAvatar':'zhouAvatar'][0]}" alt="">${mine?'':'<b aria-hidden="true"><i>上</i><i>善</i><i>若</i><i>水</i></b>'}</span>${html}</div>`;
+function introChat(){
+  const messages=[`<img class="chat-photo" src="${pixels.chatChair[0]}" alt="诊所门口的老木椅">`,
+    ...['小新，老爷子留给你的那间诊所，屋顶修好了。镇上的人还常来问，什么时候能再开门？',...mainScenes.pre.beats.find(b=>b.doc).doc.slice(1)].map(t=>`<p>${t}</p>`)];
+  openStage('intro',`${introArt(0)}<div class="chat"><header><span>‹</span><b>周岚</b><span>···</span></header><div class="chat-log" role="log" aria-label="和周岚的聊天记录"><time>22:47</time></div>
+    <footer>${introSkip()}<button type="button" class="primary" data-do="chatSend" disabled>${chatReply}</button></footer></div>`);
+  const run=stageRun,log=stage.querySelector('.chat-log'),send=stage.querySelector('[data-do=chatSend]');
+  const next=i=>{
+    if(run!==stageRun)return;
+    if(i===messages.length){send.disabled=false;return;}
+    log.insertAdjacentHTML('beforeend',chatRow(false,messages[i]));log.scrollTop=log.scrollHeight;if(i)play('soft');
+    if(still())return next(i+1);
+    setTimeout(()=>next(i+1),i===messages.length-1?500:1300);
+  };
+  next(0);
+}
+function chatSend(){
+  const log=stage.querySelector('.chat-log'),button=stage.querySelector('[data-do=chatSend]');if(!log||button.disabled)return;
+  button.disabled=true;log.insertAdjacentHTML('beforeend',chatRow(true,`<p>${chatReply}</p>`));log.scrollTop=log.scrollHeight;
+  const run=stageRun;setTimeout(()=>run===stageRun&&townIntro(2),still()?500:1100);
 }
 function leaveIntro(){
   if(introFrom==='office')career();

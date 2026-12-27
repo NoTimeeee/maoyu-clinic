@@ -11,7 +11,7 @@ const mainViews={
  face:[[/./,'assets/story/meng-kitchen.webp']],
  snow:[[/^急救医生：/,'assets/story/bridge-snow.webp']],
  end:[[/./,'assets/story/clinic-snow-morning.webp']],
- dream:[[/./,'assets/story/clinic-closed-dream.webp'],[/^周岚：小陈，醒醒/,'']]
+ dream:[[/./,'assets/story/clinic-closed-dream.webp'],[/^周岚：小新，醒醒/,'']]
 };
 // 讲到这一句时在哪儿。from 是换到这里的那一句，之前的人不跟过来。
 function mainView(id,lines){

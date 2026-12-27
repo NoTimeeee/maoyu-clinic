@@ -112,6 +112,7 @@ function handleSchool(op,id){
     case 'home':if(practiceSave)exitPractice();else titleScreen();break;
     case 'begin':if(!state.started)townIntro();else resume();break;
     case 'story':townIntro(n);break;
+    case 'chatSend':chatSend();break;
     case 'welcome':finishTyping();if(id==='skip')state.skipPre=true;startShift();break;
     case 'office':career(n);break;
     case 'skip':state.coach=false;render();if(dialog.open)dialog.classList.contains('book-modal')?showBook():dialog.classList.contains('diagnosis')&&dxForm();break;
