@@ -231,7 +231,10 @@ function procedureRoute(op,id){
     case 'sidePick':if(sideOpen()){sideRow=id.split('-').map(Number);renderChart();sideTop();}break;
     case 'sideFacts':if(sideOpen()){sideFactsOn=!sideFactsOn;renderChart();}break;
     case 'dsmTick':tickDsm(n);break;
-    case 'find':showFind();break;
+    case 'ills':showIlls();break;
+    case 'illTab':illTab=n;illPick=0;showIlls();break;
+    case 'illPick':illPick=n;showIlls();break;
+    case 'words':if(id!==undefined)wordTab=n;showWords();break;
     case 'findGo':openFound(id);break;
     case 'dsmItem':dsmPick=n;showDsm();break;
     case 'dsmOf':{const [a,b]=dsmFind(id);dsmTab=a;dsmPick=b;bookFrom='diagnose';showDsm();break;}

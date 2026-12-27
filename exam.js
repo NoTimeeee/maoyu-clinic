@@ -39,7 +39,7 @@ function examShelf(tab){
     const ids=[...q.tx,...drugs.filter(d=>drugTracks(d).includes(i)).map(d=>d.id),...paper.qs.flatMap(x=>x.tx)].filter(medicine);
     return [...new Set(ids)].map(medicine).map(d=>[d.cn,`<h3>${d.cn}</h3><small>${d.type}</small><h4>常见用途</h4><p>${d.use}</p><h4>用前核对与随访</h4><p>${d.guide}</p><h4>风险与处理</h4><p>${d.risk}</p>`]);
   }
-  const needs=id=>labNeeds[id]||[0],mine=a=>a.includes(i),card=(name,[use,when,read])=>[name,`<h3>${name}</h3><h4>有什么用</h4><p>${use}</p><h4>什么时候查</h4><p>${when}</p><h4>怎么看结果</h4><p>${read}</p>`];
+  const needs=id=>labNeeds[id]||[0],mine=a=>a.includes(i),card=(name,[use,when,read])=>[name,`<h3>${name}</h3><h4>检查目的</h4><p>${use}</p><h4>适应证</h4><p>${when}</p><h4>结果判读</h4><p>${read}</p>`];
   const rows=[...labCatalog.map(l=>[l[1],labGuide[l[0]],needs(l[0])]),...caseGuide.map(g=>[g[0],g[3],g[2]]),...Object.keys(scaleGuide).map(id=>[psyScales[id].name,scaleGuide[id],[2]])].filter(r=>r[1]&&(mine(r[2])||r[2].some(known)));
   return [...rows.filter(r=>mine(r[2])),...rows.filter(r=>!mine(r[2]))].map(r=>card(r[0],r[1]));
 }

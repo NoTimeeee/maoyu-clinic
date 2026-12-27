@@ -120,7 +120,7 @@ function renderHud(){
     ${btn('queue',`${icon('sun')}<span>${d.short}</span>${d.festival?`<em>${d.festival}</em>`:''}<span class="part">${clock(state.now)}</span><span>候诊</span><b>${state.line.length-1-index()}</b>`,'day','查看今日候诊')}
     <i></i><div class="repute">${icon('star')}<span>声望</span><b>${state.points}</b></div>
     </div>
-    <div class="access">${btn('book',icon('book')+'<span>手册</span>','book-btn','药品与指标手册')+btn('handbook',icon('help'),'help-btn','玩法说明')+btn('settings',icon('gear'),'settings-btn','设置')}</div>`;
+    <div class="access">${btn('book',icon('book')+'<span>手册</span>','book-btn','诊疗手册')+btn('handbook',icon('help'),'help-btn','玩法说明')+btn('settings',icon('gear'),'settings-btn','设置')}</div>`;
 }
 function renderChart(){
   const c=current(),[name,sex,age,job]=patient(),a=actions(c);
@@ -331,17 +331,16 @@ function showBook(){
   const hint=coaching()&&state.phase==='visit'?(bookFrom==='diagnose'?
     (index()===1?'试搜“西替利嗪”，读用途和注意事项，再点「选用此药」回到处置单。':'输入中英文药名或用途，点药名查看注意事项，确认后点「选用此药」。'):
     '开药请从「诊断与处置」选择「开具或续用药物」。'):'';
-  panel(icon('book')+'手册',`${bookTabs(0)}${coldLesson()?'<div id="drugCoach"></div>':hint?tipLine('手册用法',hint):''}<div class="search"><input id="search" type="search" maxlength="50" placeholder="搜索中文名、英文名、用途…" aria-label="搜索药品"><span id="count"></span></div>
+  panel(icon('book')+'手册',`${bookTabs(0)}${coldLesson()?'<div id="drugCoach"></div>':hint?tipLine('手册用法',hint):''}${bookFrom==='diagnose'?'<div class="search"><input id="search" type="search" maxlength="50" placeholder="搜索中文名、英文名、用途…" aria-label="搜索药品"><span id="count"></span></div>':''}
     <div id="filters"></div><div class="library"><div id="shelf"></div><div id="card"></div></div>`,'book-modal',`<small>仅供游戏学习，真实用药请咨询医生或药师</small>${bookFrom==='diagnose'?btn('choose','选用此药','primary'):btn('refs','资料来源 ›','text-btn')}`,bookFrom||'close');
-  $('search').value=query;
-  $('search').oninput=e=>{query=e.target.value;updateBook();};
+  if($('search')){$('search').value=query;$('search').oninput=e=>{query=e.target.value;updateBook();};}else query='';
   updateBook();
 }
 function updateBook(){
-  $('filters').innerHTML=['全部',...categories].map((s,i)=>i&&!drugs.some(d=>availableDrug(d)&&d.group===i-1)?'':btn('filter:'+(i-1),s,filter===i-1?'on':'')).join('');
+  $('filters').innerHTML=['全部',...categories].map((s,i)=>i&&!drugs.some(d=>visibleDrug(d)&&d.group===i-1)?'':btn('filter:'+(i-1),s,filter===i-1?'on':'')).join('');
   const items=drugs.filter(visibleDrug).filter(d=>(filter===-1||d.group===filter)&&[d.cn,d.en,d.type,d.use,categories[d.group],d.sale,d.sale==='非处方药'?'OTC':'',controlled[d.id]||'',d.id==='lithium'?'锂盐 lithium':''].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
   if(!items.some(d=>d.id===selected))selected=items[0]?.id;
-  $('count').textContent=items.length+' 种';
+  if($('count'))$('count').textContent=items.length+' 种';
   $('shelf').innerHTML=items.map(d=>btn('drug:'+d.id,'<span class="shelf-name">'+d.cn+saleTag(d,true)+'</span><small>'+d.en+'</small>',selected===d.id?'picked':'')).join('')||'<p>没有匹配的药品</p>';
   const d=medicine(selected);
   if($('drugCoach'))$('drugCoach').innerHTML=coldBookGuide(d);
@@ -415,7 +414,7 @@ function route(cmd){
     if(!inBook)bookFrom=op==='read'?(state.phase==='result'?'result':'archive'):op==='pick'?'diagnose':'';
     selected=id||(op==='pick'?state.visit.med:null)||(coldLesson()?coldExample:drugs.find(availableDrug).id);filter=-1;query='';return showBook();
   }
-  if(op==='compareDrug'){filter=-1;query=$('search').value='';selected=id;updateBook();dialog.querySelector('[data-do="compareDrug:'+id+'"]')?.focus({preventScroll:true});return;}
+  if(op==='compareDrug'){filter=-1;query='';if($('search'))$('search').value='';selected=id;updateBook();dialog.querySelector('[data-do="compareDrug:'+id+'"]')?.focus({preventScroll:true});return;}
   if(op==='filter'){filter=+id;return updateBook();}
   if(op==='drug'){selected=id;return updateBook();}
   if(state.phase!=='visit')return;
