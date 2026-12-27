@@ -10115,7 +10115,7 @@ function townIntro(step=0){
 }
 const introSkip=()=>btn(state.started?'leaveIntro':'welcome:skip',state.started?'结束回顾':'跳过剧情','text-btn');
 // 周岚的消息，一条一条跳出来。回复发出去以后再上火车。
-const chatReply='那还说什么了，马上收拾行李！';
+const chatReply='那还说啥了，马上收拾行李！';
 const chatRow=(mine,html)=>`<div class="chat-row ${mine?'mine':''}"><span class="chat-face ${mine?'':'lotus'}"><img src="${pixels[mine?'meAvatar':'zhouAvatar'][0]}" alt="">${mine?'':'<b aria-hidden="true"><i>上</i><i>善</i><i>若</i><i>水</i></b>'}</span>${html}</div>`;
 function introChat(){
   const messages=[`<img class="chat-photo" src="${pixels.chatChair[0]}" alt="诊所门口的老木椅">`,
