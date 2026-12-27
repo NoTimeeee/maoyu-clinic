@@ -380,7 +380,7 @@ function introChat(){
 function chatSend(){
   const log=stage.querySelector('.chat-log'),button=stage.querySelector('[data-do=chatSend]');if(!log||button.disabled)return;
   button.disabled=true;log.insertAdjacentHTML('beforeend',chatRow(true,`<p>${chatReply}</p>`));log.scrollTop=log.scrollHeight;
-  const run=stageRun;setTimeout(()=>run===stageRun&&townIntro(3),still()?500:1100);
+  const run=stageRun;setTimeout(()=>run===stageRun&&townIntro(3),2000);
 }
 function leaveIntro(){
   if(introFrom==='office')career();

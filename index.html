@@ -1728,9 +1728,9 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
 @keyframes stride{to{background-position:120% 0}}
 @keyframes passBy{from{transform:translateX(-100%)}to{transform:translateX(100vw)}}
 .ride{position:fixed;inset:0;z-index:40;overflow:hidden;background:#12203a;cursor:pointer;animation:rideIn .25s steps(4)}
-.ride .van{position:absolute;left:0;bottom:3.5%;width:28.7%;aspect-ratio:160/84;background:url('assets/pixel/ambulance.png?v=16f4de0503') 50% 0/300% 100%;image-rendering:pixelated;animation:lamps .5s step-end infinite,drive 2.9s linear both}
+.ride .van{position:absolute;left:0;bottom:1.5%;width:48.8%;aspect-ratio:272/150;background:url('assets/pixel/ambulance.png?v=1241fe317d') 50% 0/300% 100%;image-rendering:pixelated;animation:lamps .5s step-end infinite,drive 2.9s linear both}
 @keyframes lamps{50%{background-position:100% 0}}
-@keyframes drive{0%{transform:translateX(-100%)}38%,58%{transform:translateX(125%)}100%{transform:translateX(350%)}}
+@keyframes drive{0%{transform:translateX(-100%)}38%,58%{transform:translateX(8%)}100%{transform:translateX(210%)}}
 @keyframes rideIn{from{opacity:0}}
 @media(max-width:760px),(max-aspect-ratio:9/10){.walker{display:none}}
 /* 门口歇脚的人画像靠右，不挡住椅子 */
@@ -5385,8 +5385,8 @@ document.addEventListener('change',e=>{
 // Festivals sit on one of the five days of their month. Decorations use the clinic wall's
 // coordinate system (1672 × 941). [month, day, name, lead, props, scene]
 const festivals=[
- {on:[1,1],name:'元旦',lead:'门上贴了新年的红纸。',decor:['banner:Yuandan','lanterns'],face:2,who:'周桂兰',lines:['大夫，新年好！是我，周桂兰，在镇小学教书的。','学校发的挂历，我家里有了，这本给诊所。你看挂哪儿合适？'],
-  choices:[['挂在墙上最显眼的地方','那我以后来看病，就能看见自己送的挂历了。',{points:1}],['请她在扉页写句新年的话','写什么好呢……就写“平安”吧。教了一辈子字，这两个最难写。',{points:1}]]},
+ {on:[1,1],name:'元旦',lead:'门上贴了「元旦快乐」。',decor:['banner:Yuandan','lanterns'],face:2,who:'周桂兰',lines:['大夫，元旦快乐！我是周桂兰，在镇小学教书的。','学校发的挂历，我家里有了，这本给诊所。你看挂哪儿合适？'],
+  choices:[['挂在墙上最显眼的地方','那我以后来看病，就能看见自己送的挂历了。',{points:1}],['请她在扉页写句话','写什么好呢……就写“平安”吧。教了一辈子字，这两个最难写。',{points:1}]]},
  {on:[2,3],name:'春节',lead:'鞭炮声从镇子那头传过来。',decor:['banner:Spring','lanterns','fu','dumplings'],face:2,who:'周桂兰',lines:['过年好，大夫！街上铺子都关了，我就知道你这儿开着门。','饺子刚出锅，我一路小跑端过来的。趁热吃，吃完再看病。'],
   choices:[['一起吃几个饺子','慢点吃，里头包了一枚硬币……哎，让你吃着了！',{points:2}],['先留着，看完头两位患者再吃','行，我给你扣个碗，凉不了。',{points:1}]]},
  {on:[2,4],name:'元宵节',lead:'街上挂起了一排灯笼。',decor:['riddles','lantern:870','lantern:1083'],face:3,who:'来送灯谜的学生',lines:['大夫您好，我们是镇中学的，来给老街挂灯谜。刚才借了您一卷胶带，忘了说一声。','您猜一个再开门吧：“千只脚，万只脚，站不住，靠墙角。”打一样东西。'],
@@ -8652,7 +8652,7 @@ const seasonLooks=[
  [43,[41,55],'孩子入秋后夜里咳嗽 2 个月|天一凉这孩子就开始咳，都两个月了。家里人说是秋燥，梨汤炖了一锅又一锅，也不见好。|半夜和清早咳得最凶，跑两步也咳。白天坐着写作业就没事。|不烧。咳起来胸口有吱吱的声音，他说喘不上来。|小时候湿疹很重，他妈有鼻炎。两个多月前抱回来一只猫，天凉以后猫就跟他睡一屋。|夜间、清晨和运动后咳，入秋起病|无发热，有喘鸣和憋气|湿疹史，母亲鼻炎，新养猫|那梨汤不用炖了？猫我先挪到别的屋去。'],
  [48,[56,5],'要上台表演就心慌、脸红|我一想到要上台就心慌、脸红。单位年会抽签，抽到我上台唱歌。我这几天一想到台下坐着那么多人，就想请病假。有没有吃了不紧张的药？|开会发言、一桌人吃饭、别人看着我写字，都会这样。自己待着就没事。|怕脸红手抖让人看出来，怕他们笑我又笨又奇怪。|同学聚会三年没去了。上回晋升要答辩，我也放弃了。|发言、聚餐、被注视时发作|怕出丑、怕被否定|回避聚会，放弃晋升|年会的事我去跟领导说说，看能不能换成幕后。'],
  [57,[26,40],'游泳后右眼发红、有眼屎 2 天|我右眼红了，早上全是眼屎。天太热，我这几天一直泡在游泳馆里。今天早上起来眼睛都睁不开，我拿热毛巾敷了半天才好。|前天右眼先红的，今天左眼也有点了。眼屎黄黄的，很黏，早上最多。|有点磨，像进了沙子。擦干净看东西是清楚的，不疼，也不怕光。|不戴隐形眼镜。一起游泳的孩子有两个红眼，我的毛巾他们用过。|右眼起病，黄黏分泌物，晨起粘住|无眼痛、怕光，视力清楚|不戴隐形，与红眼的孩子共用毛巾|那这个礼拜我先不下水了，毛巾回去也烫一烫。'],
- [59,[1,13],'天冷以后大便干、排不出来 1 个月|我大便特别干，拉不出来。我过年净吃肉了，天又冷，一天喝不了两杯水。现在我三四天才上一回厕所，蹲得腿都麻了。|三四天一次，又干又硬，入冬以后就这样，一个来月了。|没有血，体重也没掉。肚子有点胀，排完就舒服，平时能放屁。|顿顿大鱼大肉，青菜没怎么吃，水也懒得喝。在外头不想上厕所，就憋着。没吃药。|3–4 天一次，干硬，1 个月|无便血、消瘦，能排气|少纤维、少饮水，常憋便，未用药|那我回去多炒两盘青菜，水杯就放在手边。','天冷后饮水少，过年期间肉多菜少，又常憋便，大便干硬费力，没有便血、消瘦、贫血和梗阻表现，符合功能性便秘。先调整饮食和排便习惯，不够时短期加用聚乙二醇等缓泻药。'],
+ [59,[8,14],'天冷以后大便干、排不出来 1 个月|我大便特别干，拉不出来。我过年净吃肉了，天又冷，一天喝不了两杯水。现在我三四天才上一回厕所，蹲得腿都麻了。|三四天一次，又干又硬，入冬以后就这样，一个来月了。|没有血，体重也没掉。肚子有点胀，排完就舒服，平时能放屁。|顿顿大鱼大肉，青菜没怎么吃，水也懒得喝。在外头不想上厕所，就憋着。没吃药。|3–4 天一次，干硬，1 个月|无便血、消瘦，能排气|少纤维、少饮水，常憋便，未用药|那我回去多炒两盘青菜，水杯就放在手边。','天冷后饮水少，过年期间肉多菜少，又常憋便，大便干硬费力，没有便血、消瘦、贫血和梗阻表现，符合功能性便秘。先调整饮食和排便习惯，不够时短期加用聚乙二醇等缓泻药。'],
  [60,[8,13],'走亲戚后突然高热、浑身酸痛 1 天|我昨天还在亲戚家打牌，傍晚一下就冷得直哆嗦，回家一量三十九度。现在骨头缝里都疼。|昨天傍晚突然发冷，接着就烧起来了。浑身酸，头疼，下床都费劲。|干咳几声，不喘，胸口不疼，水喝得下。|同桌吃饭的表弟前天查出流感。我没什么病，今天还没吃药，疫苗也没打。|突发高热，全身酸痛、头痛|干咳，无气促胸痛，能饮水|同餐亲戚确诊流感，未用药，未接种|那我得给昨天一起打牌的几个人打个电话，让他们也当心点。'],
  [60,[56,7],'突然高热、浑身酸痛 1 天|我发高烧了，浑身酸痛。这几天一降温，身边倒下一大片。昨晚轮到我了，盖两床被子还打哆嗦。|昨天傍晚开始发冷，一量三十九度，浑身酸，头也疼。|有点干咳，胸口不闷，喘气还行，水能喝。|身边一个人前天刚查出流感，我俩天天面对面。平时没病，还没吃药，今年疫苗忘了打。|突发高热，全身酸痛、头痛|干咳，无气促胸痛，能饮水|密切接触者确诊流感，未用药，未接种|好，那我这几天不出门了，家里也开开窗。'],
  [69,[56,10],'天冷后走路气短，2 年来越来越重|我一走路就喘不上气。一到冬天我就不敢出门，冷风一呛，咳得直不起腰，走到巷子口就得歇一回。|两年了，走快点就喘，一年比一年差。早上起来要咳几口白痰，冬天最重。|躺得平，脚不肿，胸不疼，也没咳过血。体重没变。|四十多年了，一天一包多。以前切石头的，干了三十年，灰大。|活动后气短 2 年，渐重，遇冷加重，晨起白痰|能平卧，无水肿、胸痛、消瘦|吸烟 40 多年，石材粉尘 30 年|我出门围条围巾行不行？烟我再想想办法。'],
@@ -11079,7 +11079,7 @@ function introChat(){
 function chatSend(){
   const log=stage.querySelector('.chat-log'),button=stage.querySelector('[data-do=chatSend]');if(!log||button.disabled)return;
   button.disabled=true;log.insertAdjacentHTML('beforeend',chatRow(true,`<p>${chatReply}</p>`));log.scrollTop=log.scrollHeight;
-  const run=stageRun;setTimeout(()=>run===stageRun&&townIntro(3),still()?500:1100);
+  const run=stageRun;setTimeout(()=>run===stageRun&&townIntro(3),2000);
 }
 function leaveIntro(){
   if(introFrom==='office')career();

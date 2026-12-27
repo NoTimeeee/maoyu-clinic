@@ -1,8 +1,8 @@
 // Festivals sit on one of the five days of their month. Decorations use the clinic wall's
 // coordinate system (1672 × 941). [month, day, name, lead, props, scene]
 const festivals=[
- {on:[1,1],name:'元旦',lead:'门上贴了新年的红纸。',decor:['banner:Yuandan','lanterns'],face:2,who:'周桂兰',lines:['大夫，新年好！是我，周桂兰，在镇小学教书的。','学校发的挂历，我家里有了，这本给诊所。你看挂哪儿合适？'],
-  choices:[['挂在墙上最显眼的地方','那我以后来看病，就能看见自己送的挂历了。',{points:1}],['请她在扉页写句新年的话','写什么好呢……就写“平安”吧。教了一辈子字，这两个最难写。',{points:1}]]},
+ {on:[1,1],name:'元旦',lead:'门上贴了「元旦快乐」。',decor:['banner:Yuandan','lanterns'],face:2,who:'周桂兰',lines:['大夫，元旦快乐！我是周桂兰，在镇小学教书的。','学校发的挂历，我家里有了，这本给诊所。你看挂哪儿合适？'],
+  choices:[['挂在墙上最显眼的地方','那我以后来看病，就能看见自己送的挂历了。',{points:1}],['请她在扉页写句话','写什么好呢……就写“平安”吧。教了一辈子字，这两个最难写。',{points:1}]]},
  {on:[2,3],name:'春节',lead:'鞭炮声从镇子那头传过来。',decor:['banner:Spring','lanterns','fu','dumplings'],face:2,who:'周桂兰',lines:['过年好，大夫！街上铺子都关了，我就知道你这儿开着门。','饺子刚出锅，我一路小跑端过来的。趁热吃，吃完再看病。'],
   choices:[['一起吃几个饺子','慢点吃，里头包了一枚硬币……哎，让你吃着了！',{points:2}],['先留着，看完头两位患者再吃','行，我给你扣个碗，凉不了。',{points:1}]]},
  {on:[2,4],name:'元宵节',lead:'街上挂起了一排灯笼。',decor:['riddles','lantern:870','lantern:1083'],face:3,who:'来送灯谜的学生',lines:['大夫您好，我们是镇中学的，来给老街挂灯谜。刚才借了您一卷胶带，忘了说一声。','您猜一个再开门吧：“千只脚，万只脚，站不住，靠墙角。”打一样东西。'],

@@ -1115,9 +1115,9 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
 @keyframes stride{to{background-position:120% 0}}
 @keyframes passBy{from{transform:translateX(-100%)}to{transform:translateX(100vw)}}
 .ride{position:fixed;inset:0;z-index:40;overflow:hidden;background:#12203a;cursor:pointer;animation:rideIn .25s steps(4)}
-.ride .van{position:absolute;left:0;bottom:3.5%;width:28.7%;aspect-ratio:160/84;background:url('assets/pixel/ambulance.png') 50% 0/300% 100%;image-rendering:pixelated;animation:lamps .5s step-end infinite,drive 2.9s linear both}
+.ride .van{position:absolute;left:0;bottom:1.5%;width:48.8%;aspect-ratio:272/150;background:url('assets/pixel/ambulance.png') 50% 0/300% 100%;image-rendering:pixelated;animation:lamps .5s step-end infinite,drive 2.9s linear both}
 @keyframes lamps{50%{background-position:100% 0}}
-@keyframes drive{0%{transform:translateX(-100%)}38%,58%{transform:translateX(125%)}100%{transform:translateX(350%)}}
+@keyframes drive{0%{transform:translateX(-100%)}38%,58%{transform:translateX(8%)}100%{transform:translateX(210%)}}
 @keyframes rideIn{from{opacity:0}}
 @media(max-width:760px),(max-aspect-ratio:9/10){.walker{display:none}}
 /* 门口歇脚的人画像靠右，不挡住椅子 */
