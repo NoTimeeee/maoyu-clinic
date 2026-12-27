@@ -960,3 +960,13 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
 .shelf-list>h3{margin-top:1.3rem}
 .review-line small{flex-basis:100%;color:#6b5f4c}
 .books .deep{color:#1b5a4a;font-weight:bold}
+
+/* 处方药与非处方药的标记 */
+.sale{display:inline-block;margin-left:.4rem;padding:.05rem .35rem;border:.1rem solid;font-weight:bold;font-size:.74rem;line-height:1.35;vertical-align:middle;white-space:nowrap}
+.sale.rx{background:#e4ecf4;border-color:#51718f;color:#2b4a68}
+.sale.otc{background:#fde7dc;border-color:#c0563a;color:#97351c}
+.type .sale{margin:0 .5rem 0 0}
+.sale-note{display:block;margin:.4rem 0;color:#716347}
+#shelf .shelf-name{display:flex;align-items:center;justify-content:space-between;gap:.3rem}
+#shelf .sale{margin-left:0;flex:none}
+@media(max-width:760px){#shelf .shelf-name{flex-wrap:wrap;justify-content:flex-start}}

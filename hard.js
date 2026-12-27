@@ -100,11 +100,11 @@ function reportNotes(k){
 }
 
 /* 开药前要看的化验：[检查, 病历里写明也算] */
-const rxLabs={metformin:['renal'],nitrofurantoin:['renal'],colchicine:['renal'],aciclovir:['renal'],furosemide:['renal'],'ibuprofen-for-adults':['renal'],diclofenac:['renal'],olanzapine:['glucose']};
+const rxLabs={metformin:['renal'],nitrofurantoin:['renal'],colchicine:['renal'],aciclovir:['renal'],furosemide:['renal'],'ibuprofen-for-adults':['renal'],diclofenac:['renal'],olanzapine:['glucose'],naproxen:['renal'],losartan:['renal'],enalapril:['renal'],indapamide:['renal'],valaciclovir:['renal'],'prednisolone-tablets-and-liquid':['glucose']};
 const rxWritten={renal:/肾功能|肌酐|eGFR|肾病/,glucose:/血糖|糖尿病/};
 function rxMissing(c,id,v=state.visit,age=patient()[2]){
   if(!hardCase(c)||c.child)return [];
-  if(['ibuprofen-for-adults','diclofenac'].includes(id)&&age<60)return [];
+  if(['ibuprofen-for-adults','diclofenac','naproxen'].includes(id)&&age<60)return [];
   return (rxLabs[id]||[]).filter(x=>{
     const l=labCatalog.find(l=>l[0]===x),own=c.tests.findIndex(([n])=>l[5].test(n));
     return !(v.seen.includes(own>=0?6+own:labKey(x)))&&!(v.seen.includes(3)&&rxWritten[x].test(c.history));

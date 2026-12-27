@@ -33,9 +33,13 @@ const money=n=>'¥'+n;
 const subsidy=()=>15*owns(5)+20*owns(6);
 // 收入只看诊断是否正确，疑难病例另加。
 const income=h=>h.income??(isRight(h)?tierFee[tierOf(h.id)-1]+subsidy()+deepBonus(h.id):missFee)+feeSum(h,1)+feeSum(h,2);
-const newDrugs={aciclovir:[5],'hydrocortisone-for-skin':[5],clotrimazole:[5,7],colchicine:[6],nitrofurantoin:[7],'salbutamol-inhaler':[8],'paracetamol-for-children':[8]};
+const newDrugs={aciclovir:[5],'hydrocortisone-for-skin':[5],clotrimazole:[5,7],colchicine:[6],nitrofurantoin:[7],'salbutamol-inhaler':[8],'paracetamol-for-children':[8],
+ losartan:[1],enalapril:[1],indapamide:[1],atorvastatin:[1],levothyroxine:[1],tiotropium:[1],hydroxocobalamin:[1,4],'ferrous-fumarate':[1],
+ cefalexin:[0],azithromycin:[0],oseltamivir:[0],loratadine:[0,4,5],'budesonide-nasal':[0],famotidine:[0],antacids:[0],'hp-quadruple':[0],macrogol:[0],lactulose:[0],ors:[0],
+ 'triamcinolone-oral':[0],chlorhexidine:[0],'levofloxacin-eye':[0],'tobramycin-eye':[0],'olopatadine-eye':[0],'bicarbonate-ear':[0],naproxen:[0,6,7],
+ valaciclovir:[5],'mometasone-for-skin':[5],terbinafine:[5],calamine:[5],'sulfur-ointment':[5],'prednisolone-tablets-and-liquid':[6],fosfomycin:[7],fluconazole:[7],tamsulosin:[7],'budesonide-inhalers':[8],'ibuprofen-for-children':[8]};
 const drugTracks=d=>newDrugs[d.id]||[drugTrack(d)];
-const drugTrack=d=>newDrugs[d.id]?newDrugs[d.id][0]:d.group===5?(['amlodipine','metformin','ferrous-sulfate','furosemide'].includes(d.id)?1:0):
+const drugTrack=d=>newDrugs[d.id]?newDrugs[d.id][0]:d.group>=5?(['amlodipine','metformin','ferrous-sulfate','furosemide'].includes(d.id)?1:0):
   ['olanzapine','lorazepam'].includes(d.id)?4:d.group<=1?2:3;
 const availableDrug=d=>!!d&&drugTracks(d).some(known);
 const dxCourse=[

@@ -236,8 +236,8 @@ function rxCheck(d){
   if((c.source??cases.indexOf(c))===9&&(has(3)||has(0))&&d.id==='ibuprofen-for-adults')issues.push('正在服用锂盐，布洛芬可能升高血锂。');
   if([1,3,13].includes(c.source??cases.indexOf(c))&&c.p===3&&has((c.source??cases.indexOf(c))===1?1:2)&&d.group===1)issues.push('患者有饮酒史。酒精与镇静催眠药合用可能影响呼吸。');
   if(([7,14].includes(caseId())||caseId()===24&&has(1))&&d.group===0)issues.push('有过情绪高涨的时期，单用抗抑郁药可能诱发躁狂。');
-  if(d.id==='amoxicillin'&&has(3)&&!/青霉素|药物过敏|无过敏/.test(c.history))issues.push('先确认有没有青霉素过敏。');
-  if(['ibuprofen-for-adults','diclofenac'].includes(d.id)&&/高血压/.test(has(3)?c.history:''))issues.push('有高血压，非甾体抗炎药可能使血压升高。');
+  if(['amoxicillin','cefalexin','hp-quadruple'].includes(d.id)&&has(3)&&!/青霉素|药物过敏|无过敏/.test(c.history))issues.push('先确认有没有青霉素过敏。');
+  if(['ibuprofen-for-adults','diclofenac','naproxen'].includes(d.id)&&/高血压/.test(has(3)?c.history:''))issues.push('有高血压，非甾体抗炎药可能使血压升高。');
   const labs=rxMissing(c,d.id),tip=labs.length?tipOnce('rxlab','开药之前',`这种药要看${rxNames(labs)}。没有近期结果就先查，病历里写明了也算。`):'';
   const ask=needAsk(c).filter(k=>!has(k));if(ask.length)issues.push('签字前请回到问诊，核实'+ask.map(k=>'「'+actions(c)[k][0]+'」').join('、'));
   if(has(2)&&(c.source??cases.indexOf(c))===15&&d.id==='cetirizine')issues.push('患者需要骑车送货，请关注用药后的困倦及交通安全。');
@@ -272,7 +272,7 @@ function planStep(v){
     ${timePicker(v)}
     <section class="order-row"><h3>处置</h3><div><div class="grid">${Object.keys(planHints).map(key=>btn('tx:'+key,`<b>${plans[key]}</b><small>${planHints[key]}</small>`,'option '+(v.tx===key?'picked':''))).join('')}</div>
     ${coldLesson()?`<div class="plan-tip cold-tip">${v.tx==='rx'&&d?(c.tx.includes(d.id)?coldFeedback(d.id):'点药名可返回手册比较。'):v.tx==='rx'?'点下方按钮查看对乙酰氨基酚，比较三种药后再决定。':'咽痛轻可先休息、补水。想练习选药，点「开具或续用药物」查看对乙酰氨基酚。'}</div>`:''}</div></section>
-    ${v.tx==='rx'?`<section class="order-row"><h3>用药</h3><div>${btn('pick',`<span>${icon('pill')}${d?`<b>${d.cn}</b><small>${d.en}</small>`:'<b>查手册并选药</b>'}</span><i>${d?'换药':'打开'} ›</i>`,'drug-pick')}${rxCheck(d)}</div></section>`:''}
+    ${v.tx==='rx'?`<section class="order-row"><h3>用药</h3><div>${btn('pick',`<span>${icon('pill')}${d?`<b>${d.cn}</b>${saleTag(d)}<small>${d.en}</small>`:'<b>查手册并选药</b>'}</span><i>${d?'换药':'打开'} ›</i>`,'drug-pick')}${rxCheck(d)}</div></section>`:''}
   </div>`;
 }
 function grade(c,v){
@@ -327,16 +327,16 @@ function showBook(){
 }
 function updateBook(){
   $('filters').innerHTML=['全部',...categories].map((s,i)=>i&&!drugs.some(d=>availableDrug(d)&&d.group===i-1)?'':btn('filter:'+(i-1),s,filter===i-1?'on':'')).join('');
-  const items=drugs.filter(visibleDrug).filter(d=>(filter===-1||d.group===filter)&&[d.cn,d.en,d.type,d.use,categories[d.group],d.id==='lithium'?'锂盐 lithium':''].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
+  const items=drugs.filter(visibleDrug).filter(d=>(filter===-1||d.group===filter)&&[d.cn,d.en,d.type,d.use,categories[d.group],d.sale,d.sale==='非处方药'?'OTC':'',controlled[d.id]||'',d.id==='lithium'?'锂盐 lithium':''].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
   if(!items.some(d=>d.id===selected))selected=items[0]?.id;
   $('count').textContent=items.length+' 种';
-  $('shelf').innerHTML=items.map(d=>btn('drug:'+d.id,d.cn+'<small>'+d.en+'</small>',selected===d.id?'picked':'')).join('')||'<p>没有匹配的药品</p>';
+  $('shelf').innerHTML=items.map(d=>btn('drug:'+d.id,'<span class="shelf-name">'+d.cn+saleTag(d,true)+'</span><small>'+d.en+'</small>',selected===d.id?'picked':'')).join('')||'<p>没有匹配的药品</p>';
   const d=medicine(selected);
   if($('drugCoach'))$('drugCoach').innerHTML=coldBookGuide(d);
-  $('card').innerHTML=d?`<div class="drug-title">${icon('pill')}<div><b>${d.cn}</b><div>${d.en}</div></div></div><p class="type">${categories[d.group]}　/　${d.type}</p>
+  $('card').innerHTML=d?`<div class="drug-title">${icon('pill')}<div><b>${d.cn}</b><div>${d.en}</div></div></div><p class="type">${saleTag(d)}${controlled[d.id]?`<span class="sale rx">${controlled[d.id]}</span>`:''}${categories[d.group]}　/　${d.type}</p>
     <h3>常见用途</h3><p>${d.use}</p><h3>用前核对与随访</h3><p>${d.guide}</p>
     <div class="caution"><h3>${d.id==='ibuprofen-for-adults'?'禁用与警告':'风险与处理'}</h3>${d.risk}</div>
-    ${link(d.url,'NHS 药品原文')}`:'<p>换个关键词，或切换到「全部」分类。</p>';
+    ${d.sale==='非处方药'?'<small class="sale-note">同一种药，规格或剂型不同，类别也可能不同，以包装标识为准。</small>':''}${d.url?link(d.url,/nhs\.uk\/medicines/.test(d.url)?'NHS 药品原文':'相关资料'):''}`:'<p>换个关键词，或切换到「全部」分类。</p>';
   const b=dialog.querySelector('[data-do="choose"]');
   if(b){
     b.disabled=!availableDrug(d);
