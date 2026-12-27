@@ -302,8 +302,8 @@
 .title-corner .title-gear{position:static}
 .access .help-btn{padding:0 .48rem}
 .status .day .part{margin-left:.5rem;color:#cdd8e8}
-.desk-gear{margin-left:auto;display:grid;place-items:center;padding:.4rem;background:#3a4b66;border:.14rem solid #151e31;box-shadow:inset 0 .13rem #63728a}
-.desk-gear .ico{width:1.7rem;height:1.7rem}
+.desk-bar .access{margin-left:auto;display:flex}
+.desk-bar .access button{display:flex;align-items:center;font:700 1rem/1.5 "Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;color:#fff3d7}
 /* chart */
 .patient-line{display:flex;align-items:baseline;gap:.9rem;padding:.1rem 0 .55rem;border-bottom:1px dashed #cdbb95}
 .patient-line b{font-size:1.32rem}
@@ -1013,11 +1013,14 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
 .bubble.thought p{font-style:italic;color:#6b7690}
 
 /* 右上角的设置：没有自己那颗设置按钮的画面都补上 */
-#cornerGear{display:none;z-index:30;cursor:pointer}
+#cornerGear,#cornerBook{display:none;z-index:30;cursor:pointer}
+#cornerBook{right:5.2rem}
+#stage.settle:not([hidden])~#cornerBook{display:grid}
 #stage:not([hidden]):not(.after-hours)~#cornerGear{display:grid}
 .consulting .insert{right:5.2rem}
 @media(max-width:760px),(max-aspect-ratio:9/10){
   #cornerGear{right:.6rem;top:.6rem;padding:.42rem}
+  #cornerBook{right:3.8rem;top:.6rem;padding:.42rem}
   .chat{top:3.6rem}
   .consulting .insert{top:3.6rem;right:auto}
 }

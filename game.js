@@ -61,7 +61,7 @@ mainState(state);
 renameLines(state);
 addVerse(state.tale);
 restartTale(state);
-renamePatient(state);
+renamePatient(state);freshLiu(state);
 // 旧存档里没看完的加号弹窗已经取消。
 if(state){delete state.screen;delete state.screenRecord;}
 if(state.cash<0)state.cash=0;
@@ -122,7 +122,7 @@ function renderHud(){
     ${btn('queue',`${icon('sun')}<span>${d.short}</span>${d.festival?`<em>${d.festival}</em>`:''}<span class="part">${clock(state.now)}</span><span>候诊</span><b>${state.line.length-1-index()}</b>`,'day','查看今日候诊')}
     <i></i><div class="repute">${icon('star')}<span>声望</span><b>${state.points}</b></div>
     </div>
-    <div class="access">${btn('book',icon('book')+'<span>手册</span>','book-btn','诊疗手册')+btn('handbook',icon('help'),'help-btn','玩法说明')+btn('settings',icon('gear'),'settings-btn','设置')}</div>`;
+    <div class="access">${bookButton()+btn('handbook',icon('help'),'help-btn','玩法说明')+btn('settings',icon('gear'),'settings-btn','设置')}</div>`;
 }
 function renderChart(){
   const c=current(),[name,sex,age,job]=patient(),a=actions(c);
@@ -236,6 +236,7 @@ function panel(title,html,cls='',foot='',exit='close'){
   if(!open) dialog.showModal();
   dialog.querySelector('.inner').scrollTop=same?scroll:0;
 }
+const bookButton=()=>btn('book',icon('book')+'<span>手册</span>','book-btn','诊疗手册');
 function closePanel(){dialog.close();bookFrom='';}
 function log(){
   const a=actions(current());
@@ -491,7 +492,7 @@ function attempt(cmd){
     $('warning').textContent='刚才这一步没有成功，已回到操作之前。';setTimeout(()=>$('warning').textContent='',5000);
   }
 }
-$('cornerGear').innerHTML=icon('gear');
+$('cornerGear').innerHTML=icon('gear');$('cornerBook').innerHTML=icon('book');
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-do]');
   if(b&&!b.disabled)attempt(b.dataset.do);

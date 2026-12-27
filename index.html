@@ -915,8 +915,8 @@ dialog.diagnosis .inner{display:block}
 .title-corner .title-gear{position:static}
 .access .help-btn{padding:0 .48rem}
 .status .day .part{margin-left:.5rem;color:#cdd8e8}
-.desk-gear{margin-left:auto;display:grid;place-items:center;padding:.4rem;background:#3a4b66;border:.14rem solid #151e31;box-shadow:inset 0 .13rem #63728a}
-.desk-gear .ico{width:1.7rem;height:1.7rem}
+.desk-bar .access{margin-left:auto;display:flex}
+.desk-bar .access button{display:flex;align-items:center;font:700 1rem/1.5 "Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;color:#fff3d7}
 /* chart */
 .patient-line{display:flex;align-items:baseline;gap:.9rem;padding:.1rem 0 .55rem;border-bottom:1px dashed #cdbb95}
 .patient-line b{font-size:1.32rem}
@@ -1626,11 +1626,14 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
 .bubble.thought p{font-style:italic;color:#6b7690}
 
 /* 右上角的设置：没有自己那颗设置按钮的画面都补上 */
-#cornerGear{display:none;z-index:30;cursor:pointer}
+#cornerGear,#cornerBook{display:none;z-index:30;cursor:pointer}
+#cornerBook{right:5.2rem}
+#stage.settle:not([hidden])~#cornerBook{display:grid}
 #stage:not([hidden]):not(.after-hours)~#cornerGear{display:grid}
 .consulting .insert{right:5.2rem}
 @media(max-width:760px),(max-aspect-ratio:9/10){
   #cornerGear{right:.6rem;top:.6rem;padding:.42rem}
+  #cornerBook{right:3.8rem;top:.6rem;padding:.42rem}
   .chat{top:3.6rem}
   .consulting .insert{top:3.6rem;right:auto}
 }
@@ -1752,6 +1755,7 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
     <div id="warning" role="status"></div>
   </div>
   <section id="stage" hidden></section>
+  <button type="button" id="cornerBook" class="title-gear" data-do="book" aria-label="诊疗手册" title="诊疗手册"></button>
   <button type="button" id="cornerGear" class="title-gear" data-do="settings" aria-label="设置" title="设置"></button>
   <dialog id="modal" aria-labelledby="heading"></dialog>
   <script>
@@ -5761,11 +5765,11 @@ const cheap=(say,reply,other,answer)=>talk([say,reply,'budget'],[other,answer]);
 const stories={
  2:[4,'寒假 · 几张设计图',[
  '您好您好，还没下班吧？我是刘薇薇，住老街后头，刚放寒假。|哎，这个钟还在啊。小时候来这儿，您爷爷总把糖藏在抽屉第二格，我每回都装不知道。',
- '医生：糖还在第二格，一会儿你自己拿。先说说，哪里不舒服？|头疼。两三个礼拜了吧，晚上也睡不好。我妈非说是手机看的。|也不全是手机，我赶毕设呢，一天到晚对着电脑。疼起来就这两边，跟戴了个小一号的帽子似的。|医生：好，我查几样，查完跟你说。',
+ '医生：其实糖还藏在第二格。言归正传，哪里不舒服？|就是头疼。两三个礼拜了吧，晚上也睡不好。我妈就一直说是看短剧看的。|其实也不全是短剧，我赶毕设呢，一天到晚对着电脑。倒是她自己天天开着外放看短剧。|反正嘛，疼起来就感觉脑袋两边紧拉着，跟戴了个小一号的帽子似的。|医生：好，我查几样，查完跟你说。',
  exam('headache'),
- '医生：目前看像是紧张性头痛，跟熬夜、久坐有关系。止痛药疼得厉害再吃，别天天吃。|医生：要是哪天突然疼得特别厉害，或者看东西重影，别等，马上去医院。|重影没有。我昨天晚上还上网查来着，查到后来都不敢睡了。|对了，我听我妈说，您以前在上海工作？那您怎么还回来了呀？',
+ '医生：目前看像是紧张性头痛，跟熬夜、久坐有关系。止痛药疼得厉害再吃，别天天吃。|医生：要是哪天突然疼得特别厉害，或者看东西重影，别拖着哦，要马上去医院。|重影没有。我昨天晚上还上网查来着，查到后面都不敢睡了，都准备写遗书了！|对了，我听我妈说，您以前在上海工作？那您怎么还回来了呀？我要是出去了可就再也不回来这个地方了。',
  talk(['有点想家了。你呢，毕业想去哪儿？','我想去大城市做广告策划。我们高中那几个成绩好的，现在都不怎么回来了。'],['那时候天天加班，想换个活法。','广告公司好像也要加班。……可我还是想去试试。']),
- '您帮我看个东西呗，我的设计图。这两种字体，您觉得哪个好？|医生：……我看着是一样的。|不一样！您看这个钩。算了，我爸也说一样。|医生：开学前要是还疼，你再来一趟，我给你复查。|好。糖我拿两颗啊，有一颗是给我妈的。走啦，大夫。']],
+ '对了大夫，您帮我看个东西呗，我的设计图。这两种字体，您觉得哪个好？|医生：……这是找不同吗，暂时没有看出区别。|区别大了！您看这个钩。算了，我爸也说一样。|医生：行吧，加油呀。开学前要是还疼，你再来一趟，我给你复查。|好。糖我拿两颗啊。走啦，大夫。']],
  4:[1,'闪了腰 · 瓷砖',[
  '大夫，还看不？我站着说就行，身上全是灰。|我姓刘。搬货、装修、卸水泥，哪儿缺人我上哪儿。',
  '医生：您坐，椅子脏了我擦。腰怎么了？|前两天搬瓷砖，闪了一下。本来想睡一觉就好了，嘿，越睡越疼。|今天弯不下去了，工头让我赶紧找大夫看看。|医生：我按一按，再抬抬腿，疼您就说。',
@@ -5834,11 +5838,11 @@ const stories={
  talk(['咱们算算，一天留给睡觉的有几个小时','两点到七点……五个小时。|只有这么点儿啊。我一直觉得是我睡得太慢。'],['备考这件事，家里怎么说？','家里挺支持的，我爸已经跟好几个亲戚说我要考研了。']),
  '我要是考上了，就是我们家第一个研究生。|医生：嗯。那也不能一直这么熬。这张睡眠日记你带回去，几点躺下、几点睡着，记两个礼拜，拿来我看看。|要写多细？精确到分钟吗？|医生：大概就行。先试试十二点前躺下。|十二点……那英语得挪到早上。我回去重新排一下表。谢谢医生。']],
  33:[4,'毕业 · 家具店',[
- '大夫，刘薇薇！寒假头疼那个，还记得吧？|医生：记得，做设计图的。毕业了？|毕业了。我在外地找了一个月工作，房租倒是交了，工作没找着。我妈托人让我先在家具店做账。|暂时的啊，攒够钱就出去。',
- '头又疼了，比上次还勤。止痛药我抽屉里放了一板，疼了就吃一片。|医生：这一板吃了多久？|……没数过。是不是吃多了？|医生：我先问清楚，再跟你说。',exam('headache2'),
- '医生：是有点多。止痛药吃得太勤，头反而更容易疼。这个头痛日记你带回去，哪天疼、吃没吃药，记一笔，两个礼拜后给我看。|毕业了还有作业啊。……等下，我看眼手机。',
- talk(['在等消息？','投出去的简历，看看有没有人回。刚才是个快递短信。']),
- '您以前刚毕业的时候，找工作也这么难吗？|医生：也不顺。第一次去面试，紧张，在地铁里坐过了三站。|啊？那人家还要您吗？|医生：到的时候人家下班了。我第二天又去了一趟。|哈哈，那您比我惨。|行，我今晚再投两家。两个礼拜后见啊，大夫。']],
+ '大夫，刘薇薇！寒假头疼来看那个，还记得吧？|医生：记得，搞设计的。毕业了？|毕业了。我在外地找了一个月工作，房租倒是交了，工作没找着。我妈托人让我先在家具店做账。|暂时的啊，攒够钱就出去。',
+ '结果最近头又疼了，感觉比上次还严重。止痛药我抽屉里放了一板，疼了就吃一两片。|医生：这一板吃了多久？|……没数过。是不是吃多了？',exam('headache2'),
+ '医生：是有点多。止痛药吃得太勤，头反而更容易疼。这个头痛日记表你带回去，哪天疼，吃没吃药，尽量记下来，过段时间再给我看吧。|哦哦毕业了还有作业啊。……等下，有个短信。',
+ talk(['短信？','最近在投简历，看看是不是有大结果。结果发现是送快递的。']),
+ '您以前刚毕业的时候，找工作也这么难吗？|医生：也不顺。第一次去面试，紧张，在地铁里坐过了三站。|啊？那还有被录取的风险吗？|医生：到的时候人家已经下班了。|哈哈，那您比我惨。|行，我今晚再投两家。过段时间再见啊，大夫。']],
  36:[0,'手部烫伤 · 后厨',[
  '大夫，手，手！油溅的！|医生：先过来冲水，手别缩。怎么弄的？|颠勺没接住。我在县城一家馆子里当学徒，今天跟师傅回镇上给人做席。',exam('scald'),
  '医生：水疱别挑，纱布先盖着，明天来换。|这手会不会耽误上灶？钱不多，可吃住都包，我才去没几天，不想请假。',
@@ -5872,7 +5876,7 @@ const stories={
  '您说，有没有可能一个人突然变笨了？|医生：我没觉得你变笨。你先坐，心跳快，我得查一下。',exam('countdown'),
  '医生：心电图没看出问题。咖啡先停了。这个电话你存上，夜里难受就打，有人接。|能不能把药开到考试结束以后？我实在不想再花时间来这儿了。|医生：一次开那么久，我不放心。下礼拜你来一趟，我给你留第一个号，十分钟。要是还这么难受，我给县精神病院写封转诊信，把该用什么药的建议也写上，请他们一起看。|路上来回四十分钟，加起来五十……|行吧，我来。|医生：今天吃饭没有？|还没。|医生：街口那家面馆还开着，吃了再回去。|……好。']],
  59:[4,'年末 · 攒下来的钱',[
- '大夫，我，刘薇薇。这回不是头疼，头疼好多了，日记我真记了，您看。|是心慌、胸闷，又睡不好。有不犯困的药吗？家具店年底特别忙。|医生：药先等等，胸闷得先看心脏。最近家里有什么事吗？|我爸病了一场，攒的钱拿去看病了。妈要照顾他，家里那些事儿我就接过来了。|没事，他现在能下地了。',
+ '大夫，我，刘薇薇。这回不是头疼了，头疼好多了，日记我真记了，您看。|是心慌、胸闷，又睡不好。有不犯困的药吗？家具店年底特别忙。|医生：药先等等，胸闷得先看心脏。最近家里有什么事吗？|我爸病了一场，攒的钱拿去看病了。妈要照顾他，家里那些事儿我就接过来了。|没事，他现在能下地了。',
  exam('chest'),
  '医生：心脏和甲状腺这次没查出问题，多半跟累、睡不够有关系。下礼拜来复查。中间要是胸口疼、喘不上气，别等我，直接去医院。|好。那我今天早点睡，账明天再算。|对了，我谈了个男朋友。高中同学，在镇上开汽修店。|以前上学的时候还挺看不上他的，现在觉得他人其实蛮好的。|医生：他今天陪你来的？|在外头车里等着呢，我让他先回去，他不肯。走啦，大夫。']],
  63:[0,'反复发热 · 二十六号',[
@@ -6087,6 +6091,11 @@ function restartTale(s){
   for(const [,,flag] of picks)if(flag&&s.flags)delete s.flags[flag];
   if(s.spent?.day===s.day){s.points=Math.max(0,s.points-(s.spent.fame||0));delete s.spent;}
   s.tale={key:r.key,day:r.day,pos:0,lines:[],script:3};
+}
+// 刘薇薇前两次来访的对白换过，句数也变了，演到一半的旧存档从头再听一遍。
+function freshLiu(s){
+  const r=s.tale,old={2:'医生：糖还在第二格，一会儿你自己拿。先说说，哪里不舒服？',33:'大夫，刘薇薇！寒假头疼那个，还记得吧？'}[r?.key];
+  if(old&&r.lines?.includes(old))s.tale={key:r.key,day:r.day,pos:0,lines:[],script:3};
 }
 // 普通患者里原来也有一位郑远山，和主线里的不是同一个人，改名蒋国强，画像也换一张。
 const jiangFaces=[16,18];
@@ -11677,7 +11686,7 @@ function officeScene(tab,body=''){
   if(tab==null)delete stage.dataset.tab;else stage.dataset.tab=tab;
   const ui=stage.querySelector('.desk-ui');
   const spots=tab==null?`<div class="spots"><div class="spot-frame">${desks.map(([name,img],i)=>btn('office:'+i,`${i===3?`<img src="${pixels.ledger[0]}" alt="" decoding="sync">`:''}<span>${icon(img)}${name}</span>`,'spot spot'+i+deskDue(i))).join('')}</div></div>`:'';
-  ui.innerHTML=`<header class="desk-bar"><b>${dateOf().short}</b><span>资金 <b>¥${state.cash}</b></span><span>声望 <b>${state.points}</b></span>${btn('settings',icon('gear'),'desk-gear','设置')}</header>${spots}
+  ui.innerHTML=`<header class="desk-bar"><b>${dateOf().short}</b><span>资金 <b>¥${state.cash}</b></span><span>声望 <b>${state.points}</b></span><div class="access">${bookButton()+btn('settings',icon('gear'),'settings-btn','设置')}</div></header>${spots}
     ${tab==null?'':`<section class="page page${tab}" data-page="${tab}"><nav aria-label="诊所事务">${desks.map(([name,img],i)=>btn('office:'+i,icon(img)+`<span>${name}</span>`,(i===tab?'current':'')+deskDue(i))).join('')}</nav>
       <div class="page-head"><h2>${desks[tab][0]}</h2>${btn('career','‹ 放回原处','text-btn')}</div><div class="page-body">${body}</div></section>`}`;
 }
@@ -12406,7 +12415,7 @@ mainState(state);
 renameLines(state);
 addVerse(state.tale);
 restartTale(state);
-renamePatient(state);
+renamePatient(state);freshLiu(state);
 // 旧存档里没看完的加号弹窗已经取消。
 if(state){delete state.screen;delete state.screenRecord;}
 if(state.cash<0)state.cash=0;
@@ -12467,7 +12476,7 @@ function renderHud(){
     ${btn('queue',`${icon('sun')}<span>${d.short}</span>${d.festival?`<em>${d.festival}</em>`:''}<span class="part">${clock(state.now)}</span><span>候诊</span><b>${state.line.length-1-index()}</b>`,'day','查看今日候诊')}
     <i></i><div class="repute">${icon('star')}<span>声望</span><b>${state.points}</b></div>
     </div>
-    <div class="access">${btn('book',icon('book')+'<span>手册</span>','book-btn','诊疗手册')+btn('handbook',icon('help'),'help-btn','玩法说明')+btn('settings',icon('gear'),'settings-btn','设置')}</div>`;
+    <div class="access">${bookButton()+btn('handbook',icon('help'),'help-btn','玩法说明')+btn('settings',icon('gear'),'settings-btn','设置')}</div>`;
 }
 function renderChart(){
   const c=current(),[name,sex,age,job]=patient(),a=actions(c);
@@ -12581,6 +12590,7 @@ function panel(title,html,cls='',foot='',exit='close'){
   if(!open) dialog.showModal();
   dialog.querySelector('.inner').scrollTop=same?scroll:0;
 }
+const bookButton=()=>btn('book',icon('book')+'<span>手册</span>','book-btn','诊疗手册');
 function closePanel(){dialog.close();bookFrom='';}
 function log(){
   const a=actions(current());
@@ -12836,7 +12846,7 @@ function attempt(cmd){
     $('warning').textContent='刚才这一步没有成功，已回到操作之前。';setTimeout(()=>$('warning').textContent='',5000);
   }
 }
-$('cornerGear').innerHTML=icon('gear');
+$('cornerGear').innerHTML=icon('gear');$('cornerBook').innerHTML=icon('book');
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-do]');
   if(b&&!b.disabled)attempt(b.dataset.do);
