@@ -335,6 +335,20 @@ function addVerse(r){
   if(r.lines.length===page+1){r.lines.length=page;r.pos=page;r.shown=false;return;}
   r.lines.splice(page,0,...script.slice(page,rest));r.pos+=rest-page;if(r.at>=page)r.at+=rest-page;
 }
+// 第二章前后改过台词和顺序。旧存档正停在这几段里的，从这一段开头重来，刚才选的和花的钱先退回。
+function restartTale(s){
+  const r=s.tale;if(r?.script!==3||!/^main-c[123678]$/.test(r.key)||!Array.isArray(r.lines))return;
+  const picks=stories[r.key][2].flatMap(b=>b.answers||[]),now=new Set([...stories[r.key][2].filter(b=>typeof b==='string'),...picks.flatMap(([label,answer])=>['医生：'+label,...answer.split('|')])]);
+  if(r.lines.every(l=>now.has(l)))return;
+  for(const [,,flag] of picks)if(flag&&s.flags)delete s.flags[flag];
+  if(s.spent?.day===s.day){s.points=Math.max(0,s.points-(s.spent.fame||0));delete s.spent;}
+  s.tale={key:r.key,day:r.day,pos:0,lines:[],script:3};
+}
+// 普通患者里原来也有一位郑远山，和主线里的不是同一个人，改名蒋国强，画像也换一张。
+const jiangFaces=[16,18];
+function renamePatient(s){
+  for(const x of [...(s.history||[]),...Object.values(s.cast||{})])if(x?.person?.[0]==='郑远山'){x.person=['蒋国强',...x.person.slice(1)];if(x.face==null||x.face===6)x.face=jiangFaces[0];}
+}
 function startTale(key){
   state.tale={key,day:calendarDay(),pos:0,lines:[],script:3};state.flags??={};
   mainStart(key);save();showTale();
@@ -526,7 +540,7 @@ function castFor(id){
     }
     // 最早的十二位第一次来用自己的画像，其他人按年龄挑。
     if(!prior.length){
-      const face=c.who?pick(facesFor(base[1],base[2],c,portraits))??c.p:c.p;portraits.add(face);
+      const face=c.who?pick(facesFor(base[1],base[2],c,portraits))??c.p:c.p===6?jiangFaces.find(i=>!portraits.has(i))??jiangFaces[0]:c.p;portraits.add(face);
       return dressed({person:base,face,ask:c.ask,order:shuffle([0,1,2]),mods:dealMods(id,c.say)});
     }
     portraits.delete(c.p);

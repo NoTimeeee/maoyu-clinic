@@ -68,8 +68,8 @@ function mainScript(id,beats){
 }
 const addMain=(id,title,beats)=>{stories['main-'+id]=[mainWho,title,mainScript(id,beats)];};
 // 原稿里有几段的标题是写作时的说明，给玩家看的换一个。
-const mainTitles={late:'夜里疼了一宿',letterLate:'沾了泥的信',after:'清明过后',noMoney:'还有五天'};
-for(const [id,s] of Object.entries(mainScenes))if(!['pre','exam','mayday','dream'].includes(id))addMain(id,mainTitles[id]||s.title,s.beats);
+const mainTitles={mayday:'还伞',late:'夜里疼了一宿',letterLate:'沾了泥的信',after:'清明过后',noMoney:'还有五天'};
+for(const [id,s] of Object.entries(mainScenes))if(!['pre','exam','dream'].includes(id))addMain(id,mainTitles[id]||s.title,s.beats);
 // 梦的头几句是拆牌子，放进 closingScene 里演。
 const closingTalk=mainScenes.dream.beats[0].split('|');
 addMain('dream',mainScenes.dream.title,mainScenes.dream.beats.slice(1));
@@ -129,12 +129,19 @@ function pageDue(){
   const i=[1,2,3,4,5,6,7,8].find(i=>known(i)&&!mainDone('p'+i)&&!(i===1&&chapterDone(5)));
   return i?'p'+i:null;
 }
-// 开诊前的几段：序章接着的几句、贴出答复那天、冬至、雪夜第二天、第二年四月。
+// 郑远山来还东西：劳动节早上，投诉信还没演完就往后顺延。旧存档已经见过他的不再演。
+function maydayDue(d){
+  const letter=taleOf('main-c3');
+  if(d<21||!letter||mainDone('mayday')||mainDone('c6'))return false;
+  return !(d>21&&letter.day<mainDate(21)&&greeted(mainDate(21)));
+}
+// 开诊前的几段：序章接着的几句、郑远山来还东西、贴出答复那天、冬至、雪夜第二天、第二年四月。
 function mainMorning(){
   if(practiceSave)return null;
   const d=mainDay();
   if(!state.day)return state.skipPre||mainDone('pre')?null:'pre';
   if(mainDone('snow')&&!mainDone('end'))return 'end';
+  if(maydayDue(d))return 'mayday';
   if(mainDone('autumn')&&flagged('post')&&!mainDone('post'))return 'post';
   if(d>=58&&d<60&&mainDone('autumn')&&![1,2,3].some(n=>mainDone('dongzhi'+n)))return 'dongzhi'+ending();
   if(d>=77&&mainDone('end')&&!mainDone('after'))return 'after';
@@ -146,8 +153,6 @@ function startMorning(){
   // 冬至接在送饺子后面，其余的在节日来客之前。
   state.tale={key:'main-'+id,day:calendarDay(),pos:0,lines:[],script:3,morning:true,first:!id.startsWith('dongzhi')};
 }
-// 劳动节那天，郑远山的开场换成主线的说法。
-const mainGreeting=f=>f.on[0]===5&&f.on[1]===1&&mainDay()===21&&chapterDone(3)?mainScenes.mayday.beats.filter(b=>typeof b==='string').flatMap(b=>b.split('|')).map(l=>l.replace(/^郑远山：/,'')):f.lines;
 
 /* 一段演完 */
 function mainStart(key){

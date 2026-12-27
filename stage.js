@@ -298,19 +298,19 @@ function showTale(archive=-1){
   }
 }
 function showGreeting(){
-  const r=state.greet,f=r&&festival();if(!f){state.greet=null;return resume();}
-  const script=[...(dateOf().year>1&&f.on[0]===1?['又翻过一年了。你瞧瞧，墙上还挂着去年那本呢。']:[]),...mainGreeting(f),...(r.reply||[])],line=script[Math.min(r.at,script.length-1)];
+  const r=state.greet,f=r&&festivalGuest();if(!f){state.greet=null;return resume();}
+  const script=[...(dateOf().year>1&&f.on[0]===1?['又翻过一年了。你瞧瞧，墙上还挂着去年那本呢。']:[]),...f.lines,...(r.reply||[])],line=script[Math.min(r.at,script.length-1)];
   const last=r.at>=script.length-1,ask=last&&!r.reply;
   const controls=ask?f.choices.map(([label],i)=>btn('greet:'+i,label,'answer')).join(''):btn('greet',last?'开始接诊':'继续 ›','primary');
   storyScene({key:'festival'+r.day,hour:500,rain:rainy(),title:f.name,sub:dateOf().full,actor:`<div class="town-face" style="${faceStyle(f.face)}"></div>`,speaking:line[0]==='@'?'':line.startsWith('医生：')?'医生':f.who,name:f.who,line,controls,opening:r.at===0});
 }
 function greet(id){
-  const r=state.greet,f=r&&festival();if(!f)return;
+  const r=state.greet,f=r&&festivalGuest();if(!f)return;
   if(id!==undefined&&!r.reply){
     const [label,answer,gain]=f.choices[+id]||[];if(!label)return;
     r.reply=['医生：'+label,answer];r.at++;state.points=Math.min(100,state.points+(gain.points||0));
   }else r.at++;
-  const count=mainGreeting(f).length+(dateOf().year>1&&f.on[0]===1?1:0)+(r.reply?.length||0);
+  const count=f.lines.length+(dateOf().year>1&&f.on[0]===1?1:0)+(r.reply?.length||0);
   if(r.at>=count){state.greet=null;save();return resume();}
   save();showGreeting();
 }

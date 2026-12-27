@@ -188,6 +188,7 @@ function devMain(id,pass){
   if(at>14)pick(['face','post','half'],'face');
   if(id==='exam3'||id==='snow'){const dz='dongzhi'+ending();if(id==='snow')devSeen(dz,58);if(ending()<3)devSeen(ending()===1?'face':'post',53);}
   for(const [x,d] of devMainOrder.slice(0,at))devSeen(x,d);
+  if(at>5)devSeen('mayday',21);
   if(pass!=null){if(pass==='1')equipment.forEach((_,i)=>devGear(i,true));else state.perks=[];}
   devFinish(true);startTale('main-'+(id==='snow'&&!reviewPass(3)?'exam4':id));
 }
