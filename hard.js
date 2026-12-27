@@ -18,7 +18,7 @@ labCatalog.push(
  ['ck','肌酸激酶',0,'血清',()=>[bySex('肌酸激酶|146 U/L|50–310','肌酸激酶|92 U/L|40–200')],/肌酸激酶/,'adult'],
  ['psa','前列腺特异性抗原',0,'血清',()=>['总 PSA|1.4 ng/mL|＜ 4.0'],/前列腺特异/,'prostate'],
  ['koh','皮屑真菌镜检',0,'氢氧化钾涂片',()=>['真菌菌丝|未见|未见'],/皮屑/,'skin'],
- ['vision','视力检查',1,'标准视力表',()=>['右眼|5.0|≥ 5.0','左眼|5.0|≥ 5.0'],/视力/,'eye'],
+ ['vision','视力检查',1,'标准视力表',()=>sightRows(current().eyes||plainEyes),/视力/,'eye'],
  ['spiro','肺功能（用药前后）',1,'吸入支气管舒张剂后',()=>['FEV1/FVC|0.81|≥ 0.70','FEV1 占预计值|94 %|≥ 80'],/肺功能（|峰流速/,'adult'],
  ['turn','位置诱发试验',1,'双侧对比',()=>['右侧悬头位|未诱发眼震','左侧悬头位|未诱发眼震'],/位置诱发/,'dizzy'],
  ['slit','裂隙灯检查',1,'裂隙灯显微镜',()=>['角膜|透明，未见着色','前房|清，深度正常'],/裂隙灯/,'eye'],
@@ -33,6 +33,8 @@ const labGear={slit:8,iop:8};
 const labOpen=id=>(labGear[id]==null||owns(labGear[id]))&&(labNeeds[id]||[0]).some(known)&&(!labLate.has(id)||levelOf(0)>=2||(labNeeds[id]||[]).some(known));
 Object.assign(labWhen,{prostate:c=>male()&&years()>=50,skin:c=>trackOf(c.source)===5||/疹|痒|斑|皮/.test(c.main),eye:c=>/眼/.test(c.main),dizzy:c=>/晕|旋/.test(c.main),gland:c=>/咽|嗓|淋巴|发热|高热/.test(c.main)});
 const moreFacts={
+ 75:{vision:{refuse:'孩子哭闹，没法配合看视力表。'}},
+ 85:{vision:{rows:c=>['右眼|眼前数指 ↓','左眼|'+(c.eyes||plainEyes).l,'去年体检|双眼 '+(c.eyes||plainEyes).l],note:'右眼视力明显下降。'}},
  6:{troponin:{'高敏肌钙蛋白 T':'62 ng/L ↑',note:'升高，支持心肌损伤。已耽误转运。'},ddimer:{'D-二聚体':'0.46 mg/L FEU',note:''}},
  18:{ddimer:{'D-二聚体':'1.34 mg/L FEU ↑',note:'感染和高龄都会升高，没有特异性。'},bnp:{'NT-proBNP':'420 ng/L ↑',note:'轻度升高，感染和高龄可见。'}},
  26:{ck:{肌酸激酶:'620 U/L ↑',note:'肌肉持续阵挛所致。'}},40:{ddimer:{'D-二聚体':'0.92 mg/L FEU ↑',note:'没有特异性。'}},

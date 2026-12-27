@@ -70,9 +70,10 @@ function labResult(l){
   const [id,name,,kind,make]=l,c=current(),fact=c.labPatch?.[id]||labFacts[caseId()]?.[id]||strayOf(c,id)||{};
   if(fact.refuse)return {name,kind,rows:['结果|未完成'],note:fact.refuse};
   let rows=make();
-  if(id==='stand'&&fact['收缩压下降']){const [s,d]=current().v[2].split('/').map(Number);rows=[`卧位|${s+2}/${d} mmHg`,`立位 3 分钟|${s-20}/${d-6} mmHg`,'收缩压下降|22 mmHg ↑|＜ 20'];}
+  if(fact.rows)rows=fact.rows(c);
+  else if(id==='stand'&&fact['收缩压下降']){const [s,d]=current().v[2].split('/').map(Number);rows=[`卧位|${s+2}/${d} mmHg`,`立位 3 分钟|${s-20}/${d-6} mmHg`,'收缩压下降|22 mmHg ↑|＜ 20'];}
   else rows=rows.map(r=>{const [label,,range]=r.split('|');return fact[label]?[label,fact[label],...(range?[range]:[])].join('|'):r;});
-  return {name,kind:name+' · '+kind,rows,note:fact.note||(id==='ebv'?'以前感染过，不是近期感染。':'未见明显异常。')};
+  return {name,kind:name+' · '+kind,rows,note:fact.note||(id==='vision'?sightNote(current().eyes||plainEyes):id==='ebv'?'以前感染过，不是近期感染。':'未见明显异常。')};
 }
 // 病例自带的检查归到哪一类。
 const tabOf=name=>/量表/.test(name)?3:/糖脂/.test(name)?0:/记录|日记|日志|核验|随身|既往|评估/.test(name)?4:/动态|裂隙灯|眼压/.test(name)?1:/X 线|超声/.test(name)?2:/视力|荧光素|音叉|心电|指尖|卧立位|峰流速|肺功能（|位置诱发/.test(name)?1:0;

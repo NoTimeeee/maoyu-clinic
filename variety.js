@@ -65,7 +65,7 @@ function caseView(id,mods){
   for(const k of ['main','say','v'])if(mods[k])c[k]=mods[k];
   c.dodge=mods.dodge;
   for(const k of ['hard','stray'])if(mods[k])c[k]=mods[k];
-  return c;
+  return mods.eyes?wearEyes(c,mods.eyes):c;
 }
 const noDisorder='未见精神障碍',calmOdds=()=>[.09,.1,.1,.11,.13][levelOf(2)-1]??.1;
 const pickOne=a=>a[Math.floor(Math.random()*a.length)];

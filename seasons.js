@@ -510,7 +510,10 @@ function prepareCast(){
 }
 function castFor(id){
   // 有的来法连身份也不同，例如产后天数。
-  const dressed=x=>({...x,person:[...x.person.slice(0,3),jobFor(id,x.mods.variant,x.person[2],x.person[3])]});
+  const dressed=x=>{
+    const person=[...x.person.slice(0,3),jobFor(id,x.mods.variant,x.person[2],x.person[3])],eyes=dealEyes(id,person,x.mods.main);
+    return {...x,person,mods:eyes?{...x.mods,eyes}:x.mods};
+  };
   const portraits=new Set(state.cast.map(c=>c?.face));
   const names=new Set(state.history.slice(-60).map(h=>recordPatient(h)[0]));
   const pick=a=>a[Math.floor(Math.random()*a.length)],manners=state.cast.map(c=>c?.manner).filter(Boolean);
