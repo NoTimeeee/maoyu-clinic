@@ -229,7 +229,8 @@ function guidePlan(){
     tip=n===1?'要练习查药，请选「开具或续用药物」。也可以选择非药物方案。':'判断是否需要用药或转诊，再选择一项处置。';
     highlight=n===1?'tx:rx':'';
   }else if(v.tx==='rx'&&!v.med){
-    title='打开药品手册';tip='点「查手册并选药」，阅读药品卡后点「选用此药」。';highlight='pick';
+    const usual=usualDrugs(v.label)[0];
+    title='选药';tip=usual?'点一种药，看过下面的说明再签字。没列出来的药可以翻手册。':'点「查手册并选药」，阅读药品卡后点「选用此药」。';highlight=usual?'med:'+usual.id:'pick';
   }else if(v.tx==='rx'&&!has(3)){
     title='核对病历';tip='点用药下方的「查阅既往病历」，确认已查看用药和过敏记录。';highlight='verify';
   }else{

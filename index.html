@@ -1285,6 +1285,7 @@ button.chip.drug:hover{background:#d9f0df}
 .order .grid .option{position:relative;flex-direction:column;align-items:flex-start;gap:.25rem;padding:.8rem .9rem;background:#fffdf4;border:2px solid #dcc9a0;border-radius:0;font-weight:400}
 .order .grid .option small{color:#706247;line-height:1.45}
 .order .grid .option:hover{border-color:var(--teal)}
+.order .rx-picks{grid-template-columns:repeat(auto-fill,minmax(9.6rem,1fr));gap:.5rem;margin-bottom:.5rem}.order .rx-picks .option{padding:.55rem .7rem;gap:.1rem}.order .rx-picks .option b{padding-right:1.2rem}.order .drug-pick.plain{border-color:#dcc9a0}
 .order .grid .option.picked{background:#e0efdc;border-color:var(--teal)}
 .order .grid .option.picked:after{position:absolute;right:.6rem;top:.6rem;margin:0}
 .order .drug-pick{justify-content:space-between;margin:0;background:#fffdf4;border:2px solid var(--teal);border-radius:0;font-weight:400}
@@ -1844,10 +1845,10 @@ const saleTag=(d,brief)=>`<span class="sale ${d.sale==='处方药'?'rx':'otc'}">
 const drugs = [
  // Group, NHS page, generic name, international name, class, use, guidance, caution
  [0,'sertraline','舍曲林','Sertraline','SSRI','抑郁症、强迫症、惊恐障碍等。','疗效需要时间。初期可能恶心、腹泻或睡眠改变，记录症状并按约复诊。','主动了解情绪变化和自伤想法。出现自伤风险应立即求助。不可骤停。'],
- [0,'fluoxetine','氟西汀','Fluoxetine','SSRI','抑郁症、强迫症等。','头痛、恶心或睡眠不佳可能在治疗早期出现，持续不适应联系医生。','换药时须向医生说明近期用药，尤其是单胺氧化酶抑制剂。不可自行叠加抗抑郁药。'],
+ [0,'fluoxetine','氟西汀','Fluoxetine','SSRI','抑郁症、强迫症等。','头痛、恶心或睡眠不佳可能在治疗早期出现，持续不适应联系医生。','换药时须向医生说明近期用药，尤其是单胺氧化酶抑制剂。不可自行叠加抗抑郁药。会减弱他莫昔芬的作用。'],
  [0,'escitalopram','艾司西酞普兰','Escitalopram','SSRI','抑郁症、广泛性焦虑障碍等。','通常需要数周才能感到改善。初期可能恶心，按约复诊评估焦虑、睡眠和情绪。','有心律问题或正在使用其他精神科药物时需告知医生。不要突然停药。'],
  [0,'mirtazapine','米氮平','Mirtazapine','四环类抗抑郁药','抑郁症。可能引起嗜睡。','随访睡眠、食欲和体重。困倦时不要驾驶或操作机械。','出现不明原因的高热、咽痛或口腔溃疡，应尽快就医排查血细胞异常。'],
- [0,'venlafaxine','文拉法辛','Venlafaxine','SNRI','抑郁症和部分焦虑障碍。','可有头晕、恶心或出汗。随访时核对血压、疗效和是否漏服。','突然停用或漏服可能出现眩晕、触电感等。联系处方医生，不要自行加倍补服。'],
+ [0,'venlafaxine','文拉法辛','Venlafaxine','SNRI','抑郁症和部分焦虑障碍。','可有头晕、恶心或出汗。随访时核对血压、疗效和是否漏服。','可使血压升高，血压没控制好时先不用。突然停用或漏服可能出现眩晕、触电感等。联系处方医生，不要自行加倍补服。'],
  [1,'diazepam','地西泮','Diazepam','苯二氮卓类','严重焦虑的短期治疗，也用于某些肌痉挛和惊厥。','可引起嗜睡和反应变慢，需评估依赖风险和计划用药期限。','避免饮酒。与阿片类等同用有严重镇静风险。规律使用后突然停药可引起戒断。'],
  [1,'lorazepam','劳拉西泮','Lorazepam','苯二氮卓类','重度焦虑及相关睡眠困难的短期治疗。','警惕困倦、协调变差和跌倒风险。定期评估是否仍需治疗。','可能产生依赖。避免饮酒，禁止自行叠加镇静药。若呼吸减慢或难以唤醒，立即呼救。'],
  [1,'zopiclone','佐匹克隆','Zopiclone','非苯二氮卓类催眠药','严重失眠的短期治疗，需先评估诱因。','可能口苦、次日警觉性下降。用后至少 12 小时不驾驶，仍困倦时继续避免驾驶。','可产生依赖。不可与酒精同用，有呼吸抑制或难以唤醒的危险。'],
@@ -1872,13 +1873,13 @@ const drugs = [
  [5,'hydrocortisone-for-skin','氢化可的松乳膏','Hydrocortisone (skin)','弱效外用激素','湿疹、接触性皮炎和蚊虫叮咬后的瘙痒。','薄涂在发炎处，和保湿剂错开时间。短期使用，症状控制后减停。','真菌等感染的皮肤单用会加重。面部和幼儿使用先问医生。'],
  [5,'clotrimazole','克霉唑','Clotrimazole','外用抗真菌药','体癣、足癣和外阴阴道念珠菌病。','皮损消退后按说明继续涂一段时间，防止复发。保持局部干爽。','油性制剂可能使避孕套变脆。妊娠、反复发作或持续不好时先就诊。'],
  [5,'colchicine','秋水仙碱','Colchicine','痛风急性期用药','痛风急性发作，也可短期预防发作。','越早开始越好，按处方小剂量使用。先核对肝肾功能和合用药。','过量有致命危险。出现呕吐、腹泻时停药并联系医生。与克拉霉素等合用风险升高。'],
- [5,'nitrofurantoin','呋喃妥因','Nitrofurantoin','尿路抗菌药','下尿路感染。','随餐服用，尿色变深黄或棕色属常见现象。48 小时不见好转要复诊。','肾功能明显减退者不宜使用。发热、腰痛提示感染上行，它不适用。出现气促、咳嗽立即就医。'],
+ [5,'nitrofurantoin','呋喃妥因','Nitrofurantoin','尿路抗菌药','下尿路感染。','随餐服用，尿色变深黄或棕色属常见现象。48 小时不见好转要复诊。','肾功能明显减退者不宜使用，葡萄糖-6-磷酸脱氢酶缺乏者禁用。发热、腰痛提示感染上行，它不适用。出现气促、咳嗽立即就医。'],
  [5,'clarithromycin','克拉霉素','Clarithromycin','大环内酯类抗菌药','青霉素过敏者的咽部、胸部和皮肤细菌感染。','按疗程用完。可有恶心、口苦，核对正在吃的其他药。','与部分他汀、秋水仙碱等有严重相互作用。有心律问题先告诉医生。'],
  [5,'salbutamol-inhaler','沙丁胺醇吸入剂','Salbutamol inhaler','短效支气管舒张剂','缓解哮喘的喘息和气促。','儿童配合储雾罐使用。教会家长吸入方法，随身携带。','每周用到 3 次以上说明控制不佳，要复诊。用后仍喘、说不出整句话，立即呼叫 120。'],
  [5,'paracetamol-for-children','儿童对乙酰氨基酚','Paracetamol for children','儿童解热镇痛药','儿童发热不适和疼痛。','按年龄和体重选对剂型与剂量，用配套量具。两次之间至少间隔 4 小时。','核对其他感冒药是否含同一成分。怀疑过量时，即使看着没事也立即就医。'],
  [6,'losartan','氯沙坦','Losartan','血管紧张素受体阻滞剂（ARB）','高血压，也用于服普利类后干咳的人。','用药前和开始后 1 到 2 周查肾功能和血钾，记录家庭血压。','孕期禁用。严重呕吐、腹泻或脱水时先联系医生。嘴唇、舌头肿胀立即呼叫 120。'],
  [6,'enalapril','依那普利','Enalapril','血管紧张素转换酶抑制剂（ACEI）','高血压和心力衰竭。','用药前和开始后 1 到 2 周查肾功能和血钾。','可引起持续干咳，出现后联系医生换药。孕期禁用。嘴唇、舌头或脸部肿胀立即呼叫 120。'],
- [6,'indapamide','吲达帕胺','Indapamide','噻嗪样利尿剂','高血压。','通常早晨服用。定期查血钾、血钠、肾功能和尿酸。','可引起低血钾和低血钠，也可能诱发痛风。乏力、抽筋、心慌时及时检查。'],
+ [6,'indapamide','吲达帕胺','Indapamide','噻嗪样利尿剂','高血压。','通常早晨服用。定期查血钾、血钠、肾功能和尿酸。','可引起低血钾和低血钠，也可能诱发痛风，有痛风者不宜使用。乏力、抽筋、心慌时及时检查。'],
  [6,'atorvastatin','阿托伐他汀','Atorvastatin','他汀类降脂药','高胆固醇血症，预防心梗和卒中。','用药前查血脂和肝功能，用药后按约复查。','不明原因的肌肉酸痛无力或尿色变深，停药并尽快就医。与克拉霉素等合用风险升高。孕期禁用。'],
  [6,'levothyroxine','左甲状腺素','Levothyroxine','甲状腺激素','甲状腺功能减退的替代治疗。','早饭前空腹服，和铁剂、钙片间隔约 4 小时。用药后 6 到 8 周复查 TSH。','老人和冠心病患者从更小剂量开始。心慌、胸痛、手抖可能是剂量偏大，尽快复诊。'],
  [6,'hydroxocobalamin','维生素 B12 注射剂','Vitamin B12 injection','维生素','维生素 B12 缺乏引起的贫血和神经损害。','有手脚麻木、走路不稳时优先注射，之后按计划维持。同时查明缺乏的原因。','治疗初期可能血钾下降。注射后出现皮疹、气促立即处理。'],
@@ -1895,7 +1896,7 @@ const drugs = [
  [8,'tiotropium','噻托溴铵吸入剂','Tiotropium inhaler','长效支气管舒张剂','慢性阻塞性肺疾病的长期维持治疗。','每天一次，教会吸入方法，复诊时检查手法。','不能用来缓解急性发作。前列腺增生排尿困难或闭角型青光眼患者慎用。可有口干。'],
  [9,'famotidine','法莫替丁','Famotidine','H2 受体拮抗剂','烧心、反酸等胃酸过多的不适。','睡前服对夜间反酸有帮助。症状反复要复诊，不长期自行服用。','肾功能不好时要减量。吞咽困难、消瘦、黑便或呕血及时就医。','https://www.nhs.uk/conditions/heartburn-and-acid-reflux/'],
  [9,'antacids','铝碳酸镁','Hydrotalcite','抗酸药','偶尔烧心、反酸，起效快。','饭后 1 到 2 小时或不舒服时嚼服，和其他药间隔 2 小时。','只缓解症状。肾功能不好的人不宜长期使用。'],
- [9,'hp-quadruple','铋剂四联方案','Bismuth quadruple therapy','幽门螺杆菌根除方案','幽门螺杆菌阳性者。由质子泵抑制剂、铋剂和两种抗菌药组成，一般 14 天。','先核对青霉素过敏和抗菌药使用史。四种药都要吃满疗程，停药至少 4 周后复查呼气试验。','大便变黑多由铋剂引起，但柏油样便、头晕或呕血要立即就医。服药期间不饮酒。'],
+ [9,'hp-quadruple','铋剂四联方案','Bismuth quadruple therapy','幽门螺杆菌根除方案','幽门螺杆菌阳性者。由质子泵抑制剂、铋剂和两种抗菌药组成，一般 14 天。','先核对青霉素过敏和抗菌药使用史。四种药都要吃满疗程，停药至少 4 周后复查呼气试验。','常用方案含阿莫西林，青霉素过敏者不能用。大便变黑多由铋剂引起，但柏油样便、头晕或呕血要立即就医。服药期间不饮酒。'],
  [9,'macrogol','聚乙二醇','Macrogol','渗透性缓泻药','功能性便秘。','用水冲开服，一到三天起效。配合多喝水和蔬菜水果。','剧烈腹痛、呕吐或停止排气时不用，立即就医。'],
  [9,'lactulose','乳果糖','Lactulose','渗透性缓泻药','功能性便秘。','两三天起效，多喝水。开始几天可能胀气。','半乳糖血症和肠梗阻者禁用。糖尿病患者先咨询医生。'],
  [9,'ors','口服补液盐','Oral rehydration salts','补液','腹泻、呕吐或大量出汗后的轻中度脱水。','按说明用足量的水冲开，小口多次喝。不加糖，不用饮料冲。','意识不清、一直呕吐或几乎没有尿时不能只靠口服，立即就医。'],
@@ -1912,7 +1913,7 @@ const drugs = [
  [5,'naproxen','萘普生','Naproxen','非甾体抗炎药','痛经、扭伤和关节疼痛等。','随餐服用，作用时间比布洛芬长。先查溃疡史、哮喘史和肾功能，不和布洛芬叠加。','活动性溃疡或出血、曾因同类药诱发喘息者禁用。孕期避免自行使用。呕血、黑便立即急诊。'],
  [5,'ibuprofen-for-children','儿童布洛芬','Ibuprofen for children','儿童解热镇痛药','儿童发热不适和疼痛。','按体重选剂量，用配套量具，两次间隔 6 小时以上。不常规和对乙酰氨基酚交替用。','水痘、脱水或因同类药喘息过的孩子不用。3 个月以下发热直接就医。'],
  [5,'prednisolone-tablets-and-liquid','泼尼松龙','Prednisolone','口服激素','痛风急性发作等炎症，不能用消炎止痛药时可短程使用。','早晨随餐服。短程用几天，先核对血糖、血压和感染情况。','可升高血糖和血压，影响睡眠和情绪。长期使用者不能突然停药。'],
- [5,'tamsulosin','坦索罗辛','Tamsulosin','α 受体阻滞剂','前列腺增生引起的排尿困难。','每天一次，固定在同一餐后服。几天到几周见效，复查残余尿。','可引起起身头晕，和降压药合用更明显。做白内障手术前告诉眼科医生。']
+ [5,'tamsulosin','坦索罗辛','Tamsulosin','α 受体阻滞剂','前列腺增生引起的排尿困难。','每天一次，固定在同一餐后服。几天到几周见效，复查残余尿。','可引起起身头晕，和降压药合用更明显。会增加白内障手术的风险，准备手术的先不新开。']
 ].map(([group,id,cn,en,type,use,guide,risk,url]) => ({
   group:shelfOf[id]??group,id,cn,en,type,use,guide,risk,sale:saleOf(id),
   url:url??(['tiotropium','hp-quadruple','ors','calamine'].includes(id)?'':'https://www.nhs.uk/medicines/'+id+'/')
@@ -4059,7 +4060,8 @@ function guidePlan(){
     tip=n===1?'要练习查药，请选「开具或续用药物」。也可以选择非药物方案。':'判断是否需要用药或转诊，再选择一项处置。';
     highlight=n===1?'tx:rx':'';
   }else if(v.tx==='rx'&&!v.med){
-    title='打开药品手册';tip='点「查手册并选药」，阅读药品卡后点「选用此药」。';highlight='pick';
+    const usual=usualDrugs(v.label)[0];
+    title='选药';tip=usual?'点一种药，看过下面的说明再签字。没列出来的药可以翻手册。':'点「查手册并选药」，阅读药品卡后点「选用此药」。';highlight=usual?'med:'+usual.id:'pick';
   }else if(v.tx==='rx'&&!has(3)){
     title='核对病历';tip='点用药下方的「查阅既往病历」，确认已查看用药和过敏记录。';highlight='verify';
   }else{
@@ -4955,8 +4957,8 @@ const remedies={
  疑似兴奋剂相关不良反应:['-由专科调整剂型'],疑似抗精神病药代谢不良反应:['-由专科评估，不自行停药'],'抗组胺药相关嗜睡':['loratadine','-暂停西替利嗪'],
  '急性荨麻疹':['cetirizine','loratadine','-口唇肿胀或呼吸困难呼叫 120'],'湿疹':['hydrocortisone-for-skin','mometasone-for-skin','*保湿剂'],'体癣':['clotrimazole','terbinafine','-停用激素药膏'],'带状疱疹':['aciclovir','valaciclovir','-止痛可配对乙酰氨基酚'],接触性皮炎:['hydrocortisone-for-skin','-去除接触物'],脓疱疮:['*外用抗菌药'],银屑病:['*外用药与光疗（皮肤科）'],蜂窝织炎:['*口服抗菌药'],
  '踝关节扭伤':['ibuprofen-for-adults','diclofenac','paracetamol-for-adults','naproxen','-溃疡史、哮喘史者只用对乙酰氨基酚'],踝部骨折:['*制动并转骨科'],跟腱断裂:['*制动并转骨科'],'痛风性关节炎':['colchicine','prednisolone-tablets-and-liquid','-先核对肝肾功能和合用药，克拉霉素不能同用'],化脓性关节炎:['120','*静脉抗菌药'],腕管综合征:['*夜间腕部支具'],急性腰肌扭伤:['diclofenac','ibuprofen-for-adults'],腰椎间盘突出:['paracetamol-for-adults','*康复锻炼'],疑似马尾综合征:['120'],
- '急性膀胱炎':['nitrofurantoin','fosfomycin','-肾功能明显减退者不用呋喃妥因'],急性肾盂肾炎:['*口服或静脉抗菌药'],肾结石:['*镇痛','*影像检查'],'前列腺增生':['tamsulosin'],'原发性痛经':['ibuprofen-for-adults','paracetamol-for-adults','naproxen','-溃疡史、哮喘史者不用布洛芬和萘普生','*热敷'],子宫内膜异位症:['ibuprofen-for-adults','*妇科激素治疗'],'外阴阴道念珠菌病':['clotrimazole','fluconazole','-怀孕时不用氟康唑'],细菌性阴道病:['*抗厌氧菌药'],疑似异位妊娠:['120'],急性阑尾炎:['120','-禁食'],
- '手足口病':['paracetamol-for-children','ibuprofen-for-children','*补液'],水痘:['paracetamol-for-children','-不用布洛芬和阿司匹林'],'幼儿急疹':['*补液、观察','-热退疹出后不需要用药','-发热不适时可用儿童退热药'],'急性中耳炎':['paracetamol-for-children','ibuprofen-for-children','-多数先观察，不急用抗生素'],外耳道炎:['*滴耳液'],'儿童哮喘':['salbutamol-inhaler','budesonide-inhalers'],急性支气管炎:['-多数不用抗生素'],单纯性热性惊厥:['-侧卧，计时，不往嘴里塞东西'],疑似脑膜炎:['120'],
+ '急性膀胱炎':['nitrofurantoin','fosfomycin','-肾功能明显减退者不用呋喃妥因'],急性肾盂肾炎:['*口服或静脉抗菌药'],肾结石:['*镇痛','*影像检查'],'前列腺增生':['tamsulosin'],'原发性痛经':['ibuprofen-for-adults','paracetamol-for-adults','naproxen','-溃疡史、哮喘史者不用布洛芬和萘普生','*热敷'],子宫内膜异位症:['-疼痛时可短期用布洛芬','*妇科激素治疗'],'外阴阴道念珠菌病':['clotrimazole','fluconazole','-怀孕时不用氟康唑'],细菌性阴道病:['*抗厌氧菌药'],疑似异位妊娠:['120'],急性阑尾炎:['120','-禁食'],
+ '手足口病':['paracetamol-for-children','ibuprofen-for-children','*补液'],水痘:['paracetamol-for-children','-不用布洛芬和阿司匹林'],'幼儿急疹':['*补液、观察','-热退疹出后不需要用药','-发热不适时可用儿童退热药'],'急性中耳炎':['paracetamol-for-children','ibuprofen-for-children','-多数先观察，不急用抗生素'],外耳道炎:['*滴耳液'],'儿童哮喘':['budesonide-inhalers','-另备沙丁胺醇应急'],急性支气管炎:['-多数不用抗生素'],单纯性热性惊厥:['-侧卧，计时，不往嘴里塞东西'],疑似脑膜炎:['120'],
  '强迫症':['sertraline','fluoxetine','escitalopram','*暴露与反应预防'],'创伤后应激障碍':['venlafaxine','*创伤聚焦的心理治疗','sertraline','-尽量不用镇静药'],急性应激障碍:['*创伤聚焦的短程治疗'],'社交焦虑障碍':['venlafaxine','*认知行为治疗','sertraline','escitalopram'],场所恐怖症:['*逐级暴露','sertraline'],持续性抑郁障碍:['*心理治疗','sertraline','escitalopram','fluoxetine'],产后情绪低落:['-先不用药','*休息与家人支持'],
  精神分裂症样障碍:['*抗精神病药（专科启动）'],精神分裂症:['*抗精神病药（专科启动）'],短暂精神病性障碍:['*专科评估'],妄想障碍:['*专科评估'],酒精使用障碍:['*医疗监督下戒酒','-不自行突然停酒','-避免酒精与镇静药同用'],注意缺陷多动障碍:['*专科评估后启动药物','-行为策略先行'],神经性贪食:['*认知行为治疗','-先纠正低钾'],神经性厌食:['*营养与心理治疗（专科）'],
  药物相关低血压:['-由医生调整可疑药物'],戒断综合征:['-专科监督下渐减'],'疑似 5-羟色胺综合征':['120','-停用可疑药物'],
@@ -8630,6 +8632,49 @@ const seasonPull=id=>seasonOnly[id]?(inDays(seasonOnly[id])?1.8:0):(variants[id]
 
 </script>
 <script>
+// 同一种病里要看人选药的患者：过敏、怀孕、合并的病或正在吃的药，让常用药里的一两种不合适。
+// 原因一定写在既往病历里，多数在问诊里也会说到。只能往各病例的变体末尾追加，所以排在其他写变体的脚本后面。
+const suited={
+ 0:{ask:{2:'只喝了热水，没敢吃药，我怀孕六个月了。以前也没听说我对什么药过敏。'},brief:{2:'妊娠 24 周，未用药',3:'妊娠 24 周，无过敏'},
+  history:'妊娠 24 周，产检正常。无已知药物过敏，无长期用药。',tx:['care','paracetamol-for-adults'],job:'自由撰稿人/编辑/小学教师',
+  why:'咽痛、流涕、低热才两天，没有胸痛和气短，符合普通感冒。她怀孕 24 周，布洛芬可能影响胎儿的肾脏和动脉导管，不宜使用。先休息、补水，咽痛明显时短期用对乙酰氨基酚，抗生素无益。'},
+ 5:{history:'高血压 4 年，服氨氯地平，近期控制不佳。无药物过敏及已知躁狂史。近期心电图、甲状腺功能正常。',v:['36.7',88,'158/98',98],brief:{3:'高血压控制不佳，心电图、甲功正常',4:'血压 158/98'},
+  tx:['care','review','escitalopram','sertraline'],
+  why:'长期、难控制、涉及多个领域的担忧，伴紧张和功能受损，是广泛性焦虑障碍。可讨论认知行为治疗，或选用 SSRI。他的血压还没控制好，文拉法辛可能使血压进一步升高，暂不选用。苯二氮卓类不宜作长期常规方案。'},
+ 34:{ask:{2:'我前天去聚餐，吃了海鲜，也喝了啤酒。我有糖尿病，吃二甲双胍，这阵子空腹血糖老是十几。前年我胃溃疡出过血。'},brief:{2:'海鲜啤酒后；血糖控制不佳，前年胃溃疡出血',3:'糖尿病、溃疡出血史，肾功能正常'},
+  history:'2 型糖尿病，服二甲双胍，近两周空腹血糖 11–13 mmol/L。两年前胃溃疡出血，已治愈。肝肾功能上月正常。无药物过敏。',tx:['colchicine'],
+  why:'夜间突发、第一跖趾关节、饮酒海鲜后发作、尿酸升高，符合痛风。他有溃疡出血史，不适合布洛芬一类止痛药。血糖还没控制好，口服激素会让血糖更高。肾功能正常，可选低剂量秋水仙碱。',
+  advice:'休息抬高冷敷，忌酒，继续监测血糖并复诊调整降糖方案，发热或寒战立即就医，缓解后讨论降尿酸治疗'},
+ 37:{brief:{3:'蚕豆病史，肾功能正常'},history:'葡萄糖-6-磷酸脱氢酶缺乏症（蚕豆病），幼年因急性溶血住院。肾功能去年体检正常，无药物过敏。',tx:['fosfomycin'],
+  why:'尿频、尿急、尿痛，尿检支持感染，没有发热和肾区叩痛，是急性膀胱炎。她有葡萄糖-6-磷酸脱氢酶缺乏症，呋喃妥因可能诱发溶血，不能使用，选磷霉素氨丁三醇单次口服。'},
+ 39:{ask:{2:'我怀孕十四周了，产检都正常。不口渴，尿也不多。'},brief:{2:'妊娠 14 周，无多饮多尿',3:'妊娠；近期用过阿莫西林'},
+  history:'妊娠 14 周，产检正常。两周多前开始服用阿莫西林，共一周，无过敏。无长期用药。',tx:['clotrimazole'],
+  why:'抗生素之后出现瘙痒和豆渣样分泌物，镜检见假菌丝，是外阴阴道念珠菌病，孕期也更容易发生。口服氟康唑在孕期应避免，选外用克霉唑，疗程一般 7 天。',
+  advice:'不冲洗阴道，穿透气棉质内裤，按疗程用完外用药，产检时告诉产科医生'},
+ 42:{ask:{2:'去年有过一次，几天就好了。她有哮喘，去年发烧吃了布洛芬，喘得去了急诊。'},brief:{2:'去年一次自愈；服布洛芬后喘息',3:'哮喘，布洛芬后喘息发作'},
+  history:'哮喘。去年服布洛芬后喘息发作，急诊处理后缓解。听力筛查正常，无其他药物过敏。',tx:['paracetamol-for-children','care'],
+  why:'感冒后一侧耳痛、鼓膜充血膨隆，是急性中耳炎。5 岁、单侧、没有流脓、全身情况好，先止痛观察，不必马上用抗生素。她服布洛芬后喘息发作过，不能再用，止痛选对乙酰氨基酚。'},
+ 50:{brief:{3:'乳腺癌术后，服他莫昔芬'},history:'右乳癌术后 2 年，服他莫昔芬。无药物过敏。去年体检血常规、甲状腺功能正常。',tx:['review','care','sertraline','escitalopram'],
+  why:'多数日子低落超过 2 年，期间没有连续 2 个月的缓解，没有达到重性抑郁发作，也没有轻躁狂史，符合持续性抑郁障碍。她在服他莫昔芬，氟西汀会明显减弱它的作用，应避免合用，可选舍曲林或艾司西酞普兰，并告知肿瘤科。'},
+ 57:{brief:{3:'氨基糖苷类滴眼液过敏'},history:'无眼部手术史，无长期用药。去年用庆大霉素滴眼液后双眼睑红肿，登记为氨基糖苷类过敏。',tx:['care','levofloxacin-eye'],
+  why:'黄色黏稠分泌物、晨起睫毛粘住，先一眼后两眼，有接触史，视力和角膜正常，支持细菌性结膜炎。多数一到两周自愈，先做好清洁和隔离。需要滴眼液时选左氧氟沙星。妥布霉素和庆大霉素同属氨基糖苷类，她过敏，不能用。'},
+ 60:{ask:{2:'一个同事前天查出流感。我有哮喘，去年吃布洛芬喘过一回。今天还没吃药，疫苗没打。'},brief:{2:'同事确诊流感，未用药，未接种',3:'哮喘，布洛芬后急性发作'},
+  history:'哮喘，去年服布洛芬后急性发作。备有沙丁胺醇，平时控制稳定。无其他药物过敏。',tx:['paracetamol-for-adults','care','oseltamivir'],
+  why:'突发高热、全身酸痛，有接触史，抗原阳性，是流感。肺部听诊和血氧正常，没有肺炎迹象。他服布洛芬后哮喘发作过，不能再用，退热选对乙酰氨基酚。有哮喘的人得流感容易加重，起病 48 小时内宜尽早评估奥司他韦。'},
+ 63:{brief:{3:'青霉素过敏，父亲胃溃疡史'},history:'青霉素过敏，十年前注射后全身皮疹、喉头发紧。父亲有胃溃疡史。去年自购过奥美拉唑。',tx:['review','omeprazole'],
+  why:'空腹和夜间疼、进食缓解，加上服用布洛芬和呼气试验阳性，支持消化性溃疡。常用的铋剂四联方案里含阿莫西林，他青霉素过敏，不能直接开。先用奥美拉唑缓解症状，转消化科选不含青霉素类的根除方案。',
+  advice:'停用布洛芬，戒烟，带上过敏记录到消化科定根除方案，约好评估胃镜，黑便、呕血或突发剧痛立即急诊'},
+ 74:{brief:{3:'下周行白内障手术'},history:'预约下周行右眼白内障手术。无长期用药。无前列腺手术史，无药物过敏。',tx:['review','care'],
+  why:'一年来等待、尿线细、夜尿多，前列腺光滑增大，是前列腺增生。感冒药里的伪麻黄碱和氯苯那敏把排尿推到了临界点，先停药。坦索罗辛会使虹膜松弛，增加白内障手术的风险，他下周就要手术，现在不新开，和眼科、泌尿外科商量后再定。',
+  advice:'停用含伪麻黄碱和抗组胺成分的感冒药，睡前少喝水，约泌尿外科复查残余尿，术后再评估用药，完全尿不出来立即急诊'},
+ 79:{ask:{2:'我妈血压高。我口味重，每天喝二两白酒。上个月大脚趾痛风刚犯过一回，今年第三次了。止痛药、感冒药最近都没吃。'},brief:{2:'母亲高血压；饮酒，今年痛风 3 次',3:'痛风，两年前血压偏高，未用药'},
+  history:'痛风，今年发作 3 次，末次在上月。两年前单位体检提示血压偏高，未复查，未用药。无药物过敏。',tx:['amlodipine','losartan','enalapril','review'],
+  why:'两周家庭血压平均 152/94，诊室 162/98，两年前就偏高过，可以诊断高血压，这是第一次确诊。没有胸痛、气短和神经系统症状，不是急症。他今年痛风发作 3 次，吲达帕胺会升高尿酸，不宜使用。氨氯地平、氯沙坦、依那普利都可以，氯沙坦还能略降尿酸。'}
+};
+for(const [id,v] of Object.entries(suited))(variants[id]??=[]).push(v);
+
+</script>
+<script>
 // 报告里的图：心电图按像素画出来，其他的用六格图。
 // 图只画看得到的东西，不写结论。
 const pixelArt={};
@@ -11616,7 +11661,7 @@ function rxCheck(d){
     ${issues.length?`<div class="rx-issue"><dt>注意</dt><dd>${issues.join('<br>')}</dd></div>`:''}</dl>${tip}`;
 }
 // 先选诊断，确认后再选处置和签字，两步不同时出现。
-const planHints={rx:'到药品手册里挑一种药',care:'生活指导、诊所内处理，约好复诊',review:'转诊专科，或交给原来开药的医生'};
+const planHints={rx:'选一种药，或续用原来的药',care:'生活指导、诊所内处理，约好复诊',review:'转诊专科，或交给原来开药的医生'};
 function dxForm(){
   const v=state.visit;
   if(v.tx==='urgent')v.tx=null;
@@ -11634,6 +11679,13 @@ const dxStep=`<div class="dx-pick">
     <div class="dx-sub"><nav id="dxtabs" aria-label="诊断小类"></nav></div>
     <div id="dxlist" role="group" aria-label="可选诊断"></div>
     <section id="dxdetail" aria-live="polite"></section></div>`;
+// 处置单上的常用药跟着玩家确认的诊断走，不看本例答案。手册入口留给没列出来的药。
+const usualDrugs=label=>(remedies[label]||[]).map(medicine).filter(availableDrug);
+function rxPicks(v,d){
+  const list=coldLesson()?[]:usualDrugs(v.label),listed=list.includes(d),shown=listed?null:d;
+  return (list.length?`<div class="grid rx-picks">${list.map(x=>btn('med:'+x.id,`<b>${x.cn}</b><small>${x.type}</small>`,'option '+(x===d?'picked':''))).join('')}</div>`:'')+
+    btn('pick',`<span>${icon('pill')}${shown?`<b>${shown.cn}</b>${saleTag(shown)}<small>${shown.en}</small>`:`<b>${list.length?'翻手册':'查手册并选药'}</b>`}</span><i>${shown?'换药':'打开'} ›</i>`,'drug-pick'+(list.length&&!shown?' plain':''));
+}
 function planStep(v){
   const c=current(),d=medicine(v.med);
   return `<div class="order">
@@ -11641,7 +11693,7 @@ function planStep(v){
     ${timePicker(v)}
     <section class="order-row"><h3>处置</h3><div><div class="grid">${Object.keys(planHints).map(key=>btn('tx:'+key,`<b>${plans[key]}</b><small>${planHints[key]}</small>`,'option '+(v.tx===key?'picked':''))).join('')}</div>
     ${coldLesson()?`<div class="plan-tip cold-tip">${v.tx==='rx'&&d?(c.tx.includes(d.id)?coldFeedback(d.id):'点药名可返回手册比较。'):v.tx==='rx'?'点下方按钮查看对乙酰氨基酚，比较三种药后再决定。':'咽痛轻，先休息、补水就好。'}</div>`:''}</div></section>
-    ${v.tx==='rx'?`<section class="order-row"><h3>用药</h3><div>${btn('pick',`<span>${icon('pill')}${d?`<b>${d.cn}</b>${saleTag(d)}<small>${d.en}</small>`:'<b>查手册并选药</b>'}</span><i>${d?'换药':'打开'} ›</i>`,'drug-pick')}${rxCheck(d)}</div></section>`:''}
+    ${v.tx==='rx'?`<section class="order-row"><h3>用药</h3><div>${rxPicks(v,d)}${rxCheck(d)}</div></section>`:''}
   </div>`;
 }
 function grade(c,v){
@@ -11796,6 +11848,7 @@ function route(cmd){
   if(op==='lockDx'&&availableDx(v.label)){v.locked=true;v.draft=v.label;save();dxForm();dialog.querySelector('.inner').scrollTop=0;return;}
   if(op==='editDx'){v.locked=false;dxViews.delete(v);save();dxForm();dialog.querySelector('.inner').scrollTop=0;return;}
   if(op==='tx'){v.tx=id;save();return dxForm();}
+  if(op==='med'&&availableDrug(medicine(id))){v.tx='rx';v.med=id;save();return dxForm();}
   if(op==='sign'&&state.phase==='visit')return sign();
 }
 function resume(){

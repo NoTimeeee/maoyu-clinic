@@ -672,6 +672,7 @@ button.chip.drug:hover{background:#d9f0df}
 .order .grid .option{position:relative;flex-direction:column;align-items:flex-start;gap:.25rem;padding:.8rem .9rem;background:#fffdf4;border:2px solid #dcc9a0;border-radius:0;font-weight:400}
 .order .grid .option small{color:#706247;line-height:1.45}
 .order .grid .option:hover{border-color:var(--teal)}
+.order .rx-picks{grid-template-columns:repeat(auto-fill,minmax(9.6rem,1fr));gap:.5rem;margin-bottom:.5rem}.order .rx-picks .option{padding:.55rem .7rem;gap:.1rem}.order .rx-picks .option b{padding-right:1.2rem}.order .drug-pick.plain{border-color:#dcc9a0}
 .order .grid .option.picked{background:#e0efdc;border-color:var(--teal)}
 .order .grid .option.picked:after{position:absolute;right:.6rem;top:.6rem;margin:0}
 .order .drug-pick{justify-content:space-between;margin:0;background:#fffdf4;border:2px solid var(--teal);border-radius:0;font-weight:400}

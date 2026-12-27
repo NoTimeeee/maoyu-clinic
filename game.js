@@ -259,7 +259,7 @@ function rxCheck(d){
     ${issues.length?`<div class="rx-issue"><dt>注意</dt><dd>${issues.join('<br>')}</dd></div>`:''}</dl>${tip}`;
 }
 // 先选诊断，确认后再选处置和签字，两步不同时出现。
-const planHints={rx:'到药品手册里挑一种药',care:'生活指导、诊所内处理，约好复诊',review:'转诊专科，或交给原来开药的医生'};
+const planHints={rx:'选一种药，或续用原来的药',care:'生活指导、诊所内处理，约好复诊',review:'转诊专科，或交给原来开药的医生'};
 function dxForm(){
   const v=state.visit;
   if(v.tx==='urgent')v.tx=null;
@@ -277,6 +277,13 @@ const dxStep=`<div class="dx-pick">
     <div class="dx-sub"><nav id="dxtabs" aria-label="诊断小类"></nav></div>
     <div id="dxlist" role="group" aria-label="可选诊断"></div>
     <section id="dxdetail" aria-live="polite"></section></div>`;
+// 处置单上的常用药跟着玩家确认的诊断走，不看本例答案。手册入口留给没列出来的药。
+const usualDrugs=label=>(remedies[label]||[]).map(medicine).filter(availableDrug);
+function rxPicks(v,d){
+  const list=coldLesson()?[]:usualDrugs(v.label),listed=list.includes(d),shown=listed?null:d;
+  return (list.length?`<div class="grid rx-picks">${list.map(x=>btn('med:'+x.id,`<b>${x.cn}</b><small>${x.type}</small>`,'option '+(x===d?'picked':''))).join('')}</div>`:'')+
+    btn('pick',`<span>${icon('pill')}${shown?`<b>${shown.cn}</b>${saleTag(shown)}<small>${shown.en}</small>`:`<b>${list.length?'翻手册':'查手册并选药'}</b>`}</span><i>${shown?'换药':'打开'} ›</i>`,'drug-pick'+(list.length&&!shown?' plain':''));
+}
 function planStep(v){
   const c=current(),d=medicine(v.med);
   return `<div class="order">
@@ -284,7 +291,7 @@ function planStep(v){
     ${timePicker(v)}
     <section class="order-row"><h3>处置</h3><div><div class="grid">${Object.keys(planHints).map(key=>btn('tx:'+key,`<b>${plans[key]}</b><small>${planHints[key]}</small>`,'option '+(v.tx===key?'picked':''))).join('')}</div>
     ${coldLesson()?`<div class="plan-tip cold-tip">${v.tx==='rx'&&d?(c.tx.includes(d.id)?coldFeedback(d.id):'点药名可返回手册比较。'):v.tx==='rx'?'点下方按钮查看对乙酰氨基酚，比较三种药后再决定。':'咽痛轻，先休息、补水就好。'}</div>`:''}</div></section>
-    ${v.tx==='rx'?`<section class="order-row"><h3>用药</h3><div>${btn('pick',`<span>${icon('pill')}${d?`<b>${d.cn}</b>${saleTag(d)}<small>${d.en}</small>`:'<b>查手册并选药</b>'}</span><i>${d?'换药':'打开'} ›</i>`,'drug-pick')}${rxCheck(d)}</div></section>`:''}
+    ${v.tx==='rx'?`<section class="order-row"><h3>用药</h3><div>${rxPicks(v,d)}${rxCheck(d)}</div></section>`:''}
   </div>`;
 }
 function grade(c,v){
@@ -439,6 +446,7 @@ function route(cmd){
   if(op==='lockDx'&&availableDx(v.label)){v.locked=true;v.draft=v.label;save();dxForm();dialog.querySelector('.inner').scrollTop=0;return;}
   if(op==='editDx'){v.locked=false;dxViews.delete(v);save();dxForm();dialog.querySelector('.inner').scrollTop=0;return;}
   if(op==='tx'){v.tx=id;save();return dxForm();}
+  if(op==='med'&&availableDrug(medicine(id))){v.tx='rx';v.med=id;save();return dxForm();}
   if(op==='sign'&&state.phase==='visit')return sign();
 }
 function resume(){
