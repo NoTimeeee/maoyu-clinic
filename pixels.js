@@ -31,7 +31,7 @@ const pixels={
  steam1:['assets/pixel/steam1.png',30,16],
  steam2:['assets/pixel/steam2.png',30,16],
  clockface:['assets/pixel/clockface.png',56,56],
- apples:['assets/pixel/apples.png',48,40],chatChair:['assets/pixel/chat-chair.webp',360,270],meAvatar:['assets/pixel/avatar-me.png',48,48],zhouAvatar:['assets/pixel/avatar-zhoulan.png',48,48],
+ apples:['assets/pixel/apples.png',48,40],chatChair:['assets/pixel/chat-chair.webp',360,270],meAvatar:['assets/pixel/avatar-me.png',128,128],zhouAvatar:['assets/pixel/avatar-zhoulan.png',48,48],
  slip:['assets/pixel/slip.png',48,40],
  box:['assets/pixel/box.png',48,40],
  cup:['assets/pixel/cup.png',48,40],
