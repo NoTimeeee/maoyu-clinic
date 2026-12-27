@@ -461,7 +461,7 @@ function localRoute(op,id){
     case 'respond':storyAction(+id);break;
     case 'turnPage':storyAction();break;
     case 'restock':
-      if(closed()&&state.cash>=120&&state.resupply!==state.day)panel(icon('bag')+'租用监护仪','<p>租一台多参数监护仪和配套耗材，明天的体征会自动测好。每晚限一次。</p>'+payNote(120),'fund',btn('order','确认支付 ¥120','primary'),'office:2');break;
+      if(closed()&&state.cash>=120&&state.resupply!==state.day)panel(icon('bag')+'租用监护仪','<p>租一天，明天的体征自动测好。</p>'+payNote(120),'fund',btn('order','确认支付 ¥120','primary'),'office:2');break;
     case 'order':
       if(closed()&&state.cash>=120&&state.resupply!==state.day){
         state.cash-=120;state.resupply=state.day;save();if(!delivery())career(2);

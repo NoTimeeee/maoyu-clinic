@@ -5,10 +5,11 @@ const gearNo={slit:8,abpm:9,holter:10,colorEcho:11,cuff:12,ecg:13,dr:14,radio:15
 const shelfTabs=[['基础设备','heart',[12,1,7,2,13,14]],['专科设备','exam',[8,9,10,11]],['急救与保障','siren',[16,17,18,19,20]],['病案文具','pen',[0,3]],['宣传与活动','people',[4,15,5,6]],['小猫与摆件','bag',[]]];
 // 旧设备 › 新设备，以及用时，显示在设备柜里。
 const gearFrom={12:['汞柱血压计',12,5],1:['电子血压计',5,1],7:['普通听诊器',8,3],2:['手工化验和显微镜',26,10],13:['单道手动心电图机',10,4],14:['胶片 X 线机和观片灯',33,13]};
-// 器材的 [配置分, 检测费, 诊断奖励]。前 11 件加起来 100 分，数值在大纲「器材表」里定。急救与保障 5 件另有 50 分，共 150 分。
-const gearWorth={12:[4,0,0],1:[7,0,0],0:[5,0,0],7:[7,5,0],13:[6,40,30],2:[8,15,10],8:[9,60,40],9:[9,80,50],10:[12,100,60],14:[14,80,60],11:[19,120,80],16:[10,0,0],17:[12,0,40],18:[8,0,0],19:[12,0,40],20:[8,0,0]};
-const gearFull=Object.values(gearWorth).reduce((s,w)=>s+w[0],0);
-const gearScore=()=>Object.keys(gearWorth).reduce((s,i)=>s+(owns(+i)?gearWorth[i][0]:0),0);
+// 器材的 [考核分, 检测费, 诊断奖励]，24 件里计分的 16 件共 110 分。每进修一门科加 5 分，八门 40 分，满分 150。
+const gearWorth={12:[3,0,0],1:[5,0,0],0:[4,0,0],7:[5,5,0],13:[5,40,30],2:[6,15,10],8:[7,60,40],9:[7,80,50],10:[8,100,60],14:[10,80,60],11:[13,120,80],16:[8,0,0],17:[9,0,40],18:[6,0,0],19:[8,0,40],20:[6,0,0]};
+const courseScore=5;
+const gearFull=Object.values(gearWorth).reduce((s,w)=>s+w[0],0)+courseScore*8;
+const gearScore=()=>Object.keys(gearWorth).reduce((s,i)=>s+(owns(+i)?gearWorth[i][0]:0),courseScore*courseCount());
 // 转走的理由，写在晚间账单上。
 const gearAway={8:['眼睛磨得睁不开，看不清角膜','裂隙灯'],9:['血压时高时低，一直没弄明白','动态血压监测仪'],10:['心慌一阵一阵，到诊所时已经好了','动态心电监测仪'],11:['一侧小腿肿痛，要看血管','彩超']};
 // 新设备自带的检查，按设备上的按钮就能做，不用手工步骤。
@@ -155,18 +156,17 @@ function shelfPage(){
     const [name,img,cost,desc,pre,track]=equipment[i],from=gearFrom[i],own=owns(i);
     const lock=own?'✓ 在用':pre!=null&&!owns(pre)?'先买'+equipment[pre][0]:track!=null&&!known(track)?'先学'+tracks[track].name:cost>state.cash?'¥'+cost:'';
     const news=gearAway[i]?`<p class="gear-news">可以接诊　${gearList(i).map(id=>`<span>${cases[id].dx[0]}</span>`).join('')}</p>${!own&&state.awayCount?.[i]?`<small class="gear-away">已经转走 ${state.awayCount[i]} 位</small>`:''}`:'';
-    const worth=gearWorth[i],score=!worth?'<p class="gear-worth"><small>不计入配置分</small></p>':worth?`<p class="gear-worth"><b>配置分 ${worth[0]}</b>${worth[1]?`<span>检测费 ¥${worth[1]}</span>`:''}${worth[2]?`<span>诊断奖励 ¥${worth[2]}</span>`:''}</p>`:'';
+    const worth=gearWorth[i],score=worth?`<p class="gear-worth"><b>考核分 +${worth[0]}</b>${worth[1]?`<span>检测费 ¥${worth[1]}</span>`:''}${worth[2]?`<span>诊断奖励 ¥${worth[2]}</span>`:''}</p>`:'';
     return `<article class="${own?'read':lock?'shut':''}">${icon(img)}<div><b>${name}</b>${from?`<small class="gear-from">${own?'':`现在用 ${from[0]}　`}用时 ${from[1]} › ${from[2]||'自动'}${from[2]?' 分钟':''}</small>`:''}<p>${desc}</p>${score}${news}</div>${lock?'<small>'+lock+'</small>':btn('perk:'+i,'购置 ¥'+cost,'option')}</article>`;
   };
   const rent=shelfTab===0&&!owns(1)?'<article>'+icon('heart')+'<div><b>租用监护仪 · 一天</b><p>第二天的体征自动测好，含送货和耗材。</p></div>'+(state.resupply===state.day?'<small>✓ 已订购</small>':state.cash>=120?btn('restock','订购 ¥120','option'):'<small>¥120</small>')+'</article>':'';
-  const total=gearScore();
   return `<div class="shelf-book"><div class="ledger-tabs shelf-tabs">${shelfTabs.map(([t,img],i)=>practiceSave&&i===5?'':btn('shelf:'+i,icon(img)+`<span>${t}</span>`,i===shelfTab?'current':'')).join('')}</div>
-    ${shelfTab<4?`<div class="gear-total"><b>诊所配置分　${total} / ${gearFull}</b><i><b style="width:${total/gearFull*100}%"></b></i><small>和病情有关的检查才收检测费，诊断正确另有奖励。</small></div>`:''}${shelfTab<4?reviewLine():''}
+    ${shelfTab<4?reviewLine():''}
     <div class="shelf-list">${shelfTab===5?catShelf()+keepsakes():`<div class="shop-list shelf-grid">${shelfTabs[shelfTab][2].map(card).join('')}${rent}</div>${shelfTab===4?deedList():''}`}</div></div>`;
 }
 // 买到能接新病例的设备时，庆祝一下。
 function showGear(i){
   const [name,img]=equipment[i],list=gearList(i),fits=gearFits(i);
-  panel(icon('star')+'新设备',`${cheerTop(img,name,'已经装好了')}<div class="news">${news('people','以后可以接诊',list.map(id=>cases[id].dx[0]))}${news('lab','新检查',[...new Set(list.flatMap(id=>cases[id].tests.map(t=>t[0])).filter(n=>gearTest.test(n)))])}</div><p class="gear-wait">${fits.length?'明天就会有用得上它的患者来。':'对应科目学到以后，这些患者就会来。'}</p>`,'cheer','<span></span>'+btn('gearDone','继续 ›','primary'));
+  panel(icon('star')+'新设备',`${cheerTop(img,name,'已经装好了')}<div class="news">${news('people','以后可以接诊',list.map(id=>cases[id].dx[0]))}${news('lab','新检查',[...new Set(list.flatMap(id=>cases[id].tests.map(t=>t[0])).filter(n=>gearTest.test(n)))])}</div>`,'cheer','<span></span>'+btn('gearDone','继续 ›','primary'));
   dialog.querySelector('.exit')?.remove();play('fanfare');
 }

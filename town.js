@@ -95,7 +95,7 @@ function lunch(){
 }
 const marked=k=>owns(3)&&current().key.includes(k);
 function endDay(){
-  const rows=today(),right=rows.filter(isRight).length,perfect=right===rows.length,play=state.phase!=='summary';
+  const rows=today(),right=rows.filter(isRight).length,perfect=right===rows.length&&!rows.some(h=>h.danger),play=state.phase!=='summary';
   const talk=state.lastTale?.day===calendarDay()?state.lastTale:null;
   if(play){
     state.reward=rows.reduce((sum,h)=>sum+income(h),0)+rollStreak(perfect)+(talk?.fee||0)+(state.extra?.day===state.day?state.extra.sum:0)-(state.spent?.day===state.day?state.spent.sum:0)-(state.food=state.cat?catFood:0);
@@ -115,8 +115,8 @@ function endDay(){
     ...(state.missed?[line('没轮到',`17:00 关门，${state.missed} 人改天再来`,'未接诊')]:[]),
     ...(state.food?[line('猫粮',state.cat.name+'今天的口粮','−¥'+state.food)]:[]),
     ...(perfect?[line('全部诊断正确',state.hot>1?`连续 ${state.hot} 天`:'今日 '+rows.length+' 例','+¥'+(state.bonus||40))]:[])],
-    notes:`<p>接诊 ${rows.length} 人　诊断正确 ${right} 人　声望 ${state.points}${state.streak?'（近十例诊断准，+1）':''}${rows.some(h=>h.gear?.length)?`　检测费 ¥${rows.reduce((s,h)=>s+feeSum(h,1),0)}　诊断奖励 ¥${rows.reduce((s,h)=>s+feeSum(h,2),0)}`:''}</p>${gains.length?'<div class="xp-list">'+gains.map(([i,n])=>xpBar(i,'　+'+n)).join('')+'</div>':''}${state.rankUp?tipLine('声望 · '+fameRanks[state.rankUp][1],fameRanks[state.rankUp][2]):''}${practiceSave?'':annual()}
-    ${state.converted?'<p>旧版学分已按每分 ¥130 转入余额。</p>':''}${practiceSave?tipLine('练习完成','练习收入不计入正式账户。'):coaching()?tipLine('接手第一天','全科经验到 60 以后，可以进修慢病与急症或精神心理。'):''}`,
+    notes:`<p>接诊 ${rows.length} 人　诊断正确 ${right} 人　声望 ${state.points}${state.streak?'（+1）':''}${rows.some(h=>h.gear?.length)?`　检测费 ¥${rows.reduce((s,h)=>s+feeSum(h,1),0)}　诊断奖励 ¥${rows.reduce((s,h)=>s+feeSum(h,2),0)}`:''}</p>${gains.length?'<div class="xp-list">'+gains.map(([i,n])=>xpBar(i,'　+'+n)).join('')+'</div>':''}${state.rankUp?tipLine('声望 · '+fameRanks[state.rankUp][1],fameRanks[state.rankUp][2]):''}${practiceSave?'':annual()}
+    ${state.converted?'<p>旧版学分已按每分 ¥130 转入余额。</p>':''}`,
     foot:practiceSave?btn('exitPractice','结束练习，回到首页','primary'):btn('career','经营诊所','primary')});
 }
 const closed=()=>state.phase==='summary';
@@ -131,11 +131,11 @@ function career(tab=null){
     body=`<div class="week">${[1,2,3,4,5].map(d=>{const f=festivalOn(next.month,d);return `<div class="${d===next.d?'tomorrow':d<next.d?'gone':''}"><b>第${cn(d)}天</b><small>${reviewOn(next.month,d)||(d===next.d?'明天':f?f.name:'')}</small></div>`;}).join('')}<span>${cn(next.month)}月</span></div>
     ${reviewLine()}${fameBar()}${focusRows()}
     ${btn('shift','开诊 · 迎接第'+cn(next.d)+'天 ›','primary open-day')}`;
-    if(!known(1)&&!known(2))body+=tipLine('镇上的来信',needsOf(1).length?'想接触更多病种和药品？全科经验到 60 后，去「进修书架」学一门新课。':'全科的底子够了。去「进修书架」学一门新课，会遇到更多病种和药品。');
+    if(!known(1)&&!known(2))body+=tipLine('镇上的来信',needsOf(1).length?'全科经验到 60，就可以去「进修书架」学新课。':'可以去「进修书架」学新课了。');
   }else if(tab===1){
     body='<div class="shop-list books">'+tracks.map((t,i)=>{
       const needs=needsOf(i);
-      const unlock=known(i)?'已学习':needs.length?'需要'+needs.map(([p,n])=>tracks[p].name+'经验 '+xpOf(p)+'/'+n).join('、'):state.cash<fees[i]?'还差 ¥'+(fees[i]-state.cash):'学费 ¥'+fees[i];
+      const unlock=known(i)?'已学习':needs.length?'需要'+needs.map(([p,n])=>tracks[p].name+'经验 '+xpOf(p)+'/'+n).join('、'):state.cash<fees[i]?'还差 ¥'+(fees[i]-state.cash):'学费 ¥'+fees[i]+'　考核分 +'+courseScore;
       return `<article class="${known(i)?'read':needs.length?'shut':''}">${icon(t.icon)}<div><b>${t.name}</b>　<small>${unlock}</small><p>${t.topic}</p>${known(i)?xpBar(i):''}<small>${t.ids.length} 种病例 · ${diagnoses.filter(n=>dxTrack.get(n)===i).length} 项诊断 · ${drugs.filter(d=>drugTracks(d).includes(i)).length} 种药</small></div>
         ${known(i)?riseBtn(i)+deepBtn(i)+btn('lesson:'+i,'复习','option'):canStudy(i)?btn('learn:'+i,'上课并考试','option'):''}</article>`;
     }).join('')+'</div>';
@@ -149,7 +149,7 @@ function career(tab=null){
 function shop(i,buy){
   const item=equipment[i];if(!closed()||!item||owns(i)||state.cash<item[2]||item[4]!=null&&!owns(item[4])||item[5]!=null&&!known(item[5]))return;
   const [name,img,cost,desc]=item;
-  if(!buy)return panel(icon(img)+name,`${gearScenes[i]?`<div class="gear-shot">${scenePic(gearScenes[i])}</div>`:''}<p>${desc}</p>${gearWorth[i]?'':'<p class="no-score">不计入配置分。</p>'}<p>花费 ¥${cost}。${i===4&&state.chair!==false?'门口那把旧椅子有些挡着宣传栏，可以留着，也可以一起拆掉。':''}</p>${payNote(cost)}`,'fund',i===4&&state.chair!==false?btn('buy:'+i,'购置，旧椅子留着','option')+btn('buyClear:'+i,'购置，拆掉旧椅子','option'):btn('buy:'+i,'确认购置','primary'),'office:2');
+  if(!buy)return panel(icon(img)+name,`${gearScenes[i]?`<div class="gear-shot">${scenePic(gearScenes[i])}</div>`:''}<p>${desc}</p><p>花费 ¥${cost}。${i===4&&state.chair!==false?'门口那把旧椅子有些挡着宣传栏，可以留着，也可以一起拆掉。':''}</p>${payNote(cost)}`,'fund',i===4&&state.chair!==false?btn('buy:'+i,'购置，旧椅子留着','option')+btn('buyClear:'+i,'购置，拆掉旧椅子','option'):btn('buy:'+i,'确认购置','primary'),'office:2');
   state.cash-=cost;state.perks.push(i);if(gearAway[i])(state.gearDue??=[]).push(i);save();if(delivery())return;career(2);if(gearAway[i])showGear(i);
 }
 
@@ -168,7 +168,7 @@ function training(i,from,step){
   const exit=from==='help'?'settings':'office:1';
   panel(icon(t.icon)+t.name+' · '+subtitle,`<div class="lesson-index">${t.topic}<b>${step+1} / ${pages.length}</b></div>
   <div class="progress">${pages.map((_,j)=>'<i class="'+(j<=step?'filled':'')+'"></i>').join('')}</div>
-  <h3>${title}</h3>${html}<small>${from==='learn'?'考过以后付 ¥'+fees[i]+' · ':''}教学病例仅供游戏学习</small>`,'lesson seminar',
+  <h3>${title}</h3>${html}${from==='learn'?'<small>考过以后付 ¥'+fees[i]+'</small>':''}`,'lesson seminar',
     (step?btn('prevLesson','上一步','text-btn'):'')+btn(last?'finishLesson':'nextLesson',last?(from==='learn'?'参加考试 ›':'完成复习'):'下一步','primary'),exit);
   dialog.querySelector('.inner').scrollTop=0;
 }
@@ -183,12 +183,12 @@ function review(h,archived){
   ${h.xp!=null&&!archived?`<div class="xp-list">${xpBar(track)}</div>${h.up?`<div class="level-up">${icon('star')}<b>${tracks[track].name}升到 ${h.up} 级${state.ups?.at(-1)?.fame?`　声望 +${state.ups.at(-1).fame}`:''}</b></div>`:''}${riseDue(track)?`<div class="level-up">${icon('star')}<b>${tracks[track].name}经验满了，今晚可以去专科研修</b></div>`:''}`:''}
   <div class="scores">${bars}</div>
   <div class="compare-record"><section><small>你的记录</small><h3>${renameDx(v.label)||c.dx[v.dx]||'诊断待查'}</h3>${applied==='urgent'?'呼叫 120':planName(applied)||'待查'}</section><section><small>参考判断 · 可选方案</small><h3>${c.dx[0]}</h3>${c.tx.map(planName).join(' / ')}</section></div>
-  ${h.gear?.length||h.idle?`<p class="fee-note"><b>检测收入　</b>${(h.gear||[]).map(([g,a,b])=>equipment[g][0]+[a&&' ¥'+a,b&&' 奖励 ¥'+b].filter(Boolean).join(' +')).join('，')}${h.idle?`${h.gear?.length?'。':''}有 ${h.idle} 项检查和病情无关，不收费`:''}</p>`:''}
+  ${h.gear?.length?`<p class="fee-note"><b>检测收入　</b>${(h.gear||[]).map(([g,a,b])=>equipment[g][0]+[a&&' ¥'+a,b&&' 奖励 ¥'+b].filter(Boolean).join(' +')).join('，')}</p>`:''}
   ${notes.length?'<div class="caution"><b>下次注意</b><p>'+notes.join('</p><p>')+'</p></div>':tipLine('本例完成',h.fast&&!c.probes?'及时呼叫了 120。':gaps.length?'诊断和处置都正确。':'诊断和处置都正确，关键线索也问全了。')}
   ${gaps.length?`<p><b>还可以了解　</b>${gaps.map(k=>actions(c)[k][0].replace(/？$/,'')).join('、')}</p>`:''}
   ${hiddenReview(h,c)}<h3>解析</h3><p>${c.why}</p>
   <p><b>随访与交代　</b>${c.advice}</p>${strayReview(h,c)}${timeReview(h,c)}${specReview(h,c)}${scaleReview(h)}
   ${v.tx==='rx'&&!h.points[1]&&medicine(applied)?'<div class="caution">'+medicine(applied).cn+'　'+medicine(applied).risk+'</div>':''}
-  <div class="related">${[...new Set([c.drug,v.tx==='rx'&&v.med].filter(Boolean))].map(id=>btn('read:'+id,icon('pill')+medicine(id).cn+' 用药指导','text-btn')).join('')}</div>`,'result review',archived?'':btn('next',index()===state.line.length-1?moreToday()?'等下一位':(!practiceSave&&storyDue()?([65,73,76,79].includes(storyDue())?'查看来信与电话':'傍晚来访'):'晚间结算'):closingDue()?'关门':'接诊下一位','primary'),archived?'queue':'');
+  <div class="related">${[...new Set([(h.mods?.variant==null||!variants[h.id]?.[h.mods.variant]?.tx||c.tx.includes(c.drug))&&c.drug,v.tx==='rx'&&v.med].filter(Boolean))].map(id=>btn('read:'+id,icon('pill')+medicine(id).cn+' 用药指导','text-btn')).join('')}</div>`,'result review',archived?'':btn('next',index()===state.line.length-1?moreToday()?'等下一位':(!practiceSave&&storyDue()?([65,73,76,79].includes(storyDue())?'查看来信与电话':'傍晚来访'):'晚间结算'):closingDue()?'关门':'接诊下一位','primary'),archived?'queue':'');
 }
 

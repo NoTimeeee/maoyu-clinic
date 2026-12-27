@@ -31,6 +31,7 @@ async function playMusic(){
   if(!audio||audio.music||!loudness('music'))return;
   audio.music='loading';
   try{
+    if(location.protocol==='file:')throw 0;
     const file=await(await fetch(bgm.src)).arrayBuffer();
     // 用较低的采样率解码，省一半内存。曲子的高音只到 11 kHz，听不出差别。
     const Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext;

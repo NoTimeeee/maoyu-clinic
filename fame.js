@@ -32,6 +32,6 @@ const famePull=(tier,n=state.points)=>{const r=n/100;return [1.5-.95*r,.35+1.15*
 // 诊费：按病的难度算，误诊只收基本的。
 const tierFee=[85,110,150],missFee=40;
 function fameBar(){
-  const at=fameRank(),[from,name,text]=fameRanks[at],next=fameRanks[at+1];
-  return `<div class="fame" title="${text}${next?`到 ${next[0]} 是「${next[1]}」。`:''}"><div class="xp"><span>${icon('star')}声望</span><em class="lv${[1,1,2,4,5][at]}">${name}</em><i class="ticks"><b style="width:${state.points}%"></b>${fameRanks.slice(1).map(r=>`<s style="left:${r[0]}%"></s>`).join('')}</i><small>${state.points} / 100</small></div></div>`;
+  const at=fameRank(),name=fameRanks[at][1];
+  return `<div class="fame"><div class="xp"><span>${icon('star')}声望</span><em class="lv${[1,1,2,4,5][at]}">${name}</em><i class="ticks"><b style="width:${state.points}%"></b>${fameRanks.slice(1).map(r=>`<s style="left:${r[0]}%"></s>`).join('')}</i><small>${state.points} / 100</small></div></div>`;
 }

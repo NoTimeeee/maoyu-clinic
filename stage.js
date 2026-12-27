@@ -163,7 +163,7 @@ function officeScene(tab,body=''){
   drawRoom(stage.querySelector('.room'),1260,{calendar:true});
   if(tab==null)delete stage.dataset.tab;else stage.dataset.tab=tab;
   const ui=stage.querySelector('.desk-ui');
-  const spots=tab==null?`<div class="spots"><div class="spot-frame">${desks.map(([name,img],i)=>btn('office:'+i,`${i===3?`<img src="${pixels.ledger[0]}" alt="" decoding="sync">`:''}<span>${icon(img)}${name}</span>`,'spot spot'+i+deskDue(i))).join('')}</div></div><p class="desk-hint">灯还亮着。点屋里的东西，看看明天。</p>`:'';
+  const spots=tab==null?`<div class="spots"><div class="spot-frame">${desks.map(([name,img],i)=>btn('office:'+i,`${i===3?`<img src="${pixels.ledger[0]}" alt="" decoding="sync">`:''}<span>${icon(img)}${name}</span>`,'spot spot'+i+deskDue(i))).join('')}</div></div>`:'';
   ui.innerHTML=`<header class="desk-bar"><b>${dateOf().short}</b><span>资金 <b>¥${state.cash}</b></span><span>声望 <b>${state.points}</b></span>${btn('settings',icon('gear'),'desk-gear','设置')}</header>${spots}
     ${tab==null?'':`<section class="page page${tab}" data-page="${tab}"><nav aria-label="诊所事务">${desks.map(([name,img],i)=>btn('office:'+i,icon(img)+`<span>${name}</span>`,(i===tab?'current':'')+deskDue(i))).join('')}</nav>
       <div class="page-head"><h2>${desks[tab][0]}</h2>${btn('career','‹ 放回原处','text-btn')}</div><div class="page-body">${body}</div></section>`}`;

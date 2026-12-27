@@ -8,9 +8,9 @@ function rollStreak(perfect){
   return state.bonus=perfectPay[Math.min(state.hot,perfectPay.length-1)];
 }
 
-/* 考核达标，镇卫生院给一笔补助。超过分数线 15 分以上，再给同样一笔。 */
-const grants=[300,400,500,600],grantOver=15;
-const grantOf=n=>grants[n]*(gearScore()>=Math.min(gearFull,reviews[n][2]+grantOver)?2:1);
+/* 考核达标，镇卫生院给一笔补助。 */
+const grants=[400,500,600,700];
+const grantOf=n=>grants[n];
 const payGrant=n=>{state.extra={day:state.day,name:reviews[n][0]+'达标补助',note:'镇卫生院',sum:grantOf(n)};};
 
 /* 专科研修：3 级、4 级经验满了以后，花一点钱研修才能升级。下标是要升到的等级。 */
@@ -41,21 +41,22 @@ const deedToday=()=>state.deedDay===state.day;
 const deedCrowd=()=>state.day&&state.deedDay===state.day-1?1.6:1;
 function deedList(){
   if(practiceSave)return '';
-  return `<h3>镇上的活动</h3><p class="deed-note">每晚可以定一项，每项一年办一次。办完的第二天，来的人更多。</p><div class="shop-list shelf-grid">${deeds.map(([name,img,cost,track,text],i)=>{
+  return `<h3>镇上的活动</h3><div class="shop-list shelf-grid">${deeds.map(([name,img,cost,track,text],i)=>{
     const done=deedsNow().includes(i),lock=done?'✓ 今年办过了':!known(track)?'先学'+tracks[track].name:deedToday()?'今晚已经定了一项':state.cash<cost?'¥'+cost:'';
     return `<article class="${done?'read':lock?'shut':''}">${icon(img)}<div><b>${name}</b><p>${text}</p><p class="gear-worth"><span>${tracks[track].name}经验 +${deedXp}</span><span>声望 +${deedFame}</span></p></div>${lock?`<small>${lock}</small>`:btn('deed:'+i,'举办 ¥'+cost,'option')}</article>`;}).join('')}</div>`;
 }
-/* 明天接哪些科：学了两科以后，点经验条选科，可以多选，都不选就是全接。抽取规则在 growth.js 的 drawCase。 */
+/* 明天接哪些科：学了两科以后，每科可以单独停诊，至少留一科。抽取规则在 growth.js 的 drawCase。 */
 function focusRows(){
-  const open=tracks.map((_,i)=>i).filter(known),picks=picksOf();
+  const open=tracks.map((_,i)=>i).filter(known),on=open.filter(takes);
   if(practiceSave||open.length<2)return `<div class="xp-list">${open.map(i=>xpBar(i)).join('')}</div>`;
-  return `<div class="focus-head"><h3>明天接诊</h3><small>选中的科患者变多，总人数会少一些</small><button type="button" class="pin" data-do="takeAll" aria-pressed="${!picks.length}">全部接诊</button></div><div class="focus-list ${picks.length?'some':''}">${open.map(i=>`<button type="button" data-do="take:${i}" aria-pressed="${picks.includes(i)}">${xpBar(i)}<span class="pin">${picks.includes(i)?'✓ 接诊':picks.length?'加上':'只接这科'}</span></button>`).join('')}</div>`;
+  return `<div class="focus-head"><h3>明天接诊</h3></div><div class="focus-list">${open.map(i=>`<div class="${takes(i)?'':'off'}">${xpBar(i)}${takes(i)&&on.length===1?'<span></span>':btn('take:'+i,takes(i)?'不接这科':'恢复接诊','pin')}</div>`).join('')}</div>`;
 }
 function handleEconomy(op,id){
   const i=+id;if(!closed()||practiceSave)return false;
   switch(op){
-    case 'take':case 'takeAll':{
-      const picks=picksOf(),next=op==='takeAll'?[]:picks.includes(i)?picks.filter(x=>x!==i):known(i)?[...picks,i]:picks;
+    case 'take':{
+      const on=tracks.map((_,x)=>x).filter(x=>known(x)&&takes(x)),next=on.includes(i)?on.filter(x=>x!==i):known(i)?[...on,i]:on;
+      if(!next.length)return true;
       // 每一科都选上，就等于全部接诊。
       state.picks=next.length===tracks.filter((_,x)=>known(x)).length?[]:next;
       const top=stage.querySelector('.page-body')?.scrollTop||0;save();career(0);stage.querySelector('.page-body').scrollTop=top;return true;

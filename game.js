@@ -32,7 +32,13 @@ try {
       if(old.phase==='visit')state.visit={...emptyVisit(),...old.visit};
     }
   }
-}catch{state=newGame();}
+}catch{
+  // 存档读不出来时留一份原样，免得被新存档盖掉。
+  try{localStorage.setItem(storageKey+'.broken',localStorage.getItem(storageKey));}catch{}
+  state=newGame();
+}
+for(const k of ['history','perks','cleared','line'])if(!Array.isArray(state[k]))state[k]=k==='line'?firstLine():[];
+if(!Array.isArray(state.unlocked))state.unlocked=[0];
 if(state.credits!=null){
   delete state.xp;state.cash=(state.credits||0)*130;state.converted=true;state.reward=0;delete state.credits;
   if(state.phase==='visit'&&!availableDx(state.visit.label))state.visit.label='';
@@ -300,7 +306,7 @@ function sign(){
   if(missing){if(!$('missing'))dxForm();$('missing').textContent=missing;$('missing').scrollIntoView({block:'nearest'});return;}
   const result=grade(c,v);
   const right=!!(result.points[0]||result.fast),tier=tierOf(caseId()),track=trackOf(caseId());
-  const delta=addFame(fameOf(right,tier,result.delay,result.danger));
+  const delta=addFame(right&&result.danger?0:fameOf(right,tier,result.delay,result.danger));
   const h={id:caseId(),person:patient(),face:castOf()?.face,reply:castOf()?.mods?.reply||castOf()?.reply,intro:castOf()?.intro,mods:modsOf(castOf()),manner:castOf()?.manner,v,day:state.day,...result,right,delta,took:elapsed(),over:(v.began||0)>=closing};
   if(v.tx==='rx')h.needLabs=rxNames(rxMissing(c,v.med,v));
   const fees=gearFees(c,v,right);h.gear=fees.list;h.idle=fees.idle;
@@ -337,7 +343,7 @@ function updateBook(){
   $('card').innerHTML=d?`<div class="drug-title">${icon('pill')}<div><b>${d.cn}</b><div>${d.en}</div></div></div><p class="type">${saleTag(d)}${controlled[d.id]?`<span class="sale rx">${controlled[d.id]}</span>`:''}${categories[d.group]}　/　${d.type}</p>
     <h3>常见用途</h3><p>${d.use}</p><h3>用前核对与随访</h3><p>${d.guide}</p>
     <div class="caution"><h3>${d.id==='ibuprofen-for-adults'?'禁用与警告':'风险与处理'}</h3>${d.risk}</div>
-    ${d.sale==='非处方药'?'<small class="sale-note">同一种药，规格或剂型不同，类别也可能不同，以包装标识为准。</small>':''}${d.url?link(d.url,/nhs\.uk\/medicines/.test(d.url)?'NHS 药品原文':'相关资料'):''}`:'<p>换个关键词，或切换到「全部」分类。</p>';
+    ${d.url?link(d.url,/nhs\.uk\/medicines/.test(d.url)?'NHS 药品原文':'相关资料'):''}`:'<p>换个关键词，或切换到「全部」分类。</p>';
   const b=dialog.querySelector('[data-do="choose"]');
   if(b){
     b.disabled=!availableDrug(d);
@@ -351,7 +357,7 @@ function queue(){
   panel(icon('people')+'今日候诊',`<h3>${dateOf().short} · 第 ${dayNum()} 班</h3>
     <p>今天来了 ${state.line.length} 人，现在 ${clock(state.now)}，17:00 关门。</p>
     ${state.line.map((id,i)=>{const c=cases[id],h=today()[i],who=castOf(i)?.person||baseOf(id);return `<div class="queue-row"><b>${pad(i+1)}　${who[0]}</b><span>${castOf(i)?.mods?.main||c.main}</span>${h?btn('past:'+state.history.indexOf(h),(isRight(h)?'✓':'✗')+' 复盘 ›','text-btn'):i===index()?'<b>接诊中</b>':'候诊中'}</div>`;}).join('')}
-    ${state.history.length>today().length?'<h3>以往接诊</h3>'+state.history.filter(h=>h.day!==state.day).reverse().map(h=>btn('past:'+state.history.indexOf(h),`${recordPatient(h)[0]}　${h.mods?.main||cases[h.id].main}<b>${isRight(h)?'✓':'✗'} ›</b>`,'past')).join(''):''}`,'queue');
+    ${state.history.length>today().length?'<h3>以往接诊</h3>'+state.history.map((h,j)=>[h,j]).filter(([h])=>h.day!==state.day).reverse().map(([h,j])=>btn('past:'+j,`${recordPatient(h)[0]}　${h.mods?.main||cases[h.id].main}<b>${isRight(h)?'✓':'✗'} ›</b>`,'past')).join(''):''}`,'queue');
 }
 function settings(){
   const office=stageOpen()&&stage.classList.contains('after-hours')||closed();

@@ -880,9 +880,6 @@ dialog.journal-town{width:54rem;height:min(42rem,90dvh)}
 }
 .gear-worth{display:flex;flex-wrap:wrap;gap:.2rem .7rem;margin:.2rem 0!important;font-size:.95rem}
 .gear-worth b{background:var(--navy);color:#fff7e1;padding:.05rem .5rem}
-.gear-total{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .9rem;padding:.55rem .2rem .35rem}
-.gear-total>i{flex:1;min-width:8rem;height:.8rem;background:#dcc08a;border:.15rem solid var(--ink)}
-.gear-total>i b{display:block;height:100%;background:#2f8577}
 .fee-note{background:#eef3dc;border:1px solid #a9b98a;padding:.35rem .7rem}
 
 /* 开发者模式 */
@@ -930,8 +927,7 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
 .paper-note p{margin:.35rem 0;font-size:1.15rem;line-height:1.75}
 .thread .paper-note{width:auto;max-height:none;margin:.8rem 0;box-shadow:none;padding:.9rem 1.1rem}.thread .paper-note p{font-size:1.02rem}
 .dialogue.sealed-note{min-height:0}.dialogue.sealed-note>p{display:none}
-.insert:has(.paper-note){top:39%}
-.story:has(.paper-note) .main{left:16%}
+.insert:has(.paper-note){left:78%;top:42%}.insert .paper-note{width:min(28rem,40vw)}
 .town-face.solo{background-size:100% 100%!important;background-position:0 0!important}
 .scene-art{position:absolute;inset:0;background:#141225 center/cover;animation:sceneIn .4s steps(6) both}.still .scene-art{animation:none}
 @keyframes sceneIn{from{opacity:0}}
@@ -940,7 +936,7 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
 .tale-actions .found{opacity:.55;cursor:default}
 @media(max-width:760px){
  .paper-note{width:88vw;max-height:42vh;padding:1rem 1.1rem}.paper-note p{font-size:1rem}
- .insert:has(.paper-note){left:50%!important;top:30%!important}.story:has(.paper-note) .main{opacity:0}
+ .insert:has(.paper-note){left:50%!important;top:30%!important}
  .tale-ask{color:inherit;font-size:1rem}
 }
 
@@ -969,41 +965,16 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
 @media(max-width:760px){#shelf .shelf-name{flex-wrap:wrap;justify-content:flex-start}}
 /* 接诊重心：每科一行，整行可点 */
 .focus-head{display:flex;align-items:baseline;gap:.8rem;margin:.6rem 0 .3rem}
-.focus-head h3{margin:0}.focus-head small{color:#6b5f4c}
-.focus-list{display:grid;gap:.3rem;margin-bottom:.8rem}
-.focus-list button{display:grid;grid-template-columns:1fr 5.6rem;align-items:center;gap:.7rem;width:100%;padding:.18rem .5rem;text-align:left;background:none;border:.13rem solid transparent}
-.focus-list button:hover{background:#f6ebcd;border-color:#d9c08a}
-.focus-list [aria-pressed="true"]{background:#d9f0df;border-color:var(--teal)}
-.focus-head .pin,.focus-list .pin{display:flex;align-items:center;justify-content:center;gap:.3rem;padding:.12rem .3rem;border:.12rem solid #cdb27a;background:#fffdf4;color:#7a6440;font-size:.88rem;font-weight:bold}
-.focus-head .pin[aria-pressed="true"],.focus-list [aria-pressed="true"] .pin{background:var(--teal);border-color:#164f47;color:#fffdf4}
-.focus-list .pin .ico{width:1.1rem;height:1.1rem}
+.focus-head h3{margin:0}
 /* 季节检查：撕页日历加一条进度条 */
-.review-bar{display:flex;align-items:center;gap:1rem;margin:.6rem 0 .9rem}
-.review-bar .due{flex:none;width:4.6rem;text-align:center;background:#fffdf4;border:.13rem solid #3a2f38;box-shadow:inset 0 .45rem #c4392d;padding:.6rem .2rem .25rem;line-height:1.15}
-.review-bar .due b{display:block;font-size:1.6rem;color:#3a2f38}
-.review-bar .due small{display:block;font-size:.82rem;color:#6b5f4c;white-space:nowrap}
-.review-bar .goal{flex:1;min-width:0;display:flex;align-items:center;gap:.6rem;padding-right:1.6rem}
-.review-bar .goal>.ico{width:1.6rem;height:1.6rem;flex:none}
-.review-bar .rail{position:relative;flex:1;padding:1.55rem 0 1.5rem}
-.review-bar .rail>i{display:block;height:.95rem;background:#d9cba6;border:.13rem solid #3a2f38}
-.review-bar .rail>i b{display:block;height:100%;background:repeating-linear-gradient(90deg,#e0a63c 0 .5rem,#cb8f2b .5rem .6rem)}
-.review-bar:not(.short) .rail>i b{background:repeating-linear-gradient(90deg,#3ba088 0 .5rem,#2f8a76 .5rem .6rem)}
-.review-bar .goal strong{font-size:1.15rem;color:#3a2f38}
 .fame .ticks{position:relative}
 .fame .ticks>s{position:absolute;top:0;bottom:0;width:.13rem;background:#3a2f38}
-.review-bar .flag{position:absolute;top:0;bottom:0;width:0;border-left:.16rem solid #3a2f38;color:#7a4a25}
-.review-bar .flag b{position:absolute;top:0;left:0;padding:0 .4rem;background:#f3c04c;border:.13rem solid #3a2f38;border-left:0;font-size:.85rem;line-height:1.25}
-.review-bar .flag small{position:absolute;bottom:0;left:0;transform:translateX(-50%);padding:0 .3rem;background:#fff6e4;font-weight:bold;font-size:.85rem;white-space:nowrap}
-.review-bar .flag.got b{background:#3ba088;color:#fffdf4}.review-bar .flag.got small{color:#2c6b45}
 @media(min-width:701px){
  .page0 .page-body{padding-top:.4rem;padding-bottom:.7rem}
  .page0 .week div{min-height:3.2rem;padding:.35rem .3rem}
- .page0 .review-bar{margin:.4rem 0 .5rem}
  .page0 .focus-head{margin:.3rem 0 .15rem}
  .page0 .focus-list{gap:.1rem;margin-bottom:.4rem}
 }
-.focus-head .pin{margin-left:auto;align-self:center;padding:.12rem .7rem;white-space:nowrap}
-.focus-list.some [aria-pressed="false"] .xp{opacity:.5}
 .due-dot span{position:relative}
 .due-dot span:after{content:"";position:absolute;top:-.35rem;right:-.75rem;width:.6rem;height:.6rem;background:#e4556a;border:.12rem solid #fff4cf}
 .focus-head h3{white-space:nowrap}
@@ -1118,3 +1089,17 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
   .closing .set.front{transform:translate(-68%,-46%) scale(1)}
   .closing-end{font-size:2.6rem}.verdict-card{padding:1.3rem 1.3rem}.verdict-stamp{font-size:1.8rem;right:1rem}
 }
+
+/* 考核和接诊科目 */
+.review-row{margin:.6rem 0}
+.review-row i b{background:repeating-linear-gradient(90deg,#e0a63c 0 .5rem,#cb8f2b .5rem .6rem)}
+.review-row.met i b{background:repeating-linear-gradient(90deg,#3ba088 0 .5rem,#2f8a76 .5rem .6rem)}
+.review-row small{font-weight:bold;color:#3a2f38}.review-row.met small{color:#1b6b4a}
+.review-row em:empty{display:none}.review-row.plain i{grid-column:2/4}
+.focus-list{display:grid;gap:.3rem;margin-bottom:.8rem}
+.focus-list>div{display:grid;grid-template-columns:1fr 6rem;align-items:center;gap:.7rem}
+.focus-list .off .xp{opacity:.4}
+.focus-list .pin{padding:.16rem .3rem;border:.12rem solid #cdb27a;background:#fffdf4;color:#7a6440;font-size:.88rem;font-weight:bold;box-shadow:none;min-height:0}
+.focus-list .pin:hover{background:#f6ebcd}
+.focus-list .off .pin{background:var(--teal);border-color:#164f47;color:#fffdf4}
+@media(max-width:760px),(max-aspect-ratio:9/10){.focus-list>div{grid-template-columns:1fr 5.4rem}.insert .paper-note{width:88vw}.review-row.plain i{grid-column:1/-1}}

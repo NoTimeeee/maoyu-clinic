@@ -75,6 +75,6 @@ function showLabGuide(){
   panel(icon('book')+'手册',`${bookTabs(3)}<nav class="range-tabs" aria-label="检查分类">${labTabs.map(([n,img],i)=>guideRows(i).length?`<button type="button" data-do="guideTab:${i}" aria-pressed="${i===guideTab}">${icon(img)}${n}</button>`:'').join('')}</nav>
     <div class="lab-guide" data-tab="${guideTab}"><div class="guide-list">${rows.map(r=>`<button type="button" data-do="guidePick:${r[0]}" aria-pressed="${r[0]===id}">${r[1]}</button>`).join('')}</div>
     <article class="guide-card"><h3>${name}</h3>${kind?`<small>${kind}</small>`:''}<h4>有什么用</h4><p>${use}</p><h4>什么时候查</h4><p>${when}</p><h4>怎么看结果</h4><p>${read}</p>${guideFrom[id]?`<p class="guide-from">${link(guideFrom[id][1],guideFrom[id][0])}</p>`:''}</article></div>`,
-    'book-modal range-book',`<small>参考范围见「指标范围」。内容经过简化，仅供游戏学习，真实情况请咨询医生。</small>`,bookFrom||'close');
+    'book-modal range-book',`<small>仅供游戏学习，真实情况请咨询医生。</small>`,bookFrom||'close');
   if(same)dialog.querySelector('.guide-list').scrollTop=top;
 }
