@@ -60,7 +60,6 @@ function titleScreen(){
     ${btn('begin',`<span>▶</span> ${again?'继续执业':'开始执业'}`,'start-btn')}
     <p>${again?`${dateOf().full}　·　已接诊 ${state.history.length} 人`:'首班从全科基础开始'}</p>
   </div><div class="title-corner">${btn('handbook',icon('help'),'title-gear','玩法说明')}${btn('settings',icon('gear'),'title-gear','设置')}</div><footer>虚构医疗模拟游戏　·　仅供学习与娱乐</footer>`;
-  if(!late)stroll();
 }
 function basics(from,step){
   const chapters=tracks[0].lessons;

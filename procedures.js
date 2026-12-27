@@ -169,13 +169,14 @@ function runStep(k){
 function pressStep(k){
   const kit=benchKit(k),view=scope.viewOf(k,kit,bench.step);
   if(!view)return runStep(k);
-  if(!bench.hit)benchSound(k,kit);
+  if(bench.hit)return;
+  benchSound(k,kit);
   const after=()=>{
     if(++bench.pump>=view.pts.length){bench.pump=0;bench.step++;}
     workstation(k);if(!bench.pump)refreshGuide();
     if(kit.auto&&!benchReady())pressStep(k);
   };
-  if(scope.press(view,after,k,kit)&&!benchReady())pressStep(k);
+  scope.press(view,after);
 }
 const benchReady=()=>!!bench&&bench.step>=benchKit(bench.k).steps.length;
 function finishBench(){
@@ -220,7 +221,7 @@ function procedureRoute(op,id){
   switch(op){
     case 'sensor':{
       const k=Math.floor(n/10),i=n%10;
-      if(!bench||bench.k!==k||i!==bench.step&&!(bench.hit?.ahead&&i===bench.step+1))break;
+      if(!bench||bench.k!==k||i!==bench.step)break;
       pressStep(k);break;
     }
     case 'benchDone':if(performance.now()-panelAt>350)finishBench();break;

@@ -497,20 +497,6 @@ document.addEventListener('scroll',()=>{if($('guideRing'))drawGuide();},true);
 window.addEventListener('resize',()=>refreshGuide());
 stage.addEventListener('click',e=>{if(!e.target.closest('button')&&e.target.closest('.dialogue'))finishTyping();});
 
-/* 门口的街上：路过的人和救护车。 */
-const strollers=[['assets/pixel/walk-dama.png',19,.95],['assets/pixel/walk-laoye.png',30,1.5],['assets/pixel/walk-student.png',17,.9],['assets/pixel/walk-worker.png',18,.9],['assets/pixel/walk-kid.png',13,.7]];
-let strollTimer=0,lastStroller=-1;
-function stroll(){
-  clearTimeout(strollTimer);
-  strollTimer=setTimeout(async()=>{
-    if($('title').hidden||still())return;
-    const i=pickOne([...strollers.keys()].filter(n=>n!==lastStroller)),[src,cross,step]=strollers[i];lastStroller=i;
-    await fetchArt(src).wait;
-    if($('title').hidden||$('title').querySelector('.walker'))return;
-    const el=document.createElement('i');el.className='walker';el.style.cssText=`background-image:url('${src}');animation-duration:${step}s,${cross}s`;
-    el.onanimationend=()=>{el.remove();stroll();};$('title').append(el);
-  },1500+Math.random()*4000);
-}
 // 救护车从门口开走，再出结果。点一下就跳过。
 function ambulanceRide(done){
   if(still())return done();

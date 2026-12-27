@@ -200,9 +200,10 @@ const maps={
   flesh([[30,34],[48,32],[66,50],[88,76],[106,88],[132,94],[132,112],[104,112],[80,104],[58,84],[34,62]]);
   flesh([[128,94],[142,90],[158,92],[170,96],[186,97],[188,103],[172,105],[160,112],[140,114],[128,112]],{cut:3});flesh([[140,92],[150,82],[160,80],[162,86],[152,93]],{cut:2});
   line(curve([[92,86],[100,94],[98,104]],false),C.mark);line([[166,100],[184,100]],C.mark);
-  if(o.cuff){const n=o.puff||0,q=curve([[46-n*2,58+n*2],[60+n,38-n*3],[84+n*2,66-n*3],[66-n*2,88+n*3]]);poly(q,'#3e4a66');poly(q,'#566688',6);line(q,C.edge,2,true);line([[56,66],[72,82]],'#2c3650',2);line(curve(o.hose,false),C.edge,4);line(curve(o.hose,false),C.metal2,2);}
+  // 体温计和血氧夹先画，袖带和橡皮管盖在它们上面。
   if(o.thermo){line([[34,66],[48,56]],C.edge,5);line([[34,66],[48,56]],'#f7fbfb',3);px(46,55,3,3,C.red);}
   if(o.clip){box(170,92,20,8,C.coat);box(172,103,18,5,C.coat2);px(176,94,8,4,p>=0&&(t*3|0)%2?C.red:'#7a2f2a');line(curve([[190,98],[206,108],[226,116]],false),C.metal2,2);}
+  if(o.cuff){const n=o.puff||0,q=curve([[46-n*2,58+n*2],[60+n,38-n*3],[84+n*2,66-n*3],[66-n*2,88+n*3]]);poly(q,'#3e4a66');poly(q,'#566688',6);line(q,C.edge,2,true);line([[56,66],[72,82]],'#2c3650',2);line(curve(o.hose,false),C.edge,4);line(curve(o.hose,false),C.metal2,2);}
  }
 };
 
@@ -453,16 +454,18 @@ function run(view){
   const at=bench,quiet=document.body.classList.contains('still');let last=0;
   cv.parentElement.onpointermove=e=>{if(e.pointerType==='touch')return;const r=cv.getBoundingClientRect();at.mouse=[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H];};
   cv.parentElement.onpointerleave=()=>{at.mouse=null;};
-  const frame=now=>{if(bench!==at||!cv.isConnected)return;if(now-last>(at.hit?14:58)){last=now;paint(cv,view,quiet?.4:now/1000);}if(!quiet||at.hit)raf=requestAnimationFrame(frame);};
+  const frame=now=>{if(bench!==at||!cv.isConnected)return;if(at.hit?.shown)return at.hit.end();if(at.hit&&performance.now()-at.hit.at>=at.hit.dur*1000)at.hit.shown=true;if(at.hit||now-last>58){last=now;paint(cv,view,quiet?.4:now/1000);}if(!quiet||at.hit)raf=requestAnimationFrame(frame);};
   paint(cv,view,quiet?.4:performance.now()/1000);raf=requestAnimationFrame(frame);
 }
-// 点一下：手或仪器先做完动作，再算完成这一处。没等做完又点一下，就直接跳到下一处；下一处已经标出来的，返回 true，接着做那一处。
-function press(view,after,k,kit){
-  if(bench.hit){const go=bench.hit.ahead;clearTimeout(bench.hit.timer);bench.hit=null;after();return go;}
+// 点一下：手或仪器做完整个动作，最后一帧画完马上标出下一处。动作进行时不标、也不接受点击。
+function press(view,after){
+  if(bench.hit)return;
   if(document.body.classList.contains('still')){after();return;}
-  const at=bench,sec=timeOf(view);
-  at.hit={at:performance.now(),dur:sec,timer:setTimeout(()=>{if(bench!==at||!dialog.open)return;at.hit=null;after();},sec*1000)};
-  if(!(at.hit.ahead=ahead(k,kit,view)))dialog.querySelector('.scope-box').classList.add('busy');
+  const at=bench,sec=timeOf(view),hit={at:performance.now(),dur:sec};
+  hit.end=()=>{clearTimeout(hit.timer);if(at.hit!==hit)return;at.hit=null;if(bench===at&&dialog.open)after();};
+  // 页面切到后台时不画帧，靠定时器收尾。
+  hit.timer=setTimeout(hit.end,sec*1000+300);at.hit=hit;
+  dialog.querySelector('.scope-box').classList.add('busy');
 }
 function html(k,kit,view,done){
   return `<div class="device scope-box"><canvas class="scope" width="${W}" height="${H}" role="img" aria-label="${kit.title}"></canvas>${done?'':spotAt(k,kit,view,bench.step,Math.min(bench.pump||0,view.pts.length-1))}</div>`;
@@ -472,14 +475,7 @@ function spotAt(k,kit,view,step,n){
   const name=kit.auto?kit.auto:side?side+(/^[左右]$/.test(side)?'侧':''):kit.steps[Math.min(step,kit.steps.length-1)];
   return `<button class="spot ${x>150?'left':''} ${y>112?'up':''}" data-do="sensor:${k*10+step}" style="left:${x/W*100}%;top:${y/H*100}%"><i aria-hidden="true"></i><span>${name}${many&&!side&&!kit.auto?`<small>${n+1} / ${view.pts.length}</small>`:''}</span></button>`;
 }
-// 这一下还没做完，就先把下一处标出来，点它会直接接着做。换了部位的要等画面换过去。
-function ahead(k,kit,view){
-  const n=(bench.pump||0)+1,more=n<view.pts.length,step=bench.step+(more?0:1),next=more?view:step<kit.steps.length?viewOf(k,kit,step):null;
-  if(kit.auto||!next||next.map!==view.map||!view.flip?.[n-1]!==!next.flip?.[more?n:0])return false;
-  dialog.querySelector('.scope-box .spot').outerHTML=spotAt(k,kit,next,step,more?n:0);
-  return true;
-}
-// 动作做得利落一些，连着点时不用等。
+// 动作做得利落一些。
 const timeOf=view=>(view.dur||dur[view.tool]||1)*.45;
 return {viewOf,html,run,press,paint,art:{W,H,TAU,C,px,poly,curve,line,oval,dot,ring,flesh,box,turn,digits,wide,ease,hump,maps,tools,dur,at,pen:()=>g}};
 })();

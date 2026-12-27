@@ -1108,18 +1108,14 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
 .focus-list .off .pin{background:var(--teal);border-color:#164f47;color:#fffdf4}
 @media(max-width:760px),(max-aspect-ratio:9/10){.focus-list>div{grid-template-columns:1fr 5.4rem}.insert .paper-note{width:88vw}.review-row.plain i{grid-column:1/-1}}
 
-/* 小猫的动作、门口的路人和救护车 */
+/* 小猫的动作、门口的救护车 */
 .cat.acting :is(.cat-day,.cat-night){animation:none;opacity:0}
 .room.deep .cat-act{display:none}
-.walker{--u:max(100vw/1672,100vh/941);position:absolute;z-index:-1;left:0;top:calc(50% + 240*var(--u));width:calc(120*var(--u));height:calc(180*var(--u));background-size:600% 100%;image-rendering:pixelated;pointer-events:none;animation:stride 1s steps(6) infinite,passBy 18s linear both}
-@keyframes stride{to{background-position:120% 0}}
-@keyframes passBy{from{transform:translateX(-100%)}to{transform:translateX(100vw)}}
 .ride{position:fixed;inset:0;z-index:40;overflow:hidden;background:#12203a;cursor:pointer;animation:rideIn .25s steps(4)}
 .ride .van{position:absolute;left:0;bottom:1.5%;width:48.8%;aspect-ratio:272/150;background:url('assets/pixel/ambulance.png') 50% 0/300% 100%;image-rendering:pixelated;animation:lamps .5s step-end infinite,drive 2.9s linear both}
 @keyframes lamps{50%{background-position:100% 0}}
 @keyframes drive{0%{transform:translateX(-100%)}38%,58%{transform:translateX(8%)}100%{transform:translateX(210%)}}
 @keyframes rideIn{from{opacity:0}}
-@media(max-width:760px),(max-aspect-ratio:9/10){.walker{display:none}}
 /* 门口歇脚的人画像靠右，不挡住椅子 */
 .story .near~.cast .main{left:73%}
 @media(max-width:760px),(max-aspect-ratio:9/10){.story .near~.cast .main{left:68%}}
