@@ -57,6 +57,7 @@ migrateGear(state);
 migrateHours(state);
 mainState(state);
 renameLines(state);
+addVerse(state.tale);
 // 旧存档里没看完的加号弹窗已经取消。
 if(state){delete state.screen;delete state.screenRecord;}
 if(state.cash<0)state.cash=0;

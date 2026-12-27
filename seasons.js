@@ -327,6 +327,14 @@ function renameLines(s){
   const swap=l=>typeof l==='string'?oldNames.reduce((t,[a,b])=>t.replace(a,b),l):l;
   for(const r of [...(s.diary||[]),s.tale])if(Array.isArray(r?.lines))r.lines=r.lines.map(swap);
 }
+// 「写答复」后来多了爷爷笔记本上的一页。正停在选择前的存档退回去看这一页，已经选过的直接补进记录。
+function addVerse(r){
+  if(r?.key!=='main-autumn'||r.script!==3||!Array.isArray(r.lines))return;
+  const script=stories[r.key][2],page=script.findIndex(b=>typeof b==='string'&&b[0]==='$')-1,rest=script.findIndex(b=>typeof b==='string'&&b.startsWith('周岚：你爷爷那时候不说'));
+  if(r.lines[page]!==script[rest])return;
+  if(r.lines.length===page+1){r.lines.length=page;r.pos=page;r.shown=false;return;}
+  r.lines.splice(page,0,...script.slice(page,rest));r.pos+=rest-page;if(r.at>=page)r.at+=rest-page;
+}
 function startTale(key){
   state.tale={key,day:calendarDay(),pos:0,lines:[],script:3};state.flags??={};
   mainStart(key);save();showTale();

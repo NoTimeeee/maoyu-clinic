@@ -219,7 +219,7 @@ const fewer=day=>{const few=state.main?.few,cal=1+day-(state.epoch||0);return fe
 const joinsOn=key=>/^main-(dream|grace|money|noMoney|letterLate|dongzhi\d)$/.test(key);
 
 /* 纸：$ 开头，第一行是标题。 */
-const paperNote=line=>{const [title,...rows]=line.slice(1).split('\n');return `<section class="paper-note"><b>${title}</b>${rows.map(r=>`<p>${r}</p>`).join('')}</section>`;};
+const paperNote=line=>{const [title,...rows]=line.slice(1).split('\n');return `<section class="paper-note${/兮/.test(rows[0])&&rows.length===1?' verse':''}"><b>${title}</b>${rows.map(r=>`<p>${/兮/.test(r)?r.replace('，','，<br>'):r}</p>`).join('')}</section>`;};
 
 /* 考核结果：分数写在表上，盖一个章。 */
 function reviewCard(){

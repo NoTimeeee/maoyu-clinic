@@ -1538,6 +1538,7 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
 .paper-note{box-sizing:border-box;width:min(38rem,74vw);max-height:56vh;overflow:auto;padding:1.4rem 1.7rem;background:#fbf3dc;border:.16rem solid #a98f62;box-shadow:.4rem .5rem #0b112299;color:#3b352c;animation:propIn .2s steps(4) both}
 .paper-note>b{display:block;margin-bottom:.6rem;padding-bottom:.45rem;border-bottom:1px solid #cdb88b;color:#7b5a2c;font-size:1rem}
 .paper-note p{margin:.35rem 0;font-size:1.15rem;line-height:1.75}
+.paper-note.verse p{margin:1.4rem 0;font-size:1.5rem;line-height:2;text-align:center}
 .thread .paper-note{width:auto;max-height:none;margin:.8rem 0;box-shadow:none;padding:.9rem 1.1rem}.thread .paper-note p{font-size:1.02rem}
 .dialogue.sealed-note{min-height:0}.dialogue.sealed-note>p{display:none}
 .insert:has(.paper-note){left:78%;top:42%}.insert .paper-note{width:min(28rem,40vw)}
@@ -5656,6 +5657,14 @@ function renameLines(s){
   const swap=l=>typeof l==='string'?oldNames.reduce((t,[a,b])=>t.replace(a,b),l):l;
   for(const r of [...(s.diary||[]),s.tale])if(Array.isArray(r?.lines))r.lines=r.lines.map(swap);
 }
+// 「写答复」后来多了爷爷笔记本上的一页。正停在选择前的存档退回去看这一页，已经选过的直接补进记录。
+function addVerse(r){
+  if(r?.key!=='main-autumn'||r.script!==3||!Array.isArray(r.lines))return;
+  const script=stories[r.key][2],page=script.findIndex(b=>typeof b==='string'&&b[0]==='$')-1,rest=script.findIndex(b=>typeof b==='string'&&b.startsWith('周岚：你爷爷那时候不说'));
+  if(r.lines[page]!==script[rest])return;
+  if(r.lines.length===page+1){r.lines.length=page;r.pos=page;r.shown=false;return;}
+  r.lines.splice(page,0,...script.slice(page,rest));r.pos+=rest-page;if(r.at>=page)r.at+=rest-page;
+}
 function startTale(key){
   state.tale={key,day:calendarDay(),pos:0,lines:[],script:3};state.flags??={};
   mainStart(key);save();showTale();
@@ -6600,6 +6609,14 @@ const mainScenes={
   "title": "写答复",
   "beats": [
    "周岚：答复写好了吗？|医生：爷爷没有误诊，认错书是假的，这些都写好了。就是那笔钱，我不知道该不该写。|周岚：写了，她就知道自己一直花的是钱广发的钱。|医生：不写，就等于我也瞒着她。爷爷瞒了她三十多年，我要是也瞒着，她以后知道了会更难受吧。",
+   "周岚：对了，我刚才拿门诊簿去复印，里面掉出来一张纸，不是门诊簿上的，你看看。",
+   {
+    "doc": [
+     "从笔记本上撕下来的一页，是爷爷的字",
+     "苟余心之端直兮，虽僻远其何伤"
+    ]
+   },
+   "周岚：这句话是什么意思啊？|医生：是屈原写的。意思是说，只要自己心里正直，就算被赶到很远很偏的地方，也没什么好难过的。|周岚：你爷爷有时候关了门还不走，坐在那儿写字。我问他写什么呢，他说随便写写。|医生：我还以为他从来没觉得委屈呢。",
    "周岚：你爷爷那时候不说，是因为孩子还小。现在不一样了，你自己决定吧，怎么做我都帮你。",
    {
     "pick": [
@@ -7311,7 +7328,7 @@ const fewer=day=>{const few=state.main?.few,cal=1+day-(state.epoch||0);return fe
 const joinsOn=key=>/^main-(dream|grace|money|noMoney|letterLate|dongzhi\d)$/.test(key);
 
 /* 纸：$ 开头，第一行是标题。 */
-const paperNote=line=>{const [title,...rows]=line.slice(1).split('\n');return `<section class="paper-note"><b>${title}</b>${rows.map(r=>`<p>${r}</p>`).join('')}</section>`;};
+const paperNote=line=>{const [title,...rows]=line.slice(1).split('\n');return `<section class="paper-note${/兮/.test(rows[0])&&rows.length===1?' verse':''}"><b>${title}</b>${rows.map(r=>`<p>${/兮/.test(r)?r.replace('，','，<br>'):r}</p>`).join('')}</section>`;};
 
 /* 考核结果：分数写在表上，盖一个章。 */
 function reviewCard(){
@@ -10629,6 +10646,7 @@ migrateGear(state);
 migrateHours(state);
 mainState(state);
 renameLines(state);
+addVerse(state.tale);
 // 旧存档里没看完的加号弹窗已经取消。
 if(state){delete state.screen;delete state.screenRecord;}
 if(state.cash<0)state.cash=0;
