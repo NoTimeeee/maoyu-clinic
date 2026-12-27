@@ -43,6 +43,8 @@ state.epoch??=state.day;
 backfillXp();
 migrateXp(state);
 if(state.visit?.label&&dxRename[state.visit.label]){state.visit.label=renameDx(state.visit.label);state.visit.draft=state.visit.label;}
+// 旧存档里还留着一句已经删掉的开场白，读档时去掉。
+for(const c of Object.values(state.cast||{}))if(c?.mods?.say)c.mods.say=c.mods.say.replace(/[^。？！]*您就写[^。]*吧，我单位那边好请假。/g,'')||undefined;
 // 房租已取消：旧存档的欠款清零。
 migrateScales(state);
 migrateGear(state);
@@ -183,7 +185,8 @@ function render(){
     if(state.phase==='visit'&&$('title').hidden)play('arrive');
     // 画像没下载完就先等着，到了再走进来，不会走到一半才显出人。
     whenReady(faceArt(...(kid||[p,outfit])),$('actor').querySelector('.person'));
-    if(before&&!still()){before.classList.add('leaving');$('actor').append(before);before.onanimationend=e=>e.target===before&&before.remove();}
+    // 一天的第一位患者自己走进来，不带出昨天最后一位。
+    if(before&&!still()&&today().length){before.classList.add('leaving');$('actor').append(before);before.onanimationend=e=>e.target===before&&before.remove();}
   }
   $('actor').dataset.mood=patientMood[caseId()]||'';
   // 某一块画不出来时，不能连累后面的结算和存档。
@@ -244,7 +247,7 @@ function rxCheck(d){
     ${issues.length?`<div class="rx-issue"><dt>注意</dt><dd>${issues.join('<br>')}</dd></div>`:''}</dl>${tip}`;
 }
 // 先选诊断，确认后再选处置和签字，两步不同时出现。
-const planHints={rx:'到药品手册里挑一种药',care:'生活指导，约好复诊时间',review:'交接病程、既往治疗和风险'};
+const planHints={rx:'到药品手册里挑一种药',care:'生活指导、诊所内处理，约好复诊',review:'转诊专科，或交给原来开药的医生'};
 function dxForm(){
   const v=state.visit;
   if(v.tx==='urgent')v.tx=null;
