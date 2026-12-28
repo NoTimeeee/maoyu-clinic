@@ -536,7 +536,9 @@ function castFor(id){
   // 有的来法连身份也不同，例如产后天数。
   const dressed=x=>{
     const person=[...x.person.slice(0,3),jobFor(id,x.mods.variant,x.person[2],x.person[3])],eyes=dealEyes(id,person,x.mods.main);
-    return {...x,person,mods:eyes?{...x.mods,eyes}:x.mods};
+    // 新情境不用随口吻抽到的回话，那是按原来的说法写的。
+    const reply=variants[id]?.[x.mods.variant]?.scenario?undefined:x.reply;
+    return {...x,person,reply,mods:eyes?{...x.mods,eyes}:x.mods};
   };
   const portraits=new Set(state.cast.map(c=>c?.face));
   // 最近 60 位、今天在等的，还有各病例第一次来的那位，名字都不重复。

@@ -46,7 +46,7 @@ const patchList=(list,patch)=>patch?list.map((x,i)=>patch[i]??x):list;
 function caseView(id,mods){
   const c={...cases[id],source:id};
   if(!mods)return c;
-  if(mods.ask)c.ask=mods.ask;
+  if(mods.ask&&!variants[id]?.[mods.variant]?.scenario)c.ask=mods.ask;
   const x=variants[id]?.[mods.variant];
   if(x){
     for(const k of ['tx','why','history','drug','advice','exam','quick','sheet','dx','time','psy'])if(x[k])c[k]=x[k];
@@ -60,6 +60,12 @@ function caseView(id,mods){
     if(x.reports)c.reportPatch=x.reports;
     if(x.labs)c.labPatch=x.labs;
     if(x.tests)c.tests=c.tests.map(([n,t],i)=>[n,x.tests[i]??t]);
+    if(x.follow){
+      // 分组病例走 40–59，普通问诊走 20–29，不移动原编号。
+      const field=c.groups?'also':'more',list=c[field]||[],k=(c.groups?40:20)+list.length;
+      c[field]=[...list,x.follow];
+      if(c.tx[0]!=='urgent')c.key=[...c.key,k];
+    }
     if(x.probe)addProbes(c,x);
   }
   for(const k of ['main','say','v'])if(mods[k])c[k]=mods[k];
@@ -69,20 +75,53 @@ function caseView(id,mods){
 }
 const noDisorder='未见精神障碍',calmOdds=()=>[.09,.1,.1,.11,.13][levelOf(2)-1]??.1;
 const pickOne=a=>a[Math.floor(Math.random()*a.length)];
+// 病程、隐情、处方风险各自抽取；所有同义对白只占一个普通情境的权重。
+function pickEncounter(id,lv){
+  const list=variants[id]||[],lastSeen=new Map();
+  let last;
+  state.history.forEach((h,j)=>{
+    if(h.id===id){last=h.mods?.variant??-1;lastSeen.set(last,j);}
+  });
+  const ordinary=i=>i===-1||list[i]?.look;
+  const choices={season:[],probe:[],calm:[],dx:[],clinical:[],scene:[],voice:[]};
+  list.forEach((v,i)=>{
+    if(variantLevel(v)>lv||!inSeason(v)||v.dx&&!availableDx(v.dx[0]))return;
+    const kind=v.scenario?'scene':v.probe?'probe':v.dx?(v.dx[0]===noDisorder?'calm':'dx'):v.when?'season':v.look?'voice':'clinical';
+    if(i!==last&&!(ordinary(last)&&ordinary(i)))choices[kind].push(i);
+  });
+  const pick=pool=>{
+    const fresh=pool.filter(i=>!lastSeen.has(i));
+    return fresh.length?pickOne(fresh):pool.reduce((a,b)=>lastSeen.get(a)<lastSeen.get(b)?a:b);
+  };
+  const chance=(pool,first,again)=>pool.length&&Math.random()<(pool.some(i=>!lastSeen.has(i))?first:again);
+  const {season,probe,calm,dx,clinical,scene,voice}=choices;
+  if(chance(season,.65,.25))return pick(season);
+  if(chance(probe,.5,.2))return pick(probe);
+  if(calm.length&&Math.random()<calmOdds())return pick(calm);
+  if(chance(dx,.5,.3))return pick(dx);
+  if(chance(clinical,.4,.2))return pick(clinical);
+  if(scene.length&&(ordinary(last)||chance(scene,.45,.2)))return pick(scene);
+  return voice.length&&Math.random()<.85?pick(voice):-1;
+}
 // 按科目等级抽几样变化。急症只会说得含糊，不会乱指病名，也不会岔开话题。
 function dealMods(id,say,age=baseOf(id)[2]){
   const c=cases[id],lv=levelOf(trackOf(id)),m={say},urgent=c.tx[0]==='urgent';
   const psychotic=/精神病|精神分裂|躁狂/.test(c.dx[0]);
   // 会改变处置的变体偶尔出现，换个来法的更常见，先挑还没见过的。
-  const all=(variants[id]||[]).flatMap((v,i)=>variantLevel(v)<=lv&&inSeason(v)&&(!v.dx||availableDx(v.dx[0]))?[[i,!!v.look]]:[]),open=all.filter(v=>!variants[id][v[0]].probe),deep=all.filter(v=>variants[id][v[0]].probe),met=new Set(state.history.filter(h=>h.id===id).map(h=>h.mods?.variant));
-  // 自带诊断的来法：只差时长、够不上标准，或者其实是另一种病。没见过的更容易遇到。
-  const twins=open.filter(v=>variants[id][v[0]].dx);
-  // 够不上任何诊断的单独抽，机会小得多，合起来约占精神科患者的 15%。
-  const calm=twins.filter(v=>variants[id][v[0]].dx[0]===noDisorder),odd=twins.filter(v=>!calm.includes(v));
-  // 当季的说法先挑没听过的。
-  const timely=open.filter(v=>variants[id][v[0]].when);
-  const pool=devPick?.id===id?devPick.v<0?[]:[[devPick.v]]:timely.length&&Math.random()<(timely.some(v=>!met.has(v[0]))?.65:.25)?timely:deep.length&&Math.random()<(deep.some(v=>!met.has(v[0]))?.5:.2)?deep:calm.length&&Math.random()<calmOdds()?calm:odd.length&&Math.random()<(odd.some(v=>!met.has(v[0]))?.5:.3)?odd:Math.random()<.28?open.filter(v=>!v[1]&&!twins.includes(v)):Math.random()<.9?open.filter(v=>v[1]):[],fresh=pool.filter(v=>!met.has(v[0]));
-  if(pool.length){const x=pickOne(fresh.length?fresh:pool)[0];m.variant=x;const v=variants[id][x];if(v.main)m.main=v.main;if(v.say)m.say=v.say;if(v.v)m.v=v.v;}
+  const index=devPick?.id===id?devPick.v:pickEncounter(id,lv);
+  if(index>=0){
+    const v=variants[id][index];
+    m.variant=index;
+    if(v.main)m.main=v.main;
+    if(v.say)m.say=v.say;
+    if(v.v)m.v=v.v;
+  }
+  const scene=variants[id]?.[m.variant];
+  if(scene?.scenario){
+    // 没有自己的回话时用原病例的，晚上的留言也跟着原病例走。
+    if(scene.reply)m.reply=scene.reply;
+    return hardenMods(id,m);
+  }
   const grave=urgent||variants[id]?.[m.variant]?.tx?.[0]==='urgent',vague=c.vague||vagueTalk[id],
     // 自带语气的来法不再插别的闲话。
     toned=!!variants[id]?.[m.variant]?.reply;

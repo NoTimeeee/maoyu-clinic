@@ -119,6 +119,8 @@ function patientWord(h){
   if(x)return !ok?x.later:probesMissed(caseView(h.id,h.mods),h.v.seen).length?'已经按您说的去了，路上有人陪着。':x.reply;
   // 自带诊断的来法，原病例的坏结果对不上，说自己的。
   const v=variants[h.id]?.[h.mods?.variant];
+  if(!ok&&v?.bad)return v.bad;
+  if(ok&&v?.good)return v.good;
   if(!ok&&v?.dx)return v.bad||(cases[h.id].child?'妈妈留言　照您说的试了几天，还是老样子，我想再带孩子来看看。':'我照您说的试了几天，还是老样子，想再来看看。');
   return h.reply&&ok?h.reply:comments[h.id][ok?0:1];
 }

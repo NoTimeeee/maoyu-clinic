@@ -21,7 +21,7 @@ const riseDue=i=>known(i)&&!practiceSave&&levelOf(i)>=freeLevel&&levelOf(i)<topL
 // 看诊的变化和主线的进度分三段：1、2 级是入门，3、4 级是熟练，5 级是精通。
 const stageOf=i=>[1,1,1,2,2,3][levelOf(i)];
 // 同一种病的各种来法几级出现：换个说法的 1 级就有，用药要避开或病名不同的 2 级，禁忌更隐蔽的 3 级，藏着隐情的 4 级，最难的 5 级。
-const variantLevel=v=>v?.lv===3?5:v?.lv===2?(v.probe?4:3):!v||v.look&&!v.dx?1:2;
+const variantLevel=v=>v?.scenario?1:v?.lv===3?5:v?.lv===2?(v.probe?4:3):!v||v.look&&!v.dx?1:2;
 const tierOf=id=>cases[id].tier;
 const needAsk=c=>c.need||(mustAsk(c.source??cases.indexOf(c))?[1,2]:[]);
 const isRight=h=>h.right??!!(h.points[0]||h.fast);
@@ -94,7 +94,11 @@ function drawCase(line){
   }):[]).filter(([id,w])=>w>0&&!line.includes(id));
   const own=all.filter(([id])=>takes(trackOf(id))),rested=picksOf().length?own.filter(([id])=>!(state.day-last.get(id)<2)):own;
   // 选中的科目今天没有新的病可来时，不再来人。开门的第一位总要有。
-  const pool=rested.length||line.length?rested:own.length?own:all,apart=pool.filter(([id])=>!faces.has(cases[id].p)),list=apart.length?apart:pool;
+  const pool=rested.length||line.length?rested:own.length?own:all;
+  // 优先避免同日、相邻两次接诊重复同一诊断，科目太小时逐层放宽。
+  const seenDx=new Set([...line.map(id=>cases[id].dx[0]),...state.history.slice(-2).map(h=>caseView(h.id,h.mods).dx[0])]);
+  const varied=pool.filter(([id])=>!seenDx.has(cases[id].dx[0]));
+  const candidates=varied.length?varied:pool,apart=candidates.filter(([id])=>!faces.has(cases[id].p)),list=apart.length?apart:candidates;
   let roll=Math.random()*list.reduce((s,[,w])=>s+w,0);
   return (list.find(([,w])=>(roll-=w)<=0)||list[0])?.[0];
 }

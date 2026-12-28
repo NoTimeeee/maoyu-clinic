@@ -94,7 +94,8 @@ function letIn(wait=false){
   while(moreToday()&&(state.drops[0]<=state.now||wait&&index()===state.line.length-1)){
     state.now=Math.max(state.now,state.drops.shift());
     const more=dropIn();if(more==null)continue;
-    state.line.push(more);state.cast.push(castFor(more));come++;
+    // 很早的存档没有 cast，按排队的位置补进去。
+    state.cast??=[];state.cast[state.line.push(more)-1]=castFor(more);come++;
   }
   if(come)save();
   return come;

@@ -124,11 +124,20 @@ function devCaseList(){
 }
 function devPatients(){
   const c=cases[devCase],list=variants[devCase]||[];
+  const ways=list.map((v,i)=>({v,i})),dialogues=ways.filter(x=>x.v.look);
+  const renderWay=({v,i})=>{
+    const dx=v.dx?.[0]||c.dx[0],lv=Math.max(levelAt(devCase),variantLevel(v),dxLevel.get(dx)||1);
+    const tags=[v.probe?'隐情':'',v.tx?.[0]==='urgent'?'急症':v.tx&&v.tx.join()!==c.tx.join()?'处置不同':'',dx!==c.dx[0]?dx:''].filter(Boolean);
+    const title=v.look?'对白':v.scenario?'临床情境':v.time?'病程鉴别':'临床变化';
+    const note=v.main||v.history||v.why||c.main;
+    return row(i,title,tags,note+'<small>平时 '+lv+' 级起出现</small>');
+  };
   const row=(v,name,tags,text)=>`<article class="dev-way"><div><b>${name}</b>${tags.map(t=>`<em>${t}</em>`).join('')}<p>${text}</p></div>${devBtn(`devSee:${devCase}-${v}`,'马上看')}${devBtn(`devAdd:${devCase}-${v}`,'排到最后')}</article>`;
   return `<div class="dev-cases"><section><input id="devFind" type="search" maxlength="20" placeholder="搜索编号、病名、主诉、隐情" value="${devFind.replace(/[&"<]/g,'')}" aria-label="搜索病例"><div id="devList" data-keep>${devCaseList()}</div></section>
    <section data-keep><h3>${devCase+1}　${c.dx[0]}</h3><p class="dev-tip">${tracks[trackOf(devCase)].name}，${levelAt(devCase)} 级开放。选中后会自动开放需要的科目和器材。</p>
-   ${row('x','随机',[],'和平时一样抽')}${row(-1,'原本的来法',c.tx[0]==='urgent'?['急症']:[],c.main)}
-   ${list.map((v,i)=>row(i,'来法 '+(i+1),[v.probe?'隐情':'',v.tx?.[0]==='urgent'?'急症':v.tx?'处置不同':'',v.dx&&v.dx[0]!==c.dx[0]?v.dx[0]:''].filter(Boolean),`${v.main||c.main}<small>平时 ${Math.max(levelAt(devCase),variantLevel(v))} 级起出现</small>`)).join('')}</section></div>`;
+   ${row('x','随机',[],'和平时一样抽')}${row(-1,'基础情境',c.tx[0]==='urgent'?['急症']:[],c.main)}
+   ${ways.filter(x=>!x.v.look).map(renderWay).join('')}
+   ${dialogues.length?'<details><summary>同一情境的不同对白（'+dialogues.length+'）</summary>'+dialogues.map(renderWay).join('')+'</details>':''}</section></div>`;
 }
 // 开放这位患者用得上的科目、等级和器材。
 function devOpen(id,c=cases[id],lv=1){
