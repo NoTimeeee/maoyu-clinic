@@ -206,7 +206,7 @@ const stories={
  rest3:[5,'门口的旧椅子',['大娘：李大夫，我坐这儿择会儿菜啊。家里晒不着太阳。|医生：您坐。起风了就进屋来。|大娘：不冷。你忙你的，我听你们里头叫号，挺热闹的。|大娘：这把豆角给你留着，自己种的，别推。|医生：那我不客气了，谢谢您。']],
  nextBox:[3,'又一趟送货',['大夫，是我。今天有两件，您点一下。还放柜台里面？|医生：对，放那儿就行。最近睡得怎么样？|九点半躺下，没多久就着了。单词书在车上，装货的时候看两页。|医生：别太赶。|不赶。您签个字，外头还有一车货。']]
 };
-// 每条线按顺序往下走。gap 离上一段至少几天，need 要先学过的科目，from 最早第几天，within 只在一年里的这段日子出现。
+// 每条线按顺序往下走。gap 离上一段至少几天，need 要先学过的科目，from 最早第几天，within 只在一年里的这段日子出现，可以写几段，optional 过了季节就跳过。
 // 编号沿用旧存档里的来访记录，和日期已经没有关系。
 const storyLines=[
  [{key:7,need:2,from:5},{key:10,need:2,gap:3},{key:18,need:2,gap:8},{key:29,need:2,gap:11}],
@@ -216,21 +216,32 @@ const storyLines=[
  [{key:12,from:12},{key:21,gap:9},{key:36,gap:15},{key:49,gap:13},{key:63,gap:14},{key:65,gap:2},{key:73,gap:8},{key:76,gap:3},{key:79,gap:3}]
 ];
 const storyNeed=key=>storyLines.flat().find(s=>s.key===+key)?.need;
+const spansOf=s=>!s.within?[]:Array.isArray(s.within[0])?s.within:[s.within];
+const yearDay=day=>(day-1)%60+1;
+// 这条线接下来该演的一段。可以跳过的，等到今年的那段日子过去，或者上一段演完时已经过季，就看再下一段。
+function nextTale(line){
+  const last=line.findLastIndex(s=>taleOf(s.key)),next=line[last+1];
+  if(!next?.optional||last<0)return next;
+  const end=spansOf(next).at(-1)[1],day=taleOf(line[last].key).day;
+  return yearDay(day)>end||calendarDay()>day-yearDay(day)+end?line[last+2]:next;
+}
+const skippedTale=key=>storyLines.some(line=>{const i=line.findIndex(s=>s.key===+key&&s.optional);return i>0&&!taleOf(+key)&&!!taleOf(line[i-1].key)&&nextTale(line)!==line[i];});
 // 这个人的下一段来访还缺哪一科，不缺就是空的。
 function storyLack(who){
-  const line=storyLines.find(l=>stories[l[0].key][0]===who),next=line?.[line.findLastIndex(s=>taleOf(s.key))+1];
+  const line=storyLines.find(l=>stories[l[0].key][0]===who),next=line&&nextTale(line);
   return next?.need&&!known(next.need)?tracks[next.need].name:'';
 }
 // 学完一科，第二天傍晚起才会有相关的来访。两段来访之间至少隔一天。
 function sideDue(){
-  const today=calendarDay(),season=(today-1)%60+1,keys=storyLines.flat().map(s=>s.key);
+  const today=calendarDay(),season=yearDay(today),keys=storyLines.flat().map(s=>s.key);
   if(state.diary?.some(r=>keys.includes(r.key)&&today-r.day<2))return null;
   const due=storyLines.flatMap(line=>{
-    const last=line.findLastIndex(s=>taleOf(s.key)),next=line[last+1];
+    const last=line.findLastIndex(s=>taleOf(s.key)),next=nextTale(line);
     if(!next||next.need&&(!known(next.need)||(state.learnedOn?.[next.need]??0)>=today))return [];
-    if(next.within&&(season<next.within[0]||season>next.within[1]))return [];
+    const now=spansOf(next).find(([a,b])=>season>=a&&season<=b);
+    if(next.within&&!now)return [];
     const day=last<0?next.from||1:taleOf(line[last].key).day+next.gap;
-    return today>=day?[{key:next.key,left:next.within?next.within[1]-season:99,day}]:[];
+    return today>=day?[{key:next.key,left:now?now[1]-season:99,day}]:[];
   });
   // 快过季的先来，其余按等了多久。
   return due.sort((a,b)=>a.left-b.left||a.day-b.day)[0]?.key??null;
@@ -373,6 +384,7 @@ function portrait(key){
   if(who===mainWho)return `<div class="town-face book-face">${icon('book')}</div>`;
   if(who===5)return `<div class="town-face zhao"></div>`;
   if(who===6)return mainFace('赵建平');
+  if(who===tianWho)return mainFace(key===106?'田晓禾短袖':'田晓禾');
   const tile=isDelivery(key)?7:who===0&&key>=36?5:who===1&&key>=39?6:who;
   return `<div class="town-face sheet${tile>>2}" style="background-position:${tile%2*100}% ${(tile>>1)%2*100}%"></div>`;
 }
@@ -440,13 +452,15 @@ let journalWho=null,journalTab=0;
 const doctorTitle=()=>['见习医生','住院医生','全科医师','资深医师','带教医师','全科导师'][Math.min(5,tracks.filter((_,i)=>mastered(i)).length)];
 const talesOf=who=>(state.diary||[]).flatMap((r,j)=>stories[r.key][0]===who?[j]:[]);
 // 主线段落用来画进度，送货和旧椅子上的闲聊不算。
-const mainTales=who=>Object.keys(stories).filter(k=>stories[k][0]===who&&(who===mainWho?/^main-(he1|wall|c\d+|autumn|snow|end)$/:/^(\d+|zhao\d)$/).test(k));
+const mainTales=who=>Object.keys(stories).filter(k=>stories[k][0]===who&&(who===mainWho?/^main-(he1|wall|c\d+|autumn|snow|end)$/:/^(\d+|zhao\d)$/).test(k)&&!skippedTale(k));
 const opening=lines=>(lines.find(l=>!/^([@!%&$]|医生：)/.test(l))||'').replace(/^[^：]{1,6}：/,'');
 function folkPages(){
   const log=state.diary||[];
   if(!log.length)return '<p class="folk-empty">小镇还很安静。留意傍晚诊所门口的脚步声。</p>';
   if(journalWho==null||!talesOf(journalWho).length)journalWho=stories[log.at(-1).key][0];
-  const list=neighbours.map(([name],i)=>{
+  // 门诊簿排在最后。
+  const list=[...neighbours.keys()].sort((a,b)=>(a===mainWho)-(b===mainWho)).map(i=>{
+    const [name]=neighbours[i];
     const mine=talesOf(i);
     if(!mine.length)return i===6||i===mainWho?'':'<div class="folk-tab unmet"><i>？</i><span><b>还不认识</b>'+(storyLack(i)?`<small>需要：${storyLack(i)}</small>`:'')+'</span></div>';
     return btn('folk:'+i,`<i>${portrait(log[mine.at(-1)].key)}</i><span><b>${name}</b><small>${mine.length} 段</small></span>`,'folk-tab'+(i===journalWho?' current':''));

@@ -439,6 +439,8 @@ button.chip.drug:hover{background:#d9f0df}
 .set.front svg image{image-rendering:pixelated}
 .old-photo{animation:propIn .2s steps(4) both}
 .old-photo img{display:block;image-rendering:pixelated;width:min(33rem,72vw,62vh);box-shadow:.4rem .5rem #0b112299}
+.kept-pic{animation:propIn .2s ease-out both}
+.kept-pic img{display:block;image-rendering:pixelated;width:min(25rem,58vw,46vh);filter:drop-shadow(.4rem .5rem 0 #0b112299)}
 .thread .old-photo img{width:14rem;box-shadow:none}
 .speech.news{display:flex;flex-direction:row;justify-content:space-between;gap:1rem}
 .speech.news #words{flex:1;text-align:left}
@@ -477,8 +479,9 @@ button.chip.drug:hover{background:#d9f0df}
   .consulting .cast .main{left:25%}
   .consulting .cast{filter:none}
   .consulting .guest{display:none}
-  .story:has(.insert :is(.case-slip,.old-photo)) .main{left:27%}
-  .story .insert:has(.case-slip,.old-photo){left:69%;top:36%}
+  .story:has(.insert :is(.case-slip,.old-photo,.kept-pic)) .main{left:27%}
+  .story .insert:has(.case-slip,.old-photo,.kept-pic){left:69%;top:36%}
+  .story:has(.kept-pic) .guest{visibility:hidden}
   .insert .case-slip{width:min(34rem,50vw)}
 }
 @media(max-width:760px),(max-aspect-ratio:9/10){

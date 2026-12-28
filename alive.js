@@ -1,5 +1,6 @@
 // 画像会眨眼、说话时会张嘴。每张底图配两张透明补丁，叠上去就是闭眼和张嘴，位置和底图对齐。
 const faceLayers={
+ 田晓禾:['assets/face/blink-tianxiaohe.webp','assets/face/talk-tianxiaohe.webp'],田晓禾短袖:['assets/face/blink-tianxiaohe-short.webp','assets/face/talk-tianxiaohe-short.webp'],妈妈:['assets/face/blink-songyulan.webp','assets/face/talk-songyulan.webp'],梁静怡:['assets/face/blink-liangjingyi.webp','assets/face/talk-liangjingyi.webp'],
  kidsA:['assets/face/blink-patients-kids-a.webp','assets/face/talk-patients-kids-a.webp'],
  kidsB:['assets/face/blink-patients-kids-b.webp','assets/face/talk-patients-kids-b.webp'],
  kidsC:['assets/face/blink-patients-kids-c.webp','assets/face/talk-patients-kids-c.webp'],
@@ -34,7 +35,8 @@ function moveLips(char,n){
 const mienArt={
  周岚:{worry:'assets/face/zhoulan-worry.webp',serious:'assets/face/zhoulan-serious.webp'},何敏:{smile:'assets/face/hemin-smile.webp',sorry:'assets/face/hemin-sorry.webp'},
  孟秀芝:{tears:'assets/face/mengxiuzhi-tears.webp',ease:'assets/face/mengxiuzhi-ease.webp'},钱广发:{fake:'assets/face/qianguangfa-fake.webp',panic:'assets/face/qianguangfa-panic.webp'},
- 郑远山:{low:'assets/face/zhengyuanshan-low.webp',thanks:'assets/face/zhengyuanshan-thanks.webp'},赵德胜:{smile:'assets/face/zhaodesheng-smile.webp',tired:'assets/face/zhaodesheng-tired.webp'}
+ 郑远山:{low:'assets/face/zhengyuanshan-low.webp',thanks:'assets/face/zhengyuanshan-thanks.webp'},赵德胜:{smile:'assets/face/zhaodesheng-smile.webp',tired:'assets/face/zhaodesheng-tired.webp'},
+ 田晓禾:{sulk:'assets/face/tianxiaohe-sulk.webp',low:'assets/face/tianxiaohe-low.webp',heat:'assets/face/tianxiaohe-heat.webp',smile:'assets/face/tianxiaohe-short-smile.webp'},妈妈:{worry:'assets/face/songyulan-worry.webp',smile:'assets/face/songyulan-smile.webp'}
 };
 const mienWhen={
  周岚:{serious:/怀疑就可以报|不能私下处理|照实写|有件事你得知道|你想好了吗|得想好怎么说|放一起看看吧|都住东头啊|这句话是什么意思|是什么病|别突然跑过去/,
@@ -48,15 +50,20 @@ const mienWhen={
  郑远山:{low:/才八岁|人又回不来|肚子疼，疼了好些天|好几天睡不着|连筷子都拿不住|也是铅中毒|是二十六号走的|一直以为是你爷爷看错|有点乱|恨了他三十多年|谁也不知道会这样|就没说过话|先让她知道的|不愿意出门|劝了她好几天|突然说不出话|抓着你的袖子|瞒她一辈子|这是你爷爷写的/,
   thanks:/谢谢|是你说对了|那太好了|去催一催|好不容易高兴|我不怪你|能说几个字了|是谁送她来的|让他先吃吧|放半天假|给你们送点饺子|还热着/},
  赵德胜:{smile:/都长这么大了|尿了我一身|睡我上铺|自己种的花生|日历上了|我走着来的|不会骑车|去看稻子|会了。下坡|自己也不认得|就你桌上那支|笔尖都换过|快进来坐|早就该有人写了|可以啊，你写吧/,
-  tired:/先喘口气|没那么邪乎|鞋都快穿不进|躺不下|联系不上了|不知道该打给谁|难受了很久|生意怎么样|也没几个人|晾着衣服|还有……被单|别忘了|后来人就没了|拆了啊|眼睛不行了|他是不想让你操心/}
+  tired:/先喘口气|没那么邪乎|鞋都快穿不进|躺不下|联系不上了|不知道该打给谁|难受了很久|生意怎么样|也没几个人|晾着衣服|还有……被单|别忘了|后来人就没了|拆了啊|眼睛不行了|他是不想让你操心/},
+ 田晓禾:{sulk:/又不是我想肚子痛|我没紧张|我是真的疼|小点声。|又要说我事多|^不要！|就说不能告诉你|不是说谁都不告诉/,
+  low:/没人跟我一组|看不见他们也说|不是今天的|她们叫我掉渣|垃圾桶|拿我的画本|她就站在那儿|不想去学校|随便吧|反正您最后|又建了一个群|没人跟我说话|老想是不是我|她会哭的|^吃午饭/,
+  // 短袖那张用的浅笑，只在 106 出现。
+  smile:/你现在吱声了|^……两根|好难认|就完了|画了一点|窗台上那只猫|蒸笼画歪了|不看病也能来/},
+ 妈妈:{worry:/起不来了|咋没跟我说过|长袖是我让她穿的|不让你穿长袖了|手咋肿成这样|在班里咋待|咋不早说呢|饭也吃不下|她才十三啊|我跟你睡/,smile:/没敢吱声|三根冰棍|刚蒸的|跟我顶嘴了|是她画的|看着像包子/}
 };
 const mienOf=(name,line)=>{const kind=Object.keys(mienWhen[name]||{}).find(k=>mienWhen[name][k].test(line));return kind?mienArt[name][kind]:'';};
-// 换表情只换这一层，人不重新出场。这三位改过眼睛的大小，原来的眨眼对不上，换了表情就不眨。
-function wearMien(el,name,line){
+// 换表情只换这一层，人不重新出场。这几位改过眼睛的大小，原来的眨眼对不上，换了表情就不眨。
+function wearMien(el,name,line,fixed){
   const face=el?.querySelector('.town-face');if(!face)return;
-  const src=mienOf(name,line);let layer=face.querySelector('.mien');
+  const src=fixed||mienOf(name,line);let layer=face.querySelector('.mien');
   if(!src)return layer?.remove();
   if(!layer){layer=document.createElement('i');layer.className='mien';face.prepend(layer);}
-  layer.classList.toggle('stare',['周岚','孟秀芝','钱广发'].includes(name));
+  layer.classList.toggle('stare',['周岚','孟秀芝','钱广发','田晓禾','妈妈'].includes(name));
   layer.style.backgroundImage=`url('${src}')`;
 }

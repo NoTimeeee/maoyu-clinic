@@ -20,7 +20,7 @@ function mainView(id,lines){
   for(const [test,art,bare=false] of mainViews[id]||[]){const from=lines.findIndex(l=>test.test(l));if(from>=now.from)now={art,from,bare};}
   return now;
 }
-const mainPictures=()=>[...Object.values(mainFaces),...Object.values(mienArt).flatMap(Object.values),...Object.values(mainViews).flatMap(v=>v.map(x=>x[1]))].filter(Boolean);
+const mainPictures=()=>[...Object.values(mainFaces),...Object.values(mienArt).flatMap(Object.values),...Object.values(tianPics),...Object.values(mainViews).flatMap(v=>v.map(x=>x[1]))].filter(Boolean);
 // 已经有画像的人。
 const knownFaces={刘师傅:()=>portrait('4'),赵德胜:()=>portrait('zhao1')};
 const soloFace=src=>`<div class="town-face solo" style="background-image:url('${src}')"></div>`;
