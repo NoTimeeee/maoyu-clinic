@@ -292,8 +292,8 @@ dialog .foot{justify-content:flex-end;padding:.78rem 1.58rem 1rem;border-top:1px
 }
 </style>
   <style>[hidden]{display:none!important}
-/* The street view is shared by the title, prologue and deliveries, and embedded once. */
-#title,.set.front{background:url('assets/front.webp?v=5e8914a329') center/cover}
+/* The street view is shared by the title, prologue and deliveries, and embedded once. stage.js sets --front. */
+#title,.set.front{background:var(--front) center/cover}
 #title{min-height:100vh;min-height:100dvh;isolation:isolate;position:relative;display:flex;align-items:center;color:#fff4d3}
 #title::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0c243abf,#0e243353 36%,transparent 61%);z-index:-1}
 .main-menu{text-align:center;width:34vw;margin:3vh 0 4vh 6vw;filter:drop-shadow(0 .22rem .02rem #14233877)}
@@ -1454,6 +1454,7 @@ button.cat-pet{padding:.3rem .6rem;background:#dce8ee;cursor:pointer}
 .folk-page header b{color:#20655c}
 .folk-steps{display:flex;gap:.3rem;margin-top:.55rem}
 .folk-steps i{width:1.1rem;height:.65rem;border:.13rem solid #334353;background:#f6ecd0}.folk-steps .on{background:#e0a13a}
+.folk-next{margin:.5rem 0 0;color:#7a4a12;font-size:.95rem;font-weight:700}
 .folk-log{flex:1;min-height:0;overflow:auto;padding:.7rem;display:flex;flex-direction:column;gap:.5rem;scrollbar-width:thin;scrollbar-color:#b2a17b transparent}
 .folk-entry{flex:none;display:block;width:100%;text-align:left;padding:.6rem .9rem;background:#fdf4dc;color:var(--text);border:.13rem solid #d5bf90}
 .folk-entry:is(:hover,:focus-visible){background:#ffe7a4;border-color:#8f6b32}
@@ -1977,6 +1978,7 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
  /* 剧情 */
  .dialogue{bottom:calc(.8rem + var(--safe-bottom));width:calc(100vw - 1.4rem);padding:1.6rem 1.2rem .9rem}
  .dialogue>p{font-size:1.18rem}
+ .folk-tab.unmet:has(small){display:flex}
  .intro-title h2{white-space:nowrap}
  .intro .tale-actions .text-btn{min-height:3.1rem;padding:0 .6rem}
  .chat footer{gap:.7rem;padding-inline:.6rem}.chat footer .primary{flex:1;min-width:0;padding-inline:.4rem;font-size:1.02rem;white-space:nowrap}.chat footer .text-btn{flex:none;min-height:3.1rem;padding:0 .4rem}
@@ -5660,7 +5662,7 @@ const pixels={
 const peopleArt=[
  ['assets/people0.webp?v=45a01b8add','assets/people0-b.webp?v=6086c6073c','assets/people0-c.webp?v=06d4f984dc'],['assets/people1.webp?v=add68f5b59','assets/people1-b.webp?v=7fd179c482','assets/people1-c.webp?v=ebb83cf668'],['assets/people2.webp?v=d4f3bd198d','assets/people2-b.webp?v=5867ec81ae','assets/people2-c.webp?v=d7001c20ab'],
  // 按年龄段分的四张，由 ages.py 切格。儿童的第二张去掉了退烧贴。
- ['assets/faces-young.webp?v=1d4eac168f'],['assets/faces-middle.webp?v=6b02e09696'],['assets/faces-elder.webp?v=71e86322c0'],['assets/faces-child.webp?v=95948603f9','assets/faces-child-b.webp?v=0eb985b48a'],
+ ['assets/faces-young.webp?v=1d4eac168f'],['assets/faces-middle.webp?v=6b02e09696'],['assets/faces-elder.webp?v=71e86322c0'],['assets/faces-child.webp?v=95948603f9','assets/faces-child-b.webp?v=88c6b2ec6b'],
  // 第二轮新画的，前六张没有动作，看什么病都行。最后一张是孩子。
  ['assets/patients-women-mid.webp?v=25f0c538a4'],['assets/patients-women-elder.webp?v=04a438cfd4'],['assets/patients-men-mid.webp?v=fe4f061e61'],['assets/patients-men-elder.webp?v=66dd132780'],['assets/patients-women-young.webp?v=d4c2260b75'],['assets/patients-men-young.webp?v=29a21f203c'],['assets/patients-ill-women.webp?v=3b9de2b0ec'],['assets/patients-ill-men.webp?v=b96e7755de'],['assets/patients-kids.webp?v=5a819db8b4'],
  // 四张孩子，1 到 2 岁、3 到 4 岁、5 到 6 岁、7 到 9 岁，每张依次是女、男、女、男。
@@ -6251,6 +6253,11 @@ const storyLines=[
  [{key:12,from:12},{key:21,gap:9},{key:36,gap:15},{key:49,gap:13},{key:63,gap:14},{key:65,gap:2},{key:73,gap:8},{key:76,gap:3},{key:79,gap:3}]
 ];
 const storyNeed=key=>storyLines.flat().find(s=>s.key===+key)?.need;
+// 这个人的下一段来访还缺哪一科，不缺就是空的。
+function storyLack(who){
+  const line=storyLines.find(l=>stories[l[0].key][0]===who),next=line?.[line.findLastIndex(s=>taleOf(s.key))+1];
+  return next?.need&&!known(next.need)?tracks[next.need].name:'';
+}
 // 学完一科，第二天傍晚起才会有相关的来访。两段来访之间至少隔一天。
 function sideDue(){
   const today=calendarDay(),season=(today-1)%60+1,keys=storyLines.flat().map(s=>s.key);
@@ -6478,13 +6485,13 @@ function folkPages(){
   if(journalWho==null||!talesOf(journalWho).length)journalWho=stories[log.at(-1).key][0];
   const list=neighbours.map(([name],i)=>{
     const mine=talesOf(i);
-    if(!mine.length)return i===6||i===mainWho?'':'<div class="folk-tab unmet"><i>？</i><span><b>还不认识</b></span></div>';
+    if(!mine.length)return i===6||i===mainWho?'':'<div class="folk-tab unmet"><i>？</i><span><b>还不认识</b>'+(storyLack(i)?`<small>需要：${storyLack(i)}</small>`:'')+'</span></div>';
     return btn('folk:'+i,`<i>${portrait(log[mine.at(-1)].key)}</i><span><b>${name}</b><small>${mine.length} 段</small></span>`,'folk-tab'+(i===journalWho?' current':''));
   }).join('');
   const [name,arc,role]=neighbours[journalWho],mine=talesOf(journalWho),main=mainTales(journalWho),read=main.filter(k=>log.some(r=>String(r.key)===k)).length;
   return `<div class="folk"><div class="folk-list" role="group" aria-label="镇民">${list}</div>
     <section class="folk-page"><header><div class="art-bg">${portrait(log[mine.at(-1)].key)}</div><div><h3>${name}</h3><small>${role}</small><b>${arc}</b>
-      <div class="folk-steps" role="img" aria-label="故事进度 ${read} / ${main.length}">${main.map((_,j)=>`<i class="${j<read?'on':''}"></i>`).join('')}</div></div></header>
+      <div class="folk-steps" role="img" aria-label="故事进度 ${read} / ${main.length}">${main.map((_,j)=>`<i class="${j<read?'on':''}"></i>`).join('')}</div>${storyLack(journalWho)?`<p class="folk-next">下一段需要：${storyLack(journalWho)}</p>`:''}</div></header>
       <div class="folk-log">${mine.map(j=>{const r=log[j];return btn('reread:'+j,`<small>${dateOf(r.day).full}</small><b>${stories[r.key][1]}</b><span>${opening(r.lines)}</span>`,'folk-entry');}).reverse().join('')}</div></section></div>`;
 }
 function yearPages(){
@@ -11949,6 +11956,8 @@ function closeStage(){stageRun++;stage.hidden=true;stage.innerHTML='';stage.clas
 const small=(name,x,y)=>{const [src,w,h]=pixels[name];return `<image href="${src}" x="${x}" y="${y}" width="${w*2}" height="${h*2}"/>`;};
 // 门口的四季。夏天白天用最早的那张。
 const frontArt={春:['assets/seasons/front-spring.webp?v=c2368a7aea','assets/seasons/front-spring-night.webp?v=468a2ad7f8'],夏:['assets/front.webp?v=5e8914a329','assets/seasons/front-summer-night.webp?v=bb84ecb7bf'],秋:['assets/seasons/front-autumn.webp?v=8db103b2b0','assets/seasons/front-autumn-night.webp?v=b68a2eca5c'],冬:['assets/seasons/front-winter.webp?v=1cc22b5ac7','assets/seasons/front-winter-night.webp?v=813fe7d45d']};
+// 标题画面也用夏天这张，离线版里只存一份。
+document.documentElement.style.setProperty('--front',`url('${frontArt.夏[0]}')`);
 const frontPic=(night=false)=>frontArt[dateOf().season][+night];
 const frontSet=(sitting=false,tints='')=>`<div class="set front${sitting?' near':''}" style="background-image:url('${frontPic()}')"><svg viewBox="0 0 1672 941" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sitting?small('sitter',842,594):state.chair===false?'':small('doorChair',838,610)}</svg>${tints}</div>`;
 const setHtml='<div class="set"><div class="room"></div></div>';
@@ -12153,7 +12162,7 @@ function showTale(archive=-1){
   // 坐在门口歇脚的人，医生说话时还是刚才那位。
   const sitter=lines.slice(0,r.at+1).map(l=>l.match(/^([^：]{1,6})：/)?.[1]).findLast(n=>n&&n!=='医生')||'';
   storyScene({key,...look,title,own,sub:arc+' · '+dateOf(r.day).short,actor:phone?'':look.sitting?mainFace(sitter):portrait(key),other:guest,speaking:said,name:look.sitting?sitter:name,line,controls,opening:r.at===0&&!r.consult&&lines.length<=1&&!joinsOn(key),...(main?mainLook(r,view):{})});
-  stage.classList.toggle('dreaming',look.art==='assets/story/clinic-closed-dream.webp?v=a44d8ca855');
+  stage.classList.toggle('dreaming',look.art===mainViews.dream[0][1]);
   // 从梦里醒过来。
   if(key==='main-dream'&&!r.woke&&/^周岚：小新，醒醒/.test(line)){r.woke=true;play('door');passing('<b>原来是一场梦</b><p>离考核还有五天</p>','chapter-card waking',2600);}
   if(r.consult&&!more&&block?.consult)return showConsult(block.consult);

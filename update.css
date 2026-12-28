@@ -1,6 +1,6 @@
 [hidden]{display:none!important}
-/* The street view is shared by the title, prologue and deliveries, and embedded once. */
-#title,.set.front{background:url('assets/front.webp') center/cover}
+/* The street view is shared by the title, prologue and deliveries, and embedded once. stage.js sets --front. */
+#title,.set.front{background:var(--front) center/cover}
 #title{min-height:100vh;min-height:100dvh;isolation:isolate;position:relative;display:flex;align-items:center;color:#fff4d3}
 #title::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0c243abf,#0e243353 36%,transparent 61%);z-index:-1}
 .main-menu{text-align:center;width:34vw;margin:3vh 0 4vh 6vw;filter:drop-shadow(0 .22rem .02rem #14233877)}

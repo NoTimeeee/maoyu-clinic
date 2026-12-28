@@ -102,6 +102,8 @@ function closeStage(){stageRun++;stage.hidden=true;stage.innerHTML='';stage.clas
 const small=(name,x,y)=>{const [src,w,h]=pixels[name];return `<image href="${src}" x="${x}" y="${y}" width="${w*2}" height="${h*2}"/>`;};
 // 门口的四季。夏天白天用最早的那张。
 const frontArt={春:['assets/seasons/front-spring.webp','assets/seasons/front-spring-night.webp'],夏:['assets/front.webp','assets/seasons/front-summer-night.webp'],秋:['assets/seasons/front-autumn.webp','assets/seasons/front-autumn-night.webp'],冬:['assets/seasons/front-winter.webp','assets/seasons/front-winter-night.webp']};
+// 标题画面也用夏天这张，离线版里只存一份。
+document.documentElement.style.setProperty('--front',`url('${frontArt.夏[0]}')`);
 const frontPic=(night=false)=>frontArt[dateOf().season][+night];
 const frontSet=(sitting=false,tints='')=>`<div class="set front${sitting?' near':''}" style="background-image:url('${frontPic()}')"><svg viewBox="0 0 1672 941" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sitting?small('sitter',842,594):state.chair===false?'':small('doorChair',838,610)}</svg>${tints}</div>`;
 const setHtml='<div class="set"><div class="room"></div></div>';
@@ -306,7 +308,7 @@ function showTale(archive=-1){
   // 坐在门口歇脚的人，医生说话时还是刚才那位。
   const sitter=lines.slice(0,r.at+1).map(l=>l.match(/^([^：]{1,6})：/)?.[1]).findLast(n=>n&&n!=='医生')||'';
   storyScene({key,...look,title,own,sub:arc+' · '+dateOf(r.day).short,actor:phone?'':look.sitting?mainFace(sitter):portrait(key),other:guest,speaking:said,name:look.sitting?sitter:name,line,controls,opening:r.at===0&&!r.consult&&lines.length<=1&&!joinsOn(key),...(main?mainLook(r,view):{})});
-  stage.classList.toggle('dreaming',look.art==='assets/story/clinic-closed-dream.webp');
+  stage.classList.toggle('dreaming',look.art===mainViews.dream[0][1]);
   // 从梦里醒过来。
   if(key==='main-dream'&&!r.woke&&/^周岚：小新，醒醒/.test(line)){r.woke=true;play('door');passing('<b>原来是一场梦</b><p>离考核还有五天</p>','chapter-card waking',2600);}
   if(r.consult&&!more&&block?.consult)return showConsult(block.consult);

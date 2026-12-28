@@ -216,6 +216,11 @@ const storyLines=[
  [{key:12,from:12},{key:21,gap:9},{key:36,gap:15},{key:49,gap:13},{key:63,gap:14},{key:65,gap:2},{key:73,gap:8},{key:76,gap:3},{key:79,gap:3}]
 ];
 const storyNeed=key=>storyLines.flat().find(s=>s.key===+key)?.need;
+// 这个人的下一段来访还缺哪一科，不缺就是空的。
+function storyLack(who){
+  const line=storyLines.find(l=>stories[l[0].key][0]===who),next=line?.[line.findLastIndex(s=>taleOf(s.key))+1];
+  return next?.need&&!known(next.need)?tracks[next.need].name:'';
+}
 // 学完一科，第二天傍晚起才会有相关的来访。两段来访之间至少隔一天。
 function sideDue(){
   const today=calendarDay(),season=(today-1)%60+1,keys=storyLines.flat().map(s=>s.key);
@@ -443,13 +448,13 @@ function folkPages(){
   if(journalWho==null||!talesOf(journalWho).length)journalWho=stories[log.at(-1).key][0];
   const list=neighbours.map(([name],i)=>{
     const mine=talesOf(i);
-    if(!mine.length)return i===6||i===mainWho?'':'<div class="folk-tab unmet"><i>？</i><span><b>还不认识</b></span></div>';
+    if(!mine.length)return i===6||i===mainWho?'':'<div class="folk-tab unmet"><i>？</i><span><b>还不认识</b>'+(storyLack(i)?`<small>需要：${storyLack(i)}</small>`:'')+'</span></div>';
     return btn('folk:'+i,`<i>${portrait(log[mine.at(-1)].key)}</i><span><b>${name}</b><small>${mine.length} 段</small></span>`,'folk-tab'+(i===journalWho?' current':''));
   }).join('');
   const [name,arc,role]=neighbours[journalWho],mine=talesOf(journalWho),main=mainTales(journalWho),read=main.filter(k=>log.some(r=>String(r.key)===k)).length;
   return `<div class="folk"><div class="folk-list" role="group" aria-label="镇民">${list}</div>
     <section class="folk-page"><header><div class="art-bg">${portrait(log[mine.at(-1)].key)}</div><div><h3>${name}</h3><small>${role}</small><b>${arc}</b>
-      <div class="folk-steps" role="img" aria-label="故事进度 ${read} / ${main.length}">${main.map((_,j)=>`<i class="${j<read?'on':''}"></i>`).join('')}</div></div></header>
+      <div class="folk-steps" role="img" aria-label="故事进度 ${read} / ${main.length}">${main.map((_,j)=>`<i class="${j<read?'on':''}"></i>`).join('')}</div>${storyLack(journalWho)?`<p class="folk-next">下一段需要：${storyLack(journalWho)}</p>`:''}</div></header>
       <div class="folk-log">${mine.map(j=>{const r=log[j];return btn('reread:'+j,`<small>${dateOf(r.day).full}</small><b>${stories[r.key][1]}</b><span>${opening(r.lines)}</span>`,'folk-entry');}).reverse().join('')}</div></section></div>`;
 }
 function yearPages(){

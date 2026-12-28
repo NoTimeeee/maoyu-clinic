@@ -231,6 +231,7 @@
  /* 剧情 */
  .dialogue{bottom:calc(.8rem + var(--safe-bottom));width:calc(100vw - 1.4rem);padding:1.6rem 1.2rem .9rem}
  .dialogue>p{font-size:1.18rem}
+ .folk-tab.unmet:has(small){display:flex}
  .intro-title h2{white-space:nowrap}
  .intro .tale-actions .text-btn{min-height:3.1rem;padding:0 .6rem}
  .chat footer{gap:.7rem;padding-inline:.6rem}.chat footer .primary{flex:1;min-width:0;padding-inline:.4rem;font-size:1.02rem;white-space:nowrap}.chat footer .text-btn{flex:none;min-height:3.1rem;padding:0 .4rem}

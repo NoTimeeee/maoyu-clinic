@@ -841,6 +841,7 @@ button.cat-pet{padding:.3rem .6rem;background:#dce8ee;cursor:pointer}
 .folk-page header b{color:#20655c}
 .folk-steps{display:flex;gap:.3rem;margin-top:.55rem}
 .folk-steps i{width:1.1rem;height:.65rem;border:.13rem solid #334353;background:#f6ecd0}.folk-steps .on{background:#e0a13a}
+.folk-next{margin:.5rem 0 0;color:#7a4a12;font-size:.95rem;font-weight:700}
 .folk-log{flex:1;min-height:0;overflow:auto;padding:.7rem;display:flex;flex-direction:column;gap:.5rem;scrollbar-width:thin;scrollbar-color:#b2a17b transparent}
 .folk-entry{flex:none;display:block;width:100%;text-align:left;padding:.6rem .9rem;background:#fdf4dc;color:var(--text);border:.13rem solid #d5bf90}
 .folk-entry:is(:hover,:focus-visible){background:#ffe7a4;border-color:#8f6b32}
