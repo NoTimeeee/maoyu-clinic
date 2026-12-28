@@ -466,6 +466,7 @@ function resume(){
   window.scrollTo(0,0);
   if(state.greet&&!state.tale?.first)return showGreeting();
   if(state.tale)return showTale();
+  if(doorDue())return openDoor();
   if(state.phase==='result')route('result');
   if(state.phase==='summary')endDay();
   if(state.phase==='lunch')lunch();

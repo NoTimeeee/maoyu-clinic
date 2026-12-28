@@ -389,9 +389,57 @@ function leaveIntro(){
   if(state.started)settings();
 }
 
+/* 第一天开诊：诊所的门向里打开，镜头推进门里，门后就是真正的诊室，推到头正好接上看诊画面，患者和对话这时才显出来。
+   门的位置按门口那张图 1672×941 的坐标写。点一下可以跳过。 */
+const doorway={l:1031,r:1215,t:497,b:716,mid:1125.5};
+const doorDue=()=>!practiceSave&&!state.legacy&&!state.called&&state.day===0&&index()===0&&state.phase==='visit'&&!state.visit.seen.length;
+async function openDoor(){
+  state.called=true;save();
+  if(still())return refreshGuide();
+  const game=$('game'),main=game.querySelector('main'),box=document.createElement('div'),pic=frontPic();
+  game.classList.add('entering');clearGuide();
+  box.className='door-open';
+  box.innerHTML=`<div class="door-zoom">${frontSet()}<i class="door-leaf left" style="background-image:url('${pic}')"></i><i class="door-leaf right" style="background-image:url('${pic}')"></i></div>`;
+  document.body.append(box);
+  // 图没下载好就先等着，最多等一秒半。
+  const img=new Image();img.src=pic;
+  await Promise.race([img.decode().catch(()=>{}),new Promise(r=>setTimeout(r,1500))]);
+  const W=innerWidth,H=innerHeight,f=Math.max(W/1672,H/941),wide=W>H,m=main.getBoundingClientRect();
+  const zoom=box.firstElementChild,door={x:(doorway.l+doorway.r)/2*f,y:(doorway.t+doorway.b)/2*f,w:(doorway.r-doorway.l)*f,h:(doorway.b-doorway.t)*f};
+  zoom.style.cssText=`width:${1672*f}px;height:${941*f}px;--f:${f}`;
+  // 起点把门放在画面中间，图的边缘不露出来；终点让门洞盖过整个屏幕，中心对准诊室。
+  const s0=wide?1.25:1,end={x:m.left+m.width/2,y:m.top+m.height/2};
+  const s1=1.06*2*Math.max(Math.max(end.x,W-end.x)/door.w,Math.max(end.y,H-end.y)/door.h);
+  const hold=(want,at,size,view)=>Math.min(at*s0,Math.max(view-(size-at)*s0,want));
+  const from={x:hold(W/2,door.x,1672*f,W),y:hold(H*.6,door.y,941*f,H)};
+  const far=1.03*Math.max(door.w*s0/m.width,door.h*s0/m.height),ease=t=>t<.5?4*t*t*t:1-(2-2*t)**3/2;
+  const front=[],room=[],N=36;
+  for(let i=0;i<=N;i++){
+    const t=ease(i/N),z=s0*(s1/s0)**t,k=(z-s0)/(s1-s0),x=from.x+(end.x-from.x)*k,y=from.y+(end.y-from.y)*k;
+    const r=Math.min(1,Math.max(far**(1-t),1.03*door.h*z/m.height,1.03*door.w*z/m.width));
+    front.push({transform:`translate(${x-door.x*z}px,${y-door.y*z}px) scale(${z})`});
+    room.push({transform:`translate(${x-end.x}px,${y-end.y}px) scale(${r})`});
+  }
+  let over=false;
+  const push={duration:1700,delay:650,fill:'both'},moves=[zoom.animate(front,push),main.animate(room,push)];
+  const swing=(el,deg)=>moves.push(el.animate([{transform:'perspective(40rem) rotateY(0)'},{transform:`perspective(40rem) rotateY(${deg}deg)`}],{duration:900,delay:350,easing:'cubic-bezier(.4,0,.3,1)',fill:'both'}),
+    el.animate([{opacity:1},{opacity:0}],{duration:350,delay:1500,fill:'both'}));
+  swing(box.querySelector('.left'),84);swing(box.querySelector('.right'),-84);
+  box.classList.add('ready');
+  const chime=setTimeout(()=>play('door'),300);
+  const finish=()=>{
+    if(over)return;over=true;clearTimeout(chime);
+    moves.forEach(a=>a.cancel());box.remove();game.classList.remove('entering');
+    if(game.hidden||menu||dialog.open)return;
+    displaying='';animated=true;renderSpeech();refreshGuide();
+  };
+  box.addEventListener('pointerdown',finish);
+  moves[0].finished.then(finish,()=>{});
+}
+
 /* First-shift guide. A ring, an arrow and a note point at the current step; nothing is dimmed or blocked. */
 let guideStop='',allowed=[];
-const guiding=()=>coaching()&&state.phase==='visit'&&index()<2&&!stageOpen()&&!$('game').hidden;
+const guiding=()=>!$('game').classList.contains('entering')&&coaching()&&state.phase==='visit'&&index()<2&&!stageOpen()&&!$('game').hidden;
 function clearGuide(){
   document.querySelectorAll('#guideBubble,#guideRing,#guideArrow').forEach(el=>el.remove());
   $('coach').classList.remove('floating');$('coach').style.cssText='';allowed=[];

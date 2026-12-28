@@ -1024,6 +1024,21 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
   .chat{top:3.6rem}
   .consulting .insert{top:3.6rem;right:auto}
 }
+/* 第一天开诊：门打开，镜头推进诊室 */
+.door-open{position:fixed;inset:0;z-index:40;overflow:hidden;background:#10182b;cursor:pointer}
+.door-open.ready{background:none}
+.door-zoom{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;visibility:hidden}
+.ready .door-zoom{visibility:visible}
+.door-open .set.front{left:0;top:0;width:100%;height:100%;transform:none;animation:none;clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,61.66% 53.24%,72.67% 52.82%,72.67% 76.09%,61.66% 75.98%,61.66% 53.24%)}
+.door-leaf{position:absolute;top:calc(497px*var(--f));height:calc(219px*var(--f));background-size:calc(1672px*var(--f)) calc(941px*var(--f));background-repeat:no-repeat;will-change:transform}
+.door-leaf.left{left:calc(1031px*var(--f));width:calc(94.5px*var(--f));background-position:calc(-1031px*var(--f)) calc(-497px*var(--f));transform-origin:0 50%;clip-path:polygon(0 1.9%,100% .9%,100% 100%,0 99.5%)}
+.door-leaf.right{left:calc(1125.5px*var(--f));width:calc(89.5px*var(--f));background-position:calc(-1125.5px*var(--f)) calc(-497px*var(--f));transform-origin:100% 50%;clip-path:polygon(0 .9%,100% 0,100% 100%,0 100%)}
+.entering main{will-change:transform}
+.entering :is(#coach,#actor,#conversation,#tools,.paper){opacity:0}
+.entering #clipboard{background:#a9643e}
+#actor,#conversation,#tools,.paper{transition:opacity .3s}
+@media(min-width:761px) and (min-aspect-ratio:9/10){.entering #clipboard{opacity:0}#clipboard{transition:opacity .3s}}
+
 /* 带教：四项体征怎么看 */
 .vitals-note{width:min(40rem,94vw)}
 .vitals-list{display:grid;gap:.55rem}
