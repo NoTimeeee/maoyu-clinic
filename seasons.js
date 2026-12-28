@@ -520,7 +520,8 @@ function castFor(id){
     return {...x,person,mods:eyes?{...x.mods,eyes}:x.mods};
   };
   const portraits=new Set(state.cast.map(c=>c?.face));
-  const names=new Set(state.history.slice(-60).map(h=>recordPatient(h)[0]));
+  // 最近 60 位、今天在等的，还有各病例第一次来的那位，名字都不重复。
+  const names=new Set([...state.history.slice(-60).map(h=>recordPatient(h)[0]),...state.cast.map(c=>c?.person?.[0]),...cases.map((_,i)=>baseOf(i)?.[0])]);
   const pick=a=>a[Math.floor(Math.random()*a.length)],manners=state.cast.map(c=>c?.manner).filter(Boolean);
     // 首班按教程走，之后每个人都抽一些变化。
     if(!state.day)return null;
