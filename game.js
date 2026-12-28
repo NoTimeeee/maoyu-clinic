@@ -501,6 +501,18 @@ function attempt(cmd){
     $('warning').textContent='刚才这一步没有成功，已回到操作之前。';setTimeout(()=>$('warning').textContent='',5000);
   }
 }
+// 手机键盘盖住下半屏时，记下它的高度，弹窗据此缩短。双指放大时不算。
+function fitKeyboard(){
+  const v=visualViewport,box=document.activeElement,on=mobile()&&v.scale<1.05&&box?.matches?.('input:not([type=range],[type=checkbox])')&&dialog.contains(box);
+  const kb=on?Math.round(innerHeight-v.height-v.offsetTop):0;
+  document.documentElement.style.setProperty('--kb',(kb>120?kb:0)+'px');document.body.classList.toggle('typing',kb>120);
+}
+if(window.visualViewport){
+  for(const e of ['resize','scroll'])visualViewport.addEventListener(e,fitKeyboard);
+  // 点了一条结果就收起键盘，好看正文。
+  document.addEventListener('click',e=>{if(document.body.classList.contains('typing')&&e.target.closest('dialog button'))document.activeElement.blur();},true);
+  for(const e of ['focusin','focusout'])document.addEventListener(e,()=>setTimeout(fitKeyboard));
+}
 // 病历升起来时，点上面露出的诊室就收回去。
 $('encounter').addEventListener('click',e=>{if(chartUp&&mobile()&&!e.target.closest('[data-do]'))attempt('sheet');});
 // 手机上分类排成一条，重画后把选中的那个滑到看得见的位置。

@@ -1841,10 +1841,13 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
  @keyframes sheetUp{from{transform:translateY(40%)}}
 
  /* 弹窗：铺满宽度，从底部升起 */
- dialog:not(.cheer){width:100vw!important;max-width:100vw!important;max-height:calc(100dvh - 1.4rem - var(--safe-top))!important;margin:auto 0 0!important;border-width:.2rem 0 0;border-radius:.9rem .9rem 0 0;box-shadow:none;font-size:1.05rem}
+ dialog:not(.cheer){width:100vw!important;max-width:100vw!important;max-height:calc(100dvh - 1.4rem - var(--safe-top) - var(--kb,0px))!important;margin:auto 0 var(--kb,0px)!important;border-width:.2rem 0 0;border-radius:.9rem .9rem 0 0;box-shadow:none;font-size:1.05rem}
  dialog[open]:not(.cheer){animation:sheetIn .18s cubic-bezier(.2,.8,.3,1)}
  @keyframes sheetIn{from{transform:translateY(3rem)}}
- dialog:is(.book-modal,.diagnosis,.labs,.handbook,.exam,.seminar,.psych,.review,.tale,.dev-modal){height:calc(100dvh - 1.4rem - var(--safe-top))!important}
+ dialog:is(.book-modal,.diagnosis,.labs,.handbook,.exam,.seminar,.psych,.review,.tale,.dev-modal){height:calc(100dvh - 1.4rem - var(--safe-top) - var(--kb,0px))!important}
+ /* 键盘弹出来时弹窗缩到键盘上面，只留搜索框和结果 */
+ .typing dialog:is(.book-modal,.diagnosis) :is(.book-tabs,.dx-top,.foot){display:none!important}
+ .typing dialog .inner{padding-block:.6rem}
  dialog.procedure:not(.ambulance-panel){height:min(43rem,calc(100dvh - 1.4rem))!important}
  dialog>.inner{flex:1;min-height:0}
  .panel-top{padding:.25rem .4rem .25rem 1rem;min-height:3.3rem}
@@ -1974,7 +1977,9 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
  /* 剧情 */
  .dialogue{bottom:calc(.8rem + var(--safe-bottom));width:calc(100vw - 1.4rem);padding:1.6rem 1.2rem .9rem}
  .dialogue>p{font-size:1.18rem}
- .chat footer{gap:.4rem;padding-inline:.6rem}.chat footer .primary{flex:1;min-width:0;padding-inline:.4rem;font-size:1.02rem;white-space:nowrap}.chat footer .text-btn{flex:none;padding:0 .2rem}
+ .intro-title h2{white-space:nowrap}
+ .intro .tale-actions .text-btn{min-height:3.1rem;padding:0 .6rem}
+ .chat footer{gap:.7rem;padding-inline:.6rem}.chat footer .primary{flex:1;min-width:0;padding-inline:.4rem;font-size:1.02rem;white-space:nowrap}.chat footer .text-btn{flex:none;min-height:3.1rem;padding:0 .4rem}
  .story .tale-actions button,.dialogue .tale-actions>button{min-height:3.1rem}
 }
 </style>
@@ -5032,11 +5037,22 @@ function faceFor(sex,age,c,id,taken=new Set()){
 }
 // 儿科：孩子的画像在年龄、性别合适的几张里抽，记在 state.cast 的 kid 里。退烧贴只给发热的孩子，其余用去掉退烧贴的那张。
 const kidSheet=6,kidExtra=15;
+// 新画的四张按年龄分。厚衣服夏天不穿，短袖冬天不穿。
+const kidAges=[2,4,6,9],kidNew=16,warmKids=[68,69,74,75,78,79],coldKids=[73];
+const kidsFor=(age,boy)=>{
+  const sheet=kidNew+Math.max(0,kidAges.findIndex(a=>age<=a)),season=dateOf().season;
+  return [0,2].map(n=>sheet*4+n+Number(boy)).filter(f=>!(season==='夏'&&warmKids.includes(f)||season==='冬'&&coldKids.includes(f))).map(f=>[f,0]);
+};
 function kidFace(c,id,draw){
   if(!c.child)return null;
   const [,sex,age]=baseOf(id),boy=sex==='男',q=(age>3?2:0)+Number(boy),hot=/热|烧/.test(c.main);
   const main=[kidSheet*4+q,q===3&&!hot?1:0],extra=n=>[kidExtra*4+n,0];
-  if(draw)return pickOne([main,...(boy?[extra(age<=3?0:3)]:[...(hot&&age<=6?[extra(1)]:[]),...(age>3?[extra(2)]:[])])]);
+  if(draw){
+    const all=[main,...(boy?[extra(age<=3?0:3)]:[...(hot&&age<=6?[extra(1)]:[]),...(age>3?[extra(2)]:[])]),...kidsFor(age,boy)];
+    // 今天来过的孩子先不用。
+    const free=all.filter(([f])=>!state.cast.some(x=>x?.kid?.[0]===f));
+    return pickOne(free.length?free:all);
+  }
   // 神情和动作正好对得上的孩子。
   const fit=boy?(age<3&&/哭/.test(c.main)?0:age>3&&/咳/.test(c.main)?3:-1):age<5&&/热|烧/.test(c.main)?1:age>3&&/右耳/.test(c.main)?2:-1;
   if(fit>=0)return [kidExtra*4+fit,0];
@@ -5646,7 +5662,9 @@ const peopleArt=[
  // 按年龄段分的四张，由 ages.py 切格。儿童的第二张去掉了退烧贴。
  ['assets/faces-young.webp?v=1d4eac168f'],['assets/faces-middle.webp?v=6b02e09696'],['assets/faces-elder.webp?v=71e86322c0'],['assets/faces-child.webp?v=95948603f9','assets/faces-child-b.webp?v=0eb985b48a'],
  // 第二轮新画的，前六张没有动作，看什么病都行。最后一张是孩子。
- ['assets/patients-women-mid.webp?v=25f0c538a4'],['assets/patients-women-elder.webp?v=04a438cfd4'],['assets/patients-men-mid.webp?v=fe4f061e61'],['assets/patients-men-elder.webp?v=66dd132780'],['assets/patients-women-young.webp?v=d4c2260b75'],['assets/patients-men-young.webp?v=29a21f203c'],['assets/patients-ill-women.webp?v=3b9de2b0ec'],['assets/patients-ill-men.webp?v=b96e7755de'],['assets/patients-kids.webp?v=5a819db8b4']];
+ ['assets/patients-women-mid.webp?v=25f0c538a4'],['assets/patients-women-elder.webp?v=04a438cfd4'],['assets/patients-men-mid.webp?v=fe4f061e61'],['assets/patients-men-elder.webp?v=66dd132780'],['assets/patients-women-young.webp?v=d4c2260b75'],['assets/patients-men-young.webp?v=29a21f203c'],['assets/patients-ill-women.webp?v=3b9de2b0ec'],['assets/patients-ill-men.webp?v=b96e7755de'],['assets/patients-kids.webp?v=5a819db8b4'],
+ // 四张孩子，1 到 2 岁、3 到 4 岁、5 到 6 岁、7 到 9 岁，每张依次是女、男、女、男。
+ ['assets/patients-kids-a.webp?v=2055a0783a'],['assets/patients-kids-b.webp?v=f293fdd9e0'],['assets/patients-kids-c.webp?v=606cd50e87'],['assets/patients-kids-d.webp?v=bea11f4c09']];
 
 </script>
 <script>
@@ -11764,6 +11782,10 @@ const cheerDue=(op,id)=>!!state.ups?.length&&(op==='next'&&state.phase==='result
 <script>
 // 画像会眨眼、说话时会张嘴。每张底图配两张透明补丁，叠上去就是闭眼和张嘴，位置和底图对齐。
 const faceLayers={
+ kidsA:['assets/face/blink-patients-kids-a.webp?v=33c178a45d','assets/face/talk-patients-kids-a.webp?v=3fc5aa98dc'],
+ kidsB:['assets/face/blink-patients-kids-b.webp?v=f3e9a87482','assets/face/talk-patients-kids-b.webp?v=883a4b41a7'],
+ kidsC:['assets/face/blink-patients-kids-c.webp?v=c2e2f1c502','assets/face/talk-patients-kids-c.webp?v=32f0093859'],
+ kidsD:['assets/face/blink-patients-kids-d.webp?v=0c1910f42e','assets/face/talk-patients-kids-d.webp?v=8493b46a12'],
  people0:['assets/face/blink-people0.webp?v=220ad9f41d','assets/face/talk-people0.webp?v=86bbb02c87'],people1:['assets/face/blink-people1.webp?v=949379e9d8','assets/face/talk-people1.webp?v=d7c256fd85'],people2:['assets/face/blink-people2.webp?v=a473ae79de','assets/face/talk-people2.webp?v=a69ec8a6ef'],
  young:['assets/face/blink-faces-young.webp?v=57cd960452','assets/face/talk-faces-young.webp?v=740738d2db'],middle:['assets/face/blink-faces-middle.webp?v=bb794d23f6','assets/face/talk-faces-middle.webp?v=8111c76ce0'],elder:['assets/face/blink-faces-elder.webp?v=f8c78c6209','assets/face/talk-faces-elder.webp?v=cce3943002'],child:['assets/face/blink-faces-child.webp?v=767768f60d','assets/face/talk-faces-child.webp?v=6a867c9c77'],
  sheet0:['assets/face/blink-neighbours0.webp?v=e1a4631384','assets/face/talk-neighbours0.webp?v=304fb79ae9'],sheet1:['assets/face/blink-neighbours1.webp?v=627923292a','assets/face/talk-neighbours1.webp?v=8ea1a817cb'],zhao:['assets/face/blink-zhao.webp?v=ee78fdc78a','assets/face/talk-zhao.webp?v=dd707a7cc2'],
@@ -11772,7 +11794,7 @@ const faceLayers={
  急救医生:['assets/face/blink-jijiuyisheng.webp?v=baa7eb1885','assets/face/talk-jijiuyisheng.webp?v=84fd31a25c'],小邱:['assets/face/blink-xiaoqiu.webp?v=1a9792372d','assets/face/talk-xiaoqiu.webp?v=098729aea9'],宋老板的媳妇:['assets/face/blink-songxifu.webp?v=75d7355090','assets/face/talk-songxifu.webp?v=14c5070dcc'],患者家属:['assets/face/blink-jiashu.webp?v=4fc92f8f10','assets/face/talk-jiashu.webp?v=a8a5266c23'],吴婶:['assets/face/blink-wushen.webp?v=3fb186543d','assets/face/talk-wushen.webp?v=115a91b997'],工人:['assets/face/blink-gongren.webp?v=802643a26b','assets/face/talk-gongren.webp?v=7e05050496'],郑远山:['assets/face/blink-zhengyuanshan.webp?v=22a36faa47','assets/face/talk-zhengyuanshan.webp?v=9b6c52d511'],大爷:['assets/face/blink-daye.webp?v=b115df24fa','assets/face/talk-daye.webp?v=e585987abd'],大娘:['assets/face/blink-daniang.webp?v=8bb647746c','assets/face/talk-daniang.webp?v=f2308607cd'],孙子:['assets/face/blink-sunzi.webp?v=83c4f5e5c7','assets/face/talk-sunzi.webp?v=9f5cbcc2b8'],儿媳:['assets/face/blink-erxi.webp?v=182c5effd8','assets/face/talk-erxi.webp?v=9ed170c2db'],女朋友:['assets/face/blink-nvpengyou.webp?v=3dabff4c61','assets/face/talk-nvpengyou.webp?v=996731ca45'],丈夫:['assets/face/blink-zhangfu.webp?v=a29805c20e','assets/face/talk-zhangfu.webp?v=5c12aa1b75']
 };
 // 和 peopleArt 的图集顺序对应。
-const sheetNames=['people0','people1','people2','young','middle','elder','child','womenMid','womenElder','menMid','menElder','womenYoung','menYoung','illWomen','illMen','kids'];
+const sheetNames=['people0','people1','people2','young','middle','elder','child','womenMid','womenElder','menMid','menElder','womenYoung','menYoung','illWomen','illMen','kids','kidsA','kidsB','kidsC','kidsD'];
 function layersOf(el){
   const own=['zhao','sheet0','sheet1'].find(k=>el.classList.contains(k));if(own)return faceLayers[own];
   const src=el.style.backgroundImage,sheet=peopleArt.findIndex(a=>a.some(x=>src.includes(x)));
@@ -13208,6 +13230,18 @@ function attempt(cmd){
     save();
     $('warning').textContent='刚才这一步没有成功，已回到操作之前。';setTimeout(()=>$('warning').textContent='',5000);
   }
+}
+// 手机键盘盖住下半屏时，记下它的高度，弹窗据此缩短。双指放大时不算。
+function fitKeyboard(){
+  const v=visualViewport,box=document.activeElement,on=mobile()&&v.scale<1.05&&box?.matches?.('input:not([type=range],[type=checkbox])')&&dialog.contains(box);
+  const kb=on?Math.round(innerHeight-v.height-v.offsetTop):0;
+  document.documentElement.style.setProperty('--kb',(kb>120?kb:0)+'px');document.body.classList.toggle('typing',kb>120);
+}
+if(window.visualViewport){
+  for(const e of ['resize','scroll'])visualViewport.addEventListener(e,fitKeyboard);
+  // 点了一条结果就收起键盘，好看正文。
+  document.addEventListener('click',e=>{if(document.body.classList.contains('typing')&&e.target.closest('dialog button'))document.activeElement.blur();},true);
+  for(const e of ['focusin','focusout'])document.addEventListener(e,()=>setTimeout(fitKeyboard));
 }
 // 病历升起来时，点上面露出的诊室就收回去。
 $('encounter').addEventListener('click',e=>{if(chartUp&&mobile()&&!e.target.closest('[data-do]'))attempt('sheet');});

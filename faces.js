@@ -26,11 +26,22 @@ function faceFor(sex,age,c,id,taken=new Set()){
 }
 // 儿科：孩子的画像在年龄、性别合适的几张里抽，记在 state.cast 的 kid 里。退烧贴只给发热的孩子，其余用去掉退烧贴的那张。
 const kidSheet=6,kidExtra=15;
+// 新画的四张按年龄分。厚衣服夏天不穿，短袖冬天不穿。
+const kidAges=[2,4,6,9],kidNew=16,warmKids=[68,69,74,75,78,79],coldKids=[73];
+const kidsFor=(age,boy)=>{
+  const sheet=kidNew+Math.max(0,kidAges.findIndex(a=>age<=a)),season=dateOf().season;
+  return [0,2].map(n=>sheet*4+n+Number(boy)).filter(f=>!(season==='夏'&&warmKids.includes(f)||season==='冬'&&coldKids.includes(f))).map(f=>[f,0]);
+};
 function kidFace(c,id,draw){
   if(!c.child)return null;
   const [,sex,age]=baseOf(id),boy=sex==='男',q=(age>3?2:0)+Number(boy),hot=/热|烧/.test(c.main);
   const main=[kidSheet*4+q,q===3&&!hot?1:0],extra=n=>[kidExtra*4+n,0];
-  if(draw)return pickOne([main,...(boy?[extra(age<=3?0:3)]:[...(hot&&age<=6?[extra(1)]:[]),...(age>3?[extra(2)]:[])])]);
+  if(draw){
+    const all=[main,...(boy?[extra(age<=3?0:3)]:[...(hot&&age<=6?[extra(1)]:[]),...(age>3?[extra(2)]:[])]),...kidsFor(age,boy)];
+    // 今天来过的孩子先不用。
+    const free=all.filter(([f])=>!state.cast.some(x=>x?.kid?.[0]===f));
+    return pickOne(free.length?free:all);
+  }
   // 神情和动作正好对得上的孩子。
   const fit=boy?(age<3&&/哭/.test(c.main)?0:age>3&&/咳/.test(c.main)?3:-1):age<5&&/热|烧/.test(c.main)?1:age>3&&/右耳/.test(c.main)?2:-1;
   if(fit>=0)return [kidExtra*4+fit,0];
