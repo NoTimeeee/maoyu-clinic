@@ -389,23 +389,9 @@ function leaveIntro(){
   if(state.started)settings();
 }
 
-/* 第一天开门：周岚先去叫人，第一位患者再走进来。 */
-const doorDue=()=>!practiceSave&&!state.legacy&&!state.called&&state.day===0&&index()===0&&state.phase==='visit'&&!state.visit.seen.length;
-function openDoor(){
-  storyScene({key:'openDoor',hour:start,actor:mainFace('周岚'),speaking:'周岚',name:'周岚',line:'周岚：十二点了，该开门了。外面已经有人在等，我去叫第一位进来。',controls:btn('letFirst','好，请进来吧','primary')});
-}
-function letFirst(){
-  if(finishTyping()||!doorDue())return;
-  state.called=true;play('door');
-  const game=$('game');
-  game.classList.add('entering');actorId='';$('actor').innerHTML='';
-  resume();
-  setTimeout(()=>{game.classList.remove('entering');refreshGuide();},still()?0:1500);
-}
-
 /* First-shift guide. A ring, an arrow and a note point at the current step; nothing is dimmed or blocked. */
 let guideStop='',allowed=[];
-const guiding=()=>!$('game').classList.contains('entering')&&coaching()&&state.phase==='visit'&&index()<2&&!stageOpen()&&!$('game').hidden;
+const guiding=()=>coaching()&&state.phase==='visit'&&index()<2&&!stageOpen()&&!$('game').hidden;
 function clearGuide(){
   document.querySelectorAll('#guideBubble,#guideRing,#guideArrow').forEach(el=>el.remove());
   $('coach').classList.remove('floating');$('coach').style.cssText='';allowed=[];

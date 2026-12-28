@@ -1024,13 +1024,6 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
   .chat{top:3.6rem}
   .consulting .insert{top:3.6rem;right:auto}
 }
-/* 第一位患者走进来：人先到，话和病历随后 */
-.entering #coach{visibility:hidden}
-.entering .person{animation:firstIn 1.3s steps(16) both}
-.entering :is(#conversation,#tools,#clipboard){animation:settleIn .45s 1.05s ease-out both}
-@keyframes firstIn{from{transform:translateX(-46vw);opacity:0}25%{opacity:1}}
-@keyframes settleIn{from{opacity:0;transform:translateY(.8rem)}}
-
 /* 带教：四项体征怎么看 */
 .vitals-note{width:min(40rem,94vw)}
 .vitals-list{display:grid;gap:.55rem}

@@ -182,7 +182,7 @@ const benchReady=()=>!!bench&&bench.step>=benchKit(bench.k).steps.length;
 function finishBench(){
   if(!benchReady()||state.phase!=='visit')return;
   const k=bench.k;bench=null;if(dialog.open)closePanel();
-  act(k);refreshGuide();
+  act(k,true);refreshGuide();
   if(k===4&&coaching()&&!index())vitalsNote();
 }
 // 带教时，第一位患者量完体征，逐项说一句数字是什么意思。

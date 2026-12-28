@@ -4,6 +4,34 @@ const shelfOf={amlodipine:6,metformin:6,'ferrous-sulfate':6,furosemide:6,amoxici
 // 国内的管理类别：没列在这里的都是处方药。同一成分的规格、剂型不同时类别也可能不同，药卡上有提示。
 const otcDrugs=new Set(`paracetamol-for-adults ibuprofen-for-adults cetirizine omeprazole diclofenac hydrocortisone-for-skin clotrimazole ferrous-sulfate paracetamol-for-children
  ferrous-fumarate loratadine budesonide-nasal famotidine antacids macrogol lactulose ors mometasone-for-skin terbinafine calamine sulfur-ointment triamcinolone-oral chlorhexidine naproxen ibuprofen-for-children`.split(/\s+/));
+// 手册里的排法：每一行是一种用途，用途一样的挨着。没写进来的药排在本类最后。
+const shelfOrder=`sertraline fluoxetine escitalopram venlafaxine mirtazapine
+ paracetamol-for-adults ibuprofen-for-adults naproxen paracetamol-for-children ibuprofen-for-children
+ colchicine prednisolone-tablets-and-liquid
+ tamsulosin
+ amlodipine losartan enalapril indapamide furosemide
+ atorvastatin
+ metformin
+ levothyroxine
+ ferrous-sulfate ferrous-fumarate hydroxocobalamin
+ amoxicillin cefalexin clarithromycin azithromycin
+ nitrofurantoin fosfomycin
+ aciclovir valaciclovir
+ oseltamivir
+ fluconazole
+ cetirizine loratadine budesonide-nasal
+ salbutamol-inhaler budesonide-inhalers tiotropium
+ omeprazole famotidine antacids hp-quadruple
+ macrogol lactulose
+ ors
+ hydrocortisone-for-skin mometasone-for-skin calamine
+ clotrimazole terbinafine
+ sulfur-ointment
+ diclofenac
+ triamcinolone-oral chlorhexidine
+ levofloxacin-eye tobramycin-eye olopatadine-eye
+ bicarbonate-ear`.split(/\s+/);
+const shelfRank=d=>d.group*1000+(shelfOrder.indexOf(d.id)+1||999);
 const controlled={diazepam:'第二类精神药品',lorazepam:'第二类精神药品',zopiclone:'第二类精神药品',methylphenidate:'第一类精神药品'};
 const saleOf=id=>otcDrugs.has(id)?'非处方药':'处方药';
 const saleTag=(d,brief)=>`<span class="sale ${d.sale==='处方药'?'rx':'otc'}">${d.sale==='处方药'?'处方药':brief?'OTC':'OTC 非处方药'}</span>`;

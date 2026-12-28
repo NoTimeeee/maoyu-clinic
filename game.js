@@ -70,7 +70,8 @@ delete state.lastRent;
 delete state.loan;delete state.loanPaid;
 // 手机上病历平时收在底部，chartUp 为真时整张升起来。
 let chartUp=false;
-function liftChart(up){chartUp=up;$('game').classList.toggle('chart-up',up);}
+// 刚做完检查时弹窗就在原位，病历直接换上来，不再从下面滑一次。
+function liftChart(up,swap=false){chartUp=up;$('game').classList.toggle('chart-up',up);$('game').classList.toggle('chart-swap',up&&swap);}
 const mobile=()=>matchMedia('(max-width:760px),(max-aspect-ratio:9/10)').matches;
 let askTab='病程',menu='', filter=-1, query='', selected='sertraline', bookFrom='', displaying='', actorId=-1, animated=false;
 const dialog=$('modal');
@@ -217,13 +218,13 @@ function emote(k){
   play(name);
   box.src=pixels[name][0];box.style.animation='none';void box.offsetWidth;box.style.animation='';
 }
-function act(k){
+function act(k,fromBench=false){
   if(!has(k)){
     state.now+=minutesOf(k);state.visit.seen.push(k);
     (state.visit.stamps??={})[k]=state.now;
     const come=letIn();if(come&&!dialog.open)doorNote(`又来了 ${come} 位，在外面候诊`);
   }
-  const ask=isAsk(k);liftChart(mobile()&&!ask);reportKey=ask?null:k;menu='';displaying=k;animated=true;render();emote(k);
+  const ask=isAsk(k);liftChart(mobile()&&!ask,fromBench);reportKey=ask?null:k;menu='';displaying=k;animated=true;render();emote(k);
   if(k>3&&!ask)play('report');else if(k===3)play('page');
 }
 let panelAt=0;
@@ -350,7 +351,7 @@ function showBook(){
 }
 function updateBook(){
   $('filters').innerHTML=['全部',...categories].map((s,i)=>i&&!drugs.some(d=>visibleDrug(d)&&d.group===i-1)?'':btn('filter:'+(i-1),s,filter===i-1?'on':'')).join('');
-  const items=drugs.filter(visibleDrug).filter(d=>(filter===-1||d.group===filter)&&[d.cn,d.en,d.type,d.use,categories[d.group],d.sale,d.sale==='非处方药'?'OTC':'',controlled[d.id]||'',d.id==='lithium'?'锂盐 lithium':''].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
+  const items=drugs.filter(visibleDrug).filter(d=>(filter===-1||d.group===filter)&&[d.cn,d.en,d.type,d.use,categories[d.group],d.sale,d.sale==='非处方药'?'OTC':'',controlled[d.id]||'',d.id==='lithium'?'锂盐 lithium':''].join(' ').toLowerCase().includes(query.trim().toLowerCase())).sort((a,b)=>shelfRank(a)-shelfRank(b));
   if(!items.some(d=>d.id===selected))selected=items[0]?.id;
   if($('count'))$('count').textContent=items.length+' 种';
   $('shelf').innerHTML=items.map(d=>btn('drug:'+d.id,'<span class="shelf-name">'+d.cn+saleTag(d,true)+'</span><small>'+d.en+'</small>',selected===d.id?'picked':'')).join('')||'<p>没有匹配的药品</p>';
@@ -465,7 +466,6 @@ function resume(){
   window.scrollTo(0,0);
   if(state.greet&&!state.tale?.first)return showGreeting();
   if(state.tale)return showTale();
-  if(doorDue())return openDoor();
   if(state.phase==='result')route('result');
   if(state.phase==='summary')endDay();
   if(state.phase==='lunch')lunch();

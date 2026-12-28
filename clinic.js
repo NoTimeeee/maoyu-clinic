@@ -118,7 +118,6 @@ function handleSchool(op,id){
     case 'story':townIntro(n);break;
     case 'verdictDone':if(state.tale?.card)tellNext(state.tale);break;
     case 'closingDone':if(state.tale?.key==='main-dream'){state.tale.cut=true;save();showTale();}break;
-    case 'letFirst':letFirst();break;
     case 'chatSend':chatSend();break;
     case 'welcome':finishTyping();if(id==='skip')state.skipPre=true;startShift();break;
     case 'office':career(n);break;

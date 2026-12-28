@@ -1637,13 +1637,6 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
   .chat{top:3.6rem}
   .consulting .insert{top:3.6rem;right:auto}
 }
-/* 第一位患者走进来：人先到，话和病历随后 */
-.entering #coach{visibility:hidden}
-.entering .person{animation:firstIn 1.3s steps(16) both}
-.entering :is(#conversation,#tools,#clipboard){animation:settleIn .45s 1.05s ease-out both}
-@keyframes firstIn{from{transform:translateX(-46vw);opacity:0}25%{opacity:1}}
-@keyframes settleIn{from{opacity:0;transform:translateY(.8rem)}}
-
 /* 带教：四项体征怎么看 */
 .vitals-note{width:min(40rem,94vw)}
 .vitals-list{display:grid;gap:.55rem}
@@ -1802,7 +1795,8 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
  .sheet-btn{position:relative;display:flex;align-items:center;gap:.35rem;padding:0 .7rem;background:#fff6df;color:#2b3950;border:.18rem solid var(--ink);font-weight:900;white-space:nowrap;box-shadow:inset 0 -.28rem #ddcda5}
  .sheet-btn i{font:bold .95rem Consolas,monospace;color:#1f6f61}
  .sheet-btn .down{display:none}
- .chart-up #clipboard{top:1.1rem;border-radius:.9rem .9rem 0 0;animation:sheetUp .16s steps(5)}
+ .chart-up #clipboard{top:1.1rem;border-radius:.9rem .9rem 0 0;animation:sheetUp .2s cubic-bezier(.2,.8,.3,1);will-change:transform}
+ .chart-swap #clipboard,.chart-up .paper>.report{animation:none}
  .chart-up .paper{height:100%}
  .chart-up .paper>:not(.chart-foot){display:revert}
  .chart-up .paper>.clip{display:none}
@@ -1815,7 +1809,7 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
  .chart-up .chart-foot .sheet-btn .ico,.chart-up .diagnose .ico{display:none}
  .chart-up .sheet-btn .up{display:none}.chart-up .sheet-btn .down{display:inline}
  .chart-up .sheet-close{display:grid;place-items:center;position:absolute;right:.1rem;top:.15rem;width:2.9rem;height:2.9rem;font:1.9rem/1 Arial;color:#6b5a41;z-index:2}
- .chart-up #encounter::after{content:"";position:fixed;inset:0;background:#11182f8a;z-index:4}
+ .chart-up #encounter::after{content:"";position:fixed;inset:0;background:#11182f93;z-index:4}
  .chart-title{padding-right:2.6rem;padding-bottom:.6rem;font-size:1.3rem}
  .report-name{padding-right:2.6rem;min-height:2.3rem}.report-name .text-btn{min-height:2.4rem;font-size:1rem}
  .report td,.report th{font-size:1rem;padding:.6rem .45rem}
@@ -1833,7 +1827,7 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
 
  /* 弹窗：铺满宽度，从底部升起 */
  dialog:not(.cheer){width:100vw!important;max-width:100vw!important;max-height:calc(100dvh - 1.4rem - var(--safe-top))!important;margin:auto 0 0!important;border-width:.2rem 0 0;border-radius:.9rem .9rem 0 0;box-shadow:none;font-size:1.05rem}
- dialog[open]:not(.cheer){animation:sheetIn .16s steps(5)}
+ dialog[open]:not(.cheer){animation:sheetIn .18s cubic-bezier(.2,.8,.3,1)}
  @keyframes sheetIn{from{transform:translateY(3rem)}}
  dialog:is(.book-modal,.diagnosis,.labs,.handbook,.exam,.seminar,.psych,.review,.tale,.dev-modal){height:calc(100dvh - 1.4rem - var(--safe-top))!important}
  dialog.procedure:not(.ambulance-panel){height:min(43rem,calc(100dvh - 1.4rem))!important}
@@ -2081,6 +2075,34 @@ const shelfOf={amlodipine:6,metformin:6,'ferrous-sulfate':6,furosemide:6,amoxici
 // 国内的管理类别：没列在这里的都是处方药。同一成分的规格、剂型不同时类别也可能不同，药卡上有提示。
 const otcDrugs=new Set(`paracetamol-for-adults ibuprofen-for-adults cetirizine omeprazole diclofenac hydrocortisone-for-skin clotrimazole ferrous-sulfate paracetamol-for-children
  ferrous-fumarate loratadine budesonide-nasal famotidine antacids macrogol lactulose ors mometasone-for-skin terbinafine calamine sulfur-ointment triamcinolone-oral chlorhexidine naproxen ibuprofen-for-children`.split(/\s+/));
+// 手册里的排法：每一行是一种用途，用途一样的挨着。没写进来的药排在本类最后。
+const shelfOrder=`sertraline fluoxetine escitalopram venlafaxine mirtazapine
+ paracetamol-for-adults ibuprofen-for-adults naproxen paracetamol-for-children ibuprofen-for-children
+ colchicine prednisolone-tablets-and-liquid
+ tamsulosin
+ amlodipine losartan enalapril indapamide furosemide
+ atorvastatin
+ metformin
+ levothyroxine
+ ferrous-sulfate ferrous-fumarate hydroxocobalamin
+ amoxicillin cefalexin clarithromycin azithromycin
+ nitrofurantoin fosfomycin
+ aciclovir valaciclovir
+ oseltamivir
+ fluconazole
+ cetirizine loratadine budesonide-nasal
+ salbutamol-inhaler budesonide-inhalers tiotropium
+ omeprazole famotidine antacids hp-quadruple
+ macrogol lactulose
+ ors
+ hydrocortisone-for-skin mometasone-for-skin calamine
+ clotrimazole terbinafine
+ sulfur-ointment
+ diclofenac
+ triamcinolone-oral chlorhexidine
+ levofloxacin-eye tobramycin-eye olopatadine-eye
+ bicarbonate-ear`.split(/\s+/);
+const shelfRank=d=>d.group*1000+(shelfOrder.indexOf(d.id)+1||999);
 const controlled={diazepam:'第二类精神药品',lorazepam:'第二类精神药品',zopiclone:'第二类精神药品',methylphenidate:'第一类精神药品'};
 const saleOf=id=>otcDrugs.has(id)?'非处方药':'处方药';
 const saleTag=(d,brief)=>`<span class="sale ${d.sale==='处方药'?'rx':'otc'}">${d.sale==='处方药'?'处方药':brief?'OTC':'OTC 非处方药'}</span>`;
@@ -4378,7 +4400,6 @@ function handleSchool(op,id){
     case 'story':townIntro(n);break;
     case 'verdictDone':if(state.tale?.card)tellNext(state.tale);break;
     case 'closingDone':if(state.tale?.key==='main-dream'){state.tale.cut=true;save();showTale();}break;
-    case 'letFirst':letFirst();break;
     case 'chatSend':chatSend();break;
     case 'welcome':finishTyping();if(id==='skip')state.skipPre=true;startShift();break;
     case 'office':career(n);break;
@@ -10103,7 +10124,7 @@ const benchReady=()=>!!bench&&bench.step>=benchKit(bench.k).steps.length;
 function finishBench(){
   if(!benchReady()||state.phase!=='visit')return;
   const k=bench.k;bench=null;if(dialog.open)closePanel();
-  act(k);refreshGuide();
+  act(k,true);refreshGuide();
   if(k===4&&coaching()&&!index())vitalsNote();
 }
 // 带教时，第一位患者量完体征，逐项说一句数字是什么意思。
@@ -12134,23 +12155,9 @@ function leaveIntro(){
   if(state.started)settings();
 }
 
-/* 第一天开门：周岚先去叫人，第一位患者再走进来。 */
-const doorDue=()=>!practiceSave&&!state.legacy&&!state.called&&state.day===0&&index()===0&&state.phase==='visit'&&!state.visit.seen.length;
-function openDoor(){
-  storyScene({key:'openDoor',hour:start,actor:mainFace('周岚'),speaking:'周岚',name:'周岚',line:'周岚：十二点了，该开门了。外面已经有人在等，我去叫第一位进来。',controls:btn('letFirst','好，请进来吧','primary')});
-}
-function letFirst(){
-  if(finishTyping()||!doorDue())return;
-  state.called=true;play('door');
-  const game=$('game');
-  game.classList.add('entering');actorId='';$('actor').innerHTML='';
-  resume();
-  setTimeout(()=>{game.classList.remove('entering');refreshGuide();},still()?0:1500);
-}
-
 /* First-shift guide. A ring, an arrow and a note point at the current step; nothing is dimmed or blocked. */
 let guideStop='',allowed=[];
-const guiding=()=>!$('game').classList.contains('entering')&&coaching()&&state.phase==='visit'&&index()<2&&!stageOpen()&&!$('game').hidden;
+const guiding=()=>coaching()&&state.phase==='visit'&&index()<2&&!stageOpen()&&!$('game').hidden;
 function clearGuide(){
   document.querySelectorAll('#guideBubble,#guideRing,#guideArrow').forEach(el=>el.remove());
   $('coach').classList.remove('floating');$('coach').style.cssText='';allowed=[];
@@ -12664,7 +12671,8 @@ delete state.lastRent;
 delete state.loan;delete state.loanPaid;
 // 手机上病历平时收在底部，chartUp 为真时整张升起来。
 let chartUp=false;
-function liftChart(up){chartUp=up;$('game').classList.toggle('chart-up',up);}
+// 刚做完检查时弹窗就在原位，病历直接换上来，不再从下面滑一次。
+function liftChart(up,swap=false){chartUp=up;$('game').classList.toggle('chart-up',up);$('game').classList.toggle('chart-swap',up&&swap);}
 const mobile=()=>matchMedia('(max-width:760px),(max-aspect-ratio:9/10)').matches;
 let askTab='病程',menu='', filter=-1, query='', selected='sertraline', bookFrom='', displaying='', actorId=-1, animated=false;
 const dialog=$('modal');
@@ -12811,13 +12819,13 @@ function emote(k){
   play(name);
   box.src=pixels[name][0];box.style.animation='none';void box.offsetWidth;box.style.animation='';
 }
-function act(k){
+function act(k,fromBench=false){
   if(!has(k)){
     state.now+=minutesOf(k);state.visit.seen.push(k);
     (state.visit.stamps??={})[k]=state.now;
     const come=letIn();if(come&&!dialog.open)doorNote(`又来了 ${come} 位，在外面候诊`);
   }
-  const ask=isAsk(k);liftChart(mobile()&&!ask);reportKey=ask?null:k;menu='';displaying=k;animated=true;render();emote(k);
+  const ask=isAsk(k);liftChart(mobile()&&!ask,fromBench);reportKey=ask?null:k;menu='';displaying=k;animated=true;render();emote(k);
   if(k>3&&!ask)play('report');else if(k===3)play('page');
 }
 let panelAt=0;
@@ -12944,7 +12952,7 @@ function showBook(){
 }
 function updateBook(){
   $('filters').innerHTML=['全部',...categories].map((s,i)=>i&&!drugs.some(d=>visibleDrug(d)&&d.group===i-1)?'':btn('filter:'+(i-1),s,filter===i-1?'on':'')).join('');
-  const items=drugs.filter(visibleDrug).filter(d=>(filter===-1||d.group===filter)&&[d.cn,d.en,d.type,d.use,categories[d.group],d.sale,d.sale==='非处方药'?'OTC':'',controlled[d.id]||'',d.id==='lithium'?'锂盐 lithium':''].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
+  const items=drugs.filter(visibleDrug).filter(d=>(filter===-1||d.group===filter)&&[d.cn,d.en,d.type,d.use,categories[d.group],d.sale,d.sale==='非处方药'?'OTC':'',controlled[d.id]||'',d.id==='lithium'?'锂盐 lithium':''].join(' ').toLowerCase().includes(query.trim().toLowerCase())).sort((a,b)=>shelfRank(a)-shelfRank(b));
   if(!items.some(d=>d.id===selected))selected=items[0]?.id;
   if($('count'))$('count').textContent=items.length+' 种';
   $('shelf').innerHTML=items.map(d=>btn('drug:'+d.id,'<span class="shelf-name">'+d.cn+saleTag(d,true)+'</span><small>'+d.en+'</small>',selected===d.id?'picked':'')).join('')||'<p>没有匹配的药品</p>';
@@ -13059,7 +13067,6 @@ function resume(){
   window.scrollTo(0,0);
   if(state.greet&&!state.tale?.first)return showGreeting();
   if(state.tale)return showTale();
-  if(doorDue())return openDoor();
   if(state.phase==='result')route('result');
   if(state.phase==='summary')endDay();
   if(state.phase==='lunch')lunch();
