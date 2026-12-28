@@ -68,6 +68,9 @@ if(state.cash<0)state.cash=0;
 delete state.lastRent;
 // 分期已取消：没付完的余款免掉，设备留着。
 delete state.loan;delete state.loanPaid;
+// 手机上病历平时收在底部，chartUp 为真时整张升起来。
+let chartUp=false;
+function liftChart(up){chartUp=up;$('game').classList.toggle('chart-up',up);}
 const mobile=()=>matchMedia('(max-width:760px),(max-aspect-ratio:9/10)').matches;
 let askTab='病程',menu='', filter=-1, query='', selected='sertraline', bookFrom='', displaying='', actorId=-1, animated=false;
 const dialog=$('modal');
@@ -128,9 +131,9 @@ function renderChart(){
   const c=current(),[name,sex,age,job]=patient(),a=actions(c);
   const seen=state.visit.seen.slice().reverse(),pen=owns(3);
   const kept=$('clipboard').querySelector('.side-dsm')?.scrollTop||0;
-  $('clipboard').innerHTML=`<div class="paper"><div class="clip"><i></i></div>
+  $('clipboard').innerHTML=`<div class="paper"><div class="clip"><i></i></div>${btn('sheet','×','sheet-close','收起病历')}
     ${reportKey!==null?report(reportKey):sideOpen()?`<div class="chart-title">${sideTabs()}</div>${sideDsm()}`:normalChart()}
-    <div class="chart-foot">${btn('diagnose',icon('pen')+'诊断与处置 <span class="arrow">❯</span>','primary diagnose')}${btn('ambulance',icon('siren')+'<span>呼叫 120</span>','ambulance','情况危急时立即呼叫救护车')}</div>
+    <div class="chart-foot">${btn('sheet',icon('folder')+`<span class="up">病历</span><span class="down">收起</span>${seen.length?`<i class="up">${seen.length}</i>`:''}`,'sheet-btn','门诊病历')}${btn('diagnose',icon('pen')+'诊断与处置 <span class="arrow">❯</span>','primary diagnose')}${btn('ambulance',icon('siren')+'<span>呼叫 120</span>','ambulance','情况危急时立即呼叫救护车')}</div>
     </div>`;
   const side=$('clipboard').querySelector('.side-dsm');if(side)side.scrollTop=kept;
   function normalChart(){
@@ -167,7 +170,7 @@ function renderSpeech(){
       tabs=`<nav class="ask-tabs" aria-label="问诊分类">${names.map(g=>`<button type="button" data-do="askTab:${g}" aria-pressed="${g===askTab}">${g}${all.filter(x=>x[0]===g).every(x=>has(x[1]))?' ✓':''}</button>`).join('')}</nav>`;
     }
     box.innerHTML=`<div class="choices frame"><div class="tag">${title}</div>${btn('cancel','×','close','收起')}${tabs}
-     ${options.map(i=>btn('act:'+i,`<span>${a[i][0]}</span><small>${has(i)?'✓ 已完成':i>=3&&!isAsk(i)?'约 '+minutesOf(i)+' 分钟':''}</small>`,has(i)?'done':'')).join('')}</div>`;
+     <div class="ask-list">${options.map(i=>btn('act:'+i,`<span>${a[i][0]}</span><small>${has(i)?'✓ 已完成':i>=3&&!isAsk(i)?'约 '+minutesOf(i)+' 分钟':''}</small>`,has(i)?'done':'')).join('')}</div></div>`;
   }else{
     box.innerHTML=`<div class="speech frame"><div class="tag ${voice?'':'result-tag'}">${label}</div>
       <div aria-live="polite" id="words"></div></div>`;
@@ -220,9 +223,8 @@ function act(k){
     (state.visit.stamps??={})[k]=state.now;
     const come=letIn();if(come&&!dialog.open)doorNote(`又来了 ${come} 位，在外面候诊`);
   }
-  const ask=isAsk(k);reportKey=ask?null:k;menu='';displaying=k;animated=true;render();emote(k);
+  const ask=isAsk(k);liftChart(mobile()&&!ask);reportKey=ask?null:k;menu='';displaying=k;animated=true;render();emote(k);
   if(k>3&&!ask)play('report');else if(k===3)play('page');
-  if(!dialog.open&&mobile()){if(!ask)$('clipboard').scrollIntoView({block:'center'});else window.scrollTo(0,0);}
 }
 let panelAt=0;
 function panel(title,html,cls='',foot='',exit='close'){
@@ -378,7 +380,7 @@ function settings(){
   panel(icon('gear')+'设置',`<h3>${dateOf().full}</h3>
     ${practiceSave||!state.started?'':btn('journal','翻阅镇民手记','text-btn')}
     ${volumeMenu()}
-    <p>快捷键　1–4 接诊工具　D 诊断　B 手册　Esc 返回</p>
+    <p class="keys-line">快捷键　1–4 接诊工具　D 诊断　B 手册　Esc 返回</p>
     <div class="caution">虚构病例，仅供游戏学习。选项和检查步骤经简化。请勿据此诊断、调药或停药。急症请联系当地急救服务。</div>
     <p>${practiceSave?'练习不会保存。离开后保留原来的执业进度。':'进度自动保存在本浏览器。'}</p>
     <div class="settings-row">${btn('story:0','回看序章','option')+(firstShift()&&!office&&!stageOpen()&&$('title').hidden?btn('toggleCoach','随诊提示　'+(state.coach?'开':'关'),'option'):'')+btn('motion','动态效果　'+(state.motion?'开':'关'),'option')+btn('sources','资料来源','option')+(practiceSave?btn('exitPractice','退出练习','option'):btn('home','回到首页','option')+btn(devOn()?'dev':'devLogin','开发者模式','option')+btn('reset','重置游戏 · 从头开始','option danger'))}</div>`,'settings');
@@ -435,8 +437,9 @@ function route(cmd){
   if(op==='verify'){act(3);return dxForm();}
   if(op==='menu'&&id==='lab'){menu='';renderSpeech();return showLabs();}
   if(op==='askTab'){askTab=id;return renderSpeech();}
-  if(op==='menu'||op==='cancel'){if(mobile())window.scrollTo(0,0);menu=op==='cancel'||menu===id?'':id;return renderSpeech();}
-  if(op==='chart'){reportKey=null;displaying='';render();if(mobile())window.scrollTo(0,0);return;}
+  if(op==='sheet'){liftChart(!chartUp);if(!chartUp&&reportKey!==null){reportKey=null;displaying='';render();}return;}
+  if(op==='menu'||op==='cancel'){liftChart(false);menu=op==='cancel'||menu===id?'':id;return renderSpeech();}
+  if(op==='chart'){reportKey=null;displaying='';render();return;}
   if(op==='act'){
     const k=+id;if(!has(k)&&k>=100&&!labFor(k))return;
     if(dialog.open&&dialog.classList.contains('labs'))closePanel();
@@ -448,12 +451,17 @@ function route(cmd){
   if(op==='diagnose'){bookFrom='';return dxForm();}
   if(op==='lockDx'&&availableDx(v.label)){v.locked=true;v.draft=v.label;save();dxForm();dialog.querySelector('.inner').scrollTop=0;return;}
   if(op==='editDx'){v.locked=false;dxViews.delete(v);save();dxForm();dialog.querySelector('.inner').scrollTop=0;return;}
-  if(op==='tx'){v.tx=id;save();return dxForm();}
+  if(op==='tx'){
+    v.tx=id;save();dxForm();
+    // 手机上选完「开药」，把下面的选药按钮带进画面。
+    if(mobile())dialog.querySelector('.drug-pick')?.scrollIntoView({block:'end'});
+    return;
+  }
   if(op==='med'&&availableDrug(medicine(id))){v.tx='rx';v.med=id;save();return dxForm();}
   if(op==='sign'&&state.phase==='visit')return sign();
 }
 function resume(){
-  closeStage();$('title').hidden=true;$('game').hidden=false;reportKey=null;closePanel();menu='';displaying='';animated=true;render();
+  closeStage();$('title').hidden=true;$('game').hidden=false;reportKey=null;liftChart(false);closePanel();menu='';displaying='';animated=true;render();
   window.scrollTo(0,0);
   if(state.greet&&!state.tale?.first)return showGreeting();
   if(state.tale)return showTale();
@@ -492,6 +500,16 @@ function attempt(cmd){
     $('warning').textContent='刚才这一步没有成功，已回到操作之前。';setTimeout(()=>$('warning').textContent='',5000);
   }
 }
+// 病历升起来时，点上面露出的诊室就收回去。
+$('encounter').addEventListener('click',e=>{if(chartUp&&mobile()&&!e.target.closest('[data-do]'))attempt('sheet');});
+// 手机上分类排成一条，重画后把选中的那个滑到看得见的位置。
+new MutationObserver(list=>{
+  if(!mobile()||!list.some(m=>m.addedNodes[0]?.nodeType===1))return;
+  document.querySelectorAll('.range-tabs,#filters,#dxtabs,.ask-tabs').forEach(row=>{
+    const on=row.querySelector('[aria-pressed=true],.on');
+    if(on&&row.scrollWidth>row.clientWidth)row.scrollLeft=on.offsetLeft-row.offsetLeft-(row.clientWidth-on.offsetWidth)/2;
+  });
+}).observe(document.body,{childList:true,subtree:true});
 $('cornerGear').innerHTML=icon('gear');$('cornerBook').innerHTML=icon('book');
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-do]');

@@ -62,8 +62,8 @@ main{position:absolute;inset:var(--hud) 0 0}
 .more span{display:block;width:1rem;height:.63rem;background:#ffce70;clip-path:polygon(0 0,100% 0,100% 30%,80% 30%,80% 60%,60% 60%,60% 100%,40% 100%,40% 60%,20% 60%,20% 30%,0 30%);animation:bob 1.4s steps(3) infinite}
 @keyframes bob{50%{transform:translateY(.21rem)}}
 .choices{padding:1.55rem 1.04rem .84rem}
-.choices>button:not(.close){font-size:1.12rem;display:flex;width:100%;align-items:center;justify-content:space-between;gap:1rem;text-align:left;border-bottom:1px dashed #718195;padding:.72rem .9rem}
-.choices>button:not(.close):last-child{border-bottom:0}
+.choices .ask-list>button{font-size:1.12rem;display:flex;width:100%;align-items:center;justify-content:space-between;gap:1rem;text-align:left;border-bottom:1px dashed #718195;padding:.72rem .9rem}
+.choices .ask-list>button:last-child{border-bottom:0}
 .choices button:not(.close):hover{background:#415672;color:#ffe496}
 .choices small{color:#ffd982;font-size:.92rem;white-space:nowrap}
 .choices .done,.choices .done small{color:#a5ddcc}
@@ -260,7 +260,7 @@ dialog .foot{justify-content:flex-end;padding:.78rem 1.58rem 1rem;border-top:1px
   #words{line-height:1.51;font-size:1.09rem}
   .speech{padding:1.25rem 2.24rem .62rem 1.12rem}
   .tag{height:2.3rem;top:-1.35rem;min-width:6.6rem;font-size:1.08rem}
-  .choices>button:not(.close){font-size:1rem;gap:.4rem;padding:.64rem .25rem}
+  .choices .ask-list>button{font-size:1rem;gap:.4rem;padding:.64rem .25rem}
   #clipboard{position:relative;inset:auto;width:calc(100% - 2 * var(--side));max-width:38rem;margin:1.9rem auto 0;min-height:36rem}
   .paper{min-height:35rem;padding:1.35rem 1rem 1rem}
   .patient-info,.complaint{padding:.82rem 0}
@@ -1735,6 +1735,239 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
 /* 门口歇脚的人画像靠右，不挡住椅子 */
 .story .near~.cast .main{left:73%}
 @media(max-width:760px),(max-aspect-ratio:9/10){.story .near~.cast .main{left:68%}}
+</style>
+  <style>/* 手机竖屏。排在最后，只在竖屏或窄屏生效，电脑端的样子不受影响。
+   看诊是一屏：上面状态栏，中间患者和对话，下面工具和病历栏。病历、弹窗都从底部升起来。 */
+.sheet-btn,.sheet-close{display:none}
+@media(max-width:760px),(max-aspect-ratio:9/10){
+ :root{font-size:clamp(13.5px,3.85vw,19px);--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--hud:calc(3.9rem + var(--safe-top));--dock:calc(4.35rem + var(--safe-bottom));--tools:4.3rem;--gap:.75rem;--dialog:clamp(6.9rem,19dvh,9rem);--side:.8rem}
+ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+ body{background:#192335;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+ button,input,select,.spot{touch-action:manipulation}
+ input:not([type=range],[type=checkbox]),select{font-size:16px!important}
+ button:hover{filter:none}
+
+ /* 状态栏：左边两行字，右边三个按钮 */
+ #game{height:100dvh;min-height:0;overflow:hidden}
+ #hud{flex-wrap:nowrap;align-content:center;gap:.5rem;padding:var(--safe-top) .7rem .2rem}
+ .brand{display:none!important}
+ .status{position:relative;order:0;width:auto;flex:1;max-width:16rem;min-width:0;border:0;padding:0;line-height:1.1}
+ .status>i{display:none}
+ .status .day{flex-wrap:wrap;width:100%;gap:.35rem;font-size:1.02rem;min-height:3rem;align-content:center}
+ .status .day .ico{width:1.3rem;height:1.3rem}
+ .status .day .part{margin-left:auto;font:bold 1.12rem Consolas,monospace;color:#fff4da}
+ .status .day .part~*{order:2}
+ .status .day::after{content:"";order:1;width:100%;margin-top:-.35rem}
+ .status .day em{order:9;font-size:.9rem;padding:.05rem .3rem;margin-left:.3rem}
+ .status b{font-size:1.1rem}
+ #hud .repute{position:absolute;right:0;bottom:.42rem;font-size:1.02rem;gap:.35rem;pointer-events:none}
+ #hud .repute .ico{display:none}
+ .access{gap:.45rem;flex:none}
+ .access button{width:2.95rem;height:2.95rem;padding:0;justify-content:center}
+ .access .settings-btn,.access .help-btn{padding:0}
+
+ /* 诊室 */
+ main{position:absolute;inset:var(--hud) 0 0;padding:0;background:none}
+ .room{inset:0 0 calc(var(--dock) - .4rem);height:auto}
+ #encounter{position:absolute;inset:0 0 var(--dock);width:auto;height:auto;margin:0 auto;max-width:44rem;padding:0 var(--side) .75rem}
+ #actor{bottom:calc(var(--tools) + var(--gap) + var(--dialog) - .5rem)}
+ .person{height:96%}
+ #words{font-size:1.14rem;line-height:1.55}
+ .speech{padding:1.3rem 1.1rem .6rem}
+ .coaching .term{display:inline;margin:0;font-size:inherit}
+ .choices{padding:2.1rem .5rem .5rem;max-height:calc(100dvh - var(--hud) - var(--dock) - var(--tools) - 4.4rem);display:flex;flex-direction:column}
+ .choices>.ask-list{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8b9bae transparent}
+ .ask-list>button{font-size:1.08rem;display:flex;width:100%;align-items:center;justify-content:space-between;gap:.8rem;text-align:left;border-bottom:1px dashed #718195;padding:.5rem .6rem;min-height:3.05rem;line-height:1.4}
+ .ask-list>button:last-child{border-bottom:0}
+ .choices .close{top:0;right:0;width:3rem;height:2.6rem;z-index:1}
+ .ask-tabs{flex:none;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:.15rem 2.6rem .3rem .3rem;padding:0}
+ .ask-tabs button{flex:none;padding:.5rem .8rem;font-size:1.02rem}
+ #tools{gap:.45rem;grid-template-columns:repeat(4,1fr)}
+ #tools button{font-size:1.02rem;letter-spacing:0;border-width:.18rem}
+ #coach{position:absolute;top:.5rem;left:0;right:0;height:auto;width:calc(100% - 2 * var(--side));transform:none;z-index:3}
+ #coach.floating{width:min(26rem,calc(100vw - 20px))}
+ .coaching .explain{padding:.65rem .8rem}.coaching b{font-size:1.04rem}.coaching span{font-size:1rem}
+ .skip{min-height:2.6rem;min-width:3rem}
+
+ /* 病历栏：收起时只有一排按钮，点「病历」整张升上来 */
+ #clipboard{position:absolute;inset:auto 0 0;z-index:6;width:100%;max-width:none;min-height:0;margin:0;padding:.55rem var(--side) calc(.65rem + var(--safe-bottom));border-width:.2rem 0 0;border-radius:0;background:#a9643e;box-shadow:inset 0 .16rem #ffc886}
+ #clipboard:before{inset:.2rem 0 0;border-radius:0}
+ .paper{height:auto;min-height:0;padding:0;border:0;background:none;box-shadow:none;max-width:44rem;margin:auto}
+ .paper>:not(.chart-foot){display:none}
+ .chart-foot{grid-template-columns:auto 1fr auto;gap:.5rem}
+ .chart-foot .primary.diagnose,.chart-foot .ambulance,.sheet-btn{height:3.05rem;min-height:0;border-width:.18rem;border-radius:.5rem;font-size:1.1rem}
+ .chart-foot .primary.diagnose{padding:.2rem .4rem .35rem}
+ .chart-foot .ambulance{padding:0 .6rem}
+ .chart-foot .ico{width:1.55rem;height:1.55rem}
+ .sheet-btn{position:relative;display:flex;align-items:center;gap:.35rem;padding:0 .7rem;background:#fff6df;color:#2b3950;border:.18rem solid var(--ink);font-weight:900;white-space:nowrap;box-shadow:inset 0 -.28rem #ddcda5}
+ .sheet-btn i{font:bold .95rem Consolas,monospace;color:#1f6f61}
+ .sheet-btn .down{display:none}
+ .chart-up #clipboard{top:1.1rem;border-radius:.9rem .9rem 0 0;animation:sheetUp .16s steps(5)}
+ .chart-up .paper{height:100%}
+ .chart-up .paper>:not(.chart-foot){display:revert}
+ .chart-up .paper>.clip{display:none}
+ .chart-up .paper>:is(.chart-title,.patient-line,.complaint,.rule){display:flex}
+ .chart-up .paper>.vitals{display:grid}
+ .chart-up .paper{background:linear-gradient(95deg,#fff6df,#fff9e9 60%,#fff5da);border:.13rem solid #75432e;border-radius:.4rem;padding:.8rem .85rem .7rem;position:relative}
+ .chart-up .paper>.report{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;margin-bottom:.6rem;scrollbar-width:thin;scrollbar-color:#bcad8d transparent}
+ .chart-up .paper>.side-dsm{flex:1;height:auto;min-height:0;overflow:auto}
+ .chart-up .paper>.dsm-facts{max-height:30%}
+ .chart-up .chart-foot .sheet-btn .ico,.chart-up .diagnose .ico{display:none}
+ .chart-up .sheet-btn .up{display:none}.chart-up .sheet-btn .down{display:inline}
+ .chart-up .sheet-close{display:grid;place-items:center;position:absolute;right:.1rem;top:.15rem;width:2.9rem;height:2.9rem;font:1.9rem/1 Arial;color:#6b5a41;z-index:2}
+ .chart-up #encounter::after{content:"";position:fixed;inset:0;background:#11182f8a;z-index:4}
+ .chart-title{padding-right:2.6rem;padding-bottom:.6rem;font-size:1.3rem}
+ .report-name{padding-right:2.6rem;min-height:2.3rem}.report-name .text-btn{min-height:2.4rem;font-size:1rem}
+ .report td,.report th{font-size:1rem;padding:.6rem .45rem}
+ .chart-art.ecg img{width:100%!important;height:auto!important}
+ .side-tabs .ico{display:none}.chart-title{white-space:nowrap}
+ .report-id,.report-id span{font-size:.95rem}
+ .patient-line{font-size:1.05rem}
+ .rule{margin:.8rem 0 .5rem}.all{font-size:1rem;padding:.4rem 0 .4rem .6rem}
+ .notes{max-height:none;margin-bottom:.6rem;background:none;overscroll-behavior:contain}
+ .entry{height:auto;min-height:2.75rem;font-size:1.02rem;padding:.4rem .3rem;border-bottom:1px solid #ded3b9;align-items:flex-start;line-height:1.5}
+ .entry span:last-child{white-space:normal}
+ .vital small{font-size:.9rem}
+ .side-tabs{margin:0}.side-tabs button{padding:.5rem .6rem;font-size:1.02rem}
+ @keyframes sheetUp{from{transform:translateY(40%)}}
+
+ /* 弹窗：铺满宽度，从底部升起 */
+ dialog:not(.cheer){width:100vw!important;max-width:100vw!important;max-height:calc(100dvh - 1.4rem - var(--safe-top))!important;margin:auto 0 0!important;border-width:.2rem 0 0;border-radius:.9rem .9rem 0 0;box-shadow:none;font-size:1.05rem}
+ dialog[open]:not(.cheer){animation:sheetIn .16s steps(5)}
+ @keyframes sheetIn{from{transform:translateY(3rem)}}
+ dialog:is(.book-modal,.diagnosis,.labs,.handbook,.exam,.seminar,.psych,.review,.tale,.dev-modal){height:calc(100dvh - 1.4rem - var(--safe-top))!important}
+ dialog.procedure:not(.ambulance-panel){height:min(43rem,calc(100dvh - 1.4rem))!important}
+ dialog>.inner{flex:1;min-height:0}
+ .panel-top{padding:.25rem .4rem .25rem 1rem;min-height:3.3rem}
+ h2{font-size:1.25rem}
+ .exit,.exit[aria-label="关闭"]{min-width:3rem;min-height:3rem}
+ .exit:not([aria-label="关闭"]){font-size:1.05rem;padding:0 .7rem}
+ .inner{padding:.9rem 1rem}
+ dialog p{font-size:1.05rem}
+ dialog .foot{padding:.65rem 1rem calc(.75rem + var(--safe-bottom));gap:.7rem}
+ dialog .foot .primary{min-height:3.2rem;flex:1;max-width:26rem;font-size:1.15rem}
+ dialog .foot small{font-size:.9rem}
+ dialog .foot:has(.primary) small{flex:0 1 40%}
+ dialog .foot .text-btn,.receipt .text-btn,.queue-row .text-btn{min-height:2.8rem}
+ dialog .inner .text-btn{min-height:2.7rem}
+ .option,.drug-pick{min-height:3rem;font-size:1.05rem}
+
+ /* 一排能左右滑的分类，不再折成好几行 */
+ :is(.range-tabs,#filters,#dxtabs){flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin-inline:-1rem;padding-inline:1rem;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 2.2rem),#0003);mask:linear-gradient(90deg,#000 calc(100% - 2.2rem),#0003)}
+ :is(.range-tabs,#filters,#dxtabs,.ask-tabs,.guide-list)::-webkit-scrollbar{display:none}
+ :is(.range-tabs,#filters,#dxtabs)>button{flex:none;white-space:nowrap}
+ .range-tabs button{min-height:2.8rem;padding:.4rem .8rem!important;font-size:1.02rem}
+ #filters button{min-height:2.7rem;padding:.4rem .85rem;font-size:1rem}
+ .book-tabs:not([aria-label=翻书]){display:grid;grid-template-columns:repeat(auto-fit,minmax(3.6rem,1fr));gap:.25rem;margin-inline:-.4rem}
+ .book-tabs:not([aria-label=翻书]) button{flex-direction:column;gap:.15rem;justify-content:center;padding:.35rem 0 .25rem;font-size:.9rem;min-height:3.5rem}
+ .book-tabs:not([aria-label=翻书]) .ico{display:block;width:1.5rem;height:1.5rem}
+
+ /* 手册：上面目录两列，下面正文，各滚各的 */
+ .book-modal .inner{gap:.6rem;overflow:hidden}
+ .search input{padding-block:.7rem}
+ .book-modal .library{flex:1;min-height:0;display:grid;grid-template:minmax(0,34%) minmax(0,1fr)/minmax(0,1fr);gap:.6rem}
+ .book-modal .library :is(#shelf,#card){height:100%;max-height:none;min-height:0;overflow:auto;overscroll-behavior:contain}
+ #shelf{display:grid;grid-template-columns:1fr 1fr;align-content:start}
+ #shelf button{width:auto;min-height:3.2rem;padding:.4rem .6rem;border-right:1px dashed #d2bc98;border-bottom:1px dashed #d2bc98}
+ #shelf .shelf-name{flex-wrap:nowrap;justify-content:space-between}
+ #card{padding:0 .1rem}
+ .lab-guide{grid-template:minmax(0,auto) minmax(0,1fr)/minmax(0,1fr);gap:.6rem;height:100%}
+ .guide-list{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:.3rem;max-height:14.2rem;overflow:auto;overscroll-behavior:contain;padding:0 0 .4rem}
+ .guide-list button{width:auto;height:auto;min-height:2.8rem;white-space:normal;border:1px solid #e0cfa6;background:#fffaf0;padding:.35rem .6rem}
+ .guide-card{overscroll-behavior:contain}
+ .guide-card p{font-size:1.06rem}
+ .word-book{overflow:auto;flex:1;min-height:0;overscroll-behavior:contain}
+ .ranges,.dsm{overflow:auto;flex:1;min-height:0;overscroll-behavior:contain}
+
+ /* 诊断：左边大类，右边病名，说明固定在下面 */
+ dialog.diagnosis:not(.plan-step) .inner{display:flex;flex-direction:column;overflow:hidden;padding-bottom:.5rem}
+ .dx-top{flex:none;gap:.4rem;margin-bottom:.6rem}
+ .dx-pick{flex:1;min-height:0;height:auto;grid-template:auto auto minmax(8rem,1fr) minmax(0,auto)/7rem minmax(0,1fr);gap:.55rem .7rem}
+ #dxsections button{min-height:2.75rem;padding:.4rem .5rem;font-size:1.02rem}
+ .dx-sub{min-width:0}
+ #dxtabs{margin:0;padding:0 1.4rem 0 0}#dxtabs button{min-height:2.7rem;padding:.3rem .35rem}
+ #dxlist [data-dx]{min-height:3rem;font-size:1.06rem}
+ #dxdetail{overflow:auto;max-height:27dvh;padding:.7rem .9rem;overscroll-behavior:contain}
+ .diagnosis #missing:empty{display:none}
+ .diagnosis .foot{display:grid;grid-template-columns:auto auto 1fr}
+ .diagnosis .foot .call-link{margin:0}
+ .diagnosis .foot .primary{max-width:none;padding-inline:.6rem}
+ .locked-label .text-btn{min-height:2.8rem;padding:0 .4rem}
+
+ /* 检查 */
+ .labs .inner{overflow:hidden}
+ .lab-row{min-height:3.3rem;font-size:1.06rem}
+ .procedure .inner{padding:.8rem}
+ .device.scope-box{width:100%}
+ .scope-box .spot{width:3.6rem;height:3.6rem;margin:-1.8rem}
+ .scope-box .spot i{inset:.7rem}
+ .scope-box .spot span{left:3.4rem;font-size:1.05rem}.scope-box .spot.left span{right:3.4rem}
+ .pad{min-height:3.2rem;font-size:1.05rem}
+
+ /* 复盘、候诊、设置 */
+ .scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(6rem,1fr));gap:.5rem}
+ .scores>div{display:block;background:#f7eace;padding:.55rem .6rem}
+ .scores>div small{display:block;font-size:.92rem;margin-bottom:.15rem}
+ .scores b{font-size:1.08rem;white-space:nowrap}
+ .related .text-btn{min-height:2.8rem}
+ .queue-row{font-size:1.02rem;padding:.75rem 0}.past{min-height:3.2rem;font-size:1.02rem}
+ .keys-line{display:none}
+ .settings-row{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}
+ .settings-row .option{justify-content:center;min-height:3.1rem}
+ .settings-row .danger:last-child:nth-child(odd){grid-column:1/-1}
+ .volumes label{min-height:3rem}
+ .volumes input[type=range]{height:2.6rem}
+ .volumes input[type=range]::-webkit-slider-thumb{width:1.5rem;height:2rem;margin-top:-.85rem}
+ .volumes input[type=range]::-moz-range-thumb{width:1.5rem;height:2rem}
+ .volumes input[type=checkbox]{width:1.6rem;height:1.6rem}
+ .chapters{gap:.25rem}.chapters button{min-height:3.8rem}
+
+ /* 晚上 */
+ #stage{height:100dvh;min-height:0}
+ #cornerGear,#cornerBook{top:calc(.6rem + var(--safe-top));width:3rem;height:3rem}
+ #cornerGear{right:.7rem}#cornerBook{right:4.2rem}
+ .bill{left:0;right:0;bottom:0;border-width:.2rem 0 0;border-radius:.9rem .9rem 0 0;box-shadow:none;max-height:calc(100dvh - 13.5rem);padding:1.1rem 1.1rem calc(.8rem + var(--safe-bottom))}
+ .bill h3{padding-bottom:.6rem}
+ .bill-line,.bill-notes p{font-size:1.02rem}
+ .bill .past{min-height:3.2rem}
+ .bill-foot{padding-bottom:0}.bill-foot .primary{flex:1;min-height:3.3rem;font-size:1.2rem}
+ .evening{top:calc(.7rem + var(--safe-top));left:.7rem;padding:.8rem 1.2rem}
+ .evening time{font-size:3.9rem}
+ .desk-bar{height:calc(4.1rem + var(--safe-top));padding:var(--safe-top) .7rem .15rem;flex-wrap:wrap;align-content:center;gap:0 .8rem;font-size:1.1rem}
+ .desk-bar>b{font-size:1.4rem;width:100%;line-height:1.3}
+ .desk-bar>span{margin:0}
+ .desk-bar b{font-size:1.2rem}
+ .desk-bar .access{position:absolute;right:.7rem;top:calc(.45rem + var(--safe-top))}
+ .spot-frame{inset:auto .9rem calc(1.6rem + var(--safe-bottom));gap:.7rem}
+ .spot-frame .spot span{padding:1.1rem .3rem;font-size:1.45rem}
+ .page{inset:calc(4.1rem + var(--safe-top)) 0 calc(4.4rem + var(--safe-bottom));width:auto;border-width:0;box-shadow:none}
+ .page0{border-top-width:1.1rem;top:calc(4.9rem + var(--safe-top))}
+ .page0:before{top:-1.9rem;height:1.3rem}
+ .page1{border-left-width:.5rem}.page2{border-width:.35rem}
+ .page>nav,.page0>nav,.page2>nav{top:100%;bottom:auto;left:0;right:0;margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:0;height:calc(4.4rem + var(--safe-bottom));background:#dcc08a;border-top:.2rem solid var(--ink)}
+ .page1>nav{left:-.5rem}.page2>nav{left:-.35rem;right:-.35rem;top:calc(100% + .35rem)}
+ .page>nav button,.page>nav button.current{flex-direction:column;justify-content:center;gap:.2rem;margin:0;padding:.3rem 0 var(--safe-bottom);border:0;border-right:1px solid #a98a55;font-size:1.05rem}
+ .page>nav button:last-child{border-right:0}
+ .page>nav button:not(.current) span{display:inline}
+ .page>nav .ico{width:1.75rem;height:1.75rem}
+ .page>nav .current{background:var(--paper);box-shadow:inset 0 .25rem #c23b30}
+ .page-head{padding:.45rem 1rem .4rem}.page-head h2{font-size:1.65rem}
+ .page-head .text-btn{min-height:2.9rem;font-size:1.05rem}
+ .page-body,.page3 .page-body{padding:.8rem 1rem 1rem;overscroll-behavior:contain}
+ .open-day{position:sticky;bottom:-.4rem;z-index:2;width:100%;min-height:3.4rem;font-size:1.2rem}
+ .focus-list>div{grid-template-columns:1fr 6rem}
+ .focus-list .pin{min-height:2.7rem;font-size:1rem}
+ .shop-list .option,.books article>button{min-height:2.9rem;font-size:1.02rem}
+ .shelf-tabs{display:flex}.shelf-tabs button{min-height:3rem;min-width:0;flex:1;justify-content:center;padding-inline:.2rem}.shelf-tabs button.current{flex:none;padding-inline:.6rem}
+ .ledger-tabs button{min-height:3rem;flex:1}
+ .gear-worth,.shop-list p,.shop-list small{font-size:1rem}
+
+ /* 剧情 */
+ .dialogue{bottom:calc(.8rem + var(--safe-bottom));width:calc(100vw - 1.4rem);padding:1.6rem 1.2rem .9rem}
+ .dialogue>p{font-size:1.18rem}
+ .chat footer{gap:.4rem;padding-inline:.6rem}.chat footer .primary{flex:1;min-width:0;padding-inline:.4rem;font-size:1.02rem;white-space:nowrap}.chat footer .text-btn{flex:none;padding:0 .2rem}
+ .story .tale-actions button,.dialogue .tale-actions>button{min-height:3.1rem}
+}
 </style>
   <link rel="icon" href="assets/cross.svg?v=42f77bfc49">
 </head>
@@ -4244,7 +4477,7 @@ function guidePlan(){
   const v=state.visit,n=index(),{k,label}=guideStep();
   const box=$('planCoach');
   let title='填写诊断',tip='',highlight='';
-  if(v.label&&!v.locked){title='核对诊断';tip='看过右边的说明，点「确认诊断」，再选择处置。';highlight='lockDx';}else if(coldLesson()&&v.label===current().dx[0]){
+  if(v.label&&!v.locked){title='核对诊断';tip=(mobile()?'看过下面的说明，':'看过右边的说明，')+'点「确认诊断」，再选择处置。';highlight='lockDx';}else if(coldLesson()&&v.label===current().dx[0]){
     [title,tip,highlight]=coldPlan(v);
   }else if(k!==99){
     title='还可以补问或检查';tip='点「继续接诊」回到诊室，下一步建议'+label+'。已填的内容会保留。';highlight='close';
@@ -11927,6 +12160,8 @@ function guideTarget(){
   const q=s=>dialog.querySelector(s);
   if(!dialog.open){
     const {target}=guideStep(),el=document.querySelector('#game :is(#tools,#conversation,#clipboard) [data-do="'+target+'"]');
+    // 病历盖着工具栏时，先指收起按钮。
+    if(el&&chartUp&&!el.closest('#clipboard')){const down=$('clipboard').querySelector('.sheet-btn');return {el:down,open:[down]};}
     return el&&{el,open:[el,menu?null:$('conversation').querySelector('.speech'),document.querySelector('#clipboard .report')]};
   }
   if(dialog.classList.contains('procedure')){
@@ -11987,11 +12222,16 @@ function drawGuide(){
     return holes.reduce((s,r)=>s+Math.max(0,Math.min(x+bw,r.x+r.w)-Math.max(x,r.x))*Math.max(0,Math.min(y+bh,r.y+r.h)-Math.max(y,r.y)),0);
   };
   const [side,x,y]=spots.sort((a,b)=>cover(a)-cover(b))[0];
-  const fits=cover([side,x,y])<1e9;
-  bubble.style.left=(fits?x:clamp(cx-bw/2,10,W-bw-10))+'px';bubble.style.top=(fits?y:10)+'px';
+  // 手机上位置小：诊室里提示贴着顶栏，做检查时贴着下面的按钮，不盖住对话、选项和检查图。
+  const foot=mobile()&&dialog.classList.contains('procedure')&&dialog.querySelector('.foot'),room=mobile()&&(!dialog.open||g.el.dataset.do==='lockDx');
+  const fits=!foot&&(room||cover([side,x,y])<1e9);
+  bubble.style.left=(fits&&!room?x:clamp(cx-bw/2,10,W-bw-10))+'px';
+  bubble.style.top=(foot?foot.getBoundingClientRect().top-bh-14:room?$('hud').getBoundingClientRect().bottom+8:fits?y:10)+'px';
+  if(foot&&g.el.classList.contains('spot'))$('guideRing').style.visibility='hidden';
   if(fits){
     const at={up:[cx,ring.y-gap/2],down:[cx,ring.y+ring.h+gap/2],left:[ring.x-22,ring.y+ring.h/2],right:[ring.x+ring.w+22,ring.y+ring.h/2]}[side];
-    add(`<img id="guideArrow" class="${side}" src="${pixels.arrow[0]}" alt="" style="left:${at[0]}px;top:${at[1]}px">`);
+    if(room)at.splice(0,2,cx,ring.y-gap/2);
+    add(`<img id="guideArrow" class="${room?'up':side}" src="${pixels.arrow[0]}" alt="" style="left:${at[0]}px;top:${at[1]}px">`);
   }
 }
 let guideTimer;
@@ -12422,6 +12662,9 @@ if(state.cash<0)state.cash=0;
 delete state.lastRent;
 // 分期已取消：没付完的余款免掉，设备留着。
 delete state.loan;delete state.loanPaid;
+// 手机上病历平时收在底部，chartUp 为真时整张升起来。
+let chartUp=false;
+function liftChart(up){chartUp=up;$('game').classList.toggle('chart-up',up);}
 const mobile=()=>matchMedia('(max-width:760px),(max-aspect-ratio:9/10)').matches;
 let askTab='病程',menu='', filter=-1, query='', selected='sertraline', bookFrom='', displaying='', actorId=-1, animated=false;
 const dialog=$('modal');
@@ -12482,9 +12725,9 @@ function renderChart(){
   const c=current(),[name,sex,age,job]=patient(),a=actions(c);
   const seen=state.visit.seen.slice().reverse(),pen=owns(3);
   const kept=$('clipboard').querySelector('.side-dsm')?.scrollTop||0;
-  $('clipboard').innerHTML=`<div class="paper"><div class="clip"><i></i></div>
+  $('clipboard').innerHTML=`<div class="paper"><div class="clip"><i></i></div>${btn('sheet','×','sheet-close','收起病历')}
     ${reportKey!==null?report(reportKey):sideOpen()?`<div class="chart-title">${sideTabs()}</div>${sideDsm()}`:normalChart()}
-    <div class="chart-foot">${btn('diagnose',icon('pen')+'诊断与处置 <span class="arrow">❯</span>','primary diagnose')}${btn('ambulance',icon('siren')+'<span>呼叫 120</span>','ambulance','情况危急时立即呼叫救护车')}</div>
+    <div class="chart-foot">${btn('sheet',icon('folder')+`<span class="up">病历</span><span class="down">收起</span>${seen.length?`<i class="up">${seen.length}</i>`:''}`,'sheet-btn','门诊病历')}${btn('diagnose',icon('pen')+'诊断与处置 <span class="arrow">❯</span>','primary diagnose')}${btn('ambulance',icon('siren')+'<span>呼叫 120</span>','ambulance','情况危急时立即呼叫救护车')}</div>
     </div>`;
   const side=$('clipboard').querySelector('.side-dsm');if(side)side.scrollTop=kept;
   function normalChart(){
@@ -12521,7 +12764,7 @@ function renderSpeech(){
       tabs=`<nav class="ask-tabs" aria-label="问诊分类">${names.map(g=>`<button type="button" data-do="askTab:${g}" aria-pressed="${g===askTab}">${g}${all.filter(x=>x[0]===g).every(x=>has(x[1]))?' ✓':''}</button>`).join('')}</nav>`;
     }
     box.innerHTML=`<div class="choices frame"><div class="tag">${title}</div>${btn('cancel','×','close','收起')}${tabs}
-     ${options.map(i=>btn('act:'+i,`<span>${a[i][0]}</span><small>${has(i)?'✓ 已完成':i>=3&&!isAsk(i)?'约 '+minutesOf(i)+' 分钟':''}</small>`,has(i)?'done':'')).join('')}</div>`;
+     <div class="ask-list">${options.map(i=>btn('act:'+i,`<span>${a[i][0]}</span><small>${has(i)?'✓ 已完成':i>=3&&!isAsk(i)?'约 '+minutesOf(i)+' 分钟':''}</small>`,has(i)?'done':'')).join('')}</div></div>`;
   }else{
     box.innerHTML=`<div class="speech frame"><div class="tag ${voice?'':'result-tag'}">${label}</div>
       <div aria-live="polite" id="words"></div></div>`;
@@ -12574,9 +12817,8 @@ function act(k){
     (state.visit.stamps??={})[k]=state.now;
     const come=letIn();if(come&&!dialog.open)doorNote(`又来了 ${come} 位，在外面候诊`);
   }
-  const ask=isAsk(k);reportKey=ask?null:k;menu='';displaying=k;animated=true;render();emote(k);
+  const ask=isAsk(k);liftChart(mobile()&&!ask);reportKey=ask?null:k;menu='';displaying=k;animated=true;render();emote(k);
   if(k>3&&!ask)play('report');else if(k===3)play('page');
-  if(!dialog.open&&mobile()){if(!ask)$('clipboard').scrollIntoView({block:'center'});else window.scrollTo(0,0);}
 }
 let panelAt=0;
 function panel(title,html,cls='',foot='',exit='close'){
@@ -12732,7 +12974,7 @@ function settings(){
   panel(icon('gear')+'设置',`<h3>${dateOf().full}</h3>
     ${practiceSave||!state.started?'':btn('journal','翻阅镇民手记','text-btn')}
     ${volumeMenu()}
-    <p>快捷键　1–4 接诊工具　D 诊断　B 手册　Esc 返回</p>
+    <p class="keys-line">快捷键　1–4 接诊工具　D 诊断　B 手册　Esc 返回</p>
     <div class="caution">虚构病例，仅供游戏学习。选项和检查步骤经简化。请勿据此诊断、调药或停药。急症请联系当地急救服务。</div>
     <p>${practiceSave?'练习不会保存。离开后保留原来的执业进度。':'进度自动保存在本浏览器。'}</p>
     <div class="settings-row">${btn('story:0','回看序章','option')+(firstShift()&&!office&&!stageOpen()&&$('title').hidden?btn('toggleCoach','随诊提示　'+(state.coach?'开':'关'),'option'):'')+btn('motion','动态效果　'+(state.motion?'开':'关'),'option')+btn('sources','资料来源','option')+(practiceSave?btn('exitPractice','退出练习','option'):btn('home','回到首页','option')+btn(devOn()?'dev':'devLogin','开发者模式','option')+btn('reset','重置游戏 · 从头开始','option danger'))}</div>`,'settings');
@@ -12789,8 +13031,9 @@ function route(cmd){
   if(op==='verify'){act(3);return dxForm();}
   if(op==='menu'&&id==='lab'){menu='';renderSpeech();return showLabs();}
   if(op==='askTab'){askTab=id;return renderSpeech();}
-  if(op==='menu'||op==='cancel'){if(mobile())window.scrollTo(0,0);menu=op==='cancel'||menu===id?'':id;return renderSpeech();}
-  if(op==='chart'){reportKey=null;displaying='';render();if(mobile())window.scrollTo(0,0);return;}
+  if(op==='sheet'){liftChart(!chartUp);if(!chartUp&&reportKey!==null){reportKey=null;displaying='';render();}return;}
+  if(op==='menu'||op==='cancel'){liftChart(false);menu=op==='cancel'||menu===id?'':id;return renderSpeech();}
+  if(op==='chart'){reportKey=null;displaying='';render();return;}
   if(op==='act'){
     const k=+id;if(!has(k)&&k>=100&&!labFor(k))return;
     if(dialog.open&&dialog.classList.contains('labs'))closePanel();
@@ -12802,12 +13045,17 @@ function route(cmd){
   if(op==='diagnose'){bookFrom='';return dxForm();}
   if(op==='lockDx'&&availableDx(v.label)){v.locked=true;v.draft=v.label;save();dxForm();dialog.querySelector('.inner').scrollTop=0;return;}
   if(op==='editDx'){v.locked=false;dxViews.delete(v);save();dxForm();dialog.querySelector('.inner').scrollTop=0;return;}
-  if(op==='tx'){v.tx=id;save();return dxForm();}
+  if(op==='tx'){
+    v.tx=id;save();dxForm();
+    // 手机上选完「开药」，把下面的选药按钮带进画面。
+    if(mobile())dialog.querySelector('.drug-pick')?.scrollIntoView({block:'end'});
+    return;
+  }
   if(op==='med'&&availableDrug(medicine(id))){v.tx='rx';v.med=id;save();return dxForm();}
   if(op==='sign'&&state.phase==='visit')return sign();
 }
 function resume(){
-  closeStage();$('title').hidden=true;$('game').hidden=false;reportKey=null;closePanel();menu='';displaying='';animated=true;render();
+  closeStage();$('title').hidden=true;$('game').hidden=false;reportKey=null;liftChart(false);closePanel();menu='';displaying='';animated=true;render();
   window.scrollTo(0,0);
   if(state.greet&&!state.tale?.first)return showGreeting();
   if(state.tale)return showTale();
@@ -12846,6 +13094,16 @@ function attempt(cmd){
     $('warning').textContent='刚才这一步没有成功，已回到操作之前。';setTimeout(()=>$('warning').textContent='',5000);
   }
 }
+// 病历升起来时，点上面露出的诊室就收回去。
+$('encounter').addEventListener('click',e=>{if(chartUp&&mobile()&&!e.target.closest('[data-do]'))attempt('sheet');});
+// 手机上分类排成一条，重画后把选中的那个滑到看得见的位置。
+new MutationObserver(list=>{
+  if(!mobile()||!list.some(m=>m.addedNodes[0]?.nodeType===1))return;
+  document.querySelectorAll('.range-tabs,#filters,#dxtabs,.ask-tabs').forEach(row=>{
+    const on=row.querySelector('[aria-pressed=true],.on');
+    if(on&&row.scrollWidth>row.clientWidth)row.scrollLeft=on.offsetLeft-row.offsetLeft-(row.clientWidth-on.offsetWidth)/2;
+  });
+}).observe(document.body,{childList:true,subtree:true});
 $('cornerGear').innerHTML=icon('gear');$('cornerBook').innerHTML=icon('book');
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-do]');

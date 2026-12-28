@@ -54,8 +54,8 @@ main{position:absolute;inset:var(--hud) 0 0}
 .more span{display:block;width:1rem;height:.63rem;background:#ffce70;clip-path:polygon(0 0,100% 0,100% 30%,80% 30%,80% 60%,60% 60%,60% 100%,40% 100%,40% 60%,20% 60%,20% 30%,0 30%);animation:bob 1.4s steps(3) infinite}
 @keyframes bob{50%{transform:translateY(.21rem)}}
 .choices{padding:1.55rem 1.04rem .84rem}
-.choices>button:not(.close){font-size:1.12rem;display:flex;width:100%;align-items:center;justify-content:space-between;gap:1rem;text-align:left;border-bottom:1px dashed #718195;padding:.72rem .9rem}
-.choices>button:not(.close):last-child{border-bottom:0}
+.choices .ask-list>button{font-size:1.12rem;display:flex;width:100%;align-items:center;justify-content:space-between;gap:1rem;text-align:left;border-bottom:1px dashed #718195;padding:.72rem .9rem}
+.choices .ask-list>button:last-child{border-bottom:0}
 .choices button:not(.close):hover{background:#415672;color:#ffe496}
 .choices small{color:#ffd982;font-size:.92rem;white-space:nowrap}
 .choices .done,.choices .done small{color:#a5ddcc}
@@ -252,7 +252,7 @@ dialog .foot{justify-content:flex-end;padding:.78rem 1.58rem 1rem;border-top:1px
   #words{line-height:1.51;font-size:1.09rem}
   .speech{padding:1.25rem 2.24rem .62rem 1.12rem}
   .tag{height:2.3rem;top:-1.35rem;min-width:6.6rem;font-size:1.08rem}
-  .choices>button:not(.close){font-size:1rem;gap:.4rem;padding:.64rem .25rem}
+  .choices .ask-list>button{font-size:1rem;gap:.4rem;padding:.64rem .25rem}
   #clipboard{position:relative;inset:auto;width:calc(100% - 2 * var(--side));max-width:38rem;margin:1.9rem auto 0;min-height:36rem}
   .paper{min-height:35rem;padding:1.35rem 1rem 1rem}
   .patient-info,.complaint{padding:.82rem 0}

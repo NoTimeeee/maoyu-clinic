@@ -217,7 +217,7 @@ function guidePlan(){
   const v=state.visit,n=index(),{k,label}=guideStep();
   const box=$('planCoach');
   let title='填写诊断',tip='',highlight='';
-  if(v.label&&!v.locked){title='核对诊断';tip='看过右边的说明，点「确认诊断」，再选择处置。';highlight='lockDx';}else if(coldLesson()&&v.label===current().dx[0]){
+  if(v.label&&!v.locked){title='核对诊断';tip=(mobile()?'看过下面的说明，':'看过右边的说明，')+'点「确认诊断」，再选择处置。';highlight='lockDx';}else if(coldLesson()&&v.label===current().dx[0]){
     [title,tip,highlight]=coldPlan(v);
   }else if(k!==99){
     title='还可以补问或检查';tip='点「继续接诊」回到诊室，下一步建议'+label+'。已填的内容会保留。';highlight='close';

@@ -415,6 +415,8 @@ function guideTarget(){
   const q=s=>dialog.querySelector(s);
   if(!dialog.open){
     const {target}=guideStep(),el=document.querySelector('#game :is(#tools,#conversation,#clipboard) [data-do="'+target+'"]');
+    // 病历盖着工具栏时，先指收起按钮。
+    if(el&&chartUp&&!el.closest('#clipboard')){const down=$('clipboard').querySelector('.sheet-btn');return {el:down,open:[down]};}
     return el&&{el,open:[el,menu?null:$('conversation').querySelector('.speech'),document.querySelector('#clipboard .report')]};
   }
   if(dialog.classList.contains('procedure')){
@@ -475,11 +477,16 @@ function drawGuide(){
     return holes.reduce((s,r)=>s+Math.max(0,Math.min(x+bw,r.x+r.w)-Math.max(x,r.x))*Math.max(0,Math.min(y+bh,r.y+r.h)-Math.max(y,r.y)),0);
   };
   const [side,x,y]=spots.sort((a,b)=>cover(a)-cover(b))[0];
-  const fits=cover([side,x,y])<1e9;
-  bubble.style.left=(fits?x:clamp(cx-bw/2,10,W-bw-10))+'px';bubble.style.top=(fits?y:10)+'px';
+  // 手机上位置小：诊室里提示贴着顶栏，做检查时贴着下面的按钮，不盖住对话、选项和检查图。
+  const foot=mobile()&&dialog.classList.contains('procedure')&&dialog.querySelector('.foot'),room=mobile()&&(!dialog.open||g.el.dataset.do==='lockDx');
+  const fits=!foot&&(room||cover([side,x,y])<1e9);
+  bubble.style.left=(fits&&!room?x:clamp(cx-bw/2,10,W-bw-10))+'px';
+  bubble.style.top=(foot?foot.getBoundingClientRect().top-bh-14:room?$('hud').getBoundingClientRect().bottom+8:fits?y:10)+'px';
+  if(foot&&g.el.classList.contains('spot'))$('guideRing').style.visibility='hidden';
   if(fits){
     const at={up:[cx,ring.y-gap/2],down:[cx,ring.y+ring.h+gap/2],left:[ring.x-22,ring.y+ring.h/2],right:[ring.x+ring.w+22,ring.y+ring.h/2]}[side];
-    add(`<img id="guideArrow" class="${side}" src="${pixels.arrow[0]}" alt="" style="left:${at[0]}px;top:${at[1]}px">`);
+    if(room)at.splice(0,2,cx,ring.y-gap/2);
+    add(`<img id="guideArrow" class="${room?'up':side}" src="${pixels.arrow[0]}" alt="" style="left:${at[0]}px;top:${at[1]}px">`);
   }
 }
 let guideTimer;
