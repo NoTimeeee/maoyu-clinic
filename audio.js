@@ -168,9 +168,9 @@ document.addEventListener('click',e=>{
 
 /* 文字声：每人一个音高，跳过标点。 */
 let voicePitch=300,letters=0;
-const knownPitch={医生:262,周岚:392,周小川:277,刘师傅:220,李春花:349,龚一:294,刘薇薇:440,赵德胜:185,赵建平:233,奶奶:349,儿媳:415,孙子:294,女朋友:440,丈夫:220,周桂兰:370,唐小禾:466,陈宇航:294,郑远山:208,吴婶:392,郭建国:196,田晓禾:455,梁静怡:480,曹老师:370};
+const knownPitch={医生:262,周岚:392,周小川:277,刘师傅:220,李春花:349,龚一:294,刘薇薇:440,赵德胜:185,赵建平:233,奶奶:349,儿媳:415,孙子:294,女朋友:440,丈夫:220,周桂兰:370,唐小禾:466,陈宇航:294,郑远山:208,吴婶:392,郭建国:196,田晓禾:455,梁静怡:480,曹老师:370,何晓梅:410,陈映秋:385,赵立:250,罗春燕:360,老宋:190,大勇:215,方明:240,小宋:265,小满:510};
 // 只认全名，「乐乐妈妈」不跟着变。
-const onlyPitch={妈妈:345};
+const onlyPitch={妈妈:345,赵立妈妈:355,家长:300};
 function speakAs(name,person){
   if(person){const [,sex,age]=person,child=age<14;voicePitch=(child?520:sex==='女'?400:230)-(age>=60?35:0)+[...person[0]].reduce((s,c)=>s+c.charCodeAt(0),0)%7*8;}
   else voicePitch=onlyPitch[name]||knownPitch[Object.keys(knownPitch).find(k=>name?.includes(k))]||300;

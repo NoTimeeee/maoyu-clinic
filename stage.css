@@ -27,6 +27,8 @@
 @keyframes walkIn{from{opacity:.4;transform:translateX(30%)}10%{opacity:1}55%{transform:translate(12%,-1.4%)}100%{transform:none}}
 @keyframes walkOut{to{opacity:0;transform:translateX(-46%)}}
 .sprite,.figure .town-face{animation:breathe 3.8s ease-in-out infinite;transform-origin:50% 100%}
+/* 跟着来的小孩 */
+.figure.small .town-face{scale:.76}
 /* 眨眼和说话的补丁，跟着底图一起动 */
 .sprite,.figure .town-face{position:relative}
 .lids,.lips,.mien{position:absolute;inset:0;background-size:inherit;background-position:inherit;background-repeat:no-repeat;image-rendering:inherit;opacity:0;pointer-events:none}

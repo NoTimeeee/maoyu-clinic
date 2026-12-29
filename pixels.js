@@ -113,4 +113,6 @@ const peopleArt=[
  // 第二轮新画的，前六张没有动作，看什么病都行。最后一张是孩子。
  ['assets/patients-women-mid.webp'],['assets/patients-women-elder.webp'],['assets/patients-men-mid.webp'],['assets/patients-men-elder.webp'],['assets/patients-women-young.webp'],['assets/patients-men-young.webp'],['assets/patients-ill-women.webp'],['assets/patients-ill-men.webp'],['assets/patients-kids.webp'],
  // 四张孩子，1 到 2 岁、3 到 4 岁、5 到 6 岁、7 到 9 岁，每张依次是女、男、女、男。
- ['assets/patients-kids-a.webp'],['assets/patients-kids-b.webp'],['assets/patients-kids-c.webp'],['assets/patients-kids-d.webp']];
+ ['assets/patients-kids-a.webp'],['assets/patients-kids-b.webp'],['assets/patients-kids-c.webp'],['assets/patients-kids-d.webp'],
+ // 一位老人的两身衣服，下半张空着。
+ ['assets/patients-men-xu.webp']];

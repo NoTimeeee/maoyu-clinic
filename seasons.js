@@ -235,16 +235,19 @@ function storyLack(who){
 function sideDue(){
   const today=calendarDay(),season=yearDay(today),keys=storyLines.flat().map(s=>s.key);
   if(state.diary?.some(r=>keys.includes(r.key)&&today-r.day<2))return null;
-  const due=storyLines.flatMap(line=>{
+  const newLines=storyLines.slice(6).filter(l=>taleOf(l[0].key)&&!taleOf(l.at(-1).key)).length;
+  const due=storyLines.flatMap((line,n)=>{
     const last=line.findLastIndex(s=>taleOf(s.key)),next=nextTale(line);
     if(!next||next.need&&(!known(next.need)||(state.learnedOn?.[next.need]??0)>=today))return [];
     const now=spansOf(next).find(([a,b])=>season>=a&&season<=b);
     if(next.within&&!now)return [];
+    // arcs.js 的四条后来才加：同时最多演两条，开头让着别人，开了头就照常排。
+    if(n>5&&last<0&&newLines>1)return [];
     const day=last<0?next.from||1:taleOf(line[last].key).day+next.gap;
-    return today>=day?[{key:next.key,left:now?now[1]-season:99,day}]:[];
+    return today>=day?[{key:next.key,left:now?now[1]-season:99,late:n>5&&last<0,day}]:[];
   });
-  // 快过季的先来，其余按等了多久。
-  return due.sort((a,b)=>a.left-b.left||a.day-b.day)[0]?.key??null;
+  // 快过季的先来，其余按等了多久。arcs.js 的四条后来才加，让着原来的几条。
+  return due.sort((a,b)=>a.late-b.late||a.left-b.left||a.day-b.day)[0]?.key??null;
 }
 // 走到哪一段：考核这类当天必演的优先，其次是街坊的来访，再其次是主线、赵德胜的支线、旧椅子上的老人。
 const taleOf=key=>state.diary?.find(r=>r.key===key);
@@ -385,6 +388,7 @@ function portrait(key){
   if(who===5)return `<div class="town-face zhao"></div>`;
   if(who===6)return mainFace('赵建平');
   if(who===tianWho)return mainFace(key===106?'田晓禾短袖':'田晓禾');
+  if(who>=arcWho)return mainFace(arcFace(+key));
   const tile=isDelivery(key)?7:who===0&&key>=36?5:who===1&&key>=39?6:who;
   return `<div class="town-face sheet${tile>>2}" style="background-position:${tile%2*100}% ${(tile>>1)%2*100}%"></div>`;
 }

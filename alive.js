@@ -1,6 +1,7 @@
 // 画像会眨眼、说话时会张嘴。每张底图配两张透明补丁，叠上去就是闭眼和张嘴，位置和底图对齐。
 const faceLayers={
  田晓禾:['assets/face/blink-tianxiaohe.webp','assets/face/talk-tianxiaohe.webp'],田晓禾短袖:['assets/face/blink-tianxiaohe-short.webp','assets/face/talk-tianxiaohe-short.webp'],妈妈:['assets/face/blink-songyulan.webp','assets/face/talk-songyulan.webp'],梁静怡:['assets/face/blink-liangjingyi.webp','assets/face/talk-liangjingyi.webp'],
+ 何晓梅:['assets/face/blink-hexiaomei.webp','assets/face/talk-hexiaomei.webp'],何晓梅笑:['assets/face/blink-hexiaomei-smile.webp','assets/face/talk-hexiaomei-smile.webp'],陈映秋:['assets/face/blink-chenyingqiu.webp','assets/face/talk-chenyingqiu.webp'],赵立:['assets/face/blink-zhaoli.webp','assets/face/talk-zhaoli.webp'],罗春燕:['assets/face/blink-luochunyan.webp','assets/face/talk-luochunyan.webp'],老宋:['assets/face/blink-songshu.webp','assets/face/talk-songshu.webp'],menXu:['assets/face/blink-patients-men-xu.webp','assets/face/talk-patients-men-xu.webp'],
  kidsA:['assets/face/blink-patients-kids-a.webp','assets/face/talk-patients-kids-a.webp'],
  kidsB:['assets/face/blink-patients-kids-b.webp','assets/face/talk-patients-kids-b.webp'],
  kidsC:['assets/face/blink-patients-kids-c.webp','assets/face/talk-patients-kids-c.webp'],
@@ -13,7 +14,7 @@ const faceLayers={
  急救医生:['assets/face/blink-jijiuyisheng.webp','assets/face/talk-jijiuyisheng.webp'],小邱:['assets/face/blink-xiaoqiu.webp','assets/face/talk-xiaoqiu.webp'],宋老板的媳妇:['assets/face/blink-songxifu.webp','assets/face/talk-songxifu.webp'],患者家属:['assets/face/blink-jiashu.webp','assets/face/talk-jiashu.webp'],吴婶:['assets/face/blink-wushen.webp','assets/face/talk-wushen.webp'],工人:['assets/face/blink-gongren.webp','assets/face/talk-gongren.webp'],郑远山:['assets/face/blink-zhengyuanshan.webp','assets/face/talk-zhengyuanshan.webp'],大爷:['assets/face/blink-daye.webp','assets/face/talk-daye.webp'],大娘:['assets/face/blink-daniang.webp','assets/face/talk-daniang.webp'],孙子:['assets/face/blink-sunzi.webp','assets/face/talk-sunzi.webp'],儿媳:['assets/face/blink-erxi.webp','assets/face/talk-erxi.webp'],女朋友:['assets/face/blink-nvpengyou.webp','assets/face/talk-nvpengyou.webp'],丈夫:['assets/face/blink-zhangfu.webp','assets/face/talk-zhangfu.webp']
 };
 // 和 peopleArt 的图集顺序对应。
-const sheetNames=['people0','people1','people2','young','middle','elder','child','womenMid','womenElder','menMid','menElder','womenYoung','menYoung','illWomen','illMen','kids','kidsA','kidsB','kidsC','kidsD'];
+const sheetNames=['people0','people1','people2','young','middle','elder','child','womenMid','womenElder','menMid','menElder','womenYoung','menYoung','illWomen','illMen','kids','kidsA','kidsB','kidsC','kidsD','menXu'];
 function layersOf(el){
   const own=['zhao','sheet0','sheet1'].find(k=>el.classList.contains(k));if(own)return faceLayers[own];
   const src=el.style.backgroundImage,sheet=peopleArt.findIndex(a=>a.some(x=>src.includes(x)));

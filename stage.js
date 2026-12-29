@@ -187,9 +187,9 @@ function officeScene(tab,body=''){
 
 /* Story scenes */
 // 陪着来的人。写编号的借用患者画像，写名字的有自己的画像。
-const speakers={邻居:4,朋友:10,奶奶:2,儿媳:'儿媳',孙子:'孙子',女朋友:'女朋友',丈夫:'丈夫',妈妈:'妈妈',梁静怡:'梁静怡'};
+const speakers={邻居:4,朋友:10,奶奶:2,儿媳:'儿媳',孙子:'孙子',女朋友:'女朋友',丈夫:'丈夫',妈妈:'妈妈',梁静怡:'梁静怡',老宋:'老宋',大勇:36,方明:49,赵立妈妈:28,小宋:48,小满:77};
 const guestFace=who=>typeof who==='string'?mainFace(who):`<div class="town-face" style="${faceStyle(who)}"></div>`;
-const sceneLooks={63:{hour:1215,rain:true},65:{bg:'phone',hour:1230},73:{bg:'phone',hour:1230},76:{bg:'phone',hour:1230},79:{bg:'phone',hour:1230},10:{hour:1200},29:{hour:1130,rain:true},55:{hour:1110},18:{hour:1020},89:{hour:900},49:{hour:1010},101:{hour:600},102:{hour:1000},103:{hour:1050},104:{hour:1050},105:{hour:1050},106:{hour:1000},107:{hour:1000},firstBox:{bg:'front',hour:1060},nextBox:{bg:'front',hour:1060},zhao1:{hour:1000},zhao2:{hour:1030},zhao3:{hour:1000},zhao4:{hour:1190},zhao5:{hour:960},rest1:{bg:'front',hour:760,sitting:true},rest2:{bg:'front',hour:960,sitting:true},rest3:{bg:'front',hour:700,sitting:true}};
+const sceneLooks={63:{hour:1215,rain:true},65:{bg:'phone',hour:1230},73:{bg:'phone',hour:1230},76:{bg:'phone',hour:1230},79:{bg:'phone',hour:1230},10:{hour:1200},29:{hour:1130,rain:true},55:{hour:1110},18:{hour:1020},89:{hour:900},49:{hour:1010},101:{hour:600},102:{hour:1000},103:{hour:1050},104:{hour:1050},105:{hour:1050},106:{hour:1000},107:{hour:1000},111:{hour:1040,rain:true},112:{mien:'assets/face/hexiaomei-dry.webp'},113:{hour:990,mien:'assets/face/hexiaomei-dry.webp'},114:{hour:1000,mien:'assets/face/hexiaomei-dry.webp'},115:{hour:920},122:{hour:1080},124:{hour:1050},131:{hour:1010},133:{hour:1070},134:{hour:530},141:{hour:1000},143:{hour:1100,alone:true},145:{hour:640},firstBox:{bg:'front',hour:1060},nextBox:{bg:'front',hour:1060},zhao1:{hour:1000},zhao2:{hour:1030},zhao3:{hour:1000},zhao4:{hour:1190},zhao5:{hour:960},rest1:{bg:'front',hour:760,sitting:true},rest2:{bg:'front',hour:960,sitting:true},rest3:{bg:'front',hour:700,sitting:true}};
 // 主线各段的画面：地点和时刻。
 const mainLooks={c9:{hour:1130},c9b:{hour:1090},face:{hour:1190},post:{bg:'front',hour:560},snow:{hour:1100},dream:{hour:1290},money:{hour:1290},noMoney:{hour:1290},half:{hour:1080}};
 const propFor=line=>{
@@ -251,7 +251,7 @@ function storyScene({key,bg='room',art='',sitting=false,hour=1040,rain,title='',
     const id=actor+(other??'');
     if(cast.dataset.id!==id){
       cast.dataset.id=id;
-      cast.innerHTML=(actor?`<div class="figure main">${actor}<em></em></div>`:'')+(other!=null?`<div class="figure guest">${guestFace(other)}<em></em></div>`:'');
+      cast.innerHTML=(actor?`<div class="figure main">${actor}<em></em></div>`:'')+(other!=null?`<div class="figure guest${other===77?' small':''}">${guestFace(other)}<em></em></div>`:'');
       bringAlive(cast);
     }
     wearMien(cast.querySelector('.figure.main'),name,own||line,mien);
@@ -307,14 +307,14 @@ function showTale(archive=-1){
   const main=isMain(key),view=main?mainView(key.slice(5),lines.slice(0,r.at+1)):null,look=main?{hour:r.morning?500:1060,...mainLooks[key.slice(5)],art:view.art}:sceneLooks[key]||{},delivery=isDelivery(key),phone=look.bg==='phone';
   // Someone who came along stays in view once they have spoken.
   const girl=who===tianWho?tianScene(r):null;
-  const guest=girl?girl.guest??null:phone||main?null:lines.slice(0,r.at+1).map(l=>speakers[l.match(/^([^：]{1,6})：/)?.[1]]).filter(x=>x!=null).at(-1)??null;
+  const guest=girl?girl.guest??null:phone||main||look.alone?null:lines.slice(0,r.at+1).map(l=>speakers[l.match(/^([^：]{1,6})：/)?.[1]]).filter(x=>x!=null).at(-1)??null;
   const controls=!more&&block?.consult?btn('consult','开始看诊 ›','primary'):!more&&block?.answers?(block.ask?`<b class="tale-ask">${block.ask}${block.need?`<small>${(r.found||[]).filter(i=>i<block.need).length} / ${block.need}</small>`:''}</b>`:'')+block.answers.map(([label,,,,cost],j)=>cost&&state.cash<cost?`<button type="button" class="answer" disabled>${label}<small>　¥${cost}，钱不够</small></button>`:r.found?.includes(j)?`<button type="button" class="answer found" disabled>${label}</button>`:btn('respond:'+j,label+(cost?`<small>　¥${cost}</small>`:''),'answer')).join(''):
     btn('turnPage',more||block?'继续 ›':delivery?'签收货物':phone?'收起手机':r.morning?'开始接诊':look.sitting?'回到诊室':main?'继续 ›':'结束会面','primary');
   // 别人说话时，这位还留着刚才的神情。
   const own=lines.slice(0,r.at+1).findLast(l=>!/^[@!%&$]/.test(l)&&(l.match(/^([^：]{1,6})：/)?.[1]||name)===name)||'';
   // 坐在门口歇脚的人，医生说话时还是刚才那位。
   const sitter=lines.slice(0,r.at+1).map(l=>l.match(/^([^：]{1,6})：/)?.[1]).findLast(n=>n&&n!=='医生')||'';
-  storyScene({key,...look,title,own,sub:arc+' · '+dateOf(r.day).short,actor:phone?'':look.sitting?mainFace(sitter):portrait(key),other:guest,speaking:said,name:look.sitting?sitter:name,line,controls,opening:r.at===0&&!r.consult&&lines.length<=1&&!joinsOn(key),...(main?mainLook(r,view):{}),...(girl?{...girl,calm:true}:{})});
+  storyScene({key,...look,title,own,sub:arc+' · '+dateOf(r.day).short,actor:phone?'':look.sitting?mainFace(sitter):portrait(key),other:guest,speaking:said,name:look.sitting?sitter:name,line,controls,opening:r.at===0&&!r.consult&&lines.length<=1&&!joinsOn(key),...(main?mainLook(r,view):{}),...(girl?{...girl,calm:true}:who>=arcWho?{calm:true}:{})});
   stage.classList.toggle('dreaming',look.art===mainViews.dream[0][1]);
   // 从梦里醒过来。
   if(key==='main-dream'&&!r.woke&&/^周岚：小新，醒醒/.test(line)){r.woke=true;play('door');passing('<b>原来是一场梦</b><p>离考核还有五天</p>','chapter-card waking',2600);}

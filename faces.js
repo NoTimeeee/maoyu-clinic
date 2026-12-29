@@ -16,12 +16,15 @@ const faceBook=[
  ['女',18,34,/腹|肚|胃|恶心|吐|泻|经/],['女',28,48,/发热|高热|寒战|发冷|怕冷/],['女',42,60,/头痛|头疼|头晕|偏头痛/],['女',54,76,/胸|心慌|气短|喘|闷/],
  ['男',18,34,/腹|肚|胃|恶心|吐|泻/],['男',32,50,/手麻|手腕|腕/],['男',44,62,/咳/],['男',58,78,/胸|心慌|气短|喘|闷/]
 ];
+// 孩子的图集之后又加的。戴围巾的只在秋冬来。
+faceBook[80]=['男',68,84];faceBook[81]=['男',68,84];
+const scarfOn=f=>f!==81||/[秋冬]/.test(dateOf().season);
 const poseFits=(f,c)=>!faceBook[f][3]||faceBook[f][3].test(c.main+' '+c.dx[0]);
 // 性别一定要对，年龄差三岁以内都行。同一种病要常换人：动作对不上病情的只是少来一些，刚见过的脸也少来。
 const drawFrom=list=>{let roll=Math.random()*list.reduce((s,[,w])=>s+w,0);return (list.find(([,w])=>(roll-=w)<=0)||list[0])?.[0];};
 function faceFor(sex,age,c,id,taken=new Set()){
   const same=state.history.filter(h=>h.id===id).slice(-3).map(h=>h.face),lately=state.history.slice(-10).map(h=>h.face);
-  const all=faceBook.flatMap((x,i)=>x&&x[0]===sex&&age>=x[1]-3&&age<=x[2]+3?[[i,(poseFits(i,c)?1:.4)*(same.includes(i)?.05:lately.includes(i)?.35:1)]]:[]),free=all.filter(([i])=>!taken.has(i));
+  const all=faceBook.flatMap((x,i)=>x&&x[0]===sex&&scarfOn(i)&&age>=x[1]-3&&age<=x[2]+3?[[i,(poseFits(i,c)?1:.4)*(same.includes(i)?.05:lately.includes(i)?.35:1)]]:[]),free=all.filter(([i])=>!taken.has(i));
   return drawFrom(free.length?free:all);
 }
 // 儿科：孩子的画像在年龄、性别合适的几张里抽，记在 state.cast 的 kid 里。退烧贴只给发热的孩子，其余用去掉退烧贴的那张。

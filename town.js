@@ -66,7 +66,7 @@ const caseLevel=cases.map((_,i)=>planLv(levelPlan,i)),levelAt=id=>caseLevel[id]|
 // 诊费和声望跟得上等级：1 级都按基础算，3 级至少算复杂，4 级起算疑难。
 cases.forEach((c,i)=>{const lv=levelAt(i);c.tier=lv===1?1:lv===2?Math.min(2,c.tier):lv===3?Math.max(2,c.tier):3;});
 // 有对应病例的病名跟着病例开放，其余写在这里。
-const dxPlan=[,,'过敏性结膜炎、霰粒肿、口腔念珠菌病、细菌性鼻窦炎、尿路感染、场所恐怖症、睡眠呼吸暂停、戒断综合征、短暂性抽动障碍、脓疱疮、细菌性阴道病',
+const dxPlan=[,,'支气管哮喘、过敏性结膜炎、霰粒肿、口腔念珠菌病、细菌性鼻窦炎、尿路感染、场所恐怖症、睡眠呼吸暂停、戒断综合征、短暂性抽动障碍、脓疱疮、细菌性阴道病',
  '突发性耳聋、眼眶蜂窝织炎、肠梗阻、高血压急症、心力衰竭、惊恐发作、疾病焦虑障碍、轻度认知障碍、蜂窝织炎、跟腱断裂、化脓性关节炎',
  '颈椎病、急性应激障碍、短暂精神病性障碍、特定学习障碍、语言发育迟缓、腰椎间盘突出、急性阑尾炎','产后情绪低落、妄想障碍、糖尿病周围神经病变'].map(s=>s.split('、'));
 const dxLevel=new Map(diagnoses.map(n=>{const own=cases.flatMap((c,i)=>(lookup(c.dx[0])||c.dx[0])===n?[levelAt(i)]:[]);return [n,own.length?Math.min(...own):planLv(dxPlan,n)];}));

@@ -55,7 +55,7 @@ const probesNeeded=2;
 let consultOrder={};
 const orderFor=(id,kind)=>consultOrder[id+kind]??=shuffle(consults[id][kind].map((_,i)=>i));
 function showConsult(id){
-  const r=state.tale,c=consults[id],k=r.consult,{key}=r,who=isMain(key)?stories[key][1]:neighbours[stories[key][0]][0];
+  const r=state.tale,c=consults[id],k=r.consult,{key}=r,who=c.name||(isMain(key)?stories[key][1]:neighbours[stories[key][0]][0]);
   const urgent=c.tx[0]==='120',right=k.dx===0,step=k.dx==null?(k.ready?1:0):c.first&&!k.firstDone?2:k.tx==null?3:4;
   const log=k.seen.map(i=>`<li class="${c.checks[i][2]&&owns(3)?'key':''}"><b>${c.checks[i][0]}</b>${c.checks[i][1]}</li>`).join('');
   const crumbs=['检查','诊断','处置'].map((t,i)=>`<span class="${i===Math.min(2,Math.max(0,step>=2?2:step))?'on':''}">${t}</span>`).join('<i>›</i>');
