@@ -1,0 +1,107 @@
+diff --git a/dist/index.html b/dist/index.html
+index 4e477f7..73a1bd7 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -33,6 +33,7 @@
+   <script src="clinic.js"></script>
+   <script src="town.js"></script>
+   <script src="seasons.js"></script>
++  <script src="side-stories.js"></script>
+   <script src="procedures.js"></script>
+   <script src="game.js"></script>
+ </body>
+diff --git a/dist/medicine.js b/dist/medicine.js
+index bcbf325..f1be50a 100644
+--- a/dist/medicine.js
++++ b/dist/medicine.js
+@@ -28,6 +28,10 @@ const drugs = [
+ }));
+ const medicine = id => drugs.find(d => d.id === id);
+ const references = [
++ ['哮喘诊断、监测与管理 · NICE NG245','https://www.nice.org.uk/guidance/ng245/chapter/Recommendations'],
++ ['卒中急症识别 · NHS','https://www.nhs.uk/conditions/stroke/symptoms/'],
++ ['卒中后康复与吞咽评估 · NICE NG236','https://www.nice.org.uk/guidance/ng236/chapter/Recommendations'],
++ ['喹硫平用药安全 · NHS','https://www.nhs.uk/medicines/quetiapine/'],
+  ['国家卫健委 · 精神障碍诊疗规范（2020 年版）','https://www.nhc.gov.cn/cms-search/downFiles/9944cdd142574ea59c541d552fe345a9.pdf'],
+  ['PHQ-9 条目与计分 · 深圳地方标准附录','https://wjw.sz.gov.cn/attachment/1/1411/1411275/11132170.pdf#page=21'],
+  ['GAD-7 计分参考 · 北京养老机构心理咨询服务规范附录 C','https://bzh.scjgj.beijing.gov.cn/bzh/apifile/file/2021/20210325/8e1683a1-abbc-4224-b626-b1be39482ec9.PDF#page=10'],
+diff --git a/dist/seasons.js b/dist/seasons.js
+index 9a3ea54..2a83551 100644
+--- a/dist/seasons.js
++++ b/dist/seasons.js
+@@ -193,13 +193,13 @@ function startTale(key){
+   save();showTale();
+ }
+ function storyAfterClinic(){
+-  const key=calendarDay();
+-  if(!practiceSave&&stories[key]&&!state.diary?.some(h=>h.key===key))return startTale(key);
++  const key=nextEvening();
++  if(key!==null)return startTale(key);
+   endDay();
+ }
+ function portrait(key){
+   const who=stories[key][0];
+-  const tile=typeof key==='string'?7:who===0&&key>=36?5:who===1&&key>=39?6:who;
++  const tile=sideMeta.get(key)?.face??(isDelivery(key)?7:who===0&&key>=36?5:who===1&&key>=39?6:who);
+   return `<div class="town-face sheet${tile>>2}" style="background-position:${tile%2*100}% ${(tile>>1)%2*100}%"></div>`;
+ }
+ function bubble(line,key){
+@@ -211,14 +211,14 @@ function bubble(line,key){
+ }
+ function showTale(archive=-1){
+   const past=archive>=0,r=past?state.diary[archive]:state.tale;if(!r)return;
+-  const {key,lines}=r,[who,title,script]=stories[key],[name,arc,role]=neighbours[who];
++  const {key,lines}=r,[who,title,script]=stories[key],[name,arc,role]=neighbours[who],cast=sideMeta.get(key)?.cast;
+   let block=script[r.pos];
+   if(!past&&!r.shown&&block&&!block.answers){
+     lines.push(...(typeof block==='function'?block(state.flags):block).split('|'));r.shown=true;r.pos++;block=script[r.pos];save();
+   }
+-  const delivery=typeof key==='string',msg=[65,73,76,79].includes(key);
++  const delivery=isDelivery(key),msg=isMessage(key);
+   const controls=past?btn('journal','返回手记','primary'):block?.answers?block.answers.map(([label],j)=>btn('respond:'+j,label,'answer')).join(''):btn('turnPage',block?(msg?'继续阅读 ›':'继续交谈 ›'):delivery?'签收货物':msg?'收起消息':'结束会面','primary');
+-  panel(icon(msg?'folder':'ask')+arc,`<div class="tale-body"><aside><div class="art-bg">${portrait(key)}</div><b>${name}</b><small>${delivery?'县城物流':msg?(key===65?'家人来电':'收到消息'):who===4&&key>2?'家具店职员':who===3&&key===71?'毕业生':role}</small><small>${dateOf(r.day).full}</small></aside>
++  panel(icon(msg?'folder':'ask')+arc,`<div class="tale-body"><aside><div class="art-bg">${portrait(key)}</div><b>${cast?.[0]??name}</b><small>${cast?.[1]??(delivery?'县城物流':msg?(key===65?'家人来电':'收到消息'):who===4&&key>2?'家具店职员':who===3&&key===71?'毕业生':role)}</small><small>${dateOf(r.day).full}</small></aside>
+     <section><h3>${title}</h3><div class="thread" tabindex="0" role="log" aria-label="谈话记录">${lines.map(l=>bubble(l,key)).join('')}</div></section></div>`,'tale',`<div class="tale-actions">${controls}</div>`,past?'journal':'');
+   const thread=dialog.querySelector('.thread');thread.scrollTop=past?0:thread.scrollHeight;
+ }
+@@ -239,7 +239,7 @@ function storyAction(id){
+   }
+   if(block)return showTale();
+   (state.diary??=[]).push(r);state.tale=null;
+-  if(typeof r.key==='string'){save();return career(2);}
++  if(isDelivery(r.key)){save();return career(2);}
+   return endDay();
+ }
+ function journal(){
+@@ -253,7 +253,7 @@ function journal(){
+ }
+ function delivery(){
+   if(!state.flags?.job)return false;
+-  const past=state.diary.filter(h=>typeof h.key==='string');
++  const past=(state.diary||[]).filter(h=>isDelivery(h.key));
+   if(past.length&&calendarDay()-past.at(-1).day<5)return false;
+   startTale(past.length?'nextBox':'firstBox');return true;
+ }
+diff --git a/dist/town.js b/dist/town.js
+index 0cbb74a..a2f215c 100644
+--- a/dist/town.js
++++ b/dist/town.js
+@@ -209,6 +209,6 @@ function review(h,archived){
+   <h3>判断依据</h3><p>${c.why}</p>
+   <p><b>随访与交代　</b>${c.advice}</p>
+   ${v.tx==='rx'&&!h.points[1]&&medicine(applied)?'<div class="caution">'+medicine(applied).cn+'　'+medicine(applied).risk+'</div>':''}
+-  <div class="related">${[...new Set([c.drug,v.tx==='rx'&&v.med].filter(Boolean))].map(id=>btn('read:'+id,icon('pill')+medicine(id).cn+' 用药指导','text-btn')).join('')}</div>`,'result review',archived?'':btn('next',index()===state.line.length-1?(!practiceSave&&stories[calendarDay()]?([65,73,76,79].includes(calendarDay())?'查看来信与电话':'傍晚来访'):'晚间结算'):midday()?'进入下午门诊':'接诊下一位','primary'),archived?'queue':'');
++  <div class="related">${[...new Set([c.drug,v.tx==='rx'&&v.med].filter(Boolean))].map(id=>btn('read:'+id,icon('pill')+medicine(id).cn+' 用药指导','text-btn')).join('')}</div>`,'result review',archived?'':btn('next',index()===state.line.length-1?nextEveningLabel():midday()?'进入下午门诊':'接诊下一位','primary'),archived?'queue':'');
+ }
+ 
+diff --git a/dist/update.css b/dist/update.css
+index fb31944..f429ff7 100644
+--- a/dist/update.css
++++ b/dist/update.css
+@@ -422,3 +422,6 @@ dialog.tale{width:56rem;height:min(40rem,90dvh)}
+ 
+ 
+ 
++/* Additional town portraits use the original 2x2 transparent sprite format. */
++.sheet2{background-image:url('assets/neighbours2.png')}
++.sheet3{background-image:url('assets/neighbours3.png')}
