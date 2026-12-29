@@ -710,6 +710,7 @@ dialog.diagnosis .inner{display:block}
 .desk-bar .text-btn{margin-left:auto;color:#ffe9b8}
 .spots{position:absolute;inset:0;z-index:2;overflow:hidden}
 .room-pan{display:contents}
+.peek{display:none}
 .spot-frame{position:absolute;left:50%;top:50%;width:max(100vw,177.7vh);aspect-ratio:1672/941;transform:translate(-50%,-50%)}
 .spot{position:absolute;border:.2rem dashed transparent}
 .spot span{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:.5rem;white-space:nowrap;background:#ffcf67;color:#33292a;border:.2rem solid var(--ink);box-shadow:inset 0 .16rem #ffe9a4,0 .2rem #0b112299;padding:.35rem .8rem;font-size:1.5rem;animation:tagBob 2.6s steps(6) infinite}
@@ -1798,12 +1799,21 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
  #encounter{position:absolute;inset:0 0 var(--dock);width:auto;height:auto;margin:0 auto;max-width:44rem;padding:0 var(--side) .75rem}
  #actor{bottom:calc(var(--tools) + var(--gap) + var(--dialog) - .5rem)}
  .person{height:96%}
- /* 养了猫：看诊画面对准窗台，患者往右让一点 */
- .with-cat #game .room{background-position-x:0}
- .with-cat #game .room svg{left:0;transform:none}
- .with-cat #actor{left:9%;right:-9%}
- .with-cat #actor .with-kid{scale:.86;transform-origin:92% 100%}
- .with-cat #actor .with-kid>.sprite{translate:-8% 0}
+ /* 看窗外：平时对着患者，点左上角的按钮，镜头移到窗边 */
+ .peek{display:block;position:absolute;left:var(--side);top:.6rem;z-index:4;width:3.7rem;height:3.2rem;min-height:0;padding:0;border:.18rem solid #fff3c4;border-radius:.4rem;background:#a55f35;box-shadow:0 0 0 .16rem var(--ink),0 .3rem #0b112288;overflow:hidden}
+ .peek svg{position:absolute;inset:0;width:100%;height:100%}
+ .peek .cat-pic{position:absolute;left:.15rem;bottom:.1rem;width:3.1rem;height:2.15rem}
+ .desk-ui>.peek{top:calc(4.7rem + var(--safe-top))}
+ main:has(.restore-coach) #peek{top:3.9rem}
+ main:has(#coach .coaching) #peek,.entering #peek{display:none}
+ .at-window #peek{width:auto;padding:0 .9rem;background:#fff6df;color:#2b3950;font-size:1.1rem;font-weight:900}
+ #game .room{transition:background-position .55s ease-in-out}
+ #game .room svg{transition:left .55s ease-in-out,transform .55s ease-in-out}
+ .still #game :is(.room,.room svg){transition:none}
+ .at-window #game .room{background-position-x:0}
+ .at-window #game .room svg{left:0;transform:none}
+ :is(#actor,#conversation,#tools){transition:opacity .3s,visibility .3s}
+ .at-window :is(#actor,#conversation,#tools,#coach){opacity:0;visibility:hidden}
  #words{font-size:1.14rem;line-height:1.55}
  .speech{padding:1.3rem 1.1rem .6rem}
  .coaching .term{display:inline;margin:0;font-size:inherit}
@@ -1890,7 +1900,7 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
 
  /* 一排能左右滑的分类，不再折成好几行 */
  :is(.range-tabs,#filters,#dxtabs){flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin-inline:-1rem;padding-inline:1rem}
- :is(.range-tabs,#filters,#dxtabs,.ask-tabs).has-next{-webkit-mask:linear-gradient(90deg,#000 calc(100% - 1.6rem),#0005);mask:linear-gradient(90deg,#000 calc(100% - 1.6rem),#0005)}
+ :is(.range-tabs,#filters,#dxtabs,.ask-tabs,.dsm>nav).has-next{-webkit-mask:linear-gradient(90deg,#000 calc(100% - 1.6rem),#0005);mask:linear-gradient(90deg,#000 calc(100% - 1.6rem),#0005)}
  :is(.range-tabs,#filters,#dxtabs,.ask-tabs,.guide-list)::-webkit-scrollbar{display:none}
  :is(.range-tabs,#filters,#dxtabs)>button{flex:none;white-space:nowrap}
  .range-tabs button{min-height:2.8rem;padding:.4rem .8rem!important;font-size:1.02rem}
@@ -1914,7 +1924,15 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
  .guide-card{overscroll-behavior:contain}
  .guide-card p{font-size:1.06rem}
  .word-book{overflow:auto;flex:1;min-height:0;overscroll-behavior:contain}
- .ranges,.dsm{overflow:auto;flex:1;min-height:0;overscroll-behavior:contain}
+ .ranges{overflow:auto;flex:1;min-height:0;overscroll-behavior:contain}
+ /* 精神诊断：条目排成一条可以左右滑，正文自己滚，换条目时不用先滑回顶上 */
+ .dsm,.dsm.with-facts{display:flex;flex-direction:column;flex:1;min-height:0;gap:.5rem;overflow:hidden}
+ .dsm>nav{flex:none;order:0;display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-1rem;padding-inline:1rem}
+ .dsm>nav::-webkit-scrollbar{display:none}
+ .dsm>nav button{flex:none;min-height:2.7rem;white-space:nowrap}
+ .dsm article{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+ .dsm>.dsm-facts{flex:none;max-height:7.5rem}
+ .dsm>.dsm-facts:has(.locked){padding:.4rem .6rem}.dsm>.dsm-facts .locked{display:flex;flex-wrap:wrap;justify-content:center;padding:0}
 
  /* 诊断：左边大类，右边病名，说明固定在下面 */
  dialog.diagnosis:not(.plan-step) .inner{display:flex;flex-direction:column;overflow:hidden;padding-bottom:.5rem}
@@ -2042,6 +2060,7 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
         <div id="conversation"></div>
         <nav id="tools" aria-label="接诊操作"></nav>
       </section>
+      <button type="button" id="peek" class="peek" data-do="peek"></button>
       <aside id="clipboard" aria-label="患者病历"></aside>
     </main>
     <div id="warning" role="status"></div>
@@ -3403,14 +3422,15 @@ function showDsm(){
   if(!dsmGuide[dsmTab]||!dsmTabOpen(dsmTab))dsmTab=0;
   const list=dsmGuide[dsmTab][2];
   if(!list[dsmPick]||!dsmOpen(dsmTab,dsmPick))dsmPick=list.findIndex((_,j)=>dsmOpen(dsmTab,j));
-  const row=list[dsmPick];
+  const row=list[dsmPick],mark=markRead(dialog.querySelector('.dsm article'));
   panel(icon('book')+'手册',`${bookTabs(2)}<nav class="range-tabs" aria-label="诊断分类">${dsmGuide.map(([n],i)=>!dsmTabOpen(i)?'':`<button type="button" data-do="dsm:${i}" aria-pressed="${i===dsmTab}">${n}</button>`).join('')}</nav>
    <div class="dsm ${state.phase==='visit'?'with-facts':''}"><nav aria-label="条目">${list.map(([n],i)=>!dsmOpen(dsmTab,i)?'':`<button type="button" data-do="dsmItem:${i}" aria-pressed="${i===dsmPick}">${n}</button>`).join('')}</nav>
    <article>${dsmBody(row)}</article>${dsmFacts()}</div>`,'book-modal dsm-book','<small>来源：DSM-5</small>',bookFrom||'close');
+  returnRead(dialog.querySelector('.dsm article'),mark);
 }
 
 // 接诊时病历夹可以翻到「诊断条件」：先是目录，点开条目后逐条勾选，左边照常问诊。换一位患者就翻回病历。
-let sideFor=0,sideLast=0,sideRow=null,sideFactsOn=false;
+let sideFor=0,sideLast=0,sideRow=null,sideFactsOn=false,sideMark=null,sideMarkFor=0;
 const canSide=()=>state.phase==='visit'&&known(2)&&dsmGuide.some((_,i)=>i&&dsmTabOpen(i));
 const sideOpen=()=>canSide()&&sideFor===number();
 const sideTop=()=>{const el=$('clipboard').querySelector('.side-dsm');if(el)el.scrollTop=0;};
@@ -4731,13 +4751,13 @@ function setupDiagnoses(v){
   field.value=view.query;
   sections.innerHTML=groups.map(i=>`<button type="button" data-group="${i}" aria-controls="dxlist">${dxMenu[i][0]}</button>`).join('');
   function update(){
-    const detail=$('dxdetail'),{group,sub,query}=view;
+    const detail=$('dxdetail'),{group,sub,query}=view,mark=markRead(detail);
     detail.innerHTML=v.label?dxDescription(v.label):'<p class="dx-blank">选一个病名，这里会显示典型表现、鉴别要点和治疗。</p>';
     guidePlan();
     const items=(query?resultsFor(query):dxMenu[group][1][sub][1]).filter(availableDx);
     for(const button of sections.children)button.setAttribute('aria-pressed',String(!query&&+button.dataset.group===group));
     tabs.innerHTML=query?`<span role="status">搜索结果 ${items.length} 项</span>`:subsOf(group).map(([i,name])=>`<button type="button" data-sub="${i}" aria-controls="dxlist" aria-pressed="${i===sub}">${name}</button>`).join('');
-    detail.scrollTop=0;dialog.querySelector('[data-do="lockDx"]').disabled=!v.label;
+    detail.scrollTop=0;returnRead(detail,mark);dialog.querySelector('[data-do="lockDx"]').disabled=!v.label;
     list.innerHTML=items.map(name=>{
       const chosen=v.label===name;
       return `<button type="button" data-dx="${diagnoses.indexOf(name)}" aria-pressed="${chosen}">${name}${chosen?'<b>✓</b>':''}</button>`;
@@ -9214,12 +9234,14 @@ const guideRows=tab=>tab===3?Object.keys(scaleGuide).filter(id=>known(2)&&availa
 function showLabGuide(){
   if(!guideRows(guideTab).length)guideTab=0;
   const rows=guideRows(guideTab),one=rows.find(r=>r[0]===guidePick)||rows[0],[id,name,[use,when,read],kind]=one;
+  const mark=markRead(dialog.querySelector('.lab-guide:not([data-tab^=ill]) .guide-card'));
   const top=dialog.querySelector('.guide-list')?.scrollTop||0,same=dialog.querySelector('.lab-guide')?.dataset.tab===String(guideTab);
   panel(icon('book')+'手册',`${bookTabs(3)}<nav class="range-tabs" aria-label="检查分类">${labTabs.map(([n,img],i)=>guideRows(i).length?`<button type="button" data-do="guideTab:${i}" aria-pressed="${i===guideTab}">${icon(img)}${n}</button>`:'').join('')}</nav>
     <div class="lab-guide" data-tab="${guideTab}"><div class="guide-list">${rows.map(r=>`<button type="button" data-do="guidePick:${r[0]}" aria-pressed="${r[0]===id}">${r[1]}</button>`).join('')}</div>
     <article class="guide-card"><h3>${name}</h3>${kind?`<small>${kind}</small>`:''}<h4>检查目的</h4><p>${use}</p><h4>适应证</h4><p>${when}</p><h4>结果判读</h4><p>${read}</p>${guideFrom[id]?`<p class="guide-from">${link(guideFrom[id][1],guideFrom[id][0])}</p>`:''}</article></div>`,
     'book-modal range-book',`<small>仅供游戏学习，真实情况请咨询医生。</small>`,bookFrom||'close');
   if(same)dialog.querySelector('.guide-list').scrollTop=top;
+  returnRead(dialog.querySelector('.guide-card'),mark);
 }
 
 </script>
@@ -10776,8 +10798,8 @@ function procedureRoute(op,id){
     case 'timeSpan':if(state.phase==='visit'){state.visit.span=state.visit.span===n?undefined:n;save();dxForm();}break;
     case 'dsm':if(id!==undefined){dsmTab=n;dsmPick=0;}else if(!dialog.classList.contains('book-modal'))bookFrom='';showDsm();break;
     case 'side':if(canSide()){if(sideLast!==number()){sideLast=number();sideRow=null;}sideFor=id==='dsm'?number():0;reportKey=null;renderChart();}break;
-    case 'sideList':if(sideOpen()){sideRow=null;renderChart();}break;
-    case 'sidePick':if(sideOpen()){sideRow=id.split('-').map(Number);renderChart();sideTop();}break;
+    case 'sideList':if(sideOpen()){sideMark=markRead($('clipboard').querySelector('.side-dsm'));sideMarkFor=number();sideRow=null;renderChart();}break;
+    case 'sidePick':if(sideOpen()){sideRow=id.split('-').map(Number);renderChart();sideTop();returnRead($('clipboard').querySelector('.side-dsm'),sideMarkFor===number()?sideMark:null);}break;
     case 'sideFacts':if(sideOpen()){sideFactsOn=!sideFactsOn;renderChart();}break;
     case 'dsmTick':tickDsm(n);break;
     case 'ills':showIlls();break;
@@ -12012,7 +12034,7 @@ function showIlls(){
   if(!illGroups[illTab]||!illTabOpen(illTab))illTab=Math.max(0,illGroups.findIndex((_,i)=>illTabOpen(i)));
   const list=illGroups[illTab][1];
   if(!list[illPick]||!illOpen(illTab,illPick))illPick=Math.max(0,list.findIndex((_,j)=>illOpen(illTab,j)));
-  const name=list[illPick];
+  const name=list[illPick],mark=markRead(dialog.querySelector('.lab-guide[data-tab^=ill] .guide-card'));
   const top=dialog.querySelector('.guide-list')?.scrollTop||0,left=dialog.querySelector('.guide-list')?.scrollLeft||0,same=dialog.querySelector('.lab-guide')?.dataset.tab==='ill'+illTab;
   panel(icon('book')+'手册',`${bookTabs(4)}<nav class="range-tabs" aria-label="病症分类">${illGroups.map(([n],i)=>!illTabOpen(i)?'':`<button type="button" data-do="illTab:${i}" aria-pressed="${i===illTab}">${n}</button>`).join('')}</nav>
     <div class="lab-guide" data-tab="ill${illTab}"><div class="guide-list">${list.map((n,i)=>!illOpen(illTab,i)?'':`<button type="button" data-do="illPick:${i}" aria-pressed="${i===illPick}">${illName(n)}</button>`).join('')}</div>
@@ -12021,6 +12043,7 @@ function showIlls(){
   const menu=dialog.querySelector('.guide-list');
   if(same){menu.scrollTop=top;menu.scrollLeft=left;}
   menu.querySelector('[aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'});
+  returnRead(dialog.querySelector('.guide-card'),mark);
 }
 function showWords(){
   const [,list]=wordGuide[wordTab]||wordGuide[wordTab=0];
@@ -12177,8 +12200,6 @@ setInterval(catAct,11000);
 
 // 画面铺在最底下，点不到，所以在猫的位置上盖一个透明按钮。
 function placeCat(room=[...document.querySelectorAll('.room')].find(r=>r.offsetWidth)){
-  // 手机竖屏有猫时，画面往窗台那边挪（样子在 phone.css）。
-  document.body.classList.toggle('with-cat',!!state.cat);
   // 晚上手机上的办公室能左右拖，按钮放进那一层里跟着走。
   const home=(mobile()&&room?.closest('.room-pan>.set'))||room?.closest('#stage')||room?.parentElement,cat=room?.querySelector('.cat');
   if(!home)return;
@@ -12192,6 +12213,23 @@ function placeCat(room=[...document.querySelectorAll('.room')].find(r=>r.offsetW
   Object.assign(spot.style,{left:art.left-box.left+6*u+'px',top:art.top-box.top+477*h+'px',width:138*u+'px',height:96*h+'px'});
 }
 addEventListener('resize',()=>placeCat());
+
+// 手机竖屏看不到窗台，左上角放一个按钮，点一下镜头移到窗边，再点回到诊室。晚上的办公室也有。
+let atWindow=false;
+const peekFace=()=>`<svg viewBox="0 0 30 26" shape-rendering="crispEdges" aria-hidden="true"><path fill="#5b3220" d="M0 0h30v26H0z"/><path fill="#a55f35" d="M1 1h28v24H1z"/><path fill="#8fd0ee" d="M4 4h10v16H4zM16 4h10v16H16z"/><path fill="#f3fbff" d="M6 8h6v2H6zM18 6h5v2h-5z"/><path fill="#6fae5c" d="M4 16h10v4H4zM16 15h10v5H16z"/><path fill="#d99a5b" d="M1 22h28v3H1z"/></svg>${state.cat?catPic(state.cat.kind):''}`;
+function drawPeek(){
+  const el=$('peek');if(!el)return;
+  document.body.classList.toggle('at-window',atWindow);
+  const face=atWindow?'‹ 回到诊室':peekFace();if(el.dataset.face!==face){el.dataset.face=face;el.innerHTML=face;}
+  el.setAttribute('aria-label',atWindow?'回到诊室':state.cat?'看窗外和'+state.cat.name:'看窗外');
+}
+function peek(){
+  const pan=stageOpen()&&stage.querySelector('.room-pan');
+  if(pan){pan.scrollTo({left:pan.scrollLeft>40?0:pan.scrollWidth*.63-pan.clientWidth/2,behavior:still()?'auto':'smooth'});return play('soft');}
+  atWindow=!atWindow;drawPeek();play('soft');setTimeout(()=>placeCat(),still()?0:620);
+}
+// 在窗边点了别的事，先回到诊室。
+const leaveWindow=op=>{if(atWindow&&op!=='pet'&&op!=='peek'){atWindow=false;drawPeek();setTimeout(()=>placeCat(),620);}};
 
 let petted=0,pets=0;
 function pet(){
@@ -12239,6 +12277,7 @@ function nameCat(fresh){
 function catRoute(op,id){
   switch(op){
     case 'pet':pet();break;
+    case 'peek':peek();break;
     case 'nest':
       if(closed()&&!practiceSave&&!state.nest&&state.cash>=nestCost)panel(icon('heart')+'窗边猫窝',`<p>在窗台上铺一个软垫，就可以买或领养一只小猫。以后每天的猫粮 ¥${catFood}，在晚上结算时扣。</p>${payNote(nestCost)}`,'fund',btn('getNest','确认支付 ¥'+nestCost,'primary'),'office:2');break;
     case 'getNest':
@@ -12544,15 +12583,15 @@ function officeScene(tab,body=''){
     const set=stage.classList.contains('settle')&&stage.querySelector('.set');
     if(set){stageRun++;if(dialog.open)dialog.close();stage.onclick=null;[...stage.children].forEach(el=>el!==set&&el.remove());set.insertAdjacentHTML('afterend','<div class="desk-ui"></div>');stage.className='after-hours';}
     else openStage('after-hours',setHtml+'<div class="desk-ui"></div>');
-    // 手机上靠这一层左右拖动，一开始停在书桌和柜子之间，养了猫就停在窗边。
+    // 手机上靠这一层左右拖动，一开始停在书桌和柜子之间。
     const room=stage.querySelector('.set'),pan=document.createElement('div');pan.className='room-pan';room.before(pan);pan.append(room);
-    pan.scrollLeft=state.cat?0:pan.scrollWidth*.63-pan.clientWidth/2;
+    pan.scrollLeft=pan.scrollWidth*.63-pan.clientWidth/2;
   }else if(dialog.open)dialog.close();
   drawRoom(stage.querySelector('.room'),1260,{calendar:true});
   if(tab==null)delete stage.dataset.tab;else stage.dataset.tab=tab;
   const ui=stage.querySelector('.desk-ui');
   const spots=tab==null?`<div class="spots"><div class="spot-frame">${desks.map(([name,img],i)=>btn('office:'+i,`${i===3?`<img src="${pixels.ledger[0]}" alt="" decoding="sync">`:''}<span>${icon(img)}${name}</span>`,'spot spot'+i+deskDue(i))).join('')}</div></div>`:'';
-  ui.innerHTML=`<header class="desk-bar"><b>${dateOf().short}</b><span>资金 <b>¥${state.cash}</b></span><span>声望 <b>${state.points}</b></span><div class="access">${bookButton()+btn('settings',icon('gear'),'settings-btn','设置')}</div></header>${spots}
+  ui.innerHTML=`<header class="desk-bar"><b>${dateOf().short}</b><span>资金 <b>¥${state.cash}</b></span><span>声望 <b>${state.points}</b></span><div class="access">${bookButton()+btn('settings',icon('gear'),'settings-btn','设置')}</div></header>${spots}${tab==null?`<button type="button" class="peek" data-do="peek" aria-label="看窗外">${peekFace()}</button>`:''}
     ${tab==null?'':`<section class="page page${tab}" data-page="${tab}"><nav aria-label="诊所事务">${desks.map(([name,img],i)=>btn('office:'+i,icon(img)+`<span>${name}</span>`,(i===tab?'current':'')+deskDue(i))).join('')}</nav>
       <div class="page-head"><h2>${desks[tab][0]}</h2>${btn('career','‹ 放回原处','text-btn')}</div><div class="page-body">${body}</div></section>`}`;
 }
@@ -13467,7 +13506,7 @@ function renderSpeech(){
     return btn(i===3?'act:3':'menu:'+key,icon(key)+`<span>${['问诊','体格检查','辅助检查','既往病历'][i]}</span>${done?'<em>✓</em>':''}`,menu===key?'active':'',i===3?'查阅既往病历':'');
   }).join('');
   document.querySelectorAll('.hinted').forEach(el=>el.classList.remove('hinted'));
-  $('coach').innerHTML=guidance();
+  $('coach').innerHTML=guidance();drawPeek();
 }
 const faceArt=(p,outfit=0)=>peopleArt[Math.floor(p/4)][outfit]||peopleArt[Math.floor(p/4)][0];
 const faceStyle=(p,outfit)=>`background-image:url('${faceArt(p,outfit)}');background-position:${['0% 0%','100% 0%','0% 100%','100% 100%'][p%4]}`;
@@ -13764,6 +13803,29 @@ function scrollers(){
   else if(!stageOpen())add($('clipboard'),'.side-dsm','c'+number()+'-'+(sideRow||''));
   return list;
 }
+// 手机上换一个病名时，正文停在同一小节，方便比对。那一小节没有时，停到后面最近的一节。
+const headsOf=el=>[...el.querySelectorAll('h4,:scope>b')].map(h=>({name:h.firstChild.textContent.replace(/（.*/,''),at:h.getBoundingClientRect().top-el.getBoundingClientRect().top+el.scrollTop}));
+// 诊断条件上面那块结论贴着顶不动，要让出它的高度。
+const stuckTop=el=>el.querySelector('.dsm-verdict')?.offsetHeight||0;
+const boxOf=el=>el.id||el.className||el.tagName;
+let readAt=null;
+function markRead(el){
+  if(!mobile()||!el?.clientHeight)return null;
+  const top=el.scrollTop,line=top+stuckTop(el),heads=headsOf(el);
+  // 上次对齐后没再滚过，就沿用原来那一节，不会因为到底了越换越偏。
+  if(readAt?.box===boxOf(el)&&Math.abs(readAt.top-top)<2)return readAt.mark;
+  if(top<4||!heads.length)return null;
+  let i=heads.filter(h=>h.at<=line+14).length-1;
+  if(top+el.clientHeight>=el.scrollHeight-3)i=heads.length-1;
+  return {rest:heads.slice(Math.max(0,i)).map(h=>h.name),off:i<0?0:Math.max(0,line-heads[i].at)};
+}
+function returnRead(el,mark){
+  readAt=null;if(!mobile()||!el)return;
+  const heads=mark?headsOf(el):[],name=mark?.rest.find(n=>heads.some(h=>h.name===n)),i=heads.findIndex(h=>h.name===name);
+  if(i>=0){const end=(heads[i+1]?.at??el.scrollHeight)-heads[i].at;el.scrollTop=heads[i].at-6-stuckTop(el)+(name===mark.rest[0]&&mark.off<end-30?mark.off:0);}
+  else el.scrollTop=0;
+  if(mark)readAt={box:boxOf(el),top:el.scrollTop,mark};
+}
 const keepSpots=()=>scrollers().forEach(([key,el])=>spots.set(key,el.scrollTop));
 const backOps=/^(queue|office|settings|archive|returnBook|book|journal)\b/;
 function returnSpots(cmd,wasOpen){
@@ -13775,7 +13837,7 @@ function returnSpots(cmd,wasOpen){
 // 每次操作前留一份进度。中途出错就退回去重新画，按钮不会卡住。
 function attempt(cmd){
   const before=JSON.stringify(state);
-  const wasOpen=dialog.open;keepSpots();
+  const wasOpen=dialog.open;keepSpots();leaveWindow(cmd.split(':')[0]);
   try{route(cmd);returnSpots(cmd,wasOpen);}catch(e){
     console.error(e);
     state=JSON.parse(before);actorId=-1;bench=null;
@@ -13820,7 +13882,7 @@ document.addEventListener('touchmove',e=>{
 $('encounter').addEventListener('click',e=>{if(chartUp&&mobile()&&!e.target.closest('[data-do]'))attempt('sheet');});
 // 手机上分类排成一条，重画后把选中的那个滑到看得见的位置。
 // 右边还有内容时，总让下一个露出一部分：停在开头就微调间距，停在中间就多滑一点。
-const rails='.range-tabs,#filters,#dxtabs,.ask-tabs,.folk-list';
+const rails='.range-tabs,.dsm>nav,#filters,#dxtabs,.ask-tabs,.folk-list';
 const railMore=row=>row.classList.toggle('has-next',row.scrollWidth-row.clientWidth-row.scrollLeft>3);
 function fitRail(row){
   row.style.columnGap='';

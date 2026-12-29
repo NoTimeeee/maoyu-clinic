@@ -245,8 +245,8 @@ function procedureRoute(op,id){
     case 'timeSpan':if(state.phase==='visit'){state.visit.span=state.visit.span===n?undefined:n;save();dxForm();}break;
     case 'dsm':if(id!==undefined){dsmTab=n;dsmPick=0;}else if(!dialog.classList.contains('book-modal'))bookFrom='';showDsm();break;
     case 'side':if(canSide()){if(sideLast!==number()){sideLast=number();sideRow=null;}sideFor=id==='dsm'?number():0;reportKey=null;renderChart();}break;
-    case 'sideList':if(sideOpen()){sideRow=null;renderChart();}break;
-    case 'sidePick':if(sideOpen()){sideRow=id.split('-').map(Number);renderChart();sideTop();}break;
+    case 'sideList':if(sideOpen()){sideMark=markRead($('clipboard').querySelector('.side-dsm'));sideMarkFor=number();sideRow=null;renderChart();}break;
+    case 'sidePick':if(sideOpen()){sideRow=id.split('-').map(Number);renderChart();sideTop();returnRead($('clipboard').querySelector('.side-dsm'),sideMarkFor===number()?sideMark:null);}break;
     case 'sideFacts':if(sideOpen()){sideFactsOn=!sideFactsOn;renderChart();}break;
     case 'dsmTick':tickDsm(n);break;
     case 'ills':showIlls();break;

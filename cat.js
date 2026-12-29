@@ -48,8 +48,6 @@ setInterval(catAct,11000);
 
 // 画面铺在最底下，点不到，所以在猫的位置上盖一个透明按钮。
 function placeCat(room=[...document.querySelectorAll('.room')].find(r=>r.offsetWidth)){
-  // 手机竖屏有猫时，画面往窗台那边挪（样子在 phone.css）。
-  document.body.classList.toggle('with-cat',!!state.cat);
   // 晚上手机上的办公室能左右拖，按钮放进那一层里跟着走。
   const home=(mobile()&&room?.closest('.room-pan>.set'))||room?.closest('#stage')||room?.parentElement,cat=room?.querySelector('.cat');
   if(!home)return;
@@ -63,6 +61,23 @@ function placeCat(room=[...document.querySelectorAll('.room')].find(r=>r.offsetW
   Object.assign(spot.style,{left:art.left-box.left+6*u+'px',top:art.top-box.top+477*h+'px',width:138*u+'px',height:96*h+'px'});
 }
 addEventListener('resize',()=>placeCat());
+
+// 手机竖屏看不到窗台，左上角放一个按钮，点一下镜头移到窗边，再点回到诊室。晚上的办公室也有。
+let atWindow=false;
+const peekFace=()=>`<svg viewBox="0 0 30 26" shape-rendering="crispEdges" aria-hidden="true"><path fill="#5b3220" d="M0 0h30v26H0z"/><path fill="#a55f35" d="M1 1h28v24H1z"/><path fill="#8fd0ee" d="M4 4h10v16H4zM16 4h10v16H16z"/><path fill="#f3fbff" d="M6 8h6v2H6zM18 6h5v2h-5z"/><path fill="#6fae5c" d="M4 16h10v4H4zM16 15h10v5H16z"/><path fill="#d99a5b" d="M1 22h28v3H1z"/></svg>${state.cat?catPic(state.cat.kind):''}`;
+function drawPeek(){
+  const el=$('peek');if(!el)return;
+  document.body.classList.toggle('at-window',atWindow);
+  const face=atWindow?'‹ 回到诊室':peekFace();if(el.dataset.face!==face){el.dataset.face=face;el.innerHTML=face;}
+  el.setAttribute('aria-label',atWindow?'回到诊室':state.cat?'看窗外和'+state.cat.name:'看窗外');
+}
+function peek(){
+  const pan=stageOpen()&&stage.querySelector('.room-pan');
+  if(pan){pan.scrollTo({left:pan.scrollLeft>40?0:pan.scrollWidth*.63-pan.clientWidth/2,behavior:still()?'auto':'smooth'});return play('soft');}
+  atWindow=!atWindow;drawPeek();play('soft');setTimeout(()=>placeCat(),still()?0:620);
+}
+// 在窗边点了别的事，先回到诊室。
+const leaveWindow=op=>{if(atWindow&&op!=='pet'&&op!=='peek'){atWindow=false;drawPeek();setTimeout(()=>placeCat(),620);}};
 
 let petted=0,pets=0;
 function pet(){
@@ -110,6 +125,7 @@ function nameCat(fresh){
 function catRoute(op,id){
   switch(op){
     case 'pet':pet();break;
+    case 'peek':peek();break;
     case 'nest':
       if(closed()&&!practiceSave&&!state.nest&&state.cash>=nestCost)panel(icon('heart')+'窗边猫窝',`<p>在窗台上铺一个软垫，就可以买或领养一只小猫。以后每天的猫粮 ¥${catFood}，在晚上结算时扣。</p>${payNote(nestCost)}`,'fund',btn('getNest','确认支付 ¥'+nestCost,'primary'),'office:2');break;
     case 'getNest':

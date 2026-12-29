@@ -363,13 +363,13 @@ function setupDiagnoses(v){
   field.value=view.query;
   sections.innerHTML=groups.map(i=>`<button type="button" data-group="${i}" aria-controls="dxlist">${dxMenu[i][0]}</button>`).join('');
   function update(){
-    const detail=$('dxdetail'),{group,sub,query}=view;
+    const detail=$('dxdetail'),{group,sub,query}=view,mark=markRead(detail);
     detail.innerHTML=v.label?dxDescription(v.label):'<p class="dx-blank">选一个病名，这里会显示典型表现、鉴别要点和治疗。</p>';
     guidePlan();
     const items=(query?resultsFor(query):dxMenu[group][1][sub][1]).filter(availableDx);
     for(const button of sections.children)button.setAttribute('aria-pressed',String(!query&&+button.dataset.group===group));
     tabs.innerHTML=query?`<span role="status">搜索结果 ${items.length} 项</span>`:subsOf(group).map(([i,name])=>`<button type="button" data-sub="${i}" aria-controls="dxlist" aria-pressed="${i===sub}">${name}</button>`).join('');
-    detail.scrollTop=0;dialog.querySelector('[data-do="lockDx"]').disabled=!v.label;
+    detail.scrollTop=0;returnRead(detail,mark);dialog.querySelector('[data-do="lockDx"]').disabled=!v.label;
     list.innerHTML=items.map(name=>{
       const chosen=v.label===name;
       return `<button type="button" data-dx="${diagnoses.indexOf(name)}" aria-pressed="${chosen}">${name}${chosen?'<b>✓</b>':''}</button>`;

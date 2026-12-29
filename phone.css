@@ -47,12 +47,21 @@
  #encounter{position:absolute;inset:0 0 var(--dock);width:auto;height:auto;margin:0 auto;max-width:44rem;padding:0 var(--side) .75rem}
  #actor{bottom:calc(var(--tools) + var(--gap) + var(--dialog) - .5rem)}
  .person{height:96%}
- /* 养了猫：看诊画面对准窗台，患者往右让一点 */
- .with-cat #game .room{background-position-x:0}
- .with-cat #game .room svg{left:0;transform:none}
- .with-cat #actor{left:9%;right:-9%}
- .with-cat #actor .with-kid{scale:.86;transform-origin:92% 100%}
- .with-cat #actor .with-kid>.sprite{translate:-8% 0}
+ /* 看窗外：平时对着患者，点左上角的按钮，镜头移到窗边 */
+ .peek{display:block;position:absolute;left:var(--side);top:.6rem;z-index:4;width:3.7rem;height:3.2rem;min-height:0;padding:0;border:.18rem solid #fff3c4;border-radius:.4rem;background:#a55f35;box-shadow:0 0 0 .16rem var(--ink),0 .3rem #0b112288;overflow:hidden}
+ .peek svg{position:absolute;inset:0;width:100%;height:100%}
+ .peek .cat-pic{position:absolute;left:.15rem;bottom:.1rem;width:3.1rem;height:2.15rem}
+ .desk-ui>.peek{top:calc(4.7rem + var(--safe-top))}
+ main:has(.restore-coach) #peek{top:3.9rem}
+ main:has(#coach .coaching) #peek,.entering #peek{display:none}
+ .at-window #peek{width:auto;padding:0 .9rem;background:#fff6df;color:#2b3950;font-size:1.1rem;font-weight:900}
+ #game .room{transition:background-position .55s ease-in-out}
+ #game .room svg{transition:left .55s ease-in-out,transform .55s ease-in-out}
+ .still #game :is(.room,.room svg){transition:none}
+ .at-window #game .room{background-position-x:0}
+ .at-window #game .room svg{left:0;transform:none}
+ :is(#actor,#conversation,#tools){transition:opacity .3s,visibility .3s}
+ .at-window :is(#actor,#conversation,#tools,#coach){opacity:0;visibility:hidden}
  #words{font-size:1.14rem;line-height:1.55}
  .speech{padding:1.3rem 1.1rem .6rem}
  .coaching .term{display:inline;margin:0;font-size:inherit}
@@ -139,7 +148,7 @@
 
  /* 一排能左右滑的分类，不再折成好几行 */
  :is(.range-tabs,#filters,#dxtabs){flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin-inline:-1rem;padding-inline:1rem}
- :is(.range-tabs,#filters,#dxtabs,.ask-tabs).has-next{-webkit-mask:linear-gradient(90deg,#000 calc(100% - 1.6rem),#0005);mask:linear-gradient(90deg,#000 calc(100% - 1.6rem),#0005)}
+ :is(.range-tabs,#filters,#dxtabs,.ask-tabs,.dsm>nav).has-next{-webkit-mask:linear-gradient(90deg,#000 calc(100% - 1.6rem),#0005);mask:linear-gradient(90deg,#000 calc(100% - 1.6rem),#0005)}
  :is(.range-tabs,#filters,#dxtabs,.ask-tabs,.guide-list)::-webkit-scrollbar{display:none}
  :is(.range-tabs,#filters,#dxtabs)>button{flex:none;white-space:nowrap}
  .range-tabs button{min-height:2.8rem;padding:.4rem .8rem!important;font-size:1.02rem}
@@ -163,7 +172,15 @@
  .guide-card{overscroll-behavior:contain}
  .guide-card p{font-size:1.06rem}
  .word-book{overflow:auto;flex:1;min-height:0;overscroll-behavior:contain}
- .ranges,.dsm{overflow:auto;flex:1;min-height:0;overscroll-behavior:contain}
+ .ranges{overflow:auto;flex:1;min-height:0;overscroll-behavior:contain}
+ /* 精神诊断：条目排成一条可以左右滑，正文自己滚，换条目时不用先滑回顶上 */
+ .dsm,.dsm.with-facts{display:flex;flex-direction:column;flex:1;min-height:0;gap:.5rem;overflow:hidden}
+ .dsm>nav{flex:none;order:0;display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-1rem;padding-inline:1rem}
+ .dsm>nav::-webkit-scrollbar{display:none}
+ .dsm>nav button{flex:none;min-height:2.7rem;white-space:nowrap}
+ .dsm article{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+ .dsm>.dsm-facts{flex:none;max-height:7.5rem}
+ .dsm>.dsm-facts:has(.locked){padding:.4rem .6rem}.dsm>.dsm-facts .locked{display:flex;flex-wrap:wrap;justify-content:center;padding:0}
 
  /* 诊断：左边大类，右边病名，说明固定在下面 */
  dialog.diagnosis:not(.plan-step) .inner{display:flex;flex-direction:column;overflow:hidden;padding-bottom:.5rem}

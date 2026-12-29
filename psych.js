@@ -479,14 +479,15 @@ function showDsm(){
   if(!dsmGuide[dsmTab]||!dsmTabOpen(dsmTab))dsmTab=0;
   const list=dsmGuide[dsmTab][2];
   if(!list[dsmPick]||!dsmOpen(dsmTab,dsmPick))dsmPick=list.findIndex((_,j)=>dsmOpen(dsmTab,j));
-  const row=list[dsmPick];
+  const row=list[dsmPick],mark=markRead(dialog.querySelector('.dsm article'));
   panel(icon('book')+'手册',`${bookTabs(2)}<nav class="range-tabs" aria-label="诊断分类">${dsmGuide.map(([n],i)=>!dsmTabOpen(i)?'':`<button type="button" data-do="dsm:${i}" aria-pressed="${i===dsmTab}">${n}</button>`).join('')}</nav>
    <div class="dsm ${state.phase==='visit'?'with-facts':''}"><nav aria-label="条目">${list.map(([n],i)=>!dsmOpen(dsmTab,i)?'':`<button type="button" data-do="dsmItem:${i}" aria-pressed="${i===dsmPick}">${n}</button>`).join('')}</nav>
    <article>${dsmBody(row)}</article>${dsmFacts()}</div>`,'book-modal dsm-book','<small>来源：DSM-5</small>',bookFrom||'close');
+  returnRead(dialog.querySelector('.dsm article'),mark);
 }
 
 // 接诊时病历夹可以翻到「诊断条件」：先是目录，点开条目后逐条勾选，左边照常问诊。换一位患者就翻回病历。
-let sideFor=0,sideLast=0,sideRow=null,sideFactsOn=false;
+let sideFor=0,sideLast=0,sideRow=null,sideFactsOn=false,sideMark=null,sideMarkFor=0;
 const canSide=()=>state.phase==='visit'&&known(2)&&dsmGuide.some((_,i)=>i&&dsmTabOpen(i));
 const sideOpen=()=>canSide()&&sideFor===number();
 const sideTop=()=>{const el=$('clipboard').querySelector('.side-dsm');if(el)el.scrollTop=0;};

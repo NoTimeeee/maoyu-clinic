@@ -73,10 +73,12 @@ const guideRows=tab=>tab===3?Object.keys(scaleGuide).filter(id=>known(2)&&availa
 function showLabGuide(){
   if(!guideRows(guideTab).length)guideTab=0;
   const rows=guideRows(guideTab),one=rows.find(r=>r[0]===guidePick)||rows[0],[id,name,[use,when,read],kind]=one;
+  const mark=markRead(dialog.querySelector('.lab-guide:not([data-tab^=ill]) .guide-card'));
   const top=dialog.querySelector('.guide-list')?.scrollTop||0,same=dialog.querySelector('.lab-guide')?.dataset.tab===String(guideTab);
   panel(icon('book')+'手册',`${bookTabs(3)}<nav class="range-tabs" aria-label="检查分类">${labTabs.map(([n,img],i)=>guideRows(i).length?`<button type="button" data-do="guideTab:${i}" aria-pressed="${i===guideTab}">${icon(img)}${n}</button>`:'').join('')}</nav>
     <div class="lab-guide" data-tab="${guideTab}"><div class="guide-list">${rows.map(r=>`<button type="button" data-do="guidePick:${r[0]}" aria-pressed="${r[0]===id}">${r[1]}</button>`).join('')}</div>
     <article class="guide-card"><h3>${name}</h3>${kind?`<small>${kind}</small>`:''}<h4>检查目的</h4><p>${use}</p><h4>适应证</h4><p>${when}</p><h4>结果判读</h4><p>${read}</p>${guideFrom[id]?`<p class="guide-from">${link(guideFrom[id][1],guideFrom[id][0])}</p>`:''}</article></div>`,
     'book-modal range-book',`<small>仅供游戏学习，真实情况请咨询医生。</small>`,bookFrom||'close');
   if(same)dialog.querySelector('.guide-list').scrollTop=top;
+  returnRead(dialog.querySelector('.guide-card'),mark);
 }

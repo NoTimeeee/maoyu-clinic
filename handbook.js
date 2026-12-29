@@ -9,7 +9,7 @@ function showIlls(){
   if(!illGroups[illTab]||!illTabOpen(illTab))illTab=Math.max(0,illGroups.findIndex((_,i)=>illTabOpen(i)));
   const list=illGroups[illTab][1];
   if(!list[illPick]||!illOpen(illTab,illPick))illPick=Math.max(0,list.findIndex((_,j)=>illOpen(illTab,j)));
-  const name=list[illPick];
+  const name=list[illPick],mark=markRead(dialog.querySelector('.lab-guide[data-tab^=ill] .guide-card'));
   const top=dialog.querySelector('.guide-list')?.scrollTop||0,left=dialog.querySelector('.guide-list')?.scrollLeft||0,same=dialog.querySelector('.lab-guide')?.dataset.tab==='ill'+illTab;
   panel(icon('book')+'手册',`${bookTabs(4)}<nav class="range-tabs" aria-label="病症分类">${illGroups.map(([n],i)=>!illTabOpen(i)?'':`<button type="button" data-do="illTab:${i}" aria-pressed="${i===illTab}">${n}</button>`).join('')}</nav>
     <div class="lab-guide" data-tab="ill${illTab}"><div class="guide-list">${list.map((n,i)=>!illOpen(illTab,i)?'':`<button type="button" data-do="illPick:${i}" aria-pressed="${i===illPick}">${illName(n)}</button>`).join('')}</div>
@@ -18,6 +18,7 @@ function showIlls(){
   const menu=dialog.querySelector('.guide-list');
   if(same){menu.scrollTop=top;menu.scrollLeft=left;}
   menu.querySelector('[aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'});
+  returnRead(dialog.querySelector('.guide-card'),mark);
 }
 function showWords(){
   const [,list]=wordGuide[wordTab]||wordGuide[wordTab=0];

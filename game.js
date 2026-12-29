@@ -184,7 +184,7 @@ function renderSpeech(){
     return btn(i===3?'act:3':'menu:'+key,icon(key)+`<span>${['问诊','体格检查','辅助检查','既往病历'][i]}</span>${done?'<em>✓</em>':''}`,menu===key?'active':'',i===3?'查阅既往病历':'');
   }).join('');
   document.querySelectorAll('.hinted').forEach(el=>el.classList.remove('hinted'));
-  $('coach').innerHTML=guidance();
+  $('coach').innerHTML=guidance();drawPeek();
 }
 const faceArt=(p,outfit=0)=>peopleArt[Math.floor(p/4)][outfit]||peopleArt[Math.floor(p/4)][0];
 const faceStyle=(p,outfit)=>`background-image:url('${faceArt(p,outfit)}');background-position:${['0% 0%','100% 0%','0% 100%','100% 100%'][p%4]}`;
@@ -481,6 +481,29 @@ function scrollers(){
   else if(!stageOpen())add($('clipboard'),'.side-dsm','c'+number()+'-'+(sideRow||''));
   return list;
 }
+// 手机上换一个病名时，正文停在同一小节，方便比对。那一小节没有时，停到后面最近的一节。
+const headsOf=el=>[...el.querySelectorAll('h4,:scope>b')].map(h=>({name:h.firstChild.textContent.replace(/（.*/,''),at:h.getBoundingClientRect().top-el.getBoundingClientRect().top+el.scrollTop}));
+// 诊断条件上面那块结论贴着顶不动，要让出它的高度。
+const stuckTop=el=>el.querySelector('.dsm-verdict')?.offsetHeight||0;
+const boxOf=el=>el.id||el.className||el.tagName;
+let readAt=null;
+function markRead(el){
+  if(!mobile()||!el?.clientHeight)return null;
+  const top=el.scrollTop,line=top+stuckTop(el),heads=headsOf(el);
+  // 上次对齐后没再滚过，就沿用原来那一节，不会因为到底了越换越偏。
+  if(readAt?.box===boxOf(el)&&Math.abs(readAt.top-top)<2)return readAt.mark;
+  if(top<4||!heads.length)return null;
+  let i=heads.filter(h=>h.at<=line+14).length-1;
+  if(top+el.clientHeight>=el.scrollHeight-3)i=heads.length-1;
+  return {rest:heads.slice(Math.max(0,i)).map(h=>h.name),off:i<0?0:Math.max(0,line-heads[i].at)};
+}
+function returnRead(el,mark){
+  readAt=null;if(!mobile()||!el)return;
+  const heads=mark?headsOf(el):[],name=mark?.rest.find(n=>heads.some(h=>h.name===n)),i=heads.findIndex(h=>h.name===name);
+  if(i>=0){const end=(heads[i+1]?.at??el.scrollHeight)-heads[i].at;el.scrollTop=heads[i].at-6-stuckTop(el)+(name===mark.rest[0]&&mark.off<end-30?mark.off:0);}
+  else el.scrollTop=0;
+  if(mark)readAt={box:boxOf(el),top:el.scrollTop,mark};
+}
 const keepSpots=()=>scrollers().forEach(([key,el])=>spots.set(key,el.scrollTop));
 const backOps=/^(queue|office|settings|archive|returnBook|book|journal)\b/;
 function returnSpots(cmd,wasOpen){
@@ -492,7 +515,7 @@ function returnSpots(cmd,wasOpen){
 // 每次操作前留一份进度。中途出错就退回去重新画，按钮不会卡住。
 function attempt(cmd){
   const before=JSON.stringify(state);
-  const wasOpen=dialog.open;keepSpots();
+  const wasOpen=dialog.open;keepSpots();leaveWindow(cmd.split(':')[0]);
   try{route(cmd);returnSpots(cmd,wasOpen);}catch(e){
     console.error(e);
     state=JSON.parse(before);actorId=-1;bench=null;
@@ -537,7 +560,7 @@ document.addEventListener('touchmove',e=>{
 $('encounter').addEventListener('click',e=>{if(chartUp&&mobile()&&!e.target.closest('[data-do]'))attempt('sheet');});
 // 手机上分类排成一条，重画后把选中的那个滑到看得见的位置。
 // 右边还有内容时，总让下一个露出一部分：停在开头就微调间距，停在中间就多滑一点。
-const rails='.range-tabs,#filters,#dxtabs,.ask-tabs,.folk-list';
+const rails='.range-tabs,.dsm>nav,#filters,#dxtabs,.ask-tabs,.folk-list';
 const railMore=row=>row.classList.toggle('has-next',row.scrollWidth-row.clientWidth-row.scrollLeft>3);
 function fitRail(row){
   row.style.columnGap='';
