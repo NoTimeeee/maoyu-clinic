@@ -5,6 +5,7 @@
 @media(any-pointer:coarse){
  *{touch-action:manipulation}
  html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+ html,body{overscroll-behavior:none}
  body,dialog{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
  input,select,textarea{-webkit-user-select:auto;user-select:auto}
 }

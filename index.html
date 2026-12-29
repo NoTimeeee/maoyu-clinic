@@ -1755,6 +1755,7 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
 @media(any-pointer:coarse){
  *{touch-action:manipulation}
  html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+ html,body{overscroll-behavior:none}
  body,dialog{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
  input,select,textarea{-webkit-user-select:auto;user-select:auto}
 }
@@ -13751,6 +13752,26 @@ if(window.visualViewport){
   document.addEventListener('click',e=>{if(document.body.classList.contains('typing')&&e.target.closest('dialog button'))document.activeElement.blur();},true);
   for(const e of ['focusin','focusout'])document.addEventListener(e,()=>setTimeout(fitKeyboard));
 }
+// 触屏上拖动时画面固定不动，只有本身能滚的内容（病历、手册、弹窗）跟着手指走，滚到头也不带动整页。
+// 键盘弹出或双指放大后要能挪动画面，不拦。
+let dragFrom=null;
+function canDrag(el,dx,dy){
+  const down=Math.abs(dy)>=Math.abs(dx),move=down?dy:dx;
+  for(;el&&el!==document.body&&el!==document.documentElement;el=el.parentElement){
+    const room=down?el.scrollHeight-el.clientHeight:el.scrollWidth-el.clientWidth;if(room<2)continue;
+    const css=getComputedStyle(el);if(!/auto|scroll/.test(down?css.overflowY:css.overflowX))continue;
+    const at=down?el.scrollTop:el.scrollLeft;
+    if(move>0?at>0:at<room-1)return true;
+  }
+  const root=document.documentElement;
+  return down&&!dialog.open&&root.scrollHeight>innerHeight+1&&getComputedStyle(root).overflowY!=='hidden';
+}
+document.addEventListener('touchstart',e=>{const t=e.touches[0];dragFrom=e.touches.length===1?[t.clientX,t.clientY]:null;},{passive:true});
+document.addEventListener('touchmove',e=>{
+  const v=window.visualViewport;
+  if(!dragFrom||e.touches.length>1||!e.cancelable||e.target.closest?.('input[type=range]')||v&&(v.scale>1.01||innerHeight-v.height>120))return;
+  const t=e.touches[0];if(!canDrag(e.target,t.clientX-dragFrom[0],t.clientY-dragFrom[1]))e.preventDefault();
+},{passive:false});
 // 病历升起来时，点上面露出的诊室就收回去。
 $('encounter').addEventListener('click',e=>{if(chartUp&&mobile()&&!e.target.closest('[data-do]'))attempt('sheet');});
 // 手机上分类排成一条，重画后把选中的那个滑到看得见的位置。
