@@ -1798,6 +1798,12 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
  #encounter{position:absolute;inset:0 0 var(--dock);width:auto;height:auto;margin:0 auto;max-width:44rem;padding:0 var(--side) .75rem}
  #actor{bottom:calc(var(--tools) + var(--gap) + var(--dialog) - .5rem)}
  .person{height:96%}
+ /* 养了猫：看诊画面对准窗台，患者往右让一点 */
+ .with-cat #game .room{background-position-x:0}
+ .with-cat #game .room svg{left:0;transform:none}
+ .with-cat #actor{left:9%;right:-9%}
+ .with-cat #actor .with-kid{scale:.86;transform-origin:92% 100%}
+ .with-cat #actor .with-kid>.sprite{translate:-8% 0}
  #words{font-size:1.14rem;line-height:1.55}
  .speech{padding:1.3rem 1.1rem .6rem}
  .coaching .term{display:inline;margin:0;font-size:inherit}
@@ -12171,7 +12177,10 @@ setInterval(catAct,11000);
 
 // 画面铺在最底下，点不到，所以在猫的位置上盖一个透明按钮。
 function placeCat(room=[...document.querySelectorAll('.room')].find(r=>r.offsetWidth)){
-  const home=room?.closest('#stage')||room?.parentElement,cat=room?.querySelector('.cat');
+  // 手机竖屏有猫时，画面往窗台那边挪（样子在 phone.css）。
+  document.body.classList.toggle('with-cat',!!state.cat);
+  // 晚上手机上的办公室能左右拖，按钮放进那一层里跟着走。
+  const home=(mobile()&&room?.closest('.room-pan>.set'))||room?.closest('#stage')||room?.parentElement,cat=room?.querySelector('.cat');
   if(!home)return;
   let spot=home.querySelector('#catSpot');
   if(!cat)return spot?.remove();
@@ -12535,9 +12544,9 @@ function officeScene(tab,body=''){
     const set=stage.classList.contains('settle')&&stage.querySelector('.set');
     if(set){stageRun++;if(dialog.open)dialog.close();stage.onclick=null;[...stage.children].forEach(el=>el!==set&&el.remove());set.insertAdjacentHTML('afterend','<div class="desk-ui"></div>');stage.className='after-hours';}
     else openStage('after-hours',setHtml+'<div class="desk-ui"></div>');
-    // 手机上靠这一层左右拖动，一开始停在书桌和柜子之间。
+    // 手机上靠这一层左右拖动，一开始停在书桌和柜子之间，养了猫就停在窗边。
     const room=stage.querySelector('.set'),pan=document.createElement('div');pan.className='room-pan';room.before(pan);pan.append(room);
-    pan.scrollLeft=pan.scrollWidth*.63-pan.clientWidth/2;
+    pan.scrollLeft=state.cat?0:pan.scrollWidth*.63-pan.clientWidth/2;
   }else if(dialog.open)dialog.close();
   drawRoom(stage.querySelector('.room'),1260,{calendar:true});
   if(tab==null)delete stage.dataset.tab;else stage.dataset.tab=tab;

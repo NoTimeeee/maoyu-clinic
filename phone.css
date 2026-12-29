@@ -47,6 +47,12 @@
  #encounter{position:absolute;inset:0 0 var(--dock);width:auto;height:auto;margin:0 auto;max-width:44rem;padding:0 var(--side) .75rem}
  #actor{bottom:calc(var(--tools) + var(--gap) + var(--dialog) - .5rem)}
  .person{height:96%}
+ /* 养了猫：看诊画面对准窗台，患者往右让一点 */
+ .with-cat #game .room{background-position-x:0}
+ .with-cat #game .room svg{left:0;transform:none}
+ .with-cat #actor{left:9%;right:-9%}
+ .with-cat #actor .with-kid{scale:.86;transform-origin:92% 100%}
+ .with-cat #actor .with-kid>.sprite{translate:-8% 0}
  #words{font-size:1.14rem;line-height:1.55}
  .speech{padding:1.3rem 1.1rem .6rem}
  .coaching .term{display:inline;margin:0;font-size:inherit}

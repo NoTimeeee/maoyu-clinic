@@ -48,7 +48,10 @@ setInterval(catAct,11000);
 
 // 画面铺在最底下，点不到，所以在猫的位置上盖一个透明按钮。
 function placeCat(room=[...document.querySelectorAll('.room')].find(r=>r.offsetWidth)){
-  const home=room?.closest('#stage')||room?.parentElement,cat=room?.querySelector('.cat');
+  // 手机竖屏有猫时，画面往窗台那边挪（样子在 phone.css）。
+  document.body.classList.toggle('with-cat',!!state.cat);
+  // 晚上手机上的办公室能左右拖，按钮放进那一层里跟着走。
+  const home=(mobile()&&room?.closest('.room-pan>.set'))||room?.closest('#stage')||room?.parentElement,cat=room?.querySelector('.cat');
   if(!home)return;
   let spot=home.querySelector('#catSpot');
   if(!cat)return spot?.remove();
