@@ -536,13 +536,37 @@ document.addEventListener('touchmove',e=>{
 // 病历升起来时，点上面露出的诊室就收回去。
 $('encounter').addEventListener('click',e=>{if(chartUp&&mobile()&&!e.target.closest('[data-do]'))attempt('sheet');});
 // 手机上分类排成一条，重画后把选中的那个滑到看得见的位置。
-new MutationObserver(list=>{
-  if(!mobile()||!list.some(m=>m.addedNodes[0]?.nodeType===1))return;
-  document.querySelectorAll('.range-tabs,#filters,#dxtabs,.ask-tabs').forEach(row=>{
-    const on=row.querySelector('[aria-pressed=true],.on');
-    if(on&&row.scrollWidth>row.clientWidth)row.scrollLeft=on.offsetLeft-row.offsetLeft-(row.clientWidth-on.offsetWidth)/2;
-  });
-}).observe(document.body,{childList:true,subtree:true});
+// 右边还有内容时，总让下一个露出一部分：停在开头就微调间距，停在中间就多滑一点。
+const rails='.range-tabs,#filters,#dxtabs,.ask-tabs,.folk-list';
+const railMore=row=>row.classList.toggle('has-next',row.scrollWidth-row.clientWidth-row.scrollLeft>3);
+function fitRail(row){
+  row.style.columnGap='';
+  if(row.scrollWidth>row.clientWidth+1&&row.children.length>1){
+    const items=[...row.children],w=items.map(el=>el.getBoundingClientRect().width),base=parseFloat(getComputedStyle(row).columnGap)||0;
+    const lead=parseFloat(getComputedStyle(row).paddingLeft)||0,view=row.clientWidth-lead;
+    let sum=w[0],best=Infinity;
+    for(let i=1;i<w.length;i++){
+      const gap=Math.max(base,(view-sum-.8*w[i])/i);
+      if(gap<=(view-sum-Math.max(.25*w[i],22))/i)best=Math.min(best,gap);
+      sum+=w[i];
+    }
+    if(best<Infinity)row.style.columnGap=best+'px';
+    const on=row.querySelector('[aria-pressed=true],.on,.current');
+    if(on){
+      const at=el=>el.getBoundingClientRect().left-row.getBoundingClientRect().left+row.scrollLeft;
+      const max=row.scrollWidth-row.clientWidth,want=at(on)-(row.clientWidth-on.offsetWidth)/2;
+      let left=at(on)+on.offsetWidth<row.clientWidth-8?0:Math.min(max,Math.max(0,want));
+      const next=left>0&&left<max&&items.find(el=>at(el)+el.offsetWidth>left+row.clientWidth+1);
+      if(next){const seen=(left+row.clientWidth-at(next))/next.offsetWidth;if(seen<.25||seen>.8)left=Math.min(max,at(next)+next.offsetWidth*.55-row.clientWidth);}
+      row.scrollLeft=left;
+    }
+  }
+  railMore(row);
+}
+const fitRails=()=>{if(mobile())document.querySelectorAll(rails).forEach(row=>row.clientWidth&&fitRail(row));};
+new MutationObserver(list=>{if(list.some(m=>m.addedNodes[0]?.nodeType===1))fitRails();}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('scroll',e=>{if(mobile()&&e.target.matches?.(rails))railMore(e.target);},{capture:true,passive:true});
+addEventListener('resize',fitRails);
 $('cornerGear').innerHTML=icon('gear');$('cornerBook').innerHTML=icon('book');
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-do]');

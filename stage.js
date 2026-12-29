@@ -172,6 +172,9 @@ function officeScene(tab,body=''){
     const set=stage.classList.contains('settle')&&stage.querySelector('.set');
     if(set){stageRun++;if(dialog.open)dialog.close();stage.onclick=null;[...stage.children].forEach(el=>el!==set&&el.remove());set.insertAdjacentHTML('afterend','<div class="desk-ui"></div>');stage.className='after-hours';}
     else openStage('after-hours',setHtml+'<div class="desk-ui"></div>');
+    // 手机上靠这一层左右拖动，一开始停在书桌和柜子之间。
+    const room=stage.querySelector('.set'),pan=document.createElement('div');pan.className='room-pan';room.before(pan);pan.append(room);
+    pan.scrollLeft=pan.scrollWidth*.63-pan.clientWidth/2;
   }else if(dialog.open)dialog.close();
   drawRoom(stage.querySelector('.room'),1260,{calendar:true});
   if(tab==null)delete stage.dataset.tab;else stage.dataset.tab=tab;
