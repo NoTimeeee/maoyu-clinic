@@ -1023,12 +1023,13 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
 /* 右上角的设置：没有自己那颗设置按钮的画面都补上 */
 #cornerGear,#cornerBook{display:none;z-index:30;cursor:pointer}
 #cornerBook{right:5.2rem}
-#stage.settle:not([hidden])~#cornerBook{display:grid}
+#stage:is(.settle,.story):not([hidden])~#cornerBook{display:grid}
+#stage.story~#cornerBook{right:1.4rem;top:5.2rem}
 #stage:not([hidden]):not(.after-hours)~#cornerGear{display:grid}
 .consulting .insert{right:5.2rem}
 @media(max-width:760px),(max-aspect-ratio:9/10){
   #cornerGear{right:.6rem;top:.6rem;padding:.42rem}
-  #cornerBook{right:3.8rem;top:.6rem;padding:.42rem}
+  #cornerBook,#stage.story~#cornerBook{right:3.8rem;top:.6rem;padding:.42rem}
   .chat{top:3.6rem}
   .consulting .insert{top:3.6rem;right:auto}
 }

@@ -623,6 +623,7 @@ document.addEventListener('keydown',e=>{
     const next=stage.querySelector('.dialogue .primary');
     if(next){e.preventDefault();if(!finishTyping())next.click();return;}
   }
+  if(e.key.toLowerCase()==='b'&&$('title').hidden&&!dialog.open&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&stageOpen()&&['story','settle'].some(c=>stage.classList.contains(c)))return attempt('book');
   if(!$('title').hidden||stageOpen()||e.repeat||e.ctrlKey||e.metaKey||e.altKey||dialog.open)return;
   const cmd=({'1':'menu:ask','2':'menu:exam','3':'menu:lab','4':'act:3',d:'diagnose',b:'book',h:'handbook',escape:'cancel'})[e.key.toLowerCase()];
   

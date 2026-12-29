@@ -1636,12 +1636,13 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
 /* 右上角的设置：没有自己那颗设置按钮的画面都补上 */
 #cornerGear,#cornerBook{display:none;z-index:30;cursor:pointer}
 #cornerBook{right:5.2rem}
-#stage.settle:not([hidden])~#cornerBook{display:grid}
+#stage:is(.settle,.story):not([hidden])~#cornerBook{display:grid}
+#stage.story~#cornerBook{right:1.4rem;top:5.2rem}
 #stage:not([hidden]):not(.after-hours)~#cornerGear{display:grid}
 .consulting .insert{right:5.2rem}
 @media(max-width:760px),(max-aspect-ratio:9/10){
   #cornerGear{right:.6rem;top:.6rem;padding:.42rem}
-  #cornerBook{right:3.8rem;top:.6rem;padding:.42rem}
+  #cornerBook,#stage.story~#cornerBook{right:3.8rem;top:.6rem;padding:.42rem}
   .chat{top:3.6rem}
   .consulting .insert{top:3.6rem;right:auto}
 }
@@ -1981,8 +1982,8 @@ dialog.dev-modal{width:62rem;height:min(44rem,90dvh)}
 
  /* 晚上 */
  #stage{height:100dvh;min-height:0}
- #cornerGear,#cornerBook{top:calc(.6rem + var(--safe-top));width:3rem;height:3rem}
- #cornerGear{right:.7rem}#cornerBook{right:4.2rem}
+ #cornerGear,#cornerBook,#stage.story~#cornerBook{top:calc(.6rem + var(--safe-top));width:3rem;height:3rem}
+ #cornerGear{right:.7rem}#cornerBook,#stage.story~#cornerBook{right:4.2rem}
  .bill{left:0;right:0;bottom:0;border-width:.2rem 0 0;border-radius:.9rem .9rem 0 0;box-shadow:none;max-height:calc(100dvh - 13.5rem);padding:1.1rem 1.1rem calc(.8rem + var(--safe-bottom))}
  .bill h3{padding-bottom:.6rem}
  .bill-line,.bill-notes p{font-size:1.02rem}
@@ -5654,7 +5655,7 @@ const rangeRows=i=>indicatorGroups[i][2].filter(r=>!rangeNeeds[r[0]]||rangeNeeds
 const rangeOpen=i=>(groupNeeds[i]||[0]).some(known);
 function showRanges(){
   if(!rangeOpen(rangeTab))rangeTab=0;
-  const [name,,,from]=indicatorGroups[rangeTab],rows=rangeRows(rangeTab),c=state.phase==='visit'&&has(4)?current():null;
+  const [name,,,from]=indicatorGroups[rangeTab],rows=rangeRows(rangeTab),c=state.phase==='visit'&&!stageOpen()&&has(4)?current():null;
   const mine=c&&rangeTab===0?{体温:c.v[0]+' ℃',心率:c.v[1]+' 次/分',呼吸频率:resp[caseId()]+' 次/分','血压 · 诊室':c.v[2],血氧饱和度:c.v[3]+' %'}:{};
   panel(icon('book')+'手册',`${bookTabs(1)}<nav class="range-tabs" aria-label="指标分类">${indicatorGroups.map(([n,img],i)=>!rangeOpen(i)?'':`<button type="button" data-do="range:${i}" aria-pressed="${i===rangeTab}">${icon(img)}${n}</button>`).join('')}</nav>
     <div class="ranges"><h3>${name}</h3>${rows.map(([label,value,tip])=>`<div class="range"><b>${label}</b><strong>${value}</strong>${mine[label]?`<em>${patient()[0]} ${mine[label]}</em>`:''}<p>${tip}</p></div>`).join('')}<small>${from}</small></div>`,'book-modal range-book','<small>成人一般参考，以实际检验单上的范围为准。仅供游戏学习。</small>',bookFrom||'close');
@@ -14179,6 +14180,7 @@ document.addEventListener('keydown',e=>{
     const next=stage.querySelector('.dialogue .primary');
     if(next){e.preventDefault();if(!finishTyping())next.click();return;}
   }
+  if(e.key.toLowerCase()==='b'&&$('title').hidden&&!dialog.open&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&stageOpen()&&['story','settle'].some(c=>stage.classList.contains(c)))return attempt('book');
   if(!$('title').hidden||stageOpen()||e.repeat||e.ctrlKey||e.metaKey||e.altKey||dialog.open)return;
   const cmd=({'1':'menu:ask','2':'menu:exam','3':'menu:lab','4':'act:3',d:'diagnose',b:'book',h:'handbook',escape:'cancel'})[e.key.toLowerCase()];
   

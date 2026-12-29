@@ -401,7 +401,7 @@ const rangeRows=i=>indicatorGroups[i][2].filter(r=>!rangeNeeds[r[0]]||rangeNeeds
 const rangeOpen=i=>(groupNeeds[i]||[0]).some(known);
 function showRanges(){
   if(!rangeOpen(rangeTab))rangeTab=0;
-  const [name,,,from]=indicatorGroups[rangeTab],rows=rangeRows(rangeTab),c=state.phase==='visit'&&has(4)?current():null;
+  const [name,,,from]=indicatorGroups[rangeTab],rows=rangeRows(rangeTab),c=state.phase==='visit'&&!stageOpen()&&has(4)?current():null;
   const mine=c&&rangeTab===0?{体温:c.v[0]+' ℃',心率:c.v[1]+' 次/分',呼吸频率:resp[caseId()]+' 次/分','血压 · 诊室':c.v[2],血氧饱和度:c.v[3]+' %'}:{};
   panel(icon('book')+'手册',`${bookTabs(1)}<nav class="range-tabs" aria-label="指标分类">${indicatorGroups.map(([n,img],i)=>!rangeOpen(i)?'':`<button type="button" data-do="range:${i}" aria-pressed="${i===rangeTab}">${icon(img)}${n}</button>`).join('')}</nav>
     <div class="ranges"><h3>${name}</h3>${rows.map(([label,value,tip])=>`<div class="range"><b>${label}</b><strong>${value}</strong>${mine[label]?`<em>${patient()[0]} ${mine[label]}</em>`:''}<p>${tip}</p></div>`).join('')}<small>${from}</small></div>`,'book-modal range-book','<small>成人一般参考，以实际检验单上的范围为准。仅供游戏学习。</small>',bookFrom||'close');

@@ -227,8 +227,8 @@
 
  /* 晚上 */
  #stage{height:100dvh;min-height:0}
- #cornerGear,#cornerBook{top:calc(.6rem + var(--safe-top));width:3rem;height:3rem}
- #cornerGear{right:.7rem}#cornerBook{right:4.2rem}
+ #cornerGear,#cornerBook,#stage.story~#cornerBook{top:calc(.6rem + var(--safe-top));width:3rem;height:3rem}
+ #cornerGear{right:.7rem}#cornerBook,#stage.story~#cornerBook{right:4.2rem}
  .bill{left:0;right:0;bottom:0;border-width:.2rem 0 0;border-radius:.9rem .9rem 0 0;box-shadow:none;max-height:calc(100dvh - 13.5rem);padding:1.1rem 1.1rem calc(.8rem + var(--safe-bottom))}
  .bill h3{padding-bottom:.6rem}
  .bill-line,.bill-notes p{font-size:1.02rem}
