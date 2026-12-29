@@ -1,6 +1,18 @@
-/* 手机竖屏。排在最后，只在竖屏或窄屏生效，电脑端的样子不受影响。
+/* 手机竖屏。排在最后，除开头的触屏规则外，只在竖屏或窄屏生效，电脑端的样子不受影响。
    看诊是一屏：上面状态栏，中间患者和对话，下面工具和病历栏。病历、弹窗都从底部升起来。 */
 .sheet-btn,.sheet-close{display:none}
+/* 触屏设备（含横屏平板）：连点不放大页面，长按不选中文字、不弹放大镜。双指缩放保留。 */
+@media(any-pointer:coarse){
+ *{touch-action:manipulation}
+ html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+ body,dialog{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+ input,select,textarea{-webkit-user-select:auto;user-select:auto}
+}
+/* 输入框的字小于 16px 时，iPad 和 iPhone 会在点进去时放大页面 */
+@media(pointer:coarse){
+ :is(.search,.field) input,.dev-modal :is(input:not([type=range],[type=checkbox],[type=radio]),select){font-size:max(16px,1em)!important}
+ .cat-meet input{font-size:max(16px,1.15rem)}
+}
 @media(max-width:760px),(max-aspect-ratio:9/10){
  :root{font-size:clamp(13.5px,3.85vw,19px);--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--hud:calc(3.9rem + var(--safe-top));--dock:calc(4.35rem + var(--safe-bottom));--tools:4.3rem;--gap:.75rem;--dialog:clamp(6.9rem,19dvh,9rem);--side:.8rem}
  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
