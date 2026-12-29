@@ -245,8 +245,22 @@
  .dialogue{bottom:calc(.8rem + var(--safe-bottom));width:calc(100vw - 1.4rem);padding:1.6rem 1.2rem .9rem}
  .dialogue>p{font-size:1.18rem}
  .folk-tab.unmet:has(small){display:flex}
- .intro-title h2{white-space:nowrap}
+ /* 序章：画面比屏幕宽，镜头慢慢移过去。--to 是停下来时放在屏幕正中的位置，--from 是起点，都按画宽算。 */
+ .intro{--tall:max(82dvh,57vw)}
+ .intro :is(.intro-art,.set.front){inset:0 auto auto 0;height:var(--tall);width:var(--wide);transform:translateX(clamp(100vw - var(--wide),50vw - var(--wide)*var(--to),0px));will-change:transform}
+ .intro .intro-art{--wide:calc(var(--tall)*557/314)}
+ .intro .set.front{--wide:calc(var(--tall)*1672/941);--from:.16;--to:.69;aspect-ratio:auto}
+ .intro:is(.in0,.in1,.in2) .intro-art{--from:.2;--to:.555}
+ .intro.in3 .intro-art{--from:.76;--to:.38}
+ .intro:is(.in0,.in3) .intro-art,.intro.in4 .set.front{animation:lookOver 7s .5s cubic-bezier(.45,.05,.3,1) both}
+ #stage:is(.in0,.in1,.in2){background:#140f22}#stage.in3{background:#3a1c14}#stage.in4{background:#b9c3d8}
+ .intro-title{left:.7rem;top:calc(.7rem + var(--safe-top));padding:.7rem 1rem .8rem}
+ .intro-title small{font-size:1.15rem}
+ .intro-title h2{white-space:nowrap;font-size:2.35rem;margin-top:.3rem}
+ /* 剧情里只有一个人说话时，人物画大一些 */
+ .story:not(.consulting) .set:not(.near)~.cast:not(:has(.guest)) .main{height:min(52vh,80vw);margin-left:calc(min(52vh,80vw)/-2)}
  .intro .tale-actions .text-btn{min-height:3.1rem;padding:0 .6rem}
  .chat footer{gap:.7rem;padding-inline:.6rem}.chat footer .primary{flex:1;min-width:0;padding-inline:.4rem;font-size:1.02rem;white-space:nowrap}.chat footer .text-btn{flex:none;min-height:3.1rem;padding:0 .4rem}
  .story .tale-actions button,.dialogue .tale-actions>button{min-height:3.1rem}
 }
+@keyframes lookOver{from{transform:translateX(clamp(100vw - var(--wide),50vw - var(--wide)*var(--from),0px))}}

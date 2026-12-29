@@ -124,6 +124,7 @@ function passing(html,cls,life){
 }
 const sheet=(day,extra='')=>{const d=dateOf(day);return `<small>第${cn(d.year)}年 · ${cn(d.month)}月</small><b>第${cn(d.d)}天</b><span>${extra||d.festival||d.season}</span>`;};
 function morning(){
+  if($('game').classList.contains('entering'))return; // 跳过剧情时直接开门，日历会从门缝里露出来
   const day=calendarDay(),d=dateOf(day),f=festival();
   const line=f?f.lead:day%60===1&&day>1?'换上新日历，诊所照常开门。':day===1||dateOf(day-1).season!==d.season?{春:'门前的花开了。',夏:'蝉鸣从窗外传进来。',秋:'院子里落了第一片黄叶。',冬:'窗台上攒起薄薄的雪。'}[d.season]:rainy()?'外面下着雨。':'';
   passing(`<div class="pad-calendar"><div class="leaf next">${sheet(day)}</div>${day>1?`<div class="leaf old">${sheet(day-1)}</div>`:''}</div>${line?`<p>${line}</p>`:''}`,'morning',2700);
@@ -347,6 +348,12 @@ function introArt(step){
   return `<svg class="intro-art" viewBox="0 ${step?22:36} 557 314" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges" aria-hidden="true"><path fill="${step?'#3a1c14':'#140f22'}" d="M0 300h557v60H0z"/>${art}</svg>`;
 }
 let introFrom='title';
+// 竖屏放不下整幅画，镜头从一边移到要紧的东西上（样子在 phone.css）。中途翻页就从移到的地方接着走完。
+const introCam=()=>{const el=mobile()&&stage.classList.contains('in0')&&stage.querySelector('.intro-art');return el?getComputedStyle(el).transform:'';};
+function keepCam(from){
+  const el=from&&!still()&&stage.querySelector('.intro-art');
+  if(el)el.animate([{transform:from},{transform:getComputedStyle(el).transform}],{duration:1600,easing:'ease-out'});
+}
 function townIntro(step=0){
   if(!stage.classList.contains('intro'))introFrom=!$('game').hidden?'game':stageOpen()?'office':'title';
   if(step===2)return introChat();
@@ -357,10 +364,13 @@ function townIntro(step=0){
     ['次日　返乡列车','一把黄铜钥匙',['我辞了职，补完返岗培训和执业手续，把白大褂装进了行李。窗外的高架慢慢变成稻田，爷爷留的那把钥匙就在我口袋里。'],'推开诊所的门'],
     ['08:15　猫鱼镇','爷爷的门诊簿',['“你可算到了。”周岚把门诊簿递给我，扉页上还写着爷爷的名字，李怀民。“这支钢笔也是他的，你接着用吧。”','“今天挂了三个号，头两位我陪着你看，后面就靠你自己了。”'],'叫第一位患者']
   ];
-  const [time,title,paragraphs,action]=pages[step],again=state.started,last=step===4;
-  openStage('intro',`${last?frontSet():introArt(step>1?1:0)}<div class="intro-title"><small>${time}</small><h2>${title}</h2></div>
+  const [time,title,paragraphs,action]=pages[step],again=state.started,last=step===4,cam=step===1?introCam():'';
+  openStage('intro in'+step,`${last?frontSet():introArt(step>1?1:0)}<div class="intro-title"><small>${time}</small><h2>${title}</h2></div>
     <section class="dialogue narration"><p></p><p></p><div class="tale-actions">${introSkip()}${last&&again?'':btn(last?'welcome':'story:'+(step+1),action,'primary')}</div></section>`);
+  keepCam(cam);
   const [first,second]=stage.querySelectorAll('.dialogue>p');
+  // 手机上先按整段字留好高度，打字时对话框不会一直往上长。
+  if(mobile())[first,second].forEach((p,i)=>{p.textContent=paragraphs[i]||'';p.style.minHeight=p.offsetHeight+'px';p.textContent='';});
   speakAs('医生');typeInto(first,paragraphs[0],()=>paragraphs[1]&&typeInto(second,paragraphs[1]));
 }
 const introSkip=()=>btn(state.started?'leaveIntro':'welcome:skip',state.started?'结束回顾':'跳过剧情','text-btn');
@@ -370,7 +380,7 @@ const chatRow=(mine,html)=>`<div class="chat-row ${mine?'mine':''}"><span class=
 function introChat(){
   const messages=[`<img class="chat-photo" src="${pixels.chatChair[0]}" alt="诊所门口的老木椅">`,
     ...['小新，老爷子留给你的那间诊所，屋顶修好了。镇上的人还常来问，什么时候能再开门？',...mainScenes.pre.beats.find(b=>b.doc).doc.slice(1)].map(t=>`<p>${t}</p>`)];
-  openStage('intro',`${introArt(0)}<div class="chat"><header><span>‹</span><b>周岚</b><span>···</span></header><div class="chat-log" role="log" aria-label="和周岚的聊天记录"><time>22:47</time></div>
+  openStage('intro in2',`${introArt(0)}<div class="chat"><header><span>‹</span><b>周岚</b><span>···</span></header><div class="chat-log" role="log" aria-label="和周岚的聊天记录"><time>22:47</time></div>
     <footer>${introSkip()}<button type="button" class="primary" data-do="chatSend" disabled>${chatReply}</button></footer></div>`);
   const run=stageRun,log=stage.querySelector('.chat-log'),send=stage.querySelector('[data-do=chatSend]');
   const next=i=>{
@@ -403,6 +413,7 @@ async function openDoor(){
   if(still())return refreshGuide();
   const game=$('game'),main=game.querySelector('main'),box=document.createElement('div'),pic=frontPic();
   game.classList.add('entering');clearGuide();
+  document.querySelectorAll('.passing').forEach(el=>el.remove());
   box.className='door-open';
   box.innerHTML=`<div class="door-zoom">${frontSet()}<i class="door-leaf left" style="background-image:url('${pic}')"></i><i class="door-leaf right" style="background-image:url('${pic}')"></i></div>`;
   document.body.append(box);
