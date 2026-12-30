@@ -105,7 +105,8 @@ function endDay(){
   const rows=today(),right=rows.filter(isRight).length,perfect=right===rows.length&&!rows.some(h=>h.danger),play=state.phase!=='summary';
   const talk=state.lastTale?.day===calendarDay()?state.lastTale:null;
   if(play){
-    state.reward=rows.reduce((sum,h)=>sum+income(h),0)+rollStreak(perfect)+(talk?.fee||0)+(state.extra?.day===state.day?state.extra.sum:0)-(state.spent?.day===state.day?state.spent.sum:0)-(state.food=state.cat?catFood:0);
+    state.reward=rows.reduce((sum,h)=>sum+income(h),0)+rollStreak(perfect)+(talk?.fee||0)+(state.extra?.day===state.day?state.extra.sum:0)-(state.spent?.day===state.day?state.spent.sum:0);
+    delete state.food; // 旧版按天扣款的账单只保留到下一次结算。
     const rank=fameRank();
     state.streak=practiceSave?0:addFame(fameStreak());
     state.cash=Math.max(0,state.cash+state.reward);if(!practiceSave)keepLedger();
@@ -120,7 +121,7 @@ function endDay(){
     ...(state.spent?.day===state.day?[line(state.spent.name,'诊所出的钱'+(state.spent.fame?`，声望 +${state.spent.fame}`:''),'−¥'+state.spent.sum)]:[]),
     ...(state.away!=null?[line('转去县医院',gearAway[state.away][0]+'，诊所没有'+gearAway[state.away][1],'未接诊')]:[]),
     ...(state.missed?[line('没轮到',`17:00 关门，${state.missed} 人改天再来`,'未接诊')]:[]),
-    ...(state.food?[line('猫粮',state.cat.name+'今天的口粮','−¥'+state.food)]:[]),
+    ...(state.food&&state.cat?[line('猫粮',state.cat.name+'今天的口粮','−¥'+state.food)]:[]),
     ...(perfect?[line('全部诊断正确',state.hot>1?`连续 ${state.hot} 天`:'今日 '+rows.length+' 例','+¥'+(state.bonus||40))]:[])],
     notes:`<p>接诊 ${rows.length} 人　诊断正确 ${right} 人　声望 ${state.points}${state.streak?'（+1）':''}${rows.some(h=>h.gear?.length)?`　检测费 ¥${rows.reduce((s,h)=>s+feeSum(h,1),0)}　诊断奖励 ¥${rows.reduce((s,h)=>s+feeSum(h,2),0)}`:''}</p>${gains.length?'<div class="xp-list">'+gains.map(([i,n])=>xpBar(i,'　+'+n)).join('')+'</div>':''}${state.rankUp?tipLine('声望 · '+fameRanks[state.rankUp][1],fameRanks[state.rankUp][2]):''}${practiceSave?'':annual()}
     ${state.converted?'<p>旧版学分已按每分 ¥130 转入余额。</p>':''}`,

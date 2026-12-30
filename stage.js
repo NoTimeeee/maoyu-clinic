@@ -80,7 +80,7 @@ function setLight(room,min){
 }
 function drawRoom(room,min,options){
   // 屋里的陈设没变就只调光线，不重建画面，避免大图重新解码时闪烁。
-  const look=[calendarDay(),state.perks.join(),!!state.photo,!!state.nest,state.cat?.kind,!!options?.calendar,options?.rain??rainy()].join('|');
+  const look=[calendarDay(),state.perks.join(),!!state.photo,!!state.nest,state.cat?.kind,state.catMate?.kind,!!options?.calendar,options?.rain??rainy()].join('|');
   if(room.dataset.look!==look){
     room.dataset.look=look;
     room.classList.remove(...Object.values(seasonClass));room.classList.add(seasonClass[dateOf().season]);

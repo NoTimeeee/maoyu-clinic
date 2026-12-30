@@ -57,6 +57,7 @@ migrateScales(state);
 migrateTicks(state);
 migrateGear(state);
 migrateHours(state);
+syncCats();
 mainState(state);
 renameLines(state);
 addVerse(state.tale);

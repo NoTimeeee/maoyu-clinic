@@ -283,7 +283,7 @@ function devRoute(op,id){
       else if(id==='none'){state.perks=[];state.gearDue=[];}
       else devGear(+id,!owns(+id));
       done();break;
-    case 'devCat':if(state.nest){state.nest=false;state.cat=null;}else state.nest=true;done();break;
+    case 'devCat':if(state.nest){state.nest=false;state.cat=null;delete state.catMate;delete state.catStock;delete state.catAware;}else state.nest=true;done();break;
     case 'devGo':{
       const day=(+$('devYear').value-1)*60+(+$('devMonth').value-1)*5+ +$('devDay').value;
       devStart(day);if(id==='pm'){devFinish(true);storyAfterClinic();}break;
